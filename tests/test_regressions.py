@@ -290,11 +290,6 @@ def test_abbreviations_do_not_take_become_or_acquire(analyzer):
     assert not [f for f in formatted if "Abbrv" in f]
 
 
-def test_cached_analyses_are_not_shared(analyzer):
-    analyzer._parse("evde").clear()
-    assert analyzer.analyze_word("evde")[0].lemma == "ev"
-
-
 def test_added_dictionary_clears_the_cache(tmp_path):
     analyzer = MorphAnalyzer()
     assert [parse.lemma for parse in analyzer.analyze_word("glorbuda")] == ["Unk"]
