@@ -267,6 +267,7 @@ class Disambiguator:
         ]
 
 
+# The rules below are zeyrek's own: Zemberek uses the model alone.
 def drop_lowercase_proper_nouns(
     tokens: list[str], analyses: list[list[SingleAnalysis]]
 ) -> list[list[SingleAnalysis]]:
