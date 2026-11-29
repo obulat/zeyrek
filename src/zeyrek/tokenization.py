@@ -22,6 +22,8 @@ _RESOURCES = resources.files("zeyrek") / "resources" / "tokenization"
 
 
 class TokenType(Enum):
+    """The kinds of tokens, as Zemberek's lexer names them."""
+
     SpaceTab = "SpaceTab"
     NewLine = "NewLine"
     Time = "Time"
@@ -47,6 +49,15 @@ class TokenType(Enum):
 
 
 class Token(NamedTuple):
+    """A token of a text.
+
+    Attributes:
+        text: The token, which is ``text[start:end]`` of the text it comes from.
+        type: The kind of token.
+        start: Where the token starts in the text.
+        end: Where the token ends in the text.
+    """
+
     text: str
     type: TokenType
     # The token is text[start:end].
@@ -221,8 +232,18 @@ def tokenize(text: str, keep_spaces: bool = False) -> list[Token]:
     """
     The tokens of `text`, without the spaces and line breaks unless `keep_spaces`.
 
+    Suffixes after an apostrophe, abbreviations, ordinals, times, URLs and emoji stay
+    in one token.
+
     >>> [token.text for token in tokenize("Prof. Dr. Ali'nin 2. kitabı.")]
     ['Prof.', 'Dr.', "Ali'nin", '2.', 'kitabı', '.']
+
+    Args:
+        text: The text to split.
+        keep_spaces: Whether to keep the spaces and line breaks as tokens.
+
+    Returns:
+        The tokens of the text, in order.
     """
     tokens = _lex(text)
     result = []
@@ -247,6 +268,7 @@ def tokenize(text: str, keep_spaces: bool = False) -> list[Token]:
 
 
 def tokenize_to_strings(text: str) -> list[str]:
+    """Splits a text into tokens, as `tokenize` does, and returns their text."""
     return [token.text for token in tokenize(text)]
 
 
@@ -457,6 +479,12 @@ def sentences_of_paragraph(paragraph: str) -> list[str]:
 
     >>> sentences_of_paragraph("Prof. Dr. Ali geldi. Saat 10.30'da gitti!")
     ['Prof. Dr. Ali geldi.', "Saat 10.30'da gitti!"]
+
+    Args:
+        paragraph: The paragraph to split.
+
+    Returns:
+        The sentences, without the spaces around them.
     """
     sentences = []
     for start, end in _sentence_spans(paragraph):
@@ -471,7 +499,21 @@ _JAVA_TRIMMED = "".join(chr(code) for code in range(33))
 
 
 def sentences(text: str) -> list[str]:
-    """The sentences of `text`, which ends a paragraph at each line break."""
+    """The sentences of `text`, which ends a paragraph at each line break.
+
+    In a paragraph, Zemberek's sentence boundary model decides whether a sentence
+    ends at each ".", "!", "?" and "…". A dot after an abbreviation or in a time
+    doesn't end a sentence.
+
+    >>> sentences("Prof. Dr. Ali geldi. Saat 10.30'da gitti!")
+    ['Prof. Dr. Ali geldi.', "Saat 10.30'da gitti!"]
+
+    Args:
+        text: The text to split.
+
+    Returns:
+        The sentences, without the spaces around them.
+    """
     return [
         sentence
         for paragraph in _LINE_BREAKS.split(text)

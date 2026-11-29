@@ -13,7 +13,7 @@ from zeyrek.formatters import DefaultFormatter, Formatter, UDFormatter
 from zeyrek.informal_morphotactics import InformalTurkishMorphotactics
 from zeyrek.lexicon import RootLexicon
 from zeyrek.lexicon_cache import CachedLexicon
-from zeyrek.morphotactics import Morpheme, TurkishMorphotactics
+from zeyrek.morphotactics import TurkishMorphotactics
 from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer, SingleAnalysis
 from zeyrek.tokenization import TokenType
 
@@ -24,26 +24,50 @@ OTTOMAN_LINK = re.compile(r"(\w+)-(?:ı|i|u|ü|ul|ül)")
 
 
 class Parse(NamedTuple):
+    """
+    Parse result wrapper. Based on https://github.com/kmike/pymorphy2/blob/master/pymorphy2/analyzer.py
+
+    >>> parse = analyzer.analyze_word("kitabımdan")[0]
+    >>> parse.lemma, parse.morphemes, "P1sg" in parse
+    ('kitap', ['Noun', 'A3sg', 'P1sg', 'Abl'], True)
+
+    Attributes:
+        word: the word itself
+        lemma: base form of the word, as found in a dictionary
+        pos: part of speech of the word. Note: Turkish is an agglutinative language,
+            which makes it quite different from widespread European languages. A word
+            can usually be much longer, made of Inflection Groups (IG), which can
+            correspond to words in other languages. Each of these IGs can have its own
+            part of speech, and the part of speech of the word as a whole is determined
+            by the part of speech of the last IG.
+        morphemes: sequence of morphemes in the word, a list of strings -
+            abbreviations of English names of morphemes
+        formatted: the analysis as a string. The analyzer's formatter writes it, see
+            `zeyrek.formatters`.
+    """
+
     word: str
     lemma: str
     pos: str
-    morphemes: list[Morpheme]
+    morphemes: list[str]
     formatted: str
-    """
-    Parse result wrapper. Based on https://github.com/kmike/pymorphy2/blob/master/pymorphy2/analyzer.py
-    """
 
     def __contains__(self, item: str) -> bool:
         """
         Checks if a morpheme is contained in Parse morphemes
-        :param item: id of a morpheme, e.g. 'Noun', 'Acc', 'FutPart'
-        :return: True if morpheme is contained in Parse morphemes
+
+        Args:
+            item: id of a morpheme, e.g. 'Noun', 'Acc', 'FutPart'
+
+        Returns:
+            True if morpheme is contained in Parse morphemes
         """
         return item in self.morphemes
 
     def __len__(self):
         """
-        :return: number of morphemes in the Parse
+        Returns:
+            number of morphemes in the Parse
         """
         return len(self.morphemes)
 
@@ -90,7 +114,7 @@ class MorphAnalyzer:
 
     It analyzes each word to suggest all possible morphological analyses.
 
-    Create a :class:`TrLemmer` object ::
+    Create a :class:`MorphAnalyzer` object ::
 
         >>> import zeyrek
         >>> lemmer = zeyrek.MorphAnalyzer()
@@ -102,7 +126,7 @@ class MorphAnalyzer:
     and mentions. You can also add your own dictionary files in .txt format, with
     each word on its own line.
 
-        >>> lemmer.add_dictionary('/path/to/file')
+        >>> lemmer.add_dictionary('/path/to/file')  # doctest: +SKIP
 
     The analyses of the last `cache_size` words are cached, so repeated words are
     analyzed once. Pass `cache_size=0` to turn the cache off.
@@ -110,16 +134,30 @@ class MorphAnalyzer:
     Pass `informal=True` to also analyze informal, spoken Turkish, such as "geliyom"
     for "geliyorum", as Zemberek does with `useInformalAnalysis`.
 
-    TrLemmer can analyze or lemmatize words and sentences.
+    MorphAnalyzer can analyze or lemmatize words and sentences.
 
         >>> lemmer.lemmatize('beyazlaştırmak')
         ['beyaz']
 
     Methods should be:
     analyze: public method, takes in a string with one/more words, returns list of lists of Parses.
-    lemmatize: public method, takes in a string with one/more words, returns list of lists of strings: lemmas
+    lemmatize: public method, takes in a string with one/more words, returns list of strings: lemmas
 
     Each method uses method _parse to get SingleAnalysis for the word
+
+    Args:
+        lexicon: The dictionary items to analyze words with. Defaults to Zemberek's
+            dictionaries.
+        formatter: ``"UD"`` to write the ``formatted`` field of each `Parse` as
+            Universal Dependencies features. Defaults to Zemberek's format.
+        return_all_lemmas: Whether `lemmatize` returns every possible lemma of each
+            word, instead of the lemma of its most likely analysis.
+        cache_size: The number of words whose analyses are cached. ``0`` turns the
+            cache off.
+
+    Attributes:
+        formatter: The `Formatter` that writes the ``formatted`` field of each
+            `Parse`. Set it to change the format.
     """
 
     formatters: ClassVar[dict[str, type[Formatter]]] = {"UD": UDFormatter}
@@ -127,7 +165,7 @@ class MorphAnalyzer:
     def __init__(
         self,
         lexicon: "RootLexicon | None" = None,
-        formatter: "Formatter | None" = None,
+        formatter: "str | None" = None,
         return_all_lemmas: bool = False,
         cache_size: int = 10_000,
         informal: bool = False,
@@ -221,16 +259,32 @@ class MorphAnalyzer:
     def analyze_word(self, word: str) -> list[Parse]:
         """
         Public method that returns the analyses of a single word, without tokenizing it.
-        :param word: Word to analyze
-        :return: List of Parse objects; a single 'Unk' Parse if the word is unknown
+
+        >>> [parse.formatted for parse in analyzer.analyze_word("evde")]
+        ['[ev:Noun] ev:Noun+A3sg+de:Loc']
+        >>> analyzer.analyze_word("xqz")
+        [Parse(word='xqz', lemma='Unk', pos='Unk', morphemes=['Unk'], formatted='Unk')]
+
+        Args:
+            word: Word to analyze
+
+        Returns:
+            List of Parse objects; a single 'Unk' Parse if the word is unknown
         """
         return [self._to_parse(word, a) for a in self._parse(word) or [None]]
 
     def analyze(self, text: str) -> list[list[Parse]]:
         """
         Public method that returns a list of analyses for each word in given text
-        :param text: Text to analyze
-        :return: List of lists of Parse objects for each word
+
+        >>> [[parse.pos for parse in word] for word in analyzer.analyze("Ev güzel.")]
+        [['Noun'], ['Adj', 'Adv', 'Noun'], ['Punc']]
+
+        Args:
+            text: Text to analyze, split into words with `zeyrek.tokenization.tokenize`
+
+        Returns:
+            List of lists of Parse objects for each word
         """
         return [self.analyze_word(word) for word in _tokenize_text(text)]
 
@@ -243,13 +297,18 @@ class MorphAnalyzer:
     def disambiguate(self, text: str) -> list[Parse]:
         """
         Returns the most likely analysis of each word of the text, chosen from the
-        words around it with Zemberek's disambiguation model.
+        words around it with Zemberek's disambiguation model. A few rules correct
+        the model's choices.
 
             >>> [parse.formatted for parse in analyzer.disambiguate("Bu kitabı okudum.")]
             ['[bu:Det] bu:Det', '[kitap:Noun] kitab:Noun+A3sg+ı:Acc', ...]
 
-        :param text: Text to analyze, split into sentences and words with `zeyrek.tokenization`
-        :return: One Parse for each word; an 'Unk' Parse if the word is unknown
+        Args:
+            text: Text to analyze, split into sentences and words with
+                `zeyrek.tokenization`
+
+        Returns:
+            One Parse for each word; an 'Unk' Parse if the word is unknown
         """
         return [
             self._to_parse(word, analysis)
@@ -262,9 +321,16 @@ class MorphAnalyzer:
         Returns the lemma of each word of the text, from its most likely analysis in
         the sentence, as `disambiguate` chooses it. With `return_all_lemmas`, returns
         every possible lemma of each word instead.
-        :param text: The text which needs lemmatization.
-        :return: A list of lemmas, or a list of tuples of each word and its lemmas.
-        A word without analyses is its own lemma.
+
+        >>> analyzer.lemmatize("Kitabı okudum.")
+        ['kitap', 'okumak', '.']
+
+        Args:
+            text: The text which needs lemmatization.
+
+        Returns:
+            A list of lemmas, or a list of tuples of each word and its lemmas.
+            A word without analyses is its own lemma.
         """
         if not self.return_all_lemmas:
             return [
@@ -290,8 +356,11 @@ class MorphAnalyzer:
             >>> analyzer.derived_lemmas("çekilişle")
             [['çekiliş'], ['çekil', 'çekiliş'], ['çek', 'çekil', 'çekiliş']]
 
-        :param word: Word to analyze
-        :return: A list of lemmas for each analysis; empty if the word is unknown
+        Args:
+            word: Word to analyze
+
+        Returns:
+            A list of lemmas for each analysis; empty if the word is unknown
         """
         result = []
         for analysis in self._parse(word):
@@ -325,13 +394,16 @@ class MorphAnalyzer:
         Dictionary should be a text file with one word per line.
 
         Each word should have attributes on its line:
+
         - part of speech (a word without part of speech is assumed to be a noun)
         - secondary part of speech and root attributes (NoVoicing, etc.)
-        example dictionary line: `biyomedikal [P:Adj; A:InverseHarmony]`
-        List of possible root attributes can be found in :py:mod:`attributes.py`
-        in :py:class:`~RootAttribute`
 
-        :param path_to_dictionary: string path to the dictionary file
+        example dictionary line: ``biyomedikal [P:Adj; A:InverseHarmony]``
+        List of possible root attributes can be found in :py:mod:`zeyrek.attributes`
+        in :py:class:`~zeyrek.attributes.RootAttribute`
+
+        Args:
+            path_to_dictionary: string path to the dictionary file
         """
         lexicon_from_path = self.lexicon.add_dictionary_from_path(path_to_dictionary)
         added = [
