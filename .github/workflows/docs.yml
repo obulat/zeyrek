@@ -1,0 +1,73 @@
+name: docs
+
+# Publishes the docs to GitHub Pages, from the gh-pages branch. Each build goes in
+# its own folder: main in latest/ and each release tag in a folder named after it.
+# The newest release is also copied to stable/, where the site's root redirects.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or tag to publish, such as v0.2.0
+        required: true
+        default: main
+
+concurrency:
+  group: docs-gh-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      REF: ${{ inputs.ref || github.ref_name }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ env.REF }}
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v7
+
+    - name: Build the docs
+      run: uv run --no-dev --group docs sphinx-build -W -b html docs docs/_build/html
+
+    - name: Check out gh-pages
+      run: |
+        if git fetch --depth 1 origin gh-pages:refs/remotes/origin/gh-pages; then
+          git worktree add -B gh-pages site origin/gh-pages
+        else
+          git worktree add --orphan -b gh-pages site
+        fi
+
+    - name: Copy the docs into their folder
+      run: |
+        folder=$([ "$REF" = main ] && echo latest || echo "${REF:?}")
+        rm -rf "site/${folder:?}"
+        cp -r docs/_build/html "site/$folder"
+        cd site
+        # Release folders are v1.2.3; v1.2.3a1 and other pre-releases aren't stable.
+        newest=$(ls -d v* 2>/dev/null | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+        if [ -n "$newest" ]; then
+          rm -rf stable && cp -r "$newest" stable
+        fi
+        root=$([ -d stable ] && echo stable || echo latest)
+        printf '<!doctype html>\n<meta charset="utf-8">\n<meta http-equiv="refresh" content="0; url=%s/">\n<link rel="canonical" href="%s/">\n<title>Zeyrek documentation</title>\n<a href="%s/">Zeyrek documentation</a>\n' \
+          "$root" "$root" "$root" > index.html
+        # Without this, GitHub Pages runs Jekyll, which drops the _static folders.
+        touch .nojekyll
+
+    - name: Push gh-pages
+      working-directory: site
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add --all
+        git diff --cached --quiet && exit 0
+        git commit -m "Publish the docs of $REF ($(git -C .. rev-parse --short HEAD))"
+        git push origin gh-pages

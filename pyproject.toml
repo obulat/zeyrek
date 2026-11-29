@@ -31,7 +31,7 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/obulat/zeyrek"
-Documentation = "https://zeyrek.readthedocs.io"
+Documentation = "https://obulat.github.io/zeyrek/"
 Source = "https://github.com/obulat/zeyrek"
 Issues = "https://github.com/obulat/zeyrek/issues"
 Changelog = "https://github.com/obulat/zeyrek/releases"

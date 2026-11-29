@@ -108,3 +108,12 @@ git push --follow-tags
 
 Then create a GitHub release from the tag, with "Generate release notes". Publishing
 the release uploads the package to PyPI.
+
+The docs are on GitHub Pages, built by `.github/workflows/docs.yml` into the `gh-pages`
+branch. Each push to `main` updates `latest/`, and each tag gets its own folder, such as
+`v0.2.0/`. The newest release is also in `stable/`, where the site's root redirects.
+To publish the docs of an older tag, run the workflow by hand with that tag:
+
+```shell
+gh workflow run docs.yml -f ref=v0.2.0
+```
