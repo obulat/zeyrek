@@ -63,7 +63,7 @@ suffix. The last one is the word without its inflectional suffixes:
 [['çekiliş'], ['çekil', 'çekiliş'], ['çek', 'çekil', 'çekiliş']]
 ```
 
-The `formatted` string of a `Parse` is written by a formatter. The default one follows Zemberek, and
+A formatter writes the `formatted` string of a `Parse`. The default one follows Zemberek, and
 `formatter="UD"` writes [Universal Dependencies](https://universaldependencies.org/u/feat/index.html) features:
 
 ```pycon

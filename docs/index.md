@@ -80,7 +80,7 @@ Parse object fields include:
   IGs can have its own part of speech, and the part of speech of the word as a whole is determined
   by the part of speech of the last IG.
 - `morphemes`: sequence of morphemes in the word, a list of strings - abbreviations of English names of morphemes.
-- `formatted`: the analysis as a string, written by the analyzer's formatter. See [Formatters](#formatters).
+- `formatted`: the analysis as a string. The analyzer's formatter writes it, see [Formatters](#formatters).
 
 ## Formatters
 
@@ -98,8 +98,8 @@ The default formatter writes the analysis the way Zemberek does:
 - `[kitap:Noun]` is the dictionary item: its lemma and part of speech. A secondary part of speech
   follows a comma, as in `[ben:Pron,Pers]` or `[Ankara:Noun,Prop]`.
 - `kitap:Noun` is the stem of the word, then its first morpheme.
-- `+lar:A3pl` is the next morpheme, with the letters it adds to the word before the colon.
-  A morpheme with no letters, such as `A3sg`, is written without a colon.
+- `+lar:A3pl` is the next morpheme. The letters it adds to the word come before the colon, and
+  a morpheme that adds no letters, such as `A3sg`, has no colon.
 - `|` starts a new inflectional group, and `→` follows the derivational morpheme that changes the part of
   speech. In `güzeldi`, the adjective becomes a verb:
 
@@ -108,7 +108,7 @@ The default formatter writes the analysis the way Zemberek does:
 '[güzel:Adj] güzel:Adj|Zero→Verb+di:Past+A3sg'
 ```
 
-To leave the surfaces out, set a `DefaultFormatter` with `add_surface=False`:
+To leave out the letters of each morpheme, use a `DefaultFormatter` with `add_surface=False`:
 
 ```pycon
 >>> from zeyrek.formatters import DefaultFormatter
