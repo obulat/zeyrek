@@ -1,8 +1,4 @@
-import nltk
-
 from zeyrek import MorphAnalyzer
-
-nltk.download("punkt")
 
 
 def run_examples():

@@ -11,7 +11,7 @@ Report bugs at https://github.com/obulat/zeyrek/issues.
 
 If you are reporting a bug, please include:
 
-- Your Python, NLTK and Zeyrek versions, and your operating system.
+- Your Python and Zeyrek versions, and your operating system.
 - The words or text you analyzed, what Zeyrek returned, and what you expected.
 
 ### Fix bugs and implement features

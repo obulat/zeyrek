@@ -1,10 +1,18 @@
 # Zeyrek
 
-Zeyrek is a python morphological analyzer and lemmatizer for Turkish.
-It is a partial port of the [Zemberek-NLP Tools (Morphology)](https://github.com/ahmetaa/zemberek-nlp)
+Zeyrek is a Python morphological analyzer and lemmatizer for Turkish.
+It is a partial port of the [Zemberek-NLP Tools (Morphology)](https://github.com/ahmetaa/zemberek-nlp).
 Zeyrek can perform morphological analysis of Turkish text, returning all
 possible parses for each word, and lemmatize words, returning all possible
 base (non-inflected) forms of words.
+
+## Installation
+
+```shell
+pip install zeyrek
+```
+
+Zeyrek supports Python 3.10 and later.
 
 ## Usage
 
@@ -78,23 +86,9 @@ are analyzed once. Set the size with `cache_size`, or turn the cache off with `c
 >>> analyzer = zeyrek.MorphAnalyzer(cache_size=50_000)
 ```
 
-## Installation
-
-To install Zeyrek, run this command in your terminal:
-
-```shell
-$ pip install zeyrek
-```
-
-Zeyrek has no dependencies: it splits texts into sentences and words with a port of
-Zemberek's tokenizer.
-
 ## User Guide
 
-Zeyrek's morphological analyzer returns instances of Parse object (based on pymorphy2's Parse),
-which is a wrapper of namedtuple class.
-
-Parse object fields include:
+The analyzer returns each analysis as a `Parse`, a named tuple with these fields:
 
 - `word`: the word itself
 - `lemma`: base form of the word, as found in a dictionary
