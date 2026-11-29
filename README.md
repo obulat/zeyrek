@@ -8,7 +8,7 @@ will probably change.
 
 
 * Free software: MIT license
-* Documentation: https://zeyrek.readthedocs.io.
+* Documentation: https://obulat.github.io/zeyrek/
 
 
 ## Basic Usage
@@ -90,7 +90,7 @@ A formatter writes the `formatted` string of a `Parse`. The default one follows 
 'Case=Abl|Number=Plur|Number[psor]=Sing|Person=3|Person[psor]=1'
 ```
 
-The [documentation](https://zeyrek.readthedocs.io/en/latest/#formatters) explains both formats and
+The [documentation](https://obulat.github.io/zeyrek/latest/#formatters) explains both formats and
 how to write your own formatter.
 
 Zeyrek splits texts into sentences and words with a port of Zemberek's tokenizer, which you can
