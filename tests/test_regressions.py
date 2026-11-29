@@ -346,4 +346,44 @@ def test_disambiguation_accuracy_on_the_annotated_sentences(analyzer):
 
     result = evaluate(analyzer)
     assert not result.missing
-    assert result.model / result.ambiguous > 0.9
+    assert result.model / result.ambiguous > 0.93
+
+
+def _choice(analyzer, text, word):
+    return next(p.formatted for p in analyzer.disambiguate(text) if p.word == word)
+
+
+@pytest.mark.parametrize(
+    ("text", "word", "formatted"),
+    [
+        # A lowercase word isn't a proper noun when the text has capitals.
+        ("Piyade er Serkan geldi.", "er", "[er:Noun] er:Noun+A3sg"),
+        # In all-lowercase text, case says nothing, so the proper noun stays possible.
+        ("piyade er serkan geldi.", "er", "[Er:Noun,Prop] er:Noun+A3sg"),
+        # The genitive four words back needs a possessed word.
+        (
+            "Bir polis memurumuzun olay yerinde kalbi durdu.",
+            "kalbi",
+            "[kalp:Noun] kalb:Noun+A3sg+i:P3sg",
+        ),
+        # "yardımı" takes the genitive, so "yaralıları" stays an object.
+        (
+            "Vatandaşların yardımı ile kurtarılan bazı yaralıları hastaneye götürdü.",
+            "yaralıları",
+            "[yara:Noun] yara:Noun+A3sg|lı:With→Adj|Zero→Noun+lar:A3pl+ı:Acc",
+        ),
+        # A participle before a verb is the verb's object, not an adjective.
+        (
+            "Dolandırıcılık yaptıkları iddia edilen 6 kişi tutuklandı.",
+            "yaptıkları",
+            "[yapmak:Verb] yap:Verb|tık:PastPart→Noun+A3sg+ları:P3pl",
+        ),
+        (
+            "Yaptıkları iş çok güzel.",
+            "Yaptıkları",
+            "[yapmak:Verb] yap:Verb|tık:PastPart→Adj+ları:P3pl",
+        ),
+    ],
+)
+def test_disambiguation_rules(analyzer, text, word, formatted):
+    assert _choice(analyzer, text, word) == formatted

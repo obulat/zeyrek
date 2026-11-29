@@ -11,6 +11,7 @@ sentence with the highest total weight.
 
 import functools
 import itertools
+import re
 import struct
 from array import array
 from pathlib import Path
@@ -216,6 +217,18 @@ class Disambiguator:
         The analysis with the highest score in its sentence for each token, or None
         for tokens without analyses.
 
+        The model only sees two words back, so a few rules correct it where Turkish
+        needs more context: see `drop_lowercase_proper_nouns` and `agreement_rules`.
+        """
+        analyses = drop_lowercase_proper_nouns(tokens, analyses)
+        best = self._search(tokens, analyses)
+        constrained = agreement_rules(tokens, analyses, best)
+        return best if constrained is None else self._search(tokens, constrained)
+
+    def _search(
+        self, tokens: list[str], analyses: list[list[SingleAnalysis]]
+    ) -> "list[SingleAnalysis | None]":
+        """
         A Viterbi search over pairs of consecutive analyses, as the features look at
         three words at a time.
         """
@@ -252,6 +265,191 @@ class Disambiguator:
         return [
             words[position][k].analysis for position, k in enumerate(path[:-1], start=2)
         ]
+
+
+def drop_lowercase_proper_nouns(
+    tokens: list[str], analyses: list[list[SingleAnalysis]]
+) -> list[list[SingleAnalysis]]:
+    """
+    Drops the proper-noun analyses of a word written in lowercase, such as `Er` for
+    "piyade er", when it has others.
+
+    Zemberek's model can't tell them apart: words are lowercased before analysis, so
+    its features for capitalized proper nouns never fired in training. The rule is
+    only used when the sentence has capital letters, as in all-lowercase text the
+    case of a word says nothing.
+    """
+    if not any(char.isupper() for token in tokens for char in token):
+        return analyses
+    result = []
+    for token, word_analyses in zip(tokens, analyses, strict=True):
+        if token[:1].islower():
+            common = [
+                a
+                for a in word_analyses
+                if a.dict_item.secondary_pos != SecondaryPos.ProperNoun
+            ]
+            word_analyses = common or word_analyses
+        result.append(word_analyses)
+    return result
+
+
+_NOMINALIZERS = {"PastPart", "FutPart", "Inf2", "Inf3", "NotState"}
+_THIRD_PERSON_POSSESSIVES = {"P3sg", "P3pl"}
+_FIRST_AND_SECOND_PERSONS = {"A1sg", "A2sg", "A1pl", "A2pl"}
+_UNKNOWN_GENITIVE = re.compile(r"['’]n?[ıiuü]n$")
+_CLAUSE_PUNCTUATION = {".", ",", ";", ":", "!", "?", "(", ")", '"'}
+
+
+def _ids(analysis: SingleAnalysis) -> list[str]:
+    return [morpheme.id_ for morpheme, _ in analysis.morphemes]
+
+
+def _is_genitive(token: str, analysis: "SingleAnalysis | None") -> bool:
+    """
+    A third-person genitive, such as "memurumuzun" or "Hareketinin", or an unknown
+    word with a genitive after an apostrophe, such as "H.T.'nin".
+    """
+    if analysis is None:
+        return _UNKNOWN_GENITIVE.search(token) is not None
+    ids = _ids(analysis)
+    return ids[-1] == "Gen" and not _FIRST_AND_SECOND_PERSONS & set(ids)
+
+
+def _is_possessed_clause(analysis: "SingleAnalysis | None") -> bool:
+    """A verb made a noun, with a possessive, such as "durdurduğu" or "olması"."""
+    if analysis is None:
+        return False
+    ids = set(_ids(analysis))
+    return bool(_NOMINALIZERS & ids and _THIRD_PERSON_POSSESSIVES & ids)
+
+
+def _ends_clause(token: str, analysis: "SingleAnalysis | None") -> bool:
+    """Punctuation or a finite verb."""
+    if token in _CLAUSE_PUNCTUATION:
+        return True
+    return analysis is not None and analysis.pos == PrimaryPos.Verb
+
+
+def _acc_or_p3sg(analysis: SingleAnalysis, other: SingleAnalysis) -> bool:
+    """Whether the analyses differ only in a last -I being Acc or P3sg."""
+    a, b = _ids(analysis), _ids(other)
+    return (
+        analysis.dict_item == other.dict_item
+        and a[:-1] == b[:-1]
+        and {a[-1], b[-1]} == {"Acc", "P3sg"}
+    )
+
+
+def _has_free_genitive(
+    tokens: list[str], best: "list[SingleAnalysis | None]", i: int
+) -> bool:
+    """
+    Whether the clause before the word at `i` has a third-person genitive that no
+    word has taken. The word right after a genitive takes it when it's possessive,
+    as "yardımı" in "vatandaşların yardımı", and so does a verb made a noun with a
+    possessive, such as "durdurduğu" or "olduğu".
+    """
+    start = i
+    while start > 0 and not _ends_clause(tokens[start - 1], best[start - 1]):
+        start -= 1
+    free = 0
+    for j in range(start, i):
+        if _is_genitive(tokens[j], best[j]):
+            free += 1
+        elif free and (
+            _is_possessed_clause(best[j])
+            or (_is_genitive(tokens[j - 1], best[j - 1]) and _is_possessive(best[j]))
+        ):
+            free -= 1
+    return free > 0
+
+
+def _is_possessive(analysis: "SingleAnalysis | None") -> bool:
+    return analysis is not None and bool(
+        _THIRD_PERSON_POSSESSIVES & set(_ids(analysis))
+    )
+
+
+def agreement_rules(
+    tokens: list[str],
+    analyses: list[list[SingleAnalysis]],
+    best: "list[SingleAnalysis | None]",
+) -> "list[list[SingleAnalysis]] | None":
+    """
+    Corrects choices that depend on words further away than the model sees. Returns
+    the analyses with the corrected words limited to their right readings, for a
+    second search, or None if nothing changes.
+
+    - Accusative or possessive -I: a third-person genitive in the clause needs a
+      possessed word, so when the clause has a genitive no other word has taken, -I
+      is possessive, as `kalbi` in "polis memurumuzun olay yerinde kalbi durdu".
+    - A participle used as an adjective modifies the noun after it. When a verb
+      comes after it instead, it's a noun, the object or subject of that verb:
+      "dolandırıcılık yaptıkları iddia edilen", "olduğu görüldü".
+    """
+    result = list(analyses)
+    for i, choice in enumerate(best):
+        if choice is None:
+            continue
+        ids = _ids(choice)
+        # A verb made a noun, as in "yapılmadığı için", has its own subject.
+        if (
+            ids[-1] == "Acc"
+            and not _is_possessed_clause(choice)
+            and _has_free_genitive(tokens, best, i)
+        ):
+            possessive = [a for a in analyses[i] if _acc_or_p3sg(choice, a)]
+            if possessive:
+                result[i] = possessive
+        if (
+            {"PastPart", "FutPart"} & set(ids)
+            and choice.pos == PrimaryPos.Adjective
+            and _verb_follows(best, i)
+        ):
+            nouns = [a for a in analyses[i] if _same_participle_noun(choice, a)]
+            if nouns:
+                result[i] = nouns
+    return None if result == analyses else result
+
+
+def _verb_follows(best: "list[SingleAnalysis | None]", i: int) -> bool:
+    """
+    Whether a verb comes after the word at `i`: a verb, a participle or a converb,
+    not a noun made from a verb, or a noun with "etmek", as in "iddia edilen".
+    """
+
+    def is_verb(analysis: "SingleAnalysis | None") -> bool:
+        return (
+            analysis is not None
+            and analysis.dict_item.primary_pos == PrimaryPos.Verb
+            and analysis.pos != PrimaryPos.Noun
+        )
+
+    following = best[i + 1 : i + 3]
+    if following and is_verb(following[0]):
+        return True
+    return (
+        len(following) == 2
+        and following[0] is not None
+        and following[0].pos == PrimaryPos.Noun
+        and is_verb(following[1])
+        and following[1].dict_item.lemma == "etmek"
+    )
+
+
+def _same_participle_noun(adjective: SingleAnalysis, other: SingleAnalysis) -> bool:
+    """
+    Whether `other` is the noun reading of the participle `adjective`, with the same
+    possessive: "yap|tık→Noun+A3sg+ları:P3pl" for "yap|tık→Adj+ları:P3pl".
+    """
+    a, b = _ids(adjective), _ids(other)
+    return (
+        other.dict_item == adjective.dict_item
+        and other.pos == PrimaryPos.Noun
+        and a[-1] == b[-1]
+        and [m for m in a if m != "Adj"] == [m for m in b if m not in {"Noun", "A3sg"}]
+    )
 
 
 @functools.cache

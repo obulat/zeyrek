@@ -39,6 +39,9 @@ Parse(word='benim', lemma='ben', pos='Verb', morphemes=['Pron', 'A1sg', 'Zero', 
 
 A word often has several analyses, and the right one depends on the sentence. `disambiguate`
 returns the most likely analysis of each word, chosen with Zemberek's disambiguation model.
+The model looks at two words back, so a few rules correct it where Turkish needs more: a
+genitive earlier in the clause, a participle before a verb, and a lowercase word that isn't a
+proper noun.
 `kitabı` is "the book" as an object in the first sentence, and "his book" in the second:
 
 ```pycon
