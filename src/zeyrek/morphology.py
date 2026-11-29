@@ -4,6 +4,7 @@ import functools
 import itertools
 import re
 from collections.abc import Sequence
+from importlib import resources
 from typing import ClassVar, NamedTuple
 
 from zeyrek import tokenization, tr
@@ -19,6 +20,10 @@ from zeyrek.morphotactics import Morpheme, StemTransition, TurkishMorphotactics
 from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer, SingleAnalysis
 
 NUMBER = re.compile(r"[+-]?\d+(?:[.,]\d+)*")
+# A dot after a number makes it ordinal: "2." is "ikinci".
+ORDINAL = re.compile(r"[+-]?\d+\.")
+# Zemberek writes "’" as "'", and NLTK's tokenizer writes double quotes as `` and ''.
+PUNCTUATION = {"’": "'", "``": '"', "''": '"'}
 THOUSANDS = re.compile(r"[+-]?\d{1,3}(?:\.\d{3})+")
 APOSTROPHE_ROOTS = (SecondaryPos.ProperNoun, SecondaryPos.Abbreviation)
 # Ottoman Turkish joins nouns with the Persian izafet, "bakiye-i ömür", and the
@@ -79,6 +84,16 @@ def _read_number(number: str) -> tuple[str, SecondaryPos]:
     return turkish_numbers_to_string(last), kind
 
 
+@functools.cache
+def _ordinals() -> dict[str, str]:
+    """The ordinal of each number word: "iki" is "ikinci"."""
+    path = (
+        resources.files("zeyrek") / "resources" / "tr" / "turkish-ordinal-numbers.txt"
+    )
+    lines = path.read_text(encoding="utf8").splitlines()
+    return dict(line.split(":") for line in lines if line)
+
+
 def _derived_lemmas(analysis: SingleAnalysis) -> list[str]:
     """
     The lemma, then the stem after each derivational suffix, as Zemberek's
@@ -113,7 +128,7 @@ class MorphAnalyzer:
         >>> lemmer = zeyrek.MorphAnalyzer()
 
     Analyzer uses default text dictionaries from Zemberek-NLP. All dictionaries are
-    in resources/tr folder. Numbers, and unknown proper nouns written with an
+    in resources/tr folder. Numbers, ordinals such as "2.", and unknown proper nouns written with an
     apostrophe, such as "Melik'in", are analyzed too. You can also add your own dictionary files in .txt format, with
     each word on its own line.
 
@@ -163,9 +178,14 @@ class MorphAnalyzer:
         return self._cached_analyses(word)
 
     def _analyze(self, word: str) -> list[SingleAnalysis]:
+        if not any(char.isalnum() for char in word):
+            # Punctuation, which normalizing would remove if it's an apostrophe.
+            return self.analyzer.analyze(PUNCTUATION.get(word, word))
         stem, apostrophe, ending = word.replace("’", "'").partition("'")
         if NUMBER.fullmatch(stem):
             return self._parse_number(stem, _normalize(ending))
+        if ORDINAL.fullmatch(stem):
+            return self._parse_ordinal(stem, _normalize(ending))
         normalized_word = _normalize(word)
         analyses = self.analyzer.analyze(normalized_word) or self._parse_ottoman_link(
             normalized_word
@@ -206,6 +226,20 @@ class MorphAnalyzer:
         pronunciation = reading.replace(" ", "")
         item = DictionaryItem(
             number, number, PrimaryPos.Numeral, kind, set(), pronunciation, 0
+        )
+        return self._analyze_unknown_stem(item, ending)
+
+    def _parse_ordinal(self, number: str, ending: str) -> list[SingleAnalysis]:
+        *words, last = turkish_numbers_to_string(number.strip("+-.")).split()
+        pronunciation = "".join([*words, _ordinals()[last]])
+        item = DictionaryItem(
+            number,
+            number,
+            PrimaryPos.Numeral,
+            SecondaryPos.Ordinal,
+            set(),
+            pronunciation,
+            0,
         )
         return self._analyze_unknown_stem(item, ending)
 

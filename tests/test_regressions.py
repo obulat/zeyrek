@@ -387,3 +387,19 @@ def _choice(analyzer, text, word):
 )
 def test_disambiguation_rules(analyzer, text, word, formatted):
     assert _choice(analyzer, text, word) == formatted
+
+
+@pytest.mark.parametrize(
+    ("word", "formatted"),
+    [
+        ("'", "[':Punc] ':Punc"),
+        ("’", "[':Punc] ':Punc"),
+        ("``", '[":Punc] ":Punc'),
+        ("2.", "[2.:Num,Ord] 2.:Num"),
+        ("16.", "[16.:Num,Ord] 16.:Num"),
+        ("2.'si", "[2.:Num,Ord] 2.:Num|Zero→Noun+A3sg+si:P3sg"),
+        ("3.'ye", "[3.:Num,Ord] 3.:Num|Zero→Noun+A3sg+ye:Dat"),
+    ],
+)
+def test_punctuation_and_ordinals(analyzer, word, formatted):
+    assert [parse.formatted for parse in analyzer.analyze_word(word)] == [formatted]
