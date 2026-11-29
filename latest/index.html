@@ -229,11 +229,22 @@
         <article role="main" id="furo-main-content">
           <section id="zeyrek">
 <h1>Zeyrek<a class="headerlink" href="#zeyrek" title="Link to this heading">¶</a></h1>
-<p>Zeyrek is a python morphological analyzer and lemmatizer for Turkish.
-It is a partial port of the <a class="reference external" href="https://github.com/ahmetaa/zemberek-nlp">Zemberek-NLP Tools (Morphology)</a>
+<p>Zeyrek is a Python morphological analyzer and lemmatizer for Turkish.
+It is a partial port of the <a class="reference external" href="https://github.com/ahmetaa/zemberek-nlp">Zemberek-NLP Tools (Morphology)</a>.
 Zeyrek can perform morphological analysis of Turkish text, returning all
 possible parses for each word, and lemmatize words, returning all possible
 base (non-inflected) forms of words.</p>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>zeyrek
+</pre></div>
+</div>
+<p>or, in a project managed with <a class="reference external" href="https://docs.astral.sh/uv/">uv</a>:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>add<span class="w"> </span>zeyrek
+</pre></div>
+</div>
+<p>Zeyrek supports Python 3.10 and later.</p>
+</section>
 <section id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
 <p>To use Zeyrek, first create an instance of MorphAnalyzer class:</p>
@@ -293,20 +304,9 @@ are analyzed once. Set the size with <code class="docutils literal notranslate">
 </pre></div>
 </div>
 </section>
-<section id="installation">
-<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
-<p>To install Zeyrek, run this command in your terminal:</p>
-<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>zeyrek
-</pre></div>
-</div>
-<p>Zeyrek has no dependencies: it splits texts into sentences and words with a port of
-Zemberek’s tokenizer.</p>
-</section>
 <section id="user-guide">
 <h2>User Guide<a class="headerlink" href="#user-guide" title="Link to this heading">¶</a></h2>
-<p>Zeyrek’s morphological analyzer returns instances of Parse object (based on pymorphy2’s Parse),
-which is a wrapper of namedtuple class.</p>
-<p>Parse object fields include:</p>
+<p>The analyzer returns each analysis as a <code class="docutils literal notranslate"><span class="pre">Parse</span></code>, a named tuple with these fields:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">word</span></code>: the word itself</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">lemma</span></code>: base form of the word, as found in a dictionary</p></li>
@@ -447,7 +447,7 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
         <div class="bottom-of-page">
           <div class="left-details">
             <div class="copyright">
-                Copyright &#169; 2024, Olga Bulat
+                Copyright &#169; 2020–2026, Olga Bulat
             </div>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
@@ -474,8 +474,8 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Zeyrek</a><ul>
-<li><a class="reference internal" href="#usage">Usage</a></li>
 <li><a class="reference internal" href="#installation">Installation</a></li>
+<li><a class="reference internal" href="#usage">Usage</a></li>
 <li><a class="reference internal" href="#user-guide">User Guide</a></li>
 <li><a class="reference internal" href="#formatters">Formatters</a><ul>
 <li><a class="reference internal" href="#default-formatter">Default formatter</a></li>
