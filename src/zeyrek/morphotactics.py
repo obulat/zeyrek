@@ -81,7 +81,6 @@ class MorphemeState:
     def add_outgoing(
         self, *suffix_transitions: "SuffixTransition | list[SuffixTransition]"
     ):
-        # Like Zemberek, keep transitions that differ only in their condition.
         self.outgoing.extend(suffix_transitions)
         return self
 
@@ -1383,8 +1382,8 @@ class TurkishMorphotactics:
 
         # ------
 
-        # Do not allow 1st and 2nd person possessive suffixes for abbreviations or words
-        # like "annemler". Abbreviations take the 3rd person ones: CEO'su, CEO'ları.
+        # Abbreviations and words like "annemler" don't take 1st and 2nd person
+        # possessives. Abbreviations take 3rd person ones: CEO'su, CEO'ları.
 
         abbreviation = SecondaryPosIs(SecondaryPos.Abbreviation)
         p3PossessionCond = not_have(RootAttribute.FamilyMember)
@@ -1874,7 +1873,7 @@ class TurkishMorphotactics:
         self.adjAfterVerb_ST.add(self.ness_S, "lI~k", PreviousMorphemeIs(aorPart))
         self.adjAfterVerb_ST.add(self.ness_S, "lI!ğ", PreviousMorphemeIs(aorPart))
 
-        # Allow the adverbial ablative after the negative aorist participle: "bilmezden".
+        # The negative aorist participle takes the ablative: "bilmezden".
         self.adjAfterVerb_ST.add_empty(
             self.aorPartNegZero_S, PreviousStateIs(self.vAorPartNeg_S)
         )
@@ -2050,7 +2049,7 @@ class TurkishMorphotactics:
         self.nA2pl_ST.add(self.vAsIf_S, ">cAsInA", asIfCond)
         self.nA3pl_ST.add(self.vAsIf_S, ">cAsInA", asIfCond)
 
-        # A3pl before Past, Narr, Cond and While on nouns in a case: "evdelerdi".
+        # Nouns in a case take A3pl before Past, Narr, Cond and While: "evdelerdi".
         nA3plAfterCase = PreviousStateIs(self.nPresent_S).and_(
             PreviousGroupContains(self.loc_ST, self.abl_ST, self.dat_ST, self.ins_ST)
         )

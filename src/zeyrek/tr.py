@@ -213,7 +213,7 @@ def _last_syllable_length(word: str, end: int, strict: bool) -> int:
             return 2
         if end == 3 or is_vowel(word[end - 4]):
             return 3
-        # Four letters with no vowel before "Cv" can't be split: tren, krank.
+        # The word starts with two consonants, as in "tren".
         return -1 if end == 4 else 3
     if strict or end == 2 or not is_vowel(word[end - 3]):
         return -1
@@ -223,7 +223,7 @@ def _last_syllable_length(word: str, end: int, strict: bool) -> int:
 def syllables(word: str, strict: bool = False) -> list[str]:
     """Splits a word into syllables, or returns [] if it can't be split.
 
-    The strict mode doesn't split words that end in two consonants, like "kart".
+    In strict mode, words that end in two consonants, like "kart", can't be split.
     """
     result = []
     end = len(word)
