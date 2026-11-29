@@ -106,6 +106,19 @@ Parse object fields include:
 - `morphemes`: sequence of morphemes in the word, a list of strings - abbreviations of English names of morphemes.
 - `formatted`: the analysis as a string. The analyzer's formatter writes it, see [Formatters](#formatters).
 
+Words missing from the dictionaries are analyzed as Zemberek does: proper nouns and
+abbreviations written with an apostrophe, numbers, dates, clock times, percentages, Roman
+numerals, URLs, emails, hashtags and mentions.
+
+```pycon
+>>> for word in ["Melik'in", "10:30'da", "%50'si", "XIX."]:
+...     print(analyzer.analyze_word(word)[0].formatted)
+[Melik:Noun,Prop] melik:Noun+A3sg+in:Gen
+[10:30:Num,Clock] 10:30:Num|Zero→Noun+A3sg+da:Loc
+[%50:Num,Percent] %50:Num|Zero→Noun+A3sg+si:P3sg
+[XIX.:Num,RomanNumeral] XIX.:Num
+```
+
 ## Formatters
 
 A formatter turns an analysis into the `formatted` string of a `Parse`. Zeyrek has two formatters.

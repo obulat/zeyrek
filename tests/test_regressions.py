@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 import zeyrek
+from zeyrek import unknown_tokens
 from zeyrek.attributes import PhoneticAttribute, calculate_phonetic_attributes
 from zeyrek.lexicon import RootLexicon
 from zeyrek.lexicon_helpers import turkish_numbers_to_string
@@ -118,7 +119,8 @@ def test_analyze_word_drops_apostrophes(analyzer, word):
         ("Melik'in", "[Melik:Noun,Prop] melik:Noun+A3sg+in:Gen"),
         ("Melikşah’ın", "[Melikşah:Noun,Prop] melikşah:Noun+A3sg+ın:Gen"),
         ("Ali'nin", "[Ali:Noun,Prop] ali:Noun+A3sg+nin:Gen"),
-        ("XYZ'de", "[XYZ:Noun,Abbrv] xyz:Noun+A3sg+de:Loc"),
+        # As in Zemberek, an unknown stem is a proper noun unless it has dots.
+        ("XYZ'de", "[Xyz:Noun,Prop] xyz:Noun+A3sg+de:Loc"),
         # https://github.com/obulat/zeyrek/issues/15
         ("3", "[3:Num,Card] 3:Num"),
         ("3'te", "[3:Num,Card] 3:Num|Zero→Noun+A3sg+te:Loc"),
@@ -443,3 +445,61 @@ def test_syllables(word, syllables):
 
 def test_strict_syllables_do_not_end_in_two_consonants():
     assert zeyrek.tr.syllables("kart", strict=True) == []
+
+
+@pytest.mark.parametrize(
+    "word, formatted",
+    [
+        ("Hastanesi'ne", "[hastane:Noun] hastane:Noun+A3sg+si:P3sg+ne:Dat"),
+        ("Irak'ta", "[ırak:Noun] ırak:Noun+A3sg+ta:Loc"),
+        ("Irak'ta", "[Irak:Noun,Prop] ırak:Noun+A3sg+ta:Loc"),
+        ("TBMM'nin", "[Tbmm:Noun,Abbrv] tbmm:Noun+A3sg+nin:Gen"),
+        ("H.T.'nin", "[Ht:Noun,Abbrv] ht:Noun+A3sg+nin:Gen"),
+        ("2.", "[2.:Num,Ord] 2.:Num"),
+        ("10:30'da", "[10:30:Num,Clock] 10:30:Num|Zero→Noun+A3sg+da:Loc"),
+        ("10.00'da", "[10.00:Num,Clock] 10.00:Num|Zero→Noun+A3sg+da:Loc"),
+        (
+            "10.05.2026'da",
+            "[10.05.2026:Num,Date] 10.05.2026:Num|Zero→Noun+A3sg+da:Loc",
+        ),
+        ("%50'si", "[%50:Num,Percent] %50:Num|Zero→Noun+A3sg+si:P3sg"),
+        ("5/8", "[5/8:Num,Ratio] 5/8:Num"),
+        ("3-5", "[3-5:Num,Range] 3-5:Num"),
+        ("IV'ün", "[IV:Num,RomanNumeral] IV:Num|Zero→Noun+A3sg+ün:Gen"),
+        ("XIX.", "[XIX.:Num,RomanNumeral] XIX.:Num"),
+        (
+            "www.google.com'a",
+            "[www.google.com:Noun,Url] wwwgooglecom:Noun+A3sg+a:Dat",
+        ),
+        ("@obulat'a", "[@obulat:Noun,Mention] ?obulat:Noun+A3sg+a:Dat"),
+        ("’", "[':Punc] ':Punc"),
+    ],
+)
+def test_unknown_tokens_like_zemberek(analyzer, word, formatted):
+    assert formatted in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+def test_known_proper_nouns_do_not_get_a_common_reading(analyzer):
+    assert [parse.formatted for parse in analyzer.analyze_word("Ankara'da")] == [
+        "[Ankara:Noun,Prop] ankara:Noun+A3sg+da:Loc"
+    ]
+
+
+@pytest.mark.parametrize(
+    "number, ending",
+    [
+        ("123", "üç"),
+        ("12300", "yüz"),
+        ("a20", "yirmi"),
+        ("100", "yüz"),
+        ("10.00", "sıfır"),
+        ("1abc", ""),
+    ],
+)
+def test_numeral_ending(number, ending):
+    assert unknown_tokens.numeral_ending(number) == ending
+
+
+@pytest.mark.parametrize("numeral, value", [("XIX", 19), ("iv", 4), ("IIII", -1)])
+def test_roman_to_decimal(numeral, value):
+    assert unknown_tokens.roman_to_decimal(numeral) == value
