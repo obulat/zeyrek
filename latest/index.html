@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Tags" href="tags.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Zeyrek 0.2.0 documentation</title>
@@ -190,7 +190,10 @@
   <input type="hidden" name="area" value="default">
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
-  
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="tags.html">Tags</a></li>
+</ul>
+
 </div>
 </div>
 
@@ -308,16 +311,51 @@ are analyzed once. Set the size with <code class="docutils literal notranslate">
 <h2>User Guide<a class="headerlink" href="#user-guide" title="Link to this heading">¶</a></h2>
 <p>The analyzer returns each analysis as a <code class="docutils literal notranslate"><span class="pre">Parse</span></code>, a named tuple with these fields:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">word</span></code>: the word itself</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">lemma</span></code>: base form of the word, as found in a dictionary</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pos</span></code>: part of speech of the word. Note: Turkish is an agglutinative language, which makes it
-quite different from widespread European languages. A word can usually be much longer,
-made of Inflection Groups (IG), which can correspond to words in other languages. Each of these
-IGs can have its own part of speech, and the part of speech of the word as a whole is determined
-by the part of speech of the last IG.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">morphemes</span></code>: sequence of morphemes in the word, a list of strings - abbreviations of English names of morphemes.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">formatted</span></code>: the analysis as a string. The analyzer’s formatter writes it, see <a class="reference internal" href="#formatters">Formatters</a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">word</span></code>: the word as it was written.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lemma</span></code>: the dictionary form of the word, such as <code class="docutils literal notranslate"><span class="pre">yazmak</span></code> for <code class="docutils literal notranslate"><span class="pre">yazıldı</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pos</span></code>: the part of speech of the word. A Turkish word can be made of several inflectional
+groups, each with its own part of speech: <code class="docutils literal notranslate"><span class="pre">güzellik</span></code> is the adjective <code class="docutils literal notranslate"><span class="pre">güzel</span></code> made a noun
+with <code class="docutils literal notranslate"><span class="pre">-lik</span></code>. <code class="docutils literal notranslate"><span class="pre">pos</span></code> is the part of speech of the last group.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">morphemes</span></code>: the short names of the word’s morphemes, such as <code class="docutils literal notranslate"><span class="pre">['Noun',</span> <span class="pre">'A3pl',</span> <span class="pre">'P1sg',</span> <span class="pre">'Abl']</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">formatted</span></code>: the analysis as a string, written by the analyzer’s formatter. See <a class="reference internal" href="#formatters">Formatters</a>.</p></li>
 </ul>
+<p><a class="reference internal" href="tags.html"><span class="std std-doc">Tags</span></a> lists the parts of speech and morphemes, with an example of each.</p>
+<p>A word that can’t be analyzed gets a single <code class="docutils literal notranslate"><span class="pre">Parse</span></code> with <code class="docutils literal notranslate"><span class="pre">Unk</span></code> in every field but <code class="docutils literal notranslate"><span class="pre">word</span></code>.
+<code class="docutils literal notranslate"><span class="pre">lemmatize</span></code> returns the word itself as its lemma:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"xqz"</span><span class="p">)</span>
+<span class="go">[Parse(word='xqz', lemma='Unk', pos='Unk', morphemes=['Unk'], formatted='Unk')]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"xqz geldi"</span><span class="p">)</span>
+<span class="go">['xqz', 'gelmek']</span>
+</pre></div>
+</div>
+<section id="adding-words">
+<h3>Adding words<a class="headerlink" href="#adding-words" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">add_dictionary</span></code> adds the words of a text file to an analyzer. The file has a word on each
+line, in the format of Zemberek’s dictionaries. A word without attributes is a noun:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>guglamak [P:Verb]
+selfi
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">analyzer</span><span class="o">.</span><span class="n">add_dictionary</span><span class="p">(</span><span class="s2">"my-words.txt"</span><span class="p">)</span>
+<span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"gugladım"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="c1"># '[guglamak:Verb] gugla:Verb+dı:Past+m:A1sg'</span>
+</pre></div>
+</div>
+<p>Attributes go in brackets after the word, separated by semicolons:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">P:</span></code> is the part of speech, and the secondary one after a comma: <code class="docutils literal notranslate"><span class="pre">[P:Verb]</span></code>, <code class="docutils literal notranslate"><span class="pre">[P:Noun,</span> <span class="pre">Prop]</span></code>.
+The <a class="reference internal" href="tags.html"><span class="std std-doc">tags</span></a> are the same as in analyses.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">A:</span></code> lists the root’s attributes, separated by commas. The common ones are <code class="docutils literal notranslate"><span class="pre">Voicing</span></code> and
+<code class="docutils literal notranslate"><span class="pre">NoVoicing</span></code> for whether the last consonant softens before a vowel (<code class="docutils literal notranslate"><span class="pre">kitap</span></code>, <code class="docutils literal notranslate"><span class="pre">kitabı</span></code>),
+<code class="docutils literal notranslate"><span class="pre">LastVowelDrop</span></code> (<code class="docutils literal notranslate"><span class="pre">ağız</span></code>, <code class="docutils literal notranslate"><span class="pre">ağzı</span></code>), <code class="docutils literal notranslate"><span class="pre">Doubling</span></code> (<code class="docutils literal notranslate"><span class="pre">hak</span></code>, <code class="docutils literal notranslate"><span class="pre">hakkı</span></code>), and <code class="docutils literal notranslate"><span class="pre">InverseHarmony</span></code> for
+suffixes with front vowels after a back vowel (<code class="docutils literal notranslate"><span class="pre">saat</span></code>, <code class="docutils literal notranslate"><span class="pre">saati</span></code>). All of them are in
+<code class="docutils literal notranslate"><span class="pre">zeyrek.attributes.RootAttribute</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pr:</span></code> is the pronunciation, which decides the vowels of the suffixes: <code class="docutils literal notranslate"><span class="pre">[Pr:blendır]</span></code> for
+<code class="docutils literal notranslate"><span class="pre">blender</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Roots:</span></code> gives the parts of a compound, with <code class="docutils literal notranslate"><span class="pre">A:CompoundP3sg</span></code>: <code class="docutils literal notranslate"><span class="pre">[A:CompoundP3sg;</span> <span class="pre">Roots:göl-baş]</span></code>.</p></li>
+</ul>
+<p>Add only words that aren’t in the dictionaries yet. A word that is already there gets each
+analysis twice.</p>
 <p>Words missing from the dictionaries are analyzed as Zemberek does: proper nouns and
 abbreviations written with an apostrophe, numbers, dates, clock times, percentages, Roman
 numerals, URLs, emails, hashtags and mentions.</p>
@@ -329,6 +367,7 @@ numerals, URLs, emails, hashtags and mentions.</p>
 <span class="go">[XIX.:Num,RomanNumeral] XIX.:Num</span>
 </pre></div>
 </div>
+</section>
 </section>
 <section id="formatters">
 <h2>Formatters<a class="headerlink" href="#formatters" title="Link to this heading">¶</a></h2>
@@ -428,6 +467,8 @@ a type:</p>
 <span class="go">[("H.T.'nin", 'AbbreviationWithDots'), ('2.', 'Number'), ('kitabı', 'Word'), ("10:30'da", 'Time'), ('çıktı', 'Word'), (':)', 'Emoticon')]</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">tokenize(text,</span> <span class="pre">keep_spaces=True)</span></code> also returns the spaces and line breaks. The token types
+are in <code class="docutils literal notranslate"><span class="pre">zeyrek.tokenization.TokenType</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">sentences</span></code> splits a text into sentences with Zemberek’s sentence boundary model. A dot after
 an abbreviation or in a time doesn’t end a sentence:</p>
 <div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sentences</span><span class="p">(</span><span class="s2">"Prof. Dr. Ali geldi. Saat 10.30'da gitti!"</span><span class="p">)</span>
@@ -435,15 +476,46 @@ an abbreviation or in a time doesn’t end a sentence:</p>
 </pre></div>
 </div>
 </section>
+<section id="differences-from-zemberek">
+<h2>Differences from Zemberek<a class="headerlink" href="#differences-from-zemberek" title="Link to this heading">¶</a></h2>
+<p>Zeyrek analyzes words as Zemberek 0.20.1 does, with these differences:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">1.000</span></code> is the number “bin”. Turkish separates thousands with dots, and suffixes follow how the
+number is read, as in <code class="docutils literal notranslate"><span class="pre">1.000'den</span></code>. Zemberek reads <code class="docutils literal notranslate"><span class="pre">1.000</span></code> as a real number ending in “sıfır”,
+which doesn’t fit <code class="docutils literal notranslate"><span class="pre">'den</span></code>, so it analyzes the word as an abbreviation.</p></li>
+<li><p>In Ottoman words like <code class="docutils literal notranslate"><span class="pre">Mün'im</span></code>, the apostrophe stands for a letter, not for the start of a suffix.
+When nothing else analyzes such a word, it is analyzed without the apostrophe. A noun joined to
+the next word with the Persian izafet or the Arabic article, as in <code class="docutils literal notranslate"><span class="pre">bakiye-i</span> <span class="pre">ömür</span></code> or
+<code class="docutils literal notranslate"><span class="pre">Şeyh-ül</span> <span class="pre">İslam</span></code>, is analyzed without the hyphenated suffix.</p></li>
+<li><p>Curly apostrophes, as in <code class="docutils literal notranslate"><span class="pre">Ali’nin</span></code>, are read like straight ones.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disambiguate</span></code> corrects Zemberek’s model with a few rules. The model looks two words back, and
+the rules look further: at a genitive earlier in the clause, a participle before a verb, and a
+lowercase word, which isn’t a proper noun.</p></li>
+<li><p>The dictionaries add a few words, such as the compound <code class="docutils literal notranslate"><span class="pre">içişleri</span></code>.</p></li>
+</ul>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h2>
+<p>Zeyrek is in alpha, and its API can still change. It ports Zemberek’s morphological analysis,
+disambiguation and tokenization, but not yet:</p>
+<ul class="simple">
+<li><p>informal Turkish, such as <code class="docutils literal notranslate"><span class="pre">geliyom</span></code> for <code class="docutils literal notranslate"><span class="pre">geliyorum</span></code>;</p></li>
+<li><p>text written without Turkish letters, such as <code class="docutils literal notranslate"><span class="pre">cocuk</span></code> for <code class="docutils literal notranslate"><span class="pre">çocuk</span></code>;</p></li>
+<li><p>spelling suggestions and normalization;</p></li>
+<li><p>generating words from a lemma and morphemes.</p></li>
+</ul>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+<section id="changelog">
+<h2>Changelog<a class="headerlink" href="#changelog" title="Link to this heading">¶</a></h2>
+<p>The changes in each version are in the <a class="reference external" href="https://github.com/obulat/zeyrek/releases">GitHub releases</a>.</p>
+</section>
 <section id="license">
 <h2>License<a class="headerlink" href="#license" title="Link to this heading">¶</a></h2>
 <p>Licensed under MIT License.
 Zemberek, from parts of which Zeyrek was ported, is under Apache License, Version 2.0. Zeyrek’s dictionaries
 and disambiguation model come from Zemberek, and <code class="docutils literal notranslate"><span class="pre">LICENSE-zemberek</span></code> in the repository has Zemberek’s license.</p>
-</section>
-<section id="disclaimer">
-<h2>Disclaimer<a class="headerlink" href="#disclaimer" title="Link to this heading">¶</a></h2>
-<p>This project is in alpha stage, so the API can change.</p>
 </section>
 </section>
 
@@ -452,7 +524,15 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
       <footer>
         
         <div class="related-pages">
-          
+          <a class="next-page" href="tags.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Tags</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
           
         </div>
         <div class="bottom-of-page">
@@ -487,7 +567,10 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
 <li><a class="reference internal" href="#">Zeyrek</a><ul>
 <li><a class="reference internal" href="#installation">Installation</a></li>
 <li><a class="reference internal" href="#usage">Usage</a></li>
-<li><a class="reference internal" href="#user-guide">User Guide</a></li>
+<li><a class="reference internal" href="#user-guide">User Guide</a><ul>
+<li><a class="reference internal" href="#adding-words">Adding words</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#formatters">Formatters</a><ul>
 <li><a class="reference internal" href="#default-formatter">Default formatter</a></li>
 <li><a class="reference internal" href="#universal-dependencies-formatter">Universal Dependencies formatter</a></li>
@@ -495,8 +578,10 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
 </ul>
 </li>
 <li><a class="reference internal" href="#tokenization">Tokenization</a></li>
+<li><a class="reference internal" href="#differences-from-zemberek">Differences from Zemberek</a></li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+<li><a class="reference internal" href="#changelog">Changelog</a></li>
 <li><a class="reference internal" href="#license">License</a></li>
-<li><a class="reference internal" href="#disclaimer">Disclaimer</a></li>
 </ul>
 </li>
 </ul>
