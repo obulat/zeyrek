@@ -318,6 +318,17 @@ by the part of speech of the last IG.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">morphemes</span></code>: sequence of morphemes in the word, a list of strings - abbreviations of English names of morphemes.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">formatted</span></code>: the analysis as a string. The analyzer’s formatter writes it, see <a class="reference internal" href="#formatters">Formatters</a>.</p></li>
 </ul>
+<p>Words missing from the dictionaries are analyzed as Zemberek does: proper nouns and
+abbreviations written with an apostrophe, numbers, dates, clock times, percentages, Roman
+numerals, URLs, emails, hashtags and mentions.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Melik'in"</span><span class="p">,</span> <span class="s2">"10:30'da"</span><span class="p">,</span> <span class="s2">"%50'si"</span><span class="p">,</span> <span class="s2">"XIX."</span><span class="p">]:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="n">word</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">[Melik:Noun,Prop] melik:Noun+A3sg+in:Gen</span>
+<span class="go">[10:30:Num,Clock] 10:30:Num|Zero→Noun+A3sg+da:Loc</span>
+<span class="go">[%50:Num,Percent] %50:Num|Zero→Noun+A3sg+si:P3sg</span>
+<span class="go">[XIX.:Num,RomanNumeral] XIX.:Num</span>
+</pre></div>
+</div>
 </section>
 <section id="formatters">
 <h2>Formatters<a class="headerlink" href="#formatters" title="Link to this heading">¶</a></h2>
