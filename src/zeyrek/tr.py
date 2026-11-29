@@ -192,3 +192,45 @@ decircumflex = str.maketrans(circumflex, noncircumflex)
 
 def normalize_circumflex(word):
     return word.translate(decircumflex)
+
+
+def _last_syllable_length(word: str, end: int, strict: bool) -> int:
+    """The length of the syllable that ends at `end`, or -1 if there isn't one."""
+    if end == 0:
+        return -1
+    if is_vowel(word[end - 1]):
+        if end == 1 or is_vowel(word[end - 2]):
+            return 1
+        if end == 2:
+            return 2
+        if end == 3 and not is_vowel(word[0]):
+            return 3
+        return 2
+    if end == 1:
+        return -1
+    if is_vowel(word[end - 2]):
+        if end == 2 or is_vowel(word[end - 3]):
+            return 2
+        if end == 3 or is_vowel(word[end - 4]):
+            return 3
+        # Four letters with no vowel before "Cv" can't be split: tren, krank.
+        return -1 if end == 4 else 3
+    if strict or end == 2 or not is_vowel(word[end - 3]):
+        return -1
+    return 4 if end > 3 and not is_vowel(word[end - 4]) else 3
+
+
+def syllables(word: str, strict: bool = False) -> list[str]:
+    """Splits a word into syllables, or returns [] if it can't be split.
+
+    The strict mode doesn't split words that end in two consonants, like "kart".
+    """
+    result = []
+    end = len(word)
+    while end > 0:
+        length = _last_syllable_length(word, end, strict)
+        if length == -1:
+            return []
+        result.append(word[end - length : end])
+        end -= length
+    return result[::-1]

@@ -387,3 +387,59 @@ def _choice(analyzer, text, word):
 )
 def test_disambiguation_rules(analyzer, text, word, formatted):
     assert _choice(analyzer, text, word) == formatted
+
+
+@pytest.mark.parametrize(
+    "word, formatted",
+    [
+        ("kendi", "[kendi:Pron,Reflex] kendi:Pron+A3sg+P3sg"),
+        ("bence", "[ben:Pron,Pers] ben:Pron+A1sg+ce:Equ"),
+        ("öteki", "[öte:Noun] öte:Noun+A3sg|ki:Rel→Adj"),
+        ("deyip", "[demek:Verb] de:Verb|yip:AfterDoingSo→Adv"),
+        ("deyişle", "[demek:Verb] de:Verb|yiş:Inf3→Noun+A3sg+le:Ins"),
+        (
+            "görmezden",
+            "[görmek:Verb] gör:Verb+me:Neg|z:AorPart→Adj|Zero→Noun+A3sg+den:Abl",
+        ),
+        (
+            "evdelerdi",
+            "[ev:Noun] ev:Noun+A3sg+de:Loc|Zero→Verb+Pres+ler:A3pl+di:Past",
+        ),
+        ("benimki", "[ben:Pron,Pers] ben:Pron+A1sg+im:Gen|ki:Rel→Pron+A3sg"),
+        ("gibi", "[GİB:Noun,Abbrv] gib:Noun+A3sg+i:P3sg"),
+        ("Tl'lik", "[Tl:Noun,Abbrv] tl:Noun+A3sg|lik:Ness→Noun+A3sg"),
+        ("para", "[Par:Noun,Abbrv] par:Noun+A3sg+a:Dat"),
+    ],
+)
+def test_morphotactics_match_zemberek(analyzer, word, formatted):
+    assert formatted in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+@pytest.mark.parametrize(
+    "word, formatted",
+    [
+        ("diyip", "[demek:Verb] di:Verb|yip:AfterDoingSo→Adv"),
+        ("kendi", "[kendi:Pron,Reflex] kendi:Pron+A2sg+P3sg"),
+        ("ordu", "[Ord:Noun,Abbrv] ord:Noun+A3sg+u:Acc"),
+    ],
+)
+def test_morphotactics_reject_what_zemberek_rejects(analyzer, word, formatted):
+    assert formatted not in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+@pytest.mark.parametrize(
+    "word, syllables",
+    [
+        ("kitap", ["ki", "tap"]),
+        ("merhaba", ["mer", "ha", "ba"]),
+        ("saat", ["sa", "at"]),
+        ("kart", ["kart"]),
+        ("tren", []),
+    ],
+)
+def test_syllables(word, syllables):
+    assert zeyrek.tr.syllables(word) == syllables
+
+
+def test_strict_syllables_do_not_end_in_two_consonants():
+    assert zeyrek.tr.syllables("kart", strict=True) == []

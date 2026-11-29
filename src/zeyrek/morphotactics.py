@@ -81,12 +81,8 @@ class MorphemeState:
     def add_outgoing(
         self, *suffix_transitions: "SuffixTransition | list[SuffixTransition]"
     ):
-        for transition in suffix_transitions:
-            if transition in self.outgoing:
-                # Outgoing transition {transition} already exists in {self}")
-                continue
-
-            self.outgoing.append(transition)
+        # Like Zemberek, keep transitions that differ only in their condition.
+        self.outgoing.extend(suffix_transitions)
         return self
 
     def add_incoming(self, suffix_transitions: list["SuffixTransition"]):
@@ -124,7 +120,7 @@ class MorphemeState:
                 continue
             copy = transition.get_copy()
             copy.from_ = self
-            self.add_outgoing(transition)
+            self.add_outgoing(copy)
 
     def remove_transitions_to(self, morpheme: Morpheme):
         transitions = [
@@ -890,13 +886,29 @@ class TurkishMorphotactics:
         self.aP1sg_ST = MorphemeState("aP1sg_ST", p1sg, True, False, False)
         self.aP2sg_ST = MorphemeState("aP2sg_ST", p2sg, True, False, False)
         self.aP3sg_ST = MorphemeState("aP3sg_ST", p3sg, True, False, False)
-        self.aP1pl_ST = MorphemeState("aP3sg_ST", p1pl, True, False, False)
+        self.aP1pl_ST = MorphemeState("aP1pl_ST", p1pl, True, False, False)
         self.aP2pl_ST = MorphemeState("aP2pl_ST", p2pl, True, False, False)
         self.aP3pl_ST = MorphemeState("aP3pl_ST", p3pl, True, False, False)
 
         self.aLy_S = MorphemeState("aLy_S", ly, False, True, False)
         self.aAsIf_S = MorphemeState("aAsIf_S", asIf, False, True, False)
         self.aAgt_S = MorphemeState("aAgt_S", agt, False, True, False)
+
+        self.aorPartNegZero_S = MorphemeState(
+            "aorPartNegZero_S", zero, False, True, False
+        )
+        self.aorPartNegNoun_S = MorphemeState(
+            "aorPartNegNoun_S", noun, False, False, True
+        )
+        self.aorPartNegA3sg_S = MorphemeState(
+            "aorPartNegA3sg_S", a3sg, False, False, False
+        )
+        self.aorPartNegPnon_S = MorphemeState(
+            "aorPartNegPnon_S", pnon, False, False, False
+        )
+        self.aorPartNegAbl_ST = MorphemeState(
+            "aorPartNegAbl_ST", abl, True, False, False
+        )
 
         # --------------------- Numeral Root --------------------------------------------------
         self.numeralRoot_ST = MorphemeState("numeralRoot_ST", num, True, False, True)
@@ -1038,7 +1050,7 @@ class TurkishMorphotactics:
         # ------------- Adverbs -----------------
 
         self.advRoot_ST = MorphemeState("advRoot_ST", adv, True, False, True)
-        self.advNounRoot_ST = MorphemeState("advRoot_ST", adv, True, False, True)
+        self.advNounRoot_ST = MorphemeState("advNounRoot_ST", adv, True, False, True)
         self.advForVerbDeriv_ST = MorphemeState(
             "advForVerbDeriv_ST", adv, True, False, True
         )
@@ -1262,7 +1274,7 @@ class TurkishMorphotactics:
         self.imekA2pl_ST = MorphemeState("imekA2pl_ST", a2pl, True, False, False)
         self.imekA3pl_ST = MorphemeState("imekA3pl_ST", a3pl, True, False, False)
 
-        self.imekCop_ST = MorphemeState("qCop_ST", cop, True, False, False)
+        self.imekCop_ST = MorphemeState("imekCop_ST", cop, True, False, False)
 
     def make_graph(self):
         self.connect_noun_states()
@@ -1371,10 +1383,12 @@ class TurkishMorphotactics:
 
         # ------
 
-        # do not allow possessive suffixes for abbreviations or words like "annemler"
+        # Do not allow 1st and 2nd person possessive suffixes for abbreviations or words
+        # like "annemler". Abbreviations take the 3rd person ones: CEO'su, CEO'ları.
 
         abbreviation = SecondaryPosIs(SecondaryPos.Abbreviation)
-        possessionCond = not_have(RootAttribute.FamilyMember).and_not(abbreviation)
+        p3PossessionCond = not_have(RootAttribute.FamilyMember)
+        possessionCond = p3PossessionCond.and_not(abbreviation)
 
         self.a3sg_S.add_all(
             [
@@ -1385,7 +1399,7 @@ class TurkishMorphotactics:
                     "In",
                     possessionCond.and_not(PreviousGroupContainsMorpheme(justLike)),
                 ),  # evin
-                (self.p3sg_S, "+sI", possessionCond),  # evi, odası
+                (self.p3sg_S, "+sI", p3PossessionCond),  # evi, odası, CEO'su
                 (
                     self.p3sg_S,
                     "",
@@ -1397,7 +1411,7 @@ class TurkishMorphotactics:
                     "InIz",
                     possessionCond.and_not(PreviousGroupContainsMorpheme(justLike)),
                 ),  # eviniz
-                (self.p3pl_S, "lArI", possessionCond),
+                (self.p3pl_S, "lArI", p3PossessionCond),  # evleri, CEO'ları
             ]
         )  # evleri
 
@@ -1419,10 +1433,10 @@ class TurkishMorphotactics:
                     "",
                     has(RootAttribute.ImplicitP2sg),
                 ),  # for words like "annenler"
-                (self.p3sg_S, "I", possessionCond),
+                (self.p3sg_S, "I", p3PossessionCond),
                 (self.p1pl_S, "ImIz", possessionCond),
                 (self.p2pl_S, "InIz", possessionCond),
-                (self.p3pl_S, "I", possessionCond),
+                (self.p3pl_S, "I", p3PossessionCond),
             ]
         )
 
@@ -1619,18 +1633,12 @@ class TurkishMorphotactics:
         self.nom_ST.add(
             self.ness_S,
             "lI~k",
-            NoSurfaceAfterDerivation()
-            .and_not(containsNess)
-            .and_not(emptyAdjNounSeq)
-            .and_not(abbreviation),
+            NoSurfaceAfterDerivation().and_not(containsNess).and_not(emptyAdjNounSeq),
         )
         self.nom_ST.add(
             self.ness_S,
             "lI!ğ",
-            NoSurfaceAfterDerivation()
-            .and_not(containsNess)
-            .and_not(emptyAdjNounSeq)
-            .and_not(abbreviation),
+            NoSurfaceAfterDerivation().and_not(containsNess).and_not(emptyAdjNounSeq),
         )
 
         # connect `ness` to the noun root.
@@ -1691,7 +1699,7 @@ class TurkishMorphotactics:
             "+msI",
             noSurfaceAfterDerivation.and_not(
                 ContainsMorpheme(justLike, futPart, pastPart, presPart, adj)
-            ),
+            ).and_not(abbreviation),
         )
 
         # TODO: test order
@@ -1700,13 +1708,16 @@ class TurkishMorphotactics:
             "ImsI",
             not_have(PhoneticAttribute.LastLetterVowel)
             .and_(noSurfaceAfterDerivation)
-            .and_not(ContainsMorpheme(justLike, futPart, pastPart, presPart, adj)),
+            .and_not(ContainsMorpheme(justLike, futPart, pastPart, presPart, adj))
+            .and_not(abbreviation),
         )
 
         self.nom_ST.add(
             self.related_S,
             "sAl",
-            noSurfaceAfterDerivation.and_not(ContainsMorpheme(with_, without, related)),
+            noSurfaceAfterDerivation.and_not(
+                ContainsMorpheme(with_, without, related)
+            ).and_not(abbreviation),
         )
 
         # connect With to Adjective root.
@@ -1863,6 +1874,15 @@ class TurkishMorphotactics:
         self.adjAfterVerb_ST.add(self.ness_S, "lI~k", PreviousMorphemeIs(aorPart))
         self.adjAfterVerb_ST.add(self.ness_S, "lI!ğ", PreviousMorphemeIs(aorPart))
 
+        # Allow the adverbial ablative after the negative aorist participle: "bilmezden".
+        self.adjAfterVerb_ST.add_empty(
+            self.aorPartNegZero_S, PreviousStateIs(self.vAorPartNeg_S)
+        )
+        self.aorPartNegZero_S.add_empty(self.aorPartNegNoun_S)
+        self.aorPartNegNoun_S.add_empty(self.aorPartNegA3sg_S)
+        self.aorPartNegA3sg_S.add_empty(self.aorPartNegPnon_S)
+        self.aorPartNegPnon_S.add(self.aorPartNegAbl_ST, "dAn")
+
     def connect_numeral_states(self):
         self.numeralRoot_ST.add(self.ness_S, "lI~k")
         self.numeralRoot_ST.add(self.ness_S, "lI!ğ")
@@ -1895,7 +1915,9 @@ class TurkishMorphotactics:
 
         self.nVerb_S.add(self.nCond_S, "+ysA")
 
-        self.nVerb_S.add(self.vWhile_S, "+yken")
+        self.nVerb_S.add(
+            self.vWhile_S, "+yken", HasTailSequence(narrPart, adj, zero, verb).not_()
+        )
 
         # word "değil" is special. It contains negative suffix implicitly. Also it behaves like
         # noun->Verb Zero morpheme derivation. because it cannot have most Verb suffixes.
@@ -1908,9 +1930,11 @@ class TurkishMorphotactics:
         noFamily = not_have(RootAttribute.FamilyMember)
         # for preventing elmamım, elmamdım
         # self.pP1sg_S, self.pDat_ST, self.pA1sg_S, self.pA1pl_S, self.pA3pl_S, self.pP2sg_S, self.pP1pl_S, self.pP3sg_S, self.pP1sg_S
-        # TODO: below causes "beklemedeyiz" to fail.
-
-        verbDeriv = ContainsMorpheme(inf1, inf2, inf3, pastPart, futPart)
+        verbDeriv = ContainsMorpheme(inf1).or_(
+            ContainsMorpheme(inf2, inf3, pastPart, futPart, feelLike).and_not(
+                PreviousGroupContains(self.loc_ST, self.abl_ST, self.ins_ST)
+            )
+        )
 
         allowA1sgTrans = noFamily.and_not(ContainsMorphemeSequence(p1sg, nom)).and_not(
             verbDeriv
@@ -2026,9 +2050,22 @@ class TurkishMorphotactics:
         self.nA2pl_ST.add(self.vAsIf_S, ">cAsInA", asIfCond)
         self.nA3pl_ST.add(self.vAsIf_S, ">cAsInA", asIfCond)
 
+        # A3pl before Past, Narr, Cond and While on nouns in a case: "evdelerdi".
+        nA3plAfterCase = PreviousStateIs(self.nPresent_S).and_(
+            PreviousGroupContains(self.loc_ST, self.abl_ST, self.dat_ST, self.ins_ST)
+        )
+        self.nA3pl_ST.add(self.vPastAfterTense_ST, "dI", nA3plAfterCase)
+        self.nA3pl_ST.add(self.vNarrAfterTense_ST, "mIş", nA3plAfterCase)
+        self.nA3pl_ST.add(self.vCond_ST, "sA", nA3plAfterCase)
+        self.nA3pl_ST.add(self.vWhile_S, "ken", nA3plAfterCase)
+
         # Copula can come before A3pl.
         self.nPresent_S.add(self.nCopBeforeA3pl_S, ">dIr")
-        self.nCopBeforeA3pl_S.add(self.nA3pl_ST, "lAr")
+        self.nCopBeforeA3pl_S.add(
+            self.nA3pl_ST,
+            "lAr",
+            not_have(RootAttribute.CompoundP3sg).and_(allowA3plTrans),
+        )
 
     def connect_pronoun_states(self):
         # ----------- Personal Pronouns ----------------------------
@@ -2257,6 +2294,8 @@ class TurkishMorphotactics:
                 (self.pP2sg_S, "yIn", DictionaryItemIs(ne)),
                 (self.pP1pl_S, "ImIz", DictionaryItemIs(ne).not_()),
                 (self.pP1pl_S, "yImIz", DictionaryItemIs(ne)),
+                (self.pP2pl_S, "InIz", DictionaryItemIs(ne).not_()),
+                (self.pP2pl_S, "yInIz", DictionaryItemIs(ne)),
             ]
         )
 
@@ -2265,7 +2304,9 @@ class TurkishMorphotactics:
                 (self.pPnon_S, ""),
                 (self.pP3sg_S, "I"),
                 (self.pP1sg_S, "Im"),
+                (self.pP2sg_S, "In"),
                 (self.pP1pl_S, "ImIz"),
+                (self.pP2pl_S, "InIz"),
             ]
         )
 
@@ -2287,7 +2328,7 @@ class TurkishMorphotactics:
         self.pReflexA1sg_S.add(self.pP1sg_S, "Im")
         self.pReflexA2sg_S.add(self.pP2sg_S, "In")
         self.pReflexA3sg_S.add(self.pP3sg_S, "+sI")
-        self.pReflexA2sg_S.add_empty(self.pP3sg_S)
+        self.pReflexA3sg_S.add_empty(self.pP3sg_S)
         self.pReflexA1pl_S.add(self.pP1pl_S, "ImIz")
         self.pReflexA2pl_S.add(self.pP2pl_S, "InIz")
         self.pReflexA3pl_S.add(self.pP3pl_S, "lArI")
@@ -2495,9 +2536,11 @@ class TurkishMorphotactics:
         )
         self.pNom_ST.add(self.without_S, "+ysIz", DictionaryItemIsAny(ne))
         self.pGen_ST.add(
-            self.rel_S,
+            self.relToPron_S,
             "ki",
-            DictionaryItemIsAny(nere, bu, su, o_demons, ne, sen, o, biz, siz),
+            DictionaryItemIsAny(
+                nere, bu, su, o_demons, ne, ben, sen, o, biz, siz, kim, kendi
+            ),
         )
 
         notRelRepetition = HasTailSequence(rel, adj, zero, noun, a3sg, pnon, loc).not_()
@@ -2542,7 +2585,7 @@ class TurkishMorphotactics:
         self.pvPresent_S.add(self.pvA1sg_ST, "+yIm", allowA1sgTrans)
         self.pvPresent_S.add(self.pvA2sg_ST, "sIn", allowA2sgTrans)
         # We do not allow ending with A3sg from empty Present tense.
-        self.pvPresent_S.add_empty(self.nA3sg_S)
+        self.pvPresent_S.add_empty(self.pvA3sg_S)
         self.pvPresent_S.add(self.pvA1pl_ST, "+yIz", allowA1plTrans)
         self.pvPresent_S.add(self.pvA2pl_ST, "sInIz")
         self.pvPresent_S.add(self.pvA3pl_ST, "lAr", PreviousGroupContains(self.pLoc_ST))
@@ -2582,6 +2625,12 @@ class TurkishMorphotactics:
         self.pvA3sg_S.add(self.pvCop_ST, ">dIr", rejectNoCopula)
 
         self.pvA3pl_ST.add(self.pvCop_ST, "dIr", rejectNoCopula)
+
+        pvA3plAfterLoc = PreviousStateIs(self.pvPresent_S)
+        self.pvA3pl_ST.add(self.vPastAfterTense_ST, "dI", pvA3plAfterLoc)
+        self.pvA3pl_ST.add(self.vNarrAfterTense_ST, "mIş", pvA3plAfterLoc)
+        self.pvA3pl_ST.add(self.vCond_ST, "sA", pvA3plAfterLoc)
+        self.pvA3pl_ST.add(self.vWhile_S, "ken", pvA3plAfterLoc)
 
         # Copula can come before A3pl.
         self.pvPresent_S.add(self.pvCopBeforeA3pl_S, ">dIr")
@@ -3101,7 +3150,7 @@ class TurkishMorphotactics:
                 (self.vSinceDoingSo_S, "yeli", diYiCondition),
                 (self.vByDoingSo_S, "yerek", diYiCondition),
                 (self.vFeelLike_S, "yesi", diYiCondition),
-                (self.vAfterDoing_S, "yip", diYiCondition),
+                (self.vAfterDoing_S, "yip", RootSurfaceIsAny("de")),
                 (self.vWithoutBeingAbleToHaveDoneSo_S, "yemeden", diYiCondition),
                 (self.vOpt_S, "ye", diYiCondition),
             ]
@@ -3126,12 +3175,13 @@ class TurkishMorphotactics:
                 (self.vPastPart_S, "di!ğ", deYeCondition),
                 (self.vNarrPart_S, "miş", deYeCondition),
                 (self.vHastily_S, "yiver", diYiCondition.and_(cMultiVerb)),
-                (self.vAsLongAs_S, "dikçe"),
-                (self.vWithoutHavingDoneSo_S, "meden"),
-                (self.vWithoutHavingDoneSo_S, "meksizin"),
-                (self.vNeces_S, "meli"),
-                (self.vNotState_S, "mezli~k"),
-                (self.vNotState_S, "mezli!ğ"),
+                (self.vAsLongAs_S, "dikçe", deYeCondition),
+                (self.vWithoutHavingDoneSo_S, "meden", deYeCondition),
+                (self.vWithoutHavingDoneSo_S, "meksizin", deYeCondition),
+                (self.vNeces_S, "meli", deYeCondition),
+                (self.vNotState_S, "mezli~k", deYeCondition),
+                (self.vNotState_S, "mezli!ğ", deYeCondition),
+                (self.vAfterDoing_S, "yip", RootSurfaceIsAny("yi")),
                 (self.vImp_S, "", RootSurfaceIs("de")),
                 (self.vImpYemekYe_S, "", RootSurfaceIs("ye")),
                 (self.vImpYemekYi_S, "", RootSurfaceIs("yi")),
@@ -3334,7 +3384,7 @@ class TurkishMorphotactics:
         self.qA2pl_ST.add(self.qCop_ST, "dIr", rejectNoCopula)
 
         # Copula can come before A3pl.
-        self.qPresent_S.add(self.pvCopBeforeA3pl_S, "dIr")
+        self.qPresent_S.add(self.qCopBeforeA3pl_S, ">dIr")
         self.qCopBeforeA3pl_S.add(self.qA3pl_ST, "lAr")
 
     def connect_imek(self):
@@ -3614,9 +3664,9 @@ class SuffixTransition(MorphemeTransition):
                 self.condition = c.and_(self.condition)
 
     def get_copy(self):
-        return SuffixTransition(
-            self.from_, self.to_, self.surface_template, self.condition
-        )
+        copy = SuffixTransition(self.from_, self.to_, self.surface_template)
+        copy.condition = self.condition
+        return copy
 
     @property
     def has_surface_form(self):
