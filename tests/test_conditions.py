@@ -1,6 +1,5 @@
 """Tests for `zeyrek.conditions` module."""
 
-import nltk
 import pytest
 
 from zeyrek.attributes import (
@@ -51,8 +50,6 @@ from zeyrek.morphotactics import (
     pnon,
     verb,
 )
-
-nltk.download("punkt_tab")
 
 lex = RootLexicon.from_lines(["adak", "elma", "beyaz [P:Adj]", "meyve"])
 mt = TurkishMorphotactics(lex)

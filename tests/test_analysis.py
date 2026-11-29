@@ -1,6 +1,5 @@
 """Tests for `zeyrek` package."""
 
-import nltk
 import pytest
 
 from zeyrek.attributes import (
@@ -17,8 +16,6 @@ from zeyrek.morphotactics import (
     TurkishMorphotactics,
     root_S,
 )
-
-nltk.download("punkt_tab")
 
 
 @pytest.fixture
