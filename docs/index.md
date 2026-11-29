@@ -96,15 +96,57 @@ which is a wrapper of namedtuple class.
 
 Parse object fields include:
 
-- `word`: the word itself
-- `lemma`: base form of the word, as found in a dictionary
-- `pos`: part of speech of the word. Note: Turkish is an agglutinative language, which makes it
-  quite different from widespread European languages. A word can usually be much longer,
-  made of Inflection Groups (IG), which can correspond to words in other languages. Each of these
-  IGs can have its own part of speech, and the part of speech of the word as a whole is determined
-  by the part of speech of the last IG.
-- `morphemes`: sequence of morphemes in the word, a list of strings - abbreviations of English names of morphemes.
-- `formatted`: the analysis as a string. The analyzer's formatter writes it, see [Formatters](#formatters).
+- `word`: the word as it was written.
+- `lemma`: the dictionary form of the word, such as `yazmak` for `yazıldı`.
+- `pos`: the part of speech of the word. A Turkish word can be made of several inflectional
+  groups, each with its own part of speech: `güzellik` is the adjective `güzel` made a noun
+  with `-lik`. `pos` is the part of speech of the last group.
+- `morphemes`: the short names of the word's morphemes, such as `['Noun', 'A3pl', 'P1sg', 'Abl']`.
+- `formatted`: the analysis as a string, written by the analyzer's formatter. See [Formatters](#formatters).
+
+[Tags](tags.md) lists the parts of speech and morphemes, with an example of each.
+
+A word that can't be analyzed gets a single `Parse` with `Unk` in every field but `word`.
+`lemmatize` returns the word itself as its lemma:
+
+```pycon
+>>> analyzer.analyze_word("xqz")
+[Parse(word='xqz', lemma='Unk', pos='Unk', morphemes=['Unk'], formatted='Unk')]
+>>> analyzer.lemmatize("xqz geldi")
+['xqz', 'gelmek']
+```
+
+### Adding words
+
+`add_dictionary` adds the words of a text file to an analyzer. The file has a word on each
+line, in the format of Zemberek's dictionaries. A word without attributes is a noun:
+
+```text
+guglamak [P:Verb]
+selfi
+```
+
+```python
+analyzer.add_dictionary("my-words.txt")
+analyzer.analyze_word("gugladım")[0].formatted
+# '[guglamak:Verb] gugla:Verb+dı:Past+m:A1sg'
+```
+
+Attributes go in brackets after the word, separated by semicolons:
+
+- `P:` is the part of speech, and the secondary one after a comma: `[P:Verb]`, `[P:Noun, Prop]`.
+  The [tags](tags.md) are the same as in analyses.
+- `A:` lists the root's attributes, separated by commas. The common ones are `Voicing` and
+  `NoVoicing` for whether the last consonant softens before a vowel (`kitap`, `kitabı`),
+  `LastVowelDrop` (`ağız`, `ağzı`), `Doubling` (`hak`, `hakkı`), and `InverseHarmony` for
+  suffixes with front vowels after a back vowel (`saat`, `saati`). All of them are in
+  `zeyrek.attributes.RootAttribute`.
+- `Pr:` is the pronunciation, which decides the vowels of the suffixes: `[Pr:blendır]` for
+  `blender`.
+- `Roots:` gives the parts of a compound, with `A:CompoundP3sg`: `[A:CompoundP3sg; Roots:göl-baş]`.
+
+Add only words that aren't in the dictionaries yet. A word that is already there gets each
+analysis twice.
 
 ## Formatters
 
@@ -217,6 +259,9 @@ a type:
 [("H.T.'nin", 'AbbreviationWithDots'), ('2.', 'Number'), ('kitabı', 'Word'), ("10:30'da", 'Time'), ('çıktı', 'Word'), (':)', 'Emoticon')]
 ```
 
+`tokenize(text, keep_spaces=True)` also returns the spaces and line breaks. The token types
+are in `zeyrek.tokenization.TokenType`.
+
 `sentences` splits a text into sentences with Zemberek's sentence boundary model. A dot after
 an abbreviation or in a time doesn't end a sentence:
 
@@ -225,12 +270,45 @@ an abbreviation or in a time doesn't end a sentence:
 ['Prof. Dr. Ali geldi.', "Saat 10.30'da gitti!"]
 ```
 
+## Differences from Zemberek
+
+Zeyrek analyzes words as Zemberek 0.20.1 does, with these differences:
+
+- `1.000` is the number "bin". Turkish separates thousands with dots, and suffixes follow how the
+  number is read, as in `1.000'den`. Zemberek reads `1.000` as a real number ending in "sıfır",
+  which doesn't fit `'den`, so it analyzes the word as an abbreviation.
+- In Ottoman words like `Mün'im`, the apostrophe stands for a letter, not for the start of a suffix.
+  When nothing else analyzes such a word, it is analyzed without the apostrophe. A noun joined to
+  the next word with the Persian izafet or the Arabic article, as in `bakiye-i ömür` or
+  `Şeyh-ül İslam`, is analyzed without the hyphenated suffix.
+- Curly apostrophes, as in `Ali’nin`, are read like straight ones.
+- `disambiguate` corrects Zemberek's model with a few rules. The model looks two words back, and
+  the rules look further: at a genitive earlier in the clause, a participle before a verb, and a
+  lowercase word, which isn't a proper noun.
+- The dictionaries add a few words, such as the compound `içişleri`.
+
+## Limitations
+
+Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
+disambiguation and tokenization, but not yet:
+
+- informal Turkish, such as `geliyom` for `geliyorum`;
+- text written without Turkish letters, such as `cocuk` for `çocuk`;
+- spelling suggestions and normalization;
+- generating words from a lemma and morphemes.
+
+```{toctree}
+:hidden:
+
+tags
+```
+
+## Changelog
+
+The changes in each version are in the [GitHub releases](https://github.com/obulat/zeyrek/releases).
+
 ## License
 
 Licensed under MIT License.
 Zemberek, from parts of which Zeyrek was ported, is under Apache License, Version 2.0. Zeyrek's dictionaries
 and disambiguation model come from Zemberek, and `LICENSE-zemberek` in the repository has Zemberek's license.
-
-## Disclaimer
-
-This project is in alpha stage, so the API can change.
