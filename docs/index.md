@@ -90,7 +90,10 @@ a type:
 
 ```pycon
 >>> from zeyrek.tokenization import sentences, tokenize
->>> [(token.text, token.type.value) for token in tokenize("H.T.'nin 2. kitabı 10:30'da çıktı :)")]
+>>> [
+...     (token.text, token.type.value)
+...     for token in tokenize("H.T.'nin 2. kitabı 10:30'da çıktı :)")
+... ]
 [("H.T.'nin", 'AbbreviationWithDots'), ('2.', 'Number'), ('kitabı', 'Word'), ("10:30'da", 'Time'), ('çıktı', 'Word'), (':)', 'Emoticon')]
 ```
 
