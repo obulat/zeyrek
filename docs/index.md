@@ -12,6 +12,12 @@ base (non-inflected) forms of words.
 pip install zeyrek
 ```
 
+or, in a project managed with [uv](https://docs.astral.sh/uv/):
+
+```shell
+uv add zeyrek
+```
+
 Zeyrek supports Python 3.10 and later.
 
 ## Usage

@@ -19,6 +19,12 @@ Install Zeyrek:
 pip install zeyrek
 ```
 
+or, in a project managed with [uv](https://docs.astral.sh/uv/):
+
+```shell
+uv add zeyrek
+```
+
 To use Zeyrek, first create an instance of `MorphAnalyzer` class:
 
 ```pycon
