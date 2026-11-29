@@ -174,7 +174,7 @@ def turkish_numbers_to_string(word):
 
 
 def replace_english_specific_chars(word):
-    replacement = {"w": "v", "q": "k", "x": "ks", "-": "", "\\": ""}
+    replacement = {"w": "v", "q": "k", "x": "ks", "-": "", "'": ""}
     return "".join([replacement.get(sym, sym) for sym in word])
 
 
@@ -249,21 +249,19 @@ def infer_secondary_pos(word):
         return SecondaryPos.NONE
 
 
-def generate_root(word, pos_info):
+def generate_root(word, pos_info, english=False):
+    """
+    The root of a dictionary word: lowercase, without -mek or -mak for verbs, and
+    without apostrophes and dots. Hyphens stay, as in "e-posta". An `english` word,
+    with the LocaleEn attribute, is lowercased with English rules.
+    """
     if pos_info.primary_pos == PrimaryPos.Punctuation:
         return word
     #  Strip -mek -mak from verbs.
     if pos_info.primary_pos == PrimaryPos.Verb and is_verb(word):
         word = word[:-3]
-
-    #  TODO: not sure if we should remove diacritics or convert to lowercase.
-    #  Lowercase and normalize diacritics.
-    word = tr.normalize_circumflex(tr.lower(word))
-    # Remove dashes
-    word = word.replace("-", "")
-    word = word.replace("'", "")
-
-    return word
+    word = tr.normalize_circumflex(word.lower() if english else tr.lower(word))
+    return word.replace("'", "").replace(".", "")
 
 
 def get_pos_data(pos_str, word):

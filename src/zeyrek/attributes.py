@@ -261,6 +261,10 @@ class RootAttribute(Enum):
     # Examples: kanka, beyfendi, mütahit, antreman, bilimum, gaste, aliminyum, tırt, tweet
     Informal = auto()
 
+    # The word is lowercased with English rules, so "AIDS" has the root "aids", not
+    # "aıds". Its stems also accept the Turkish spellings, "aıds".
+    LocaleEn = auto()
+
     # This is used for temporary DictionaryItems created for words that cannot be analyzed.
     Unknown = 0
 
@@ -411,10 +415,10 @@ def infer_morphemic_attributes(
         ):
             result.add(RootAttribute.Voicing)
         if len(word) > 1 and (word.endswith(("nk", "og"))):
-            if (
-                RootAttribute.NoVoicing not in result
-                and pos_data.secondary_pos != SecondaryPos.ProperNoun
-            ):
+            if RootAttribute.NoVoicing not in result and pos_data.secondary_pos not in [
+                SecondaryPos.ProperNoun,
+                SecondaryPos.Abbreviation,
+            ]:
                 result.add(RootAttribute.Voicing)
             elif vowel_count < 2 and RootAttribute.Voicing not in result:
                 result.add(RootAttribute.NoVoicing)

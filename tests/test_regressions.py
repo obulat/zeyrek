@@ -264,3 +264,27 @@ def test_an_analyzer_with_its_own_lexicon_does_not_change_other_analyzers():
     MorphAnalyzer(lexicon=RootLexicon.from_lines(["beyaz [P:Adj]"]))
     formatted = {parse.formatted for parse in MorphAnalyzer().analyze_word("onun")}
     assert "[o:Pron,Pers] o:Pron+A3sg+nun:Gen" in formatted
+
+
+@pytest.mark.parametrize(
+    ("word", "formatted"),
+    [
+        # Words added to Zemberek's dictionary in 2026.
+        ("blokzincir", ["[blokzincir:Noun] blokzincir:Noun+A3sg"]),
+        # A LocaleEn word is lowercased with English rules.
+        ("aids", ["[AIDS:Noun,Abbrv] aids:Noun+A3sg"]),
+        # "AI [Pr:eyay,ai,eya]" takes the suffixes of each reading.
+        ("AI'ya", ["[AI:Noun,Abbrv] aı:Noun+A3sg+ya:Dat"]),
+        ("AI'ye", ["[AI:Noun,Abbrv] aı:Noun+A3sg+ye:Dat"]),
+        # Roots keep their hyphens and lose their dots.
+        ("e-posta", ["[e-posta:Noun] e-posta:Noun+A3sg"]),
+        ("Prof.", ["[Prof:Noun,Abbrv] prof:Noun+A3sg"]),
+    ],
+)
+def test_zemberek_0_20_dictionary(analyzer, word, formatted):
+    assert [parse.formatted for parse in analyzer.analyze_word(word)] == formatted
+
+
+def test_abbreviations_do_not_take_become_or_acquire(analyzer):
+    formatted = [parse.formatted for parse in analyzer.analyze_word("alan")]
+    assert not [f for f in formatted if "Abbrv" in f]
