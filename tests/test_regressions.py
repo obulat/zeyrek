@@ -394,7 +394,6 @@ def test_disambiguation_rules(analyzer, text, word, formatted):
     [
         ("'", "[':Punc] ':Punc"),
         ("’", "[':Punc] ':Punc"),
-        ("``", '[":Punc] ":Punc'),
         ("2.", "[2.:Num,Ord] 2.:Num"),
         ("16.", "[16.:Num,Ord] 16.:Num"),
         ("2.'si", "[2.:Num,Ord] 2.:Num|Zero→Noun+A3sg+si:P3sg"),

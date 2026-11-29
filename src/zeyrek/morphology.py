@@ -22,8 +22,6 @@ from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer, SingleAnalysis
 NUMBER = re.compile(r"[+-]?\d+(?:[.,]\d+)*")
 # A dot after a number makes it ordinal: "2." is "ikinci".
 ORDINAL = re.compile(r"[+-]?\d+\.")
-# Zemberek writes "’" as "'", and NLTK's tokenizer writes double quotes as `` and ''.
-PUNCTUATION = {"’": "'", "``": '"', "''": '"'}
 THOUSANDS = re.compile(r"[+-]?\d{1,3}(?:\.\d{3})+")
 APOSTROPHE_ROOTS = (SecondaryPos.ProperNoun, SecondaryPos.Abbreviation)
 # Ottoman Turkish joins nouns with the Persian izafet, "bakiye-i ömür", and the
@@ -179,8 +177,9 @@ class MorphAnalyzer:
 
     def _analyze(self, word: str) -> list[SingleAnalysis]:
         if not any(char.isalnum() for char in word):
-            # Punctuation, which normalizing would remove if it's an apostrophe.
-            return self.analyzer.analyze(PUNCTUATION.get(word, word))
+            # Punctuation, which normalizing would remove if it's an apostrophe. As in
+            # Zemberek, "’" is read as "'".
+            return self.analyzer.analyze(word.replace("’", "'"))
         stem, apostrophe, ending = word.replace("’", "'").partition("'")
         if NUMBER.fullmatch(stem):
             return self._parse_number(stem, _normalize(ending))
