@@ -203,7 +203,8 @@ A word gets the analyses of every word it can be read as, so `isik` is both `ı�
 
 ## Formatters
 
-A formatter turns an analysis into the `formatted` string of a `Parse`. Zeyrek has two formatters.
+A formatter turns an analysis into the `formatted` string of a `Parse`. Zeyrek has two formatters
+for programs to read, and three that write [analyses in grammar terms](#analyses-in-grammar-terms) for people.
 
 ### Default formatter
 
@@ -321,6 +322,48 @@ an abbreviation or in a time doesn't end a sentence:
 ```pycon
 >>> sentences("Prof. Dr. Ali geldi. Saat 10.30'da gitti!")
 ['Prof. Dr. Ali geldi.', "Saat 10.30'da gitti!"]
+```
+
+## Analyses in grammar terms
+
+`formatter="leipzig"`, `"turkish"` or `"russian"` writes each analysis in the terms of a grammar
+tradition, for people to read. Morphemes with no letters that the tradition leaves out, such as
+the nominative or the third person singular, are not written.
+
+`"leipzig"` follows the [Leipzig Glossing Rules](https://www.eva.mpg.de/lingua/resources/glossing-rules.php).
+The first line splits the word into morphemes, and the second glosses each of them. The stem keeps
+its Turkish lemma, since the dictionary has no English translations. Where the rules have no
+abbreviation, the gloss is one common in glossed Turkish examples, such as AOR, EVID, ABIL, NEC
+and EQU.
+
+```pycon
+>>> analyzer = zeyrek.MorphAnalyzer(formatter="leipzig")
+>>> print(analyzer.analyze_word("kitaplarımdan")[0].formatted)
+kitap-lar-ım-dan
+kitap-PL-1SG.POSS-ABL
+>>> print(analyzer.analyze_word("güzeldi")[0].formatted)
+güzel-di
+güzel-PST
+```
+
+`"turkish"` uses the terms of Turkish school grammar and the Türk Dil Kurumu, and `"russian"` the terms
+of Russian Turkology, after A. N. Kononov's «Грамматика современного турецкого литературного языка»
+and I. V. Shcheka's «Практическая грамматика турецкого языка». An arrow shows a new part of speech:
+
+```pycon
+>>> for parse in zeyrek.MorphAnalyzer(formatter="turkish").analyze_word("evdekiler"):
+...     print(parse.formatted)
+ev (isim) + -de bulunma hâli eki + -ki aitlik eki → sıfat + ek-fiil + -ler 3. çoğul kişi eki
+ev (isim) + -de bulunma hâli eki + -ki aitlik eki → sıfat → isim + -ler çokluk eki
+>>> zeyrek.MorphAnalyzer(formatter="russian").analyze_word("kitaplarımdan")[0].formatted
+'kitap (сущ.) + -lar аффикс мн. ч. + -ım аффикс принадлежности 1 л. ед. ч. + -dan исходный падеж'
+```
+
+To change the style of an analyzer you have, set its formatter:
+
+```pycon
+>>> from zeyrek.formatters import ReadableFormatter
+>>> analyzer.formatter = ReadableFormatter("russian")
 ```
 
 ## Differences from Zemberek

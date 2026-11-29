@@ -1,9 +1,18 @@
 from abc import ABC
-from typing import ClassVar
+from typing import ClassVar, NamedTuple
 
 from zeyrek.attributes import PrimaryPos, SecondaryPos
 from zeyrek.morphotactics import Morpheme
 from zeyrek.rulebasedanalyzer import SingleAnalysis
+from zeyrek.terms import (
+    COPULA,
+    COPULA_AFTER_NOUN,
+    COPULA_AFTER_TENSE,
+    NUMBER_TERMS,
+    PROPER_NOUN,
+    TERMS,
+    Term,
+)
 
 cases = ["Nom", "Dat", "Acc", "Abl", "Loc", "Ins", "Gen", "Equ"]
 
@@ -353,3 +362,153 @@ class DefaultFormatter(Formatter, ABC):
             elif i < len(surfaces) - 1 and not surfaces[i + 1][0].derivational:
                 result.append("+")
         return "".join(result)
+
+
+AGREEMENT = {"A1sg", "A2sg", "A3sg", "A1pl", "A2pl", "A3pl"}
+NOMINAL_POS = {"Noun", "Pron", "Adj", "Num", "Det"}
+TENSES = {
+    "Pres", "Past", "Narr", "Cond", "Prog1", "Prog2", "Aor", "Fut",
+    "Imp", "Opt", "Desr", "Neces",
+}  # fmt: skip
+COPULA_MARKERS = {"Past", "Narr", "Cond", "Cop"}
+# In Russian Turkology, the person after -dı, -sa, the imperative and the optative is
+# a personal affix; after the other tenses and nouns, it is a predicative affix.
+PERSONAL_AFFIX_AFTER = {"Past", "Cond", "Desr", "Imp", "Opt"}
+STYLES = ("leipzig", "turkish", "russian")
+
+
+class _Step(NamedTuple):
+    kind: str
+    """'suffix', 'pos' for a new part of speech, or 'copula' for a noun made a verb."""
+    id_: str
+    surface: str
+    term: Term
+    group: int
+
+
+class ReadableFormatter(Formatter):
+    """
+    Writes an analysis in the terms of a grammar tradition, chosen by `style`:
+
+    - ``"leipzig"``: the Leipzig Glossing Rules, the word split into morphemes over
+      their glosses: ``kitap-lar-ım-dan`` and ``kitap-PL-1SG.POSS-ABL``, on two lines.
+    - ``"turkish"``: Turkish school grammar: ``kitap (isim) + -lar çokluk eki + ...``.
+    - ``"russian"``: Russian Turkology: ``kitap (сущ.) + -lar аффикс мн. ч. + ...``.
+
+    Morphemes with no letters that the tradition leaves out, such as the third person
+    singular, are not written.
+    """
+
+    def __init__(self, style: str = "leipzig"):
+        if style not in STYLES:
+            raise ValueError(f"Unknown style {style!r}, expected one of {STYLES}")
+        self.style = style
+
+    def format(self, analysis: SingleAnalysis) -> str:
+        steps = self._steps(analysis)
+        if self.style == "leipzig":
+            return self._format_leipzig(analysis, steps)
+        return self._format_described(analysis, steps)
+
+    @staticmethod
+    def _steps(analysis: SingleAnalysis) -> list[_Step]:
+        morphemes = analysis.morphemes
+        steps = []
+        pos = morphemes[0][0].id_
+        group = 0
+        noun_as_verb = False
+        tense = None
+        i = 1
+        while i < len(morphemes):
+            morpheme, surface = morphemes[i]
+            id_ = morpheme.id_
+            if morpheme.derivational:
+                new_pos = pos
+                if i + 1 < len(morphemes) and morphemes[i + 1][0].pos is not None:
+                    new_pos = morphemes[i + 1][0].id_
+                    i += 1
+                group += 1
+                if id_ == "Zero" and new_pos == "Verb" and pos != "Verb":
+                    steps.append(_Step("copula", id_, "", COPULA, group))
+                    noun_as_verb = True
+                else:
+                    if id_ != "Zero":
+                        steps.append(_Step("suffix", id_, surface, TERMS[id_], group))
+                    if new_pos != pos:
+                        steps.append(_Step("pos", new_pos, "", TERMS[new_pos], group))
+                    noun_as_verb = False
+                pos = new_pos
+                tense = None
+            elif not surface and (id_ in AGREEMENT or id_ == "Pres"):
+                pass
+            else:
+                term = TERMS[id_]
+                if id_ in AGREEMENT:
+                    if pos in NOMINAL_POS:
+                        term = NUMBER_TERMS
+                    elif tense in PERSONAL_AFFIX_AFTER:
+                        russian = term.russian.replace(
+                            "аффикс сказуемости", "личный аффикс"
+                        )
+                        term = term._replace(russian=russian)
+                elif id_ in COPULA_AFTER_TENSE:
+                    if tense is not None:
+                        term = COPULA_AFTER_TENSE[id_]
+                    elif noun_as_verb:
+                        term = COPULA_AFTER_NOUN[id_]
+                steps.append(_Step("suffix", id_, surface, term, group))
+            if id_ in TENSES:
+                tense = id_
+            i += 1
+        return steps
+
+    @staticmethod
+    def _format_leipzig(analysis: SingleAnalysis, steps: list[_Step]) -> str:
+        item = analysis.dict_item
+        if item.primary_pos == PrimaryPos.Question:
+            gloss = TERMS["Ques"].leipzig
+        elif item.primary_pos == PrimaryPos.Verb:
+            gloss = item.root
+        else:
+            gloss = item.lemma
+        segments = [analysis.morphemes[0][1]]
+        glosses = [gloss]
+        for step in steps:
+            if step.kind != "suffix":
+                continue
+            if step.surface:
+                segments.append(step.surface)
+                glosses.append(step.term.leipzig)
+            else:
+                # A morpheme with no letters joins the gloss before it: "gel.IMP".
+                glosses[-1] += f".{step.term.leipzig}"
+        return f"{'-'.join(segments)}\n{'-'.join(glosses)}"
+
+    def _format_described(self, analysis: SingleAnalysis, steps: list[_Step]) -> str:
+        item = analysis.dict_item
+        stem = analysis.morphemes[0][1]
+        pos_term = TERMS[analysis.morphemes[0][0].id_]
+        if item.secondary_pos == SecondaryPos.ProperNoun:
+            pos_term = PROPER_NOUN
+        pos = getattr(pos_term, self.style)
+        head = (
+            f"{stem} ({pos})" if item.lemma == stem else f"{stem} ({item.lemma}, {pos})"
+        )
+        overt_copula = {
+            step.group for step in steps if step.id_ in COPULA_MARKERS and step.surface
+        }
+        parts = [head]
+        for step in steps:
+            term = getattr(step.term, self.style)
+            if step.kind == "pos":
+                parts[-1] += f" → {term}"
+            elif step.kind == "copula":
+                # Turkish grammar names the copula, ek-fiil, unless one of its suffixes
+                # does; Russian names only the predicative affix.
+                if self.style == "turkish" and step.group not in overt_copula:
+                    parts.append(term)
+            elif step.surface:
+                parts.append(f"-{step.surface} {term}")
+            else:
+                parts.append(term.removesuffix(" eki"))
+        return " + ".join(parts)

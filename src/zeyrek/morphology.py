@@ -3,13 +3,19 @@
 import functools
 import itertools
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from functools import partial
 from typing import ClassVar, NamedTuple
 
 from zeyrek import tokenization, tr, unknown_tokens
 from zeyrek.attributes import SecondaryPos
 from zeyrek.disambiguation import Disambiguator
-from zeyrek.formatters import DefaultFormatter, Formatter, UDFormatter
+from zeyrek.formatters import (
+    DefaultFormatter,
+    Formatter,
+    ReadableFormatter,
+    UDFormatter,
+)
 from zeyrek.informal_morphotactics import InformalTurkishMorphotactics
 from zeyrek.lexicon import RootLexicon
 from zeyrek.lexicon_cache import CachedLexicon
@@ -158,12 +164,17 @@ class MorphAnalyzer:
             `Parse`. Set it to change the format.
     """
 
-    formatters: ClassVar[dict[str, type[Formatter]]] = {"UD": UDFormatter}
+    formatters: ClassVar[dict[str, Callable[[], Formatter]]] = {
+        "UD": UDFormatter,
+        "leipzig": partial(ReadableFormatter, "leipzig"),
+        "turkish": partial(ReadableFormatter, "turkish"),
+        "russian": partial(ReadableFormatter, "russian"),
+    }
 
     def __init__(
         self,
         lexicon: "RootLexicon | None" = None,
-        formatter: "str | None" = None,
+        formatter: "Formatter | str | None" = None,
         return_all_lemmas: bool = False,
         cache_size: int = 10_000,
         informal: bool = False,
@@ -179,11 +190,12 @@ class MorphAnalyzer:
         self.unknown_tokens = unknown_tokens.UnknownTokenAnalyzer(
             self.analyzer, self.morphotactics, self.lexicon
         )
-        self.formatter = (
-            DefaultFormatter(True)
-            if formatter is None
-            else MorphAnalyzer.formatters[formatter]()
-        )
+        if formatter is None:
+            self.formatter = DefaultFormatter(True)
+        elif isinstance(formatter, Formatter):
+            self.formatter = formatter
+        else:
+            self.formatter = MorphAnalyzer.formatters[formatter]()
         self.return_all_lemmas = return_all_lemmas
         self._cached_analyses = functools.lru_cache(maxsize=cache_size)(
             lambda word: tuple(self._analyze(word))
