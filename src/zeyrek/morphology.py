@@ -4,7 +4,7 @@ import itertools
 import re
 from typing import ClassVar, NamedTuple
 
-from zeyrek import tr
+from zeyrek import tokenization, tr
 from zeyrek.attributes import PrimaryPos, SecondaryPos
 from zeyrek.formatters import DefaultFormatter, Formatter, UDFormatter
 from zeyrek.lexicon import DictionaryItem, RootLexicon
@@ -56,10 +56,7 @@ def _normalize(word: str) -> str:
 
 
 def _tokenize_text(text: str) -> list[str]:
-    from nltk.tokenize import word_tokenize
-
-    # NLTK keeps "Ankara'da" in one token, but splits "Ankara’da" in three.
-    return word_tokenize(text.replace("’", "'"), language="turkish")
+    return tokenization.tokenize_to_strings(text)
 
 
 def _read_number(number: str) -> tuple[str, SecondaryPos]:
@@ -200,19 +197,15 @@ class MorphAnalyzer:
         return self.analyzer.analyze(match[1]) if match else []
 
     def _analyze_text(self, text, verbose=False):
-        from nltk.tokenize import sent_tokenize
-
         result = []
-        sentences = sent_tokenize(text, language="turkish")
-        for sentence in sentences:
+        for sentence in tokenization.sentences(text):
             sentence_analysis = self.analyze(sentence)
             result.append((sentence, sentence_analysis))
         return result
 
     def analyze_word(self, word: str) -> list[Parse]:
         """
-        Public method that returns the analyses of a single word, without tokenizing it,
-        so NLTK's tokenizer data is not needed.
+        Public method that returns the analyses of a single word, without tokenizing it.
         :param word: Word to analyze
         :return: List of Parse objects; a single 'Unk' Parse if the word is unknown
         """

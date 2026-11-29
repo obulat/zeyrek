@@ -93,9 +93,10 @@ def test_everyday_spelling_without_voicing(analyzer, word, lemma):
     assert lemma in lemmas(analyzer, word)
 
 
-def test_analyze_word_needs_no_tokenizer():
+def test_zeyrek_works_without_nltk():
     code = (
         "import sys; sys.modules['nltk'] = None; from zeyrek import MorphAnalyzer; analyzer = MorphAnalyzer(); "
+        "print(analyzer.analyze('Ali geldi.')); "
         "print(sorted({p.lemma for p in analyzer.analyze_word('davacının')}), "
         "[p.lemma for p in analyzer.analyze_word('xqzt')])"
     )

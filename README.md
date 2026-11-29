@@ -13,11 +13,10 @@ will probably change.
 
 ## Basic Usage
 
-Install Zeyrek and the NLTK tokenizer data it uses:
+Install Zeyrek:
 
 ```shell
 pip install zeyrek
-python -m nltk.downloader punkt_tab
 ```
 
 To use Zeyrek, first create an instance of `MorphAnalyzer` class:
@@ -73,6 +72,17 @@ A formatter writes the `formatted` string of a `Parse`. The default one follows 
 
 The [documentation](https://zeyrek.readthedocs.io/en/latest/#formatters) explains both formats and
 how to write your own formatter.
+
+Zeyrek splits texts into sentences and words with a port of Zemberek's tokenizer, which you can
+also use on its own:
+
+```pycon
+>>> from zeyrek.tokenization import sentences, tokenize
+>>> sentences("Prof. Dr. Ali geldi. Saat 10.30'da gitti!")
+['Prof. Dr. Ali geldi.', "Saat 10.30'da gitti!"]
+>>> [token.text for token in tokenize("H.T.'nin 2. kitabı 10:30'da çıktı.")]
+["H.T.'nin", '2.', 'kitabı', "10:30'da", 'çıktı', '.']
+```
 
 ## Credits
 

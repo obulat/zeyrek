@@ -59,11 +59,8 @@ To install Zeyrek, run this command in your terminal:
 $ pip install zeyrek
 ```
 
-Zeyrek uses NLTK's Punkt tokenizer to split texts into sentences and words. Download its data once:
-
-```shell
-$ python -m nltk.downloader punkt_tab
-```
+Zeyrek has no dependencies: it splits texts into sentences and words with a port of
+Zemberek's tokenizer.
 
 ## User Guide
 
@@ -175,6 +172,30 @@ and the morphemes with their surfaces in `morphemes`:
 >>> analyzer.formatter = MorphemeIds()
 >>> analyzer.analyze_word("kitaplarımdan")[0].formatted
 'Noun A3pl P1sg Abl'
+```
+
+## Tokenization
+
+`analyze` and `lemmatize` split a text into words with a port of Zemberek's tokenizer, which
+you can also use on its own. It keeps together what belongs together in Turkish texts:
+suffixes after an apostrophe, abbreviations, ordinals, times, URLs and emoji. Each token has
+a type:
+
+```pycon
+>>> from zeyrek.tokenization import sentences, tokenize
+>>> [
+...     (token.text, token.type.value)
+...     for token in tokenize("H.T.'nin 2. kitabı 10:30'da çıktı :)")
+... ]
+[("H.T.'nin", 'AbbreviationWithDots'), ('2.', 'Number'), ('kitabı', 'Word'), ("10:30'da", 'Time'), ('çıktı', 'Word'), (':)', 'Emoticon')]
+```
+
+`sentences` splits a text into sentences with Zemberek's sentence boundary model. A dot after
+an abbreviation or in a time doesn't end a sentence:
+
+```pycon
+>>> sentences("Prof. Dr. Ali geldi. Saat 10.30'da gitti!")
+['Prof. Dr. Ali geldi.', "Saat 10.30'da gitti!"]
 ```
 
 ## License

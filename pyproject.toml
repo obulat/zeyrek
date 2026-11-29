@@ -27,9 +27,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Text Processing :: Linguistic",
 ]
-dependencies = [
-    "nltk>=3.9",
-]
+dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/obulat/zeyrek"
