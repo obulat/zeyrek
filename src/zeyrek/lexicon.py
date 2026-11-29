@@ -16,6 +16,7 @@ from zeyrek.lexicon_helpers import (
     get_pos_data,
     guess_for_abbreviation,
     parse_line_data,
+    replace_english_specific_chars,
     to_turkish_letter_pronunciation,
 )
 
@@ -66,26 +67,33 @@ class TextLexiconProcessor:
         word = line_data["word"]
         metadata = line_data["metadata"]
         pos_info = get_pos_data(metadata.get(MetaDataId.POS), word)
-        clean_word = generate_root(word, pos_info)
+        attr_data = metadata.get(MetaDataId.ATTRIBUTES)
+        english = attr_data is not None and RootAttribute.LocaleEn.name in attr_data
+        lower = str.lower if english else tr.lower
+        clean_word = generate_root(word, pos_info, english)
         index_str = metadata.get(MetaDataId.INDEX)
         index = 0 if index_str is None else int(index_str)
         pronunciation = metadata.get(MetaDataId.PRONUNCIATION)
         pronunciation_guessed = False
+        alternative_pronunciations = []
         secondary_pos = pos_info.secondary_pos
         if pronunciation is None:
             pronunciation_guessed = True
+            source = clean_word.replace("-", "") or clean_word
             if pos_info.primary_pos == PrimaryPos.Punctuation:
                 pronunciation = "a"
             elif secondary_pos == SecondaryPos.Abbreviation:
-                pronunciation = guess_for_abbreviation(clean_word)
-            elif tr.contains_vowel(clean_word):
-                pronunciation = clean_word
+                pronunciation = guess_for_abbreviation(source)
+            elif tr.contains_vowel(source):
+                pronunciation = replace_english_specific_chars(source)
             else:
-                pronunciation = to_turkish_letter_pronunciation(clean_word)
+                pronunciation = to_turkish_letter_pronunciation(source)
         else:
-            pronunciation = tr.lower(pronunciation)
+            # "AI [Pr:eyay,ai,eya]" can be read in several ways.
+            pronunciation, *alternative_pronunciations = [
+                part.strip() for part in lower(pronunciation).split(",") if part.strip()
+            ]
 
-        attr_data = metadata.get(MetaDataId.ATTRIBUTES)
         parsed_attributes = (
             parse_attr_data(attr_data) if attr_data is not None else None
         )
@@ -118,6 +126,7 @@ class TextLexiconProcessor:
                 attrs=attributes,
                 pronunciation=pronunciation,
                 index=index,
+                alternative_pronunciations=alternative_pronunciations,
             )
         except Exception as e:  # noqa: BLE001 - skip a bad dictionary line and keep loading
             print(
@@ -214,6 +223,7 @@ class DictionaryItem:
         attrs: set[RootAttribute],
         pronunciation: str,
         index: int,
+        alternative_pronunciations: "list[str] | None" = None,
     ):
         """
         :id_(str)is the unique ID of the item. It is generated from Pos and lemma.
@@ -221,6 +231,8 @@ class DictionaryItem:
         distinction. Structure of the ID: lemma_POS or lemma_POS_index
         """
         self.pronunciation = pronunciation
+        # Other ways to read the word, which its suffixes can follow too.
+        self.alternative_pronunciations = alternative_pronunciations or []
         self.lemma = lemma
         self.primary_pos = primary_pos
         self.secondary_pos = secondary_pos

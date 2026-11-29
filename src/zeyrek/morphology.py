@@ -50,8 +50,9 @@ class Parse(NamedTuple):
 
 def _normalize(word: str) -> str:
     word = tr.normalize_circumflex(tr.lower(word))
-    word = word.replace("'", "").replace("’", "")
-    return word
+    # As in Zemberek, dots are dropped, so "Prof." is found as "prof".
+    word = word.replace(".", "") or word
+    return word.replace("'", "").replace("’", "")
 
 
 def _tokenize_text(text: str) -> list[str]:

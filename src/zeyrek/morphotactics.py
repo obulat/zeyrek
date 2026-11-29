@@ -413,12 +413,70 @@ class StemTransitionsMapBased:
         if dict_item.id_ in StemTransitionsMapBased.special_roots:
             return self.handle_special_roots(dict_item)
         if has_modifier_attribute(dict_item):
-            return self.generate_modified_root_nodes(dict_item)
+            transitions = self.generate_modified_root_nodes(dict_item)
         else:
-            transition = StemTransition(
-                dict_item, self.morphotactics.get_root_state(dict_item)
-            )
-        return [transition]
+            attrs = calculate_phonetic_attributes(dict_item.pronunciation)
+            if self.is_unmodified_last_vowel_drop_variant(dict_item):
+                attrs = {
+                    *attrs,
+                    PhoneticAttribute.ExpectsVowel,
+                    PhoneticAttribute.CannotTerminate,
+                }
+            transitions = [
+                StemTransition(
+                    dict_item, self.morphotactics.get_root_state(dict_item), attrs
+                )
+            ]
+        return self.add_spelling_variants(dict_item, transitions)
+
+    @staticmethod
+    def is_unmodified_last_vowel_drop_variant(dict_item: DictionaryItem) -> bool:
+        """
+        Whether this is the form without the dropped vowel of a word that drops it,
+        such as "keşif [Index:1; Ref:keşif_Noun]" for "keşfi" and "keşifi". Its stem
+        then needs a suffix that starts with a vowel, so that "keşif" alone isn't
+        analyzed twice.
+        """
+        ref = dict_item.ref_item
+        return (
+            ref is not None
+            and ref.has_attribute(RootAttribute.LastVowelDrop)
+            and not dict_item.has_attribute(RootAttribute.LastVowelDrop)
+            and dict_item.root == ref.root
+        )
+
+    def add_spelling_variants(
+        self, dict_item: DictionaryItem, transitions: list["StemTransition"]
+    ) -> list["StemTransition"]:
+        """
+        Adds stems for the other pronunciations of the word, which take their own
+        suffixes, as "AI'ya" and "AI'ye", and for the Turkish spellings of a LocaleEn
+        word, such as "aıds" for "AIDS".
+        """
+        english = dict_item.has_attribute(RootAttribute.LocaleEn)
+        if not dict_item.alternative_pronunciations and not english:
+            return transitions
+        result = dict.fromkeys(transitions)
+        for pronunciation in dict_item.alternative_pronunciations:
+            attrs = {
+                *calculate_phonetic_attributes(pronunciation),
+                PhoneticAttribute.CannotTerminate,
+            }
+            state = self.morphotactics.get_root_state(dict_item, attrs)
+            result[StemTransition(dict_item, state, attrs)] = None
+        if english:
+            turkish = tr.normalize_circumflex(tr.lower(dict_item.lemma))
+            turkish = turkish.replace("'", "").replace(".", "")
+            for transition in list(result):
+                surfaces = {transition.surface.replace("i", "ı")}
+                if len(turkish) == len(transition.surface):
+                    surfaces.add(turkish)
+                for surface in surfaces - {transition.surface}:
+                    variant = StemTransition(
+                        dict_item, transition.to_, transition.attrs, surface
+                    )
+                    result[variant] = None
+        return list(result)
 
     def generate_modified_root_nodes(
         self, dict_item: DictionaryItem
@@ -1686,19 +1744,17 @@ class TurkishMorphotactics:
         self.relToPron_S.add_empty(self.pronAfterRel_S)
 
         verbDeriv = ContainsMorpheme(inf1, inf2, inf3, pastPart, futPart)
-
-        self.nom_ST.add(
-            self.become_S,
-            "lAş",
-            noSurfaceAfterDerivation.and_not(ContainsMorpheme(adj)).and_not(verbDeriv),
+        # Abbreviations don't take -lAş and -lAn: "alan" isn't "A" + -lAn.
+        become_acquire = (
+            noSurfaceAfterDerivation.and_not(ContainsMorpheme(adj))
+            .and_not(verbDeriv)
+            .and_not(SecondaryPosIs(SecondaryPos.Abbreviation))
         )
+
+        self.nom_ST.add(self.become_S, "lAş", become_acquire)
         self.become_S.add_empty(self.verbRoot_S)
 
-        self.nom_ST.add(
-            self.acquire_S,
-            "lAn",
-            noSurfaceAfterDerivation.and_not(ContainsMorpheme(adj)).and_not(verbDeriv),
-        )
+        self.nom_ST.add(self.acquire_S, "lAn", become_acquire)
 
         self.acquire_S.add_empty(self.verbRoot_S)
 
