@@ -289,3 +289,12 @@ def test_zemberek_0_20_dictionary(analyzer, word, formatted):
 def test_abbreviations_do_not_take_become_or_acquire(analyzer):
     formatted = [parse.formatted for parse in analyzer.analyze_word("alan")]
     assert not [f for f in formatted if "Abbrv" in f]
+
+
+def test_added_dictionary_clears_the_cache(tmp_path):
+    analyzer = MorphAnalyzer()
+    assert [parse.lemma for parse in analyzer.analyze_word("glorbuda")] == ["Unk"]
+    dictionary = tmp_path / "words.txt"
+    dictionary.write_text("glorbu [P:Noun]\n", encoding="utf8")
+    analyzer.add_dictionary(str(dictionary))
+    assert "glorbu" in {parse.lemma for parse in analyzer.analyze_word("glorbuda")}
