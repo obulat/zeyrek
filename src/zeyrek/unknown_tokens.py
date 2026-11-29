@@ -224,8 +224,6 @@ class UnknownTokenAnalyzer:
         ):
             return self.analyze_word(word, kind)
         letters = "".join(c for c in word if c in _LETTERS)
-        if not letters:
-            return []
         item = DictionaryItem(word, word, PrimaryPos.Noun, kind, set(), letters, 0)
         return self._with_item(item, word, word)
 

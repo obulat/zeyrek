@@ -472,6 +472,8 @@ def test_strict_syllables_do_not_end_in_two_consonants():
             "[www.google.com:Noun,Url] wwwgooglecom:Noun+A3sg+a:Dat",
         ),
         ("@obulat'a", "[@obulat:Noun,Mention] ?obulat:Noun+A3sg+a:Dat"),
+        (":)", "[:):Noun,Emoticon] :):Noun+A3sg"),
+        ("😀", "[😀:Noun,Emoticon] 😀:Noun+A3sg"),
         ("’", "[':Punc] ':Punc"),
     ],
 )
