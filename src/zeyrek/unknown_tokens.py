@@ -3,8 +3,8 @@
 apostrophe, numbers, dates, clock times, percentages, Roman numerals, URLs, emails,
 hashtags and mentions.
 
-Zemberek adds a dictionary item for the unknown stem, analyzes the word, then
-removes the item again. Here the stem is analyzed with the item directly.
+Zemberek adds a dictionary item for the unknown stem, analyzes the word and removes
+the item. zeyrek analyzes the stem with the item without adding it.
 """
 
 import functools
@@ -36,8 +36,8 @@ _ROMAN_NUMERAL = re.compile(
     r"(M{0,3})(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})", re.IGNORECASE
 )
 _ROMAN_VALUES = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
-# The kinds of numbers, as in Zemberek. A number can be of several kinds: "10.30"
-# is a real number and a clock time.
+# Zemberek's number patterns. A number can match several: "10.30" is a real number
+# and a clock time.
 _NUMERALS = [
     (re.compile(r"[+\-]?\d+"), SecondaryPos.Cardinal),
     (re.compile(r"[+\-]?\d+\."), SecondaryPos.Ordinal),
@@ -58,8 +58,8 @@ _NUMERALS = [
         SecondaryPos.Date,
     ),
 ]
-# zeyrek reads "1.000" as "bin", a whole number, where Zemberek reads it as a real
-# number that ends in "sıfır".
+# Turkish separates thousands with dots, so "1.000" is "bin". Zemberek reads it as a
+# real number that ends in "sıfır".
 _THOUSANDS = re.compile(r"[+-]?\d{1,3}(?:\.\d{3})+")
 _PROPER = (SecondaryPos.ProperNoun, SecondaryPos.Abbreviation)
 
@@ -76,7 +76,7 @@ _TENS = [
     "seksen",
     "doksan",
 ]
-# The word for the n-th trailing zero: "0" is "sıfır", "100" is "yüz", "1000" is "bin".
+# How numbers that end in zeros end: "0" is "sıfır", "100" is "yüz", "1000" is "bin".
 _ZEROS = ["sıfır", "yüz", *["bin"] * 3, *["milyon"] * 3, *["milyar"] * 3]
 
 _TOKEN_KINDS = {
@@ -201,7 +201,7 @@ class UnknownTokenAnalyzer:
 
     def analyze(self, token: Token) -> list[SingleAnalysis]:
         kind = _TOKEN_KINDS.get(token.type)
-        # Zemberek reads only straight apostrophes here, so "Ali’nin" is straightened.
+        # Unlike Zemberek, also read curly apostrophes, as in "Ali’nin".
         word = normalize_apostrophes(token.text)
         if kind is None:
             if "?" in word:
@@ -385,8 +385,10 @@ def should_add_proper_nouns(word: str, analyses: list[SingleAnalysis]) -> bool:
 def analyze_with_apostrophe(
     analyzer: RuleBasedAnalyzer, word: str
 ) -> list[SingleAnalysis]:
-    """Analyzes "Hastanesi'ne" as "hastanesine", keeping the nouns whose stem is the
-    part before the apostrophe, or that have P3sg."""
+    """Analyzes "Hastanesi'ne" as "hastanesine".
+
+    Keeps the nouns whose stem is the part before the apostrophe, or that have P3sg.
+    """
     index = word.rfind("'")
     if index <= 0 or index == len(word) - 1:
         return []

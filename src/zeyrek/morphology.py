@@ -47,7 +47,7 @@ class Parse(NamedTuple):
 
 
 def _normalize(word: str) -> str:
-    """Lowercases a word and drops its dots, so "Prof." is found as "prof"."""
+    """Lowercases a word, drops dots and straightens apostrophes: "Prof." is "prof"."""
     word = tr.lower(word)
     return unknown_tokens.normalize_apostrophes(word.replace(".", "") or word)
 
