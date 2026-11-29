@@ -180,12 +180,8 @@ def replace_english_specific_chars(word):
 
 def guess_for_abbreviation(word):
     """Tries to guess turkish abbreviation pronunciation."""
-    syllables = tr.vowel_count(word)
-
-    first_two_cons = False
-    if len(word) > 2 and tr.contains_vowel(word[:2]):
-        first_two_cons = True
-    if syllables == 0 or len(word) < 3 or first_two_cons:
+    first_two_cons = len(word) > 2 and not tr.contains_vowel(word[:2])
+    if not tr.syllables(word, strict=True) or len(word) < 3 or first_two_cons:
         return to_turkish_letter_pronunciation(word)
     else:
         return replace_english_specific_chars(word)
