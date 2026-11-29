@@ -19,6 +19,12 @@ Install Zeyrek:
 pip install zeyrek
 ```
 
+or, in a project managed with [uv](https://docs.astral.sh/uv/):
+
+```shell
+uv add zeyrek
+```
+
 To use Zeyrek, first create an instance of `MorphAnalyzer` class:
 
 ```pycon
@@ -109,10 +115,3 @@ also use on its own:
 This package is a Python port of part of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)
 and Mehmet D. Akın. Its dictionaries and disambiguation model come from Zemberek, which is under the Apache License 2.0.
 See [LICENSE-zemberek](LICENSE-zemberek).
-
-
-This package was created with
-[Cookiecutter](https://github.com/audreyr/cookiecutter) and the
-[audreyr/cookiecutter-pypackage](https://github.com/audreyr/cookiecutter-pypackage)
-project template.
-

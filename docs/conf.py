@@ -6,10 +6,11 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
+import datetime
 from importlib import metadata
 
 project = "Zeyrek"
-copyright = "2024, Olga Bulat"
+copyright = f"2020–{datetime.date.today().year}, Olga Bulat"
 author = "Olga Bulat"
 release = metadata.version("zeyrek")
 
@@ -17,6 +18,7 @@ release = metadata.version("zeyrek")
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
 extensions = ["myst_parser", "sphinx.ext.autodoc", "sphinx.ext.intersphinx"]
+intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
 myst_heading_anchors = 3
 
 templates_path = ["_templates"]
