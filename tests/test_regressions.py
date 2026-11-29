@@ -473,12 +473,26 @@ def test_strict_syllables_do_not_end_in_two_consonants():
         ),
         ("@obulat'a", "[@obulat:Noun,Mention] ?obulat:Noun+A3sg+a:Dat"),
         (":)", "[:):Noun,Emoticon] :):Noun+A3sg"),
+        ("#istanbul", "[?istanbul:Noun,HashTag] ?istanbul:Noun+A3sg"),
+        ("ali@example.com", "[ali?example.com:Noun,Email] ali?example.com:Noun+A3sg"),
+        ("10da", "[10:Num,Card] 10:Num|Zero→Noun+A3sg+da:Loc"),
+        ("S3'te", "[S3:Noun,Abbrv] s3:Noun+A3sg+te:Loc"),
+        ("meb.gov.tr'ye", "[meb.gov.tr:Noun,Url] mebgovtr:Noun+A3sg+ye:Dat"),
+        (
+            "100000000000000'dan",
+            "[100000000000000:Noun,Prop] 100000000000000:Noun+A3sg+dan:Abl",
+        ),
         ("😀", "[😀:Noun,Emoticon] 😀:Noun+A3sg"),
         ("’", "[':Punc] ':Punc"),
     ],
 )
 def test_unknown_tokens_like_zemberek(analyzer, word, formatted):
     assert formatted in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+@pytest.mark.parametrize("word", ["1000000000000", "IIII'te", "XIX'", "'te", "XYZ."])
+def test_unknown_tokens_zemberek_does_not_analyze(analyzer, word):
+    assert [parse.formatted for parse in analyzer.analyze_word(word)] == ["Unk"]
 
 
 def test_known_proper_nouns_do_not_get_a_common_reading(analyzer):

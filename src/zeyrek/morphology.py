@@ -167,10 +167,12 @@ class MorphAnalyzer:
             analyses = self.analyzer.analyze(normalized)
         analyses = analyses or self._parse_ottoman_link(normalized)
         if not analyses:
-            # In Ottoman words like "Mün'im", the apostrophe stands for a letter.
-            return self.unknown_tokens.analyze(token) or self._parse_ottoman_word(
-                normalized.replace("'", "")
-            )
+            analyses = self.unknown_tokens.analyze(token)
+            # In Ottoman words like "Mün'im", an apostrophe inside the word stands
+            # for a letter.
+            if not analyses and 0 < normalized.find("'") < len(normalized) - 1:
+                analyses = self._parse_ottoman_word(normalized.replace("'", ""))
+            return analyses
         if (
             normalized.find("'") > 0
             and word[:1].isupper()
