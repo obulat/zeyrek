@@ -598,3 +598,9 @@ def item_analyses(analyzer, word):
 )
 def test_pronouns_that_the_graph_names(analyzer, word, item, analysis):
     assert (item, analysis) in item_analyses(analyzer, word)
+
+
+@pytest.mark.parametrize("word", ["içeri", "dışarı"])
+def test_inside_and_outside_are_postpositions(analyzer, word):
+    """As in "kapıdan içeri girdi" and "evden dışarı çıktı"."""
+    assert (f"{word}_Postp_PCAbl", "Postp") in item_analyses(analyzer, word)
