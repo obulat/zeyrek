@@ -178,7 +178,7 @@ class InformalTurkishMorphotactics(TurkishMorphotactics):
         self.vOpt_S.add(self.vA1pl_ST_Inf, "k")
 
     def connect_informal_future(self):
-        # Future tense deformation: yap-ıca-m yap-aca-m yap-ca-m
+        # Informal future tense: yap-ıca-m yap-aca-m yap-ca-m
         back_rounded = has(PhoneticAttribute.LastVowelBack).and_(
             has(PhoneticAttribute.LastVowelRounded)
         )
@@ -273,7 +273,7 @@ class InformalTurkishMorphotactics(TurkishMorphotactics):
         )
 
     def connect_informal_future_participle(self):
-        # Future participle deformation: kalk-cağ-ı-nı, gid-iceğ-im, yap-mı-ycağ-ı-nı,
+        # Informal future participle: kalk-cağ-ı-nı, gid-iceğ-im, yap-mı-ycağ-ı-nı,
         # di-yceğ-i
         self.verbRoot_S.add_all(
             [
