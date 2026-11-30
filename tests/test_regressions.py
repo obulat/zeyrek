@@ -568,3 +568,33 @@ def test_numeral_ending(number, ending):
 @pytest.mark.parametrize("numeral, value", [("XIX", 19), ("iv", 4), ("IIII", -1)])
 def test_roman_to_decimal(numeral, value):
     assert unknown_tokens.roman_to_decimal(numeral) == value
+
+
+def item_analyses(analyzer, word):
+    return [
+        (analysis.dict_item.id_, "+".join(m.id_ for m, _ in analysis.morphemes))
+        for analysis in analyzer._analyze(word)
+    ]
+
+
+@pytest.mark.parametrize(
+    ("word", "item", "analysis"),
+    [
+        # The graph named the demonstrative "o" without the index the dictionary gives
+        # it, so it never got the readings that "bu" and "şu" get.
+        ("onsuz", "o_Pron_Demons_1", "Pron+A3sg+Without+Adj"),
+        ("onlu", "o_Pron_Demons_1", "Pron+A3sg+With+Adj"),
+        ("onunki", "o_Pron_Demons_1", "Pron+A3sg+Gen+Rel+Pron+A3sg"),
+        # "umum" and "topu" were pronouns without "Quant", which the graph expects,
+        # so they had no pronoun analyses. They're now like "herkes" and "tümü".
+        ("umum", "umum_Pron_Quant", "Pron+A3pl"),
+        ("umumu", "umum_Pron_Quant", "Pron+A3pl+Acc"),
+        ("topu", "topu_Pron_Quant", "Pron+A3pl+P3pl"),
+        ("topumuz", "topu_Pron_Quant", "Pron+A1pl+P1pl"),
+        # The graph and the stems have rules for "öbürü", which no dictionary had.
+        ("öbürü", "öbürü_Pron_Quant", "Pron+A3sg+P3sg"),
+        ("öbürüne", "öbürü_Pron_Quant", "Pron+A3sg+P3sg+Dat"),
+    ],
+)
+def test_pronouns_that_the_graph_names(analyzer, word, item, analysis):
+    assert (item, analysis) in item_analyses(analyzer, word)
