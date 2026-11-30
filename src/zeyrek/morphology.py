@@ -10,6 +10,7 @@ from zeyrek import tokenization, tr, unknown_tokens
 from zeyrek.attributes import SecondaryPos
 from zeyrek.disambiguation import Disambiguator
 from zeyrek.formatters import DefaultFormatter, Formatter, UDFormatter
+from zeyrek.informal_morphotactics import InformalTurkishMorphotactics
 from zeyrek.lexicon import RootLexicon
 from zeyrek.lexicon_cache import CachedLexicon
 from zeyrek.morphotactics import Morpheme, TurkishMorphotactics
@@ -106,6 +107,9 @@ class MorphAnalyzer:
     The analyses of the last `cache_size` words are cached, so repeated words are
     analyzed once. Pass `cache_size=0` to turn the cache off.
 
+    Pass `informal=True` to also analyze informal, spoken Turkish, such as "geliyom"
+    for "geliyorum", as Zemberek does with `useInformalAnalysis`.
+
     TrLemmer can analyze or lemmatize words and sentences.
 
         >>> lemmer.lemmatize('beyazlaştırmak')
@@ -126,10 +130,14 @@ class MorphAnalyzer:
         formatter: "Formatter | None" = None,
         return_all_lemmas: bool = False,
         cache_size: int = 10_000,
+        informal: bool = False,
     ):
         self.lexicon = lexicon or CachedLexicon()
 
-        self.morphotactics = TurkishMorphotactics(self.lexicon)
+        morphotactics = (
+            InformalTurkishMorphotactics if informal else TurkishMorphotactics
+        )
+        self.morphotactics = morphotactics(self.lexicon)
         self.analyzer = RuleBasedAnalyzer(self.morphotactics)
         self.unknown_tokens = unknown_tokens.UnknownTokenAnalyzer(
             self.analyzer, self.morphotactics, self.lexicon

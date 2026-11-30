@@ -162,3 +162,19 @@ root already has them.
 | `AfterDoingSo` | After doing                            | oku**yup**        |
 | `WithoutHavingDoneSo` | Without doing                   | oku**madan**      |
 | `WithoutBeingAbleToHaveDoneSo` | Without being able to do | oku**yamadan**  |
+
+## Informal morphemes
+
+An analyzer created with `informal=True` also uses these morphemes of spoken Turkish. Each
+stands for the formal morpheme in brackets.
+
+| Tag                | Meaning                          | Example          |
+| ------------------ | -------------------------------- | ---------------- |
+| `Prog1_Informal`   | Progressive (`Prog1`)            | gel**iyo**m      |
+| `Fut_Informal`     | Future (`Fut`)                   | yap**ca**z       |
+| `FutPart_Informal` | Future participle (`FutPart`)    | gid**iceğ**im    |
+| `Neg_Informal`     | Negative (`Neg`)                 | yaz**mı**ycam    |
+| `Unable_Informal`  | Negative of ability (`Unable`)   | yaz**amı**ycam   |
+| `Opt_Informal`     | Optative (`Opt`)                 | yap**ı**yim      |
+| `A1sg_Informal`    | First person singular (`A1sg`)   | yapı**yim**      |
+| `A1pl_Informal`    | First person plural (`A1pl`)     | yaza**k**        |

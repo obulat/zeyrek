@@ -160,6 +160,29 @@ numerals, URLs, emails, hashtags and mentions.
 [XIX.:Num,RomanNumeral] XIX.:Num
 ```
 
+### Informal Turkish
+
+Spoken Turkish, and texts written the way it sounds, shorten many suffixes: `geliyom` for
+`geliyorum`, `yapcaz` for `yapacağız`, `yazak` for `yazalım`. An analyzer created with
+`informal=True` analyzes these words as Zemberek does with `useInformalAnalysis`:
+
+```pycon
+>>> informal_analyzer = zeyrek.MorphAnalyzer(informal=True)
+>>> for word in ["geliyom", "yapcaz", "yazmıycam"]:
+...     print(informal_analyzer.analyze_word(word)[0].formatted)
+[gelmek:Verb] gel:Verb+iyo:Prog1_Informal+m:A1sg
+[yapmak:Verb] yap:Verb+ca:Fut_Informal+z:A1pl
+[yazmak:Verb] yaz:Verb+mı:Neg_Informal+yca:Fut_Informal+m:A1sg
+```
+
+The shortened suffixes get their own morphemes, such as `Prog1_Informal` for `Prog1`. They are
+listed in [Tags](tags.md#informal-morphemes). The UD formatter writes them with the features of
+the formal morphemes.
+
+Some formal words get informal analyses too: `ancak`, "but", can also be `an-cak`, "will
+remember". Use `informal=True` for texts that need it, so that formal texts don't get the
+extra analyses.
+
 ## Formatters
 
 A formatter turns an analysis into the `formatted` string of a `Parse`. Zeyrek has two formatters.
@@ -304,7 +327,6 @@ Zeyrek analyzes words as Zemberek 0.20.1 does, with these differences:
 Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
 disambiguation and tokenization, but not yet:
 
-- informal Turkish, such as `geliyom` for `geliyorum`;
 - text written without Turkish letters, such as `cocuk` for `çocuk`;
 - spelling suggestions and normalization;
 - generating words from a lemma and morphemes.
