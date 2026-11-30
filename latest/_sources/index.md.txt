@@ -331,10 +331,16 @@ disambiguation and tokenization, but not yet:
 - spelling suggestions and normalization;
 - generating words from a lemma and morphemes.
 
+## API reference
+
+The [API reference](api.md) lists the analyzer's methods, the tokenizer's functions and the
+formatter classes, with their arguments.
+
 ```{toctree}
 :hidden:
 
 tags
+api
 ```
 
 ## Changelog

@@ -1,0 +1,52 @@
+# API reference
+
+## Analyzer
+
+```{eval-rst}
+.. autoclass:: zeyrek.MorphAnalyzer
+   :members: analyze, analyze_word, disambiguate, lemmatize, derived_lemmas, add_dictionary
+
+.. autoclass:: zeyrek.Parse
+   :exclude-members: word, lemma, pos, morphemes, formatted
+   :special-members: __contains__, __len__
+```
+
+## Tokenization
+
+```{eval-rst}
+.. automodule:: zeyrek.tokenization
+   :no-members:
+
+.. autofunction:: zeyrek.tokenization.tokenize
+.. autofunction:: zeyrek.tokenization.tokenize_to_strings
+.. autofunction:: zeyrek.tokenization.sentences
+.. autofunction:: zeyrek.tokenization.sentences_of_paragraph
+
+.. autoclass:: zeyrek.tokenization.Token
+   :exclude-members: text, type, start, end
+
+.. autoclass:: zeyrek.tokenization.TokenType
+   :members:
+   :undoc-members:
+```
+
+## Formatters
+
+```{eval-rst}
+.. autoclass:: zeyrek.formatters.Formatter
+   :members: format
+
+.. autoclass:: zeyrek.formatters.DefaultFormatter
+
+.. autoclass:: zeyrek.formatters.UDFormatter
+```
+
+A formatter gets each analysis as a `SingleAnalysis`:
+
+```{eval-rst}
+.. autoclass:: zeyrek.rulebasedanalyzer.SingleAnalysis
+   :exclude-members: dict_item, stem, suffix, morphemes, group_boundaries, pos
+
+.. autoclass:: zeyrek.morphotactics.Morpheme
+   :exclude-members: name, id_, pos, derivational, informal
+```
