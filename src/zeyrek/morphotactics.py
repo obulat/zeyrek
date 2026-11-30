@@ -690,9 +690,15 @@ class StemTransitionsMapBased:
         if self.ascii_keys is not None:
             self.add_ascii_key(surface_form)
 
+    def surfaces(self) -> list[str]:
+        """The surface of every stem, such as "kitap" and "kitab"."""
+        return [*self.single_stems, *self.multi_stems]
+
     def generate_ascii_keys(self):
         self.ascii_keys = {}
-        for surface_form in [*self.single_stems, *self.multi_stems]:
+        # Sorted, so the stems come in the same order whether they were generated
+        # or read from the lexicon cache.
+        for surface_form in sorted(self.surfaces()):
             self.add_ascii_key(surface_form)
 
     def add_ascii_key(self, surface_form: str):
