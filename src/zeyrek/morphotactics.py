@@ -403,8 +403,8 @@ class StemTransitionsMapBased:
         self.multi_stems: dict[str, list[StemTransition]] = {}
         self.single_stems: dict[str, StemTransition] = {}
         self.different_stem_items: dict[DictionaryItem, list[StemTransition]] = {}
-        # The stems of each stem written without diacritics, made on the first
-        # analysis that ignores diacritics: "cocuk" is "çocuk" and "çoçuk".
+        # Stem surfaces by their spelling without diacritics: "cocuk" gives "çocuk"
+        # and "çoçuk". Built on the first analysis that ignores diacritics.
         self.ascii_keys: dict[str, dict[str, None]] | None = None
         self.add_lexicon_items(self.lexicon.items)
 

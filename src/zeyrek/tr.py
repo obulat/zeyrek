@@ -195,7 +195,7 @@ def normalize_circumflex(word):
 
 
 turkish_to_ascii = str.maketrans("çÇğĞıİöÖşŞüÜâîûÂÎÛ", "cCgGiIoOsSuUaiuAIU")
-# Each letter and the letter it is written as without, or with, its diacritic mark.
+# Each letter and the same letter with its diacritic added or removed: "c" and "ç".
 ascii_equal = dict(
     zip("cCgGiIoOsSuUçÇğĞıİöÖşŞüÜ", "çÇğĞıİöÖşŞüÜcCgGiIoOsSuU", strict=True)
 )
