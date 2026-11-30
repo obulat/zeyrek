@@ -1,3 +1,4 @@
+import logging
 import re
 from pathlib import Path
 
@@ -11,6 +12,8 @@ from zeyrek.attributes import (
 )
 
 RESOURCES_DIR = Path(__file__).parent / "resources"
+
+logger = logging.getLogger(__name__)
 
 
 def load_dict(path):
@@ -26,12 +29,6 @@ def load_dict(path):
 
 tr_letter_pron = load_dict(
     RESOURCES_DIR / "tr" / "phonetics" / "turkish-letter-names.txt"
-)
-en_letter_pron = load_dict(
-    Path(RESOURCES_DIR / "tr" / "phonetics" / "turkish-letter-names.txt")
-)
-en_phones_to_tr = load_dict(
-    Path(RESOURCES_DIR / "tr" / "phonetics" / "english-phones-to-turkish.txt")
 )
 
 
@@ -49,7 +46,7 @@ def to_turkish_letter_pronunciation(word):
             else:
                 result.append(tr_letter_pron[c])
         else:
-            print(f"Cannot guess pronunciation of letter {c} in : {word}")
+            logger.debug("Cannot guess pronunciation of letter %s in %s", c, word)
     return "".join(result)
 
 

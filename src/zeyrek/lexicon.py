@@ -1,3 +1,4 @@
+import logging
 from enum import Enum
 from pathlib import Path
 from typing import ClassVar
@@ -19,6 +20,8 @@ from zeyrek.lexicon_helpers import (
     replace_english_specific_chars,
     to_turkish_letter_pronunciation,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class MetaDataId(Enum):
@@ -56,8 +59,6 @@ class TextLexiconProcessor:
                     dict_item = self._parse_dict_item(line_data)
                     if dict_item is not None:
                         self.lexicon.add(dict_item)
-                    else:
-                        print(f"Dict item is none: {line_data}")
                 else:
                     self.late_entries.append(line_data)
         self._process_late_entries()
@@ -111,8 +112,9 @@ class TextLexiconProcessor:
             existing_item = self.lexicon.id_dict.get(id_)
 
             if existing_item is not None and id_ == existing_item.id_:
-                if attributes & existing_item.attributes == attributes:
-                    print(f"Item already defined: {existing_item}")
+                if attributes == existing_item.attributes:
+                    logger.warning("Item already defined: %s", existing_item)
+                    break
                 else:
                     index += 1
             else:
@@ -129,9 +131,7 @@ class TextLexiconProcessor:
                 alternative_pronunciations=alternative_pronunciations,
             )
         except Exception as e:  # noqa: BLE001 - skip a bad dictionary line and keep loading
-            print(
-                f"Could not create {word}/{index}/ {type(index)} dictionary item, error: {e} "
-            )
+            logger.warning("Could not create dictionary item %s/%s: %s", word, index, e)
 
     def _process_late_entries(self):
         for entry in self.late_entries:
@@ -142,7 +142,7 @@ class TextLexiconProcessor:
 
                 ref_item = self.lexicon.id_dict.get(reference_id)
                 if ref_item is None:
-                    print("Cannot find reference item id " + reference_id)
+                    logger.warning("Cannot find reference item id %s", reference_id)
                 item = self._parse_dict_item(entry)
                 item.ref_item = ref_item
                 self.lexicon.add(item)
@@ -325,8 +325,8 @@ class RootLexicon:
 
     def add(self, item: DictionaryItem):
         if item.id_ in self.id_dict:
-            print(
-                f"Duplicated item id_ of {item}: {item.id_} with {self.id_dict.get(item.id_)}"
+            logger.warning(
+                "Duplicated item %s with %s", item, self.id_dict.get(item.id_)
             )
             return
         self.item_set[item] = None

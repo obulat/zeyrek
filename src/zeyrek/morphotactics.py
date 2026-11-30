@@ -1,8 +1,6 @@
+import logging
 from typing import ClassVar, NamedTuple
 
-# sys.path.pop(0)
-# print(sys.path)
-# print(os.path.dirname(__file__))
 from zeyrek import tr
 from zeyrek.attributes import (
     PhoneticAttribute,
@@ -42,6 +40,8 @@ from zeyrek.conditions import (
     not_have,
 )
 from zeyrek.lexicon import DictionaryItem, RootLexicon
+
+logger = logging.getLogger(__name__)
 
 
 class Morpheme(NamedTuple):
@@ -87,7 +87,9 @@ class MorphemeState:
     def add_incoming(self, suffix_transitions: list["SuffixTransition"]):
         for transition in suffix_transitions:
             if transition in self.incoming:
-                print(f"Incoming transition {transition} already exists in {self}")
+                logger.warning(
+                    "Incoming transition %s already exists in %s", transition, self
+                )
                 continue
             self.incoming.append(transition)
         return self
@@ -393,9 +395,7 @@ class StemTransitionsMapBased:
 
     def add_lexicon_items(self, items: list[DictionaryItem]):
         for dict_item in items:
-            if dict_item is None:
-                print(dict_item)
-            else:
+            if dict_item is not None:
                 self.add_dict_item(dict_item)
 
     def generate_transitions(self, dict_item: DictionaryItem) -> list["StemTransition"]:
@@ -717,7 +717,8 @@ class StemTransitionsMapBased:
     def add_dict_item(self, dict_item: DictionaryItem):
         transitions = self.generate_transitions(dict_item)
         if transitions is None:
-            print(f"Transitions are none for {dict_item}")
+            logger.warning("Cannot generate stem transitions for %s", dict_item)
+            return
         for transition in transitions:
             self.add_stem_transition(transition)
         if len(transitions) > 1 or (
@@ -3563,13 +3564,13 @@ class StemTransition(MorphemeTransition):
         super().__init__(root_S, to_, None)
         if surface:
             if tr.is_upper(surface[0]):
-                print(
-                    f"Something wrong, generating StemTransition capitalized: {surface}"
+                logger.warning(
+                    "Stem transition with a capitalized surface: %s", surface
                 )
         else:
             if tr.is_upper(dict_item.root[0]):
-                print(
-                    f"Something ELSE is wrong: generating StemTransition capitalized from dictitem: {dict_item.root}"
+                logger.warning(
+                    "Stem transition with a capitalized root: %s", dict_item.root
                 )
         self.surface = surface if surface is not None else dict_item.root
         self.dict_item = dict_item
