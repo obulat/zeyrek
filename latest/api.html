@@ -270,8 +270,11 @@ Turkish letters, so “cocuk” is also “çocuk”, as with Zemberek’s
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>lexicon</strong> (<em>RootLexicon</em><em> | </em><em>None</em>) – The dictionary items to analyze words with. Defaults to Zemberek’s
 dictionaries.</p></li>
-<li><p><strong>formatter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – <code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;UD&quot;</span></code> to write the <code class="xref py py-obj docutils literal notranslate"><span class="pre">formatted</span></code> field of each <a class="reference internal" href="#zeyrek.Parse" title="zeyrek.Parse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Parse</span></code></a> as
-Universal Dependencies features. Defaults to Zemberek’s format.</p></li>
+<li><p><strong>formatter</strong> (<a class="reference internal" href="#zeyrek.formatters.Formatter" title="zeyrek.formatters.Formatter"><em>Formatter</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – How to write the <code class="xref py py-obj docutils literal notranslate"><span class="pre">formatted</span></code> field of each <a class="reference internal" href="#zeyrek.Parse" title="zeyrek.Parse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Parse</span></code></a>: a name from
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">MorphAnalyzer.formatters</span></code> or a <code class="xref py py-obj docutils literal notranslate"><span class="pre">Formatter</span></code>. Defaults to Zemberek’s
+format. <code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;UD&quot;</span></code> writes Universal Dependencies features, and <code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;leipzig&quot;</span></code>,
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;turkish&quot;</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;russian&quot;</span></code> use the terms of a grammar tradition. The
+other names are Zemberek’s other formats.</p></li>
 <li><p><strong>return_all_lemmas</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether <a class="reference internal" href="#zeyrek.MorphAnalyzer.lemmatize" title="zeyrek.MorphAnalyzer.lemmatize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lemmatize</span></code></a> returns every possible lemma of each
 word, instead of the lemma of its most likely analysis.</p></li>
 <li><p><strong>cache_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The number of words whose analyses are cached. <code class="xref py py-obj docutils literal notranslate"><span class="pre">0</span></code> turns the
@@ -822,6 +825,62 @@ word, such as <code class="xref py py-obj docutils literal notranslate"><span cl
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.formatters.MorphemesFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">MorphemesFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">add_surface</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.formatters.MorphemesFormatter" title="Link to this definition">¶</a></dt>
+<dd><p>Writes the morphemes of an analysis without its dictionary item.</p>
+<p>For example, <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl</span></code>, or <code class="xref py py-obj docutils literal notranslate"><span class="pre">Noun+A3pl+P1sg+Abl</span></code>
+with <code class="xref py py-obj docutils literal notranslate"><span class="pre">add_surface=False</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>add_surface</strong> – Whether to include the letters that each morpheme adds to the
+word, such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">lar:</span></code> in <code class="xref py py-obj docutils literal notranslate"><span class="pre">lar:A3pl</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.formatters.OflazerFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">OflazerFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">use_root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.formatters.OflazerFormatter" title="Link to this definition">¶</a></dt>
+<dd><p>Writes an analysis in the style of Kemal Oflazer’s analyzer.</p>
+<p>For example, <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap+Noun+A3sg^DB+Adj+Without</span></code> for “kitapsız”. <code class="xref py py-obj docutils literal notranslate"><span class="pre">^DB</span></code> marks a
+derivation, and the new part of speech comes before the morpheme that derives
+it. The morphemes are Zemberek’s, so the output is not the same as Oflazer’s: it
+has no <code class="xref py py-obj docutils literal notranslate"><span class="pre">Pnon</span></code> or <code class="xref py py-obj docutils literal notranslate"><span class="pre">Nom</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>use_root</strong> – Whether to start with the root of the dictionary item, such as
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap</span></code> in “kitabı”, instead of the stem as it is written in the word.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.formatters.SequenceFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">SequenceFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">add_surface</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">add_morphemes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.formatters.SequenceFormatter" title="Link to this definition">¶</a></dt>
+<dd><p>Writes the morphemes of an analysis one after another.</p>
+<p>With both arguments, <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitab:Noun</span> <span class="pre">+</span> <span class="pre">A3sg</span> <span class="pre">+</span> <span class="pre">a:Dat</span></code> for “kitaba”. With only
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">add_morphemes</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Noun</span> <span class="pre">+</span> <span class="pre">A3sg</span> <span class="pre">+</span> <span class="pre">Dat</span></code>. With only <code class="xref py py-obj docutils literal notranslate"><span class="pre">add_surface</span></code>, the letters of each
+morpheme separated by spaces: <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitab</span> <span class="pre">a</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>add_surface</strong> – Whether to include the letters that each morpheme adds to the
+word.</p></li>
+<li><p><strong>add_morphemes</strong> – Whether to include the morpheme ids.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.formatters.StemEndingFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">StemEndingFormatter</span></span><a class="headerlink" href="#zeyrek.formatters.StemEndingFormatter" title="Link to this definition">¶</a></dt>
+<dd><p>Writes the stem and the ending of a word, separated by a hyphen.</p>
+<p>For example, <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitab-ımdaki</span></code> for “kitabımdaki” and <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap-</span></code> for “kitap”. This is
+Zemberek’s <code class="xref py py-obj docutils literal notranslate"><span class="pre">getStemAndEnding</span></code>.</p>
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="zeyrek.formatters.UDFormatter">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">UDFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">add_surface</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.formatters.UDFormatter" title="Link to this definition">¶</a></dt>
 <dd><p>Writes the Universal Dependencies features of an analysis.</p>
@@ -833,6 +892,22 @@ speech are written in the default format.</p>
 <dd class="field-odd"><p><strong>add_surface</strong> – Whether the default format includes the letters that each
 morpheme adds to the word.</p>
 </dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.formatters.ReadableFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">ReadableFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'leipzig'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.formatters.ReadableFormatter" title="Link to this definition">¶</a></dt>
+<dd><p>Writes an analysis in the terms of a grammar tradition, chosen by <code class="xref py py-obj docutils literal notranslate"><span class="pre">style</span></code>:</p>
+<ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;leipzig&quot;</span></code>: the Leipzig Glossing Rules, the word split into morphemes over
+their glosses: <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap-lar-ım-dan</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap-PL-1SG.POSS-ABL</span></code>, on two lines.</p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;turkish&quot;</span></code>: Turkish school grammar: <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap</span> <span class="pre">(isim)</span> <span class="pre">+</span> <span class="pre">-lar</span> <span class="pre">çokluk</span> <span class="pre">eki</span> <span class="pre">+</span> <span class="pre">...</span></code>.</p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;russian&quot;</span></code>: Russian Turkology: <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap</span> <span class="pre">(сущ.)</span> <span class="pre">+</span> <span class="pre">-lar</span> <span class="pre">аффикс</span> <span class="pre">мн.</span> <span class="pre">ч.</span> <span class="pre">+</span> <span class="pre">...</span></code>.</p></li>
+</ul>
+<p>Morphemes with no letters that the tradition leaves out, such as the third person
+singular, are not written.</p>
+<dl class="field-list simple">
 </dl>
 </dd></dl>
 
@@ -1098,7 +1173,12 @@ starts.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#zeyrek.formatters.DefaultFormatter"><code class="docutils literal notranslate"><span class="pre">DefaultFormatter</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.formatters.MorphemesFormatter"><code class="docutils literal notranslate"><span class="pre">MorphemesFormatter</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.formatters.OflazerFormatter"><code class="docutils literal notranslate"><span class="pre">OflazerFormatter</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.formatters.SequenceFormatter"><code class="docutils literal notranslate"><span class="pre">SequenceFormatter</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.formatters.StemEndingFormatter"><code class="docutils literal notranslate"><span class="pre">StemEndingFormatter</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.formatters.UDFormatter"><code class="docutils literal notranslate"><span class="pre">UDFormatter</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.formatters.ReadableFormatter"><code class="docutils literal notranslate"><span class="pre">ReadableFormatter</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.rulebasedanalyzer.SingleAnalysis"><code class="docutils literal notranslate"><span class="pre">SingleAnalysis</span></code></a><ul>
 <li><a class="reference internal" href="#zeyrek.rulebasedanalyzer.SingleAnalysis.dict_item"><code class="docutils literal notranslate"><span class="pre">SingleAnalysis.dict_item</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.rulebasedanalyzer.SingleAnalysis.stem"><code class="docutils literal notranslate"><span class="pre">SingleAnalysis.stem</span></code></a></li>
