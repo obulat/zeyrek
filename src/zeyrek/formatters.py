@@ -405,6 +405,14 @@ class ReadableFormatter(Formatter):
         self.style = style
 
     def format(self, analysis: SingleAnalysis) -> str:
+        # Informal morphemes, as in "geliyom", get the terms of the formal
+        # morphemes they stand for.
+        analysis = analysis._replace(
+            morphemes=[
+                (morpheme.mapped_morpheme or morpheme, surface)
+                for morpheme, surface in analysis.morphemes
+            ]
+        )
         steps = self._steps(analysis)
         if self.style == "leipzig":
             return self._format_leipzig(analysis, steps)
