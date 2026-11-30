@@ -266,6 +266,14 @@ class UDFormatter(Formatter, ABC):
         )
 
     def format(self, analysis: SingleAnalysis) -> str:
+        # Informal morphemes, as in "geliyom", get the features of the formal
+        # morphemes they stand for.
+        analysis = analysis._replace(
+            morphemes=[
+                (morpheme.mapped_morpheme or morpheme, surface)
+                for morpheme, surface in analysis.morphemes
+            ]
+        )
         pos = analysis.dict_item.primary_pos.value
         if pos in ("Noun", "Adj"):
             return self.format_nominal(analysis)

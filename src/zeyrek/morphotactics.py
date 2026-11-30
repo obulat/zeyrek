@@ -50,6 +50,8 @@ class Morpheme(NamedTuple):
     pos: "PrimaryPos | None"
     derivational: bool = False
     informal: bool = False
+    # The formal morpheme that an informal morpheme stands for.
+    mapped_morpheme: "Morpheme | None" = None
 
     def __eq__(self, other):
         return self.id_ == other.id_
