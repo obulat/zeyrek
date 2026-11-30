@@ -38,7 +38,17 @@
 
 .. autoclass:: zeyrek.formatters.DefaultFormatter
 
+.. autoclass:: zeyrek.formatters.MorphemesFormatter
+
+.. autoclass:: zeyrek.formatters.OflazerFormatter
+
+.. autoclass:: zeyrek.formatters.SequenceFormatter
+
+.. autoclass:: zeyrek.formatters.StemEndingFormatter
+
 .. autoclass:: zeyrek.formatters.UDFormatter
+
+.. autoclass:: zeyrek.formatters.ReadableFormatter
 ```
 
 A formatter gets each analysis as a `SingleAnalysis`:

@@ -96,8 +96,12 @@ A formatter writes the `formatted` string of a `Parse`. The default one follows 
 'Case=Abl|Number=Plur|Number[psor]=Sing|Person=3|Person[psor]=1'
 ```
 
-The [documentation](https://obulat.github.io/zeyrek/latest/#formatters) explains both formats and
-how to write your own formatter.
+Zemberek's other formats, such as the Oflazer style (`formatter="oflazer"`) or the stem and ending
+(`formatter="stem_ending"`), are there too. The [documentation](https://obulat.github.io/zeyrek/latest/#formatters)
+explains each format and how to write your own formatter.
+
+To read analyses as Leipzig glosses, or in Turkish or Russian grammar terms, create the analyzer with
+`formatter="leipzig"`, `"turkish"` or `"russian"`. The [documentation](https://obulat.github.io/zeyrek/latest/#analyses-in-grammar-terms) has examples.
 
 Zeyrek splits texts into sentences and words with a port of Zemberek's tokenizer, which you can
 also use on its own:

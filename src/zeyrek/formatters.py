@@ -1,9 +1,18 @@
 from abc import ABC
-from typing import ClassVar
+from typing import ClassVar, NamedTuple
 
 from zeyrek.attributes import PrimaryPos, SecondaryPos
 from zeyrek.morphotactics import Morpheme
 from zeyrek.rulebasedanalyzer import SingleAnalysis
+from zeyrek.terms import (
+    COPULA,
+    COPULA_AFTER_NOUN,
+    COPULA_AFTER_TENSE,
+    NUMBER_TERMS,
+    PROPER_NOUN,
+    TERMS,
+    Term,
+)
 
 cases = ["Nom", "Dat", "Acc", "Abl", "Loc", "Ins", "Gen", "Equ"]
 
@@ -310,10 +319,11 @@ class UDFormatter(Formatter, ABC):
         return DefaultFormatter(self.add_surface).format(analysis)
 
 
-class DefaultFormatter(Formatter, ABC):
-    """Writes an analysis as Zemberek does.
+class MorphemesFormatter(Formatter):
+    """Writes the morphemes of an analysis without its dictionary item.
 
-    For example, `[kitap:Noun] kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl`.
+    For example, `kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl`, or `Noun+A3pl+P1sg+Abl`
+    with `add_surface=False`.
 
     Args:
         add_surface: Whether to include the letters that each morpheme adds to the
@@ -324,13 +334,7 @@ class DefaultFormatter(Formatter, ABC):
         self.add_surface = add_surface
 
     def format(self, analysis: SingleAnalysis) -> str:
-        result = format_dict_item(
-            analysis.dict_item.lemma,
-            analysis.dict_item.primary_pos.value,
-            analysis.dict_item.secondary_pos.value,
-        )
-        result += self.format_morphemes(stem=analysis.stem, surfaces=analysis.morphemes)
-        return result
+        return self.format_morphemes(stem=analysis.stem, surfaces=analysis.morphemes)
 
     def format_morphemes(self, stem: str, surfaces: list[tuple[Morpheme, str]]) -> str:
         result = []
@@ -353,3 +357,266 @@ class DefaultFormatter(Formatter, ABC):
             elif i < len(surfaces) - 1 and not surfaces[i + 1][0].derivational:
                 result.append("+")
         return "".join(result)
+
+
+class DefaultFormatter(MorphemesFormatter):
+    """Writes an analysis as Zemberek does.
+
+    For example, `[kitap:Noun] kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl`.
+
+    Args:
+        add_surface: Whether to include the letters that each morpheme adds to the
+            word, such as `lar:` in `lar:A3pl`.
+    """
+
+    def format(self, analysis: SingleAnalysis) -> str:
+        item = format_dict_item(
+            analysis.dict_item.lemma,
+            analysis.dict_item.primary_pos.value,
+            analysis.dict_item.secondary_pos.value,
+        )
+        return item + super().format(analysis)
+
+
+class OflazerFormatter(Formatter):
+    """Writes an analysis in the style of Kemal Oflazer's analyzer.
+
+    For example, `kitap+Noun+A3sg^DB+Adj+Without` for "kitapsız". `^DB` marks a
+    derivation, and the new part of speech comes before the morpheme that derives
+    it. The morphemes are Zemberek's, so the output is not the same as Oflazer's: it
+    has no `Pnon` or `Nom`.
+
+    Args:
+        use_root: Whether to start with the root of the dictionary item, such as
+            `kitap` in "kitabı", instead of the stem as it is written in the word.
+    """
+
+    def __init__(self, use_root=False):
+        self.use_root = use_root
+
+    def format(self, analysis: SingleAnalysis) -> str:
+        item = analysis.dict_item
+        morphemes = analysis.morphemes
+        stem = item.root if self.use_root else analysis.stem
+        pos = (
+            "Adverb"
+            if item.primary_pos == PrimaryPos.Adverb
+            else item.primary_pos.value
+        )
+        result = [stem, "+", pos]
+        if item.secondary_pos not in (SecondaryPos.NONE, SecondaryPos.UnknownSec):
+            result.append(f"+{item.secondary_pos.value}")
+        if len(morphemes) > 1 and not morphemes[1][0].derivational:
+            result.append("+")
+        i = 1
+        while i < len(morphemes):
+            morpheme = morphemes[i][0]
+            if morpheme.derivational:
+                result.append("^DB+")
+                if i + 1 < len(morphemes):
+                    result.append(f"{morphemes[i + 1][0].id_}+")
+                    i += 1
+            result.append(morpheme.id_)
+            if i < len(morphemes) - 1 and not morphemes[i + 1][0].derivational:
+                result.append("+")
+            i += 1
+        return "".join(result)
+
+
+class SequenceFormatter(Formatter):
+    """Writes the morphemes of an analysis one after another.
+
+    With both arguments, `kitab:Noun + A3sg + a:Dat` for "kitaba". With only
+    `add_morphemes`, `Noun + A3sg + Dat`. With only `add_surface`, the letters of each
+    morpheme separated by spaces: `kitab a`.
+
+    Args:
+        add_surface: Whether to include the letters that each morpheme adds to the
+            word.
+        add_morphemes: Whether to include the morpheme ids.
+    """
+
+    def __init__(self, add_surface=True, add_morphemes=True):
+        if not (add_surface or add_morphemes):
+            raise ValueError("A SequenceFormatter needs surfaces, morphemes or both")
+        self.add_surface = add_surface
+        self.add_morphemes = add_morphemes
+
+    def format(self, analysis: SingleAnalysis) -> str:
+        if not self.add_morphemes:
+            return " ".join(surface for _, surface in analysis.morphemes if surface)
+        if not self.add_surface:
+            return " + ".join(morpheme.id_ for morpheme, _ in analysis.morphemes)
+        return " + ".join(
+            f"{surface}:{morpheme.id_}" if surface else morpheme.id_
+            for morpheme, surface in analysis.morphemes
+        )
+
+
+class StemEndingFormatter(Formatter):
+    """Writes the stem and the ending of a word, separated by a hyphen.
+
+    For example, `kitab-ımdaki` for "kitabımdaki" and `kitap-` for "kitap". This is
+    Zemberek's `getStemAndEnding`.
+    """
+
+    def format(self, analysis: SingleAnalysis) -> str:
+        return f"{analysis.stem}-{analysis.suffix}"
+
+
+AGREEMENT = {"A1sg", "A2sg", "A3sg", "A1pl", "A2pl", "A3pl"}
+NOMINAL_POS = {"Noun", "Pron", "Adj", "Num", "Det"}
+TENSES = {
+    "Pres", "Past", "Narr", "Cond", "Prog1", "Prog2", "Aor", "Fut",
+    "Imp", "Opt", "Desr", "Neces",
+}  # fmt: skip
+COPULA_MARKERS = {"Past", "Narr", "Cond", "Cop"}
+# In Russian Turkology, the person after -dı, -sa, the imperative and the optative is
+# a personal affix; after the other tenses and nouns, it is a predicative affix.
+PERSONAL_AFFIX_AFTER = {"Past", "Cond", "Desr", "Imp", "Opt"}
+STYLES = ("leipzig", "turkish", "russian")
+
+
+class _Step(NamedTuple):
+    kind: str
+    """'suffix', 'pos' for a new part of speech, or 'copula' for a noun made a verb."""
+    id_: str
+    surface: str
+    term: Term
+    group: int
+
+
+class ReadableFormatter(Formatter):
+    """
+    Writes an analysis in the terms of a grammar tradition, chosen by `style`:
+
+    - `"leipzig"`: the Leipzig Glossing Rules, the word split into morphemes over
+      their glosses: `kitap-lar-ım-dan` and `kitap-PL-1SG.POSS-ABL`, on two lines.
+    - `"turkish"`: Turkish school grammar: `kitap (isim) + -lar çokluk eki + ...`.
+    - `"russian"`: Russian Turkology: `kitap (сущ.) + -lar аффикс мн. ч. + ...`.
+
+    Morphemes with no letters that the tradition leaves out, such as the third person
+    singular, are not written.
+    """
+
+    def __init__(self, style: str = "leipzig"):
+        if style not in STYLES:
+            raise ValueError(f"Unknown style {style!r}, expected one of {STYLES}")
+        self.style = style
+
+    def format(self, analysis: SingleAnalysis) -> str:
+        # Informal morphemes, as in "geliyom", get the terms of the formal
+        # morphemes they stand for.
+        analysis = analysis._replace(
+            morphemes=[
+                (morpheme.mapped_morpheme or morpheme, surface)
+                for morpheme, surface in analysis.morphemes
+            ]
+        )
+        steps = self._steps(analysis)
+        if self.style == "leipzig":
+            return self._format_leipzig(analysis, steps)
+        return self._format_described(analysis, steps)
+
+    @staticmethod
+    def _steps(analysis: SingleAnalysis) -> list[_Step]:
+        morphemes = analysis.morphemes
+        steps = []
+        pos = morphemes[0][0].id_
+        group = 0
+        noun_as_verb = False
+        tense = None
+        i = 1
+        while i < len(morphemes):
+            morpheme, surface = morphemes[i]
+            id_ = morpheme.id_
+            if morpheme.derivational:
+                new_pos = pos
+                if i + 1 < len(morphemes) and morphemes[i + 1][0].pos is not None:
+                    new_pos = morphemes[i + 1][0].id_
+                    i += 1
+                group += 1
+                if id_ == "Zero" and new_pos == "Verb" and pos != "Verb":
+                    steps.append(_Step("copula", id_, "", COPULA, group))
+                    noun_as_verb = True
+                else:
+                    if id_ != "Zero":
+                        steps.append(_Step("suffix", id_, surface, TERMS[id_], group))
+                    if new_pos != pos:
+                        steps.append(_Step("pos", new_pos, "", TERMS[new_pos], group))
+                    noun_as_verb = False
+                pos = new_pos
+                tense = None
+            elif not surface and (id_ in AGREEMENT or id_ == "Pres"):
+                pass
+            else:
+                term = TERMS[id_]
+                if id_ in AGREEMENT:
+                    if pos in NOMINAL_POS:
+                        term = NUMBER_TERMS
+                    elif tense in PERSONAL_AFFIX_AFTER:
+                        russian = term.russian.replace(
+                            "аффикс сказуемости", "личный аффикс"
+                        )
+                        term = term._replace(russian=russian)
+                elif id_ in COPULA_AFTER_TENSE:
+                    if tense is not None:
+                        term = COPULA_AFTER_TENSE[id_]
+                    elif noun_as_verb:
+                        term = COPULA_AFTER_NOUN[id_]
+                steps.append(_Step("suffix", id_, surface, term, group))
+            if id_ in TENSES:
+                tense = id_
+            i += 1
+        return steps
+
+    @staticmethod
+    def _format_leipzig(analysis: SingleAnalysis, steps: list[_Step]) -> str:
+        item = analysis.dict_item
+        if item.primary_pos == PrimaryPos.Question:
+            gloss = TERMS["Ques"].leipzig
+        elif item.primary_pos == PrimaryPos.Verb:
+            gloss = item.root
+        else:
+            gloss = item.lemma
+        segments = [analysis.morphemes[0][1]]
+        glosses = [gloss]
+        for step in steps:
+            if step.kind != "suffix":
+                continue
+            if step.surface:
+                segments.append(step.surface)
+                glosses.append(step.term.leipzig)
+            else:
+                # A morpheme with no letters joins the gloss before it: "gel.IMP".
+                glosses[-1] += f".{step.term.leipzig}"
+        return f"{'-'.join(segments)}\n{'-'.join(glosses)}"
+
+    def _format_described(self, analysis: SingleAnalysis, steps: list[_Step]) -> str:
+        item = analysis.dict_item
+        stem = analysis.morphemes[0][1]
+        pos_term = TERMS[analysis.morphemes[0][0].id_]
+        if item.secondary_pos == SecondaryPos.ProperNoun:
+            pos_term = PROPER_NOUN
+        pos = getattr(pos_term, self.style)
+        head = (
+            f"{stem} ({pos})" if item.lemma == stem else f"{stem} ({item.lemma}, {pos})"
+        )
+        overt_copula = {
+            step.group for step in steps if step.id_ in COPULA_MARKERS and step.surface
+        }
+        parts = [head]
+        for step in steps:
+            term = getattr(step.term, self.style)
+            if step.kind == "pos":
+                parts[-1] += f" → {term}"
+            elif step.kind == "copula":
+                # Turkish grammar names the copula, ek-fiil, unless one of its suffixes
+                # does; Russian names only the predicative affix.
+                if self.style == "turkish" and step.group not in overt_copula:
+                    parts.append(term)
+            elif step.surface:
+                parts.append(f"-{step.surface} {term}")
+            else:
+                parts.append(term.removesuffix(" eki"))
+        return " + ".join(parts)
