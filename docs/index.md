@@ -203,8 +203,9 @@ A word gets the analyses of every word it can be read as, so `isik` is both `ı�
 
 ## Formatters
 
-A formatter turns an analysis into the `formatted` string of a `Parse`. Zeyrek has two formatters
-for programs to read, and three that write [analyses in grammar terms](#analyses-in-grammar-terms) for people.
+A formatter turns an analysis into the `formatted` string of a `Parse`. Zeyrek has Zemberek's
+formats and Universal Dependencies features for programs to read, and three formatters that write
+[analyses in grammar terms](#analyses-in-grammar-terms) for people.
 
 ### Default formatter
 
@@ -235,6 +236,38 @@ To leave out the letters of each morpheme, use a `DefaultFormatter` with `add_su
 >>> analyzer.formatter = DefaultFormatter(add_surface=False)
 >>> analyzer.analyze_word("kitaplarımdan")[0].formatted
 '[kitap:Noun] Noun+A3pl+P1sg+Abl'
+```
+
+### Zemberek's other formats
+
+Zemberek has other formats in `AnalysisFormatters`, and `MorphAnalyzer` takes them by name:
+
+| Name | Formatter | `kitapsız` |
+|---|---|---|
+| `"lexical"` | `DefaultFormatter(add_surface=False)` | `[kitap:Noun] Noun+A3sg\|Without→Adj` |
+| `"morphemes"` | `MorphemesFormatter(add_surface=False)` | `Noun+A3sg\|Without→Adj` |
+| `"oflazer"` | `OflazerFormatter()` | `kitap+Noun+A3sg^DB+Adj+Without` |
+| `"sequence"` | `SequenceFormatter()` | `kitap:Noun + A3sg + sız:Without + Adj` |
+| `"lexical_sequence"` | `SequenceFormatter(add_surface=False)` | `Noun + A3sg + Without + Adj` |
+| `"surface_sequence"` | `SequenceFormatter(add_morphemes=False)` | `kitap sız` |
+| `"stem_ending"` | `StemEndingFormatter()` | `kitap-sız` |
+
+The Oflazer style is close to the output of Kemal Oflazer's analyzer, which many Turkish corpora
+use. `^DB` marks a derivation, and the new part of speech comes before the morpheme that derives it.
+The morphemes are Zemberek's, so there is no `Pnon` or `Nom`:
+
+```pycon
+>>> oflazer = zeyrek.MorphAnalyzer(formatter="oflazer")
+>>> oflazer.analyze_word("kitaplardaymış")[0].formatted
+'kitap+Noun+A3pl+Loc^DB+Verb+Zero+Narr+A3sg'
+```
+
+`"stem_ending"` splits the word into its stem, as it is written in the word, and the rest:
+
+```pycon
+>>> stem_ending = zeyrek.MorphAnalyzer(formatter="stem_ending")
+>>> stem_ending.analyze_word("kitabımdaki")[0].formatted
+'kitab-ımdaki'
 ```
 
 ### Universal Dependencies formatter

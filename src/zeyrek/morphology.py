@@ -13,7 +13,11 @@ from zeyrek.disambiguation import Disambiguator
 from zeyrek.formatters import (
     DefaultFormatter,
     Formatter,
+    MorphemesFormatter,
+    OflazerFormatter,
     ReadableFormatter,
+    SequenceFormatter,
+    StemEndingFormatter,
     UDFormatter,
 )
 from zeyrek.informal_morphotactics import InformalTurkishMorphotactics
@@ -148,10 +152,11 @@ class MorphAnalyzer:
     Args:
         lexicon: The dictionary items to analyze words with. Defaults to Zemberek's
             dictionaries.
-        formatter: `"UD"` to write the `formatted` field of each `Parse` as
-            Universal Dependencies features, `"leipzig"`, `"turkish"` or
-            `"russian"` to write it in the terms of a grammar tradition, or a
-            `Formatter`. Defaults to Zemberek's format.
+        formatter: How to write the `formatted` field of each `Parse`: a name from
+            `MorphAnalyzer.formatters` or a `Formatter`. Defaults to Zemberek's
+            format. `"UD"` writes Universal Dependencies features; `"leipzig"`,
+            `"turkish"` and `"russian"` use the terms of a grammar tradition; the
+            other names are Zemberek's other formats.
         return_all_lemmas: Whether `lemmatize` returns every possible lemma of each
             word, instead of the lemma of its most likely analysis.
         cache_size: The number of words whose analyses are cached. `0` turns the
@@ -168,6 +173,13 @@ class MorphAnalyzer:
 
     formatters: ClassVar[dict[str, Callable[[], Formatter]]] = {
         "UD": UDFormatter,
+        "lexical": partial(DefaultFormatter, add_surface=False),
+        "morphemes": partial(MorphemesFormatter, add_surface=False),
+        "oflazer": OflazerFormatter,
+        "sequence": SequenceFormatter,
+        "lexical_sequence": partial(SequenceFormatter, add_surface=False),
+        "surface_sequence": partial(SequenceFormatter, add_morphemes=False),
+        "stem_ending": StemEndingFormatter,
         "leipzig": partial(ReadableFormatter, "leipzig"),
         "turkish": partial(ReadableFormatter, "turkish"),
         "russian": partial(ReadableFormatter, "russian"),
