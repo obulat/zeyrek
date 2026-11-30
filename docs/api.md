@@ -39,6 +39,8 @@
 .. autoclass:: zeyrek.formatters.DefaultFormatter
 
 .. autoclass:: zeyrek.formatters.UDFormatter
+
+.. autoclass:: zeyrek.formatters.ReadableFormatter
 ```
 
 A formatter gets each analysis as a `SingleAnalysis`:
