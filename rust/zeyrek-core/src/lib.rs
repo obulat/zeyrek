@@ -1,0 +1,294 @@
+//! zeyrek's rule-based analysis of Turkish words, in Rust.
+//!
+//! It reads the same files as the Python analyzer: `lexicon.cache`, which has the
+//! dictionary items and their stems, and the graph files `morphotactics.txt` and
+//! `morphotactics-informal.txt`, which define the states and the suffixes between
+//! them. [`Analyzer`] analyzes a word as `RuleBasedAnalyzer.analyze` does.
+//! Normalizing the word first, and analyzing words the lexicon doesn't have, stay in
+//! Python for now.
+
+mod data;
+mod graph;
+mod phonetics;
+mod search;
+mod source;
+
+use std::collections::HashMap;
+use std::sync::{Arc, OnceLock};
+
+pub use data::Error;
+use data::{Graph, Item, ItemRow, Lexicon, MorphemeId};
+use search::Path;
+
+const LEXICON_CACHE: &[u8] = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../src/zeyrek/resources/tr/lexicon.cache"
+));
+const GRAPH: (&str, &str) = (
+    "morphotactics.txt",
+    include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../src/zeyrek/resources/tr/morphotactics.txt"
+    )),
+);
+const INFORMAL_GRAPH: (&str, &str) = (
+    "morphotactics-informal.txt",
+    include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../src/zeyrek/resources/tr/morphotactics-informal.txt"
+    )),
+);
+
+pub struct Analyzer {
+    graph: Graph,
+    lexicon: Lexicon,
+    ignore_diacritics: bool,
+    ascii_index: OnceLock<HashMap<String, Vec<String>>>,
+}
+
+/// One way a word goes through the graph.
+pub struct Analysis<'a> {
+    analyzer: &'a Analyzer,
+    path: Path,
+}
+
+/// What `_deduplicate` in `zeyrek/rulebasedanalyzer.py` compares: the item's lemma
+/// and parts of speech, and each morpheme with its letters.
+type Key<'a> = (&'a str, &'a str, &'a str, Vec<(MorphemeId, Arc<str>)>);
+
+impl Analyzer {
+    /// Loads a lexicon cache and graph files, each a file name, for errors, and its
+    /// text. The informal graph is `morphotactics.txt` and then
+    /// `morphotactics-informal.txt`.
+    pub fn new(lexicon_cache: &[u8], graph_files: &[(&str, &str)]) -> Result<Analyzer, Error> {
+        let (mut lexicon, stem_states) = Lexicon::load(lexicon_cache)?;
+        let graph = Graph::build(graph_files, &mut lexicon, &stem_states)?;
+        Ok(Analyzer {
+            graph,
+            lexicon,
+            ignore_diacritics: false,
+            ascii_index: OnceLock::new(),
+        })
+    }
+
+    /// The analyzer of `MorphAnalyzer()`, or of `MorphAnalyzer(informal=True)`, with
+    /// the files of the zeyrek package, which are built into the crate.
+    pub fn bundled(informal: bool) -> Result<Analyzer, Error> {
+        if informal {
+            Analyzer::new(LEXICON_CACHE, &[GRAPH, INFORMAL_GRAPH])
+        } else {
+            Analyzer::new(LEXICON_CACHE, &[GRAPH])
+        }
+    }
+
+    /// Analyzes words as if they had the diacritics they're missing, as
+    /// `MorphAnalyzer(ignore_diacritics=True)` does: "siraci" as "sıracı" and "şıracı".
+    pub fn ignoring_diacritics(mut self) -> Analyzer {
+        self.ignore_diacritics = true;
+        self
+    }
+
+    /// Every path through the graph that a normalized, lowercase word takes, in the
+    /// order `RuleBasedAnalyzer.search` finds them.
+    pub fn paths(&self, word: &str) -> Result<Vec<Analysis<'_>>, Error> {
+        if word.is_empty() {
+            return Ok(Vec::new());
+        }
+        let ascii_index = self.ignore_diacritics.then(|| {
+            self.ascii_index
+                .get_or_init(|| search::ascii_index(&self.lexicon))
+        });
+        let search = search::Search {
+            graph: &self.graph,
+            lexicon: &self.lexicon,
+            word,
+            ascii_index,
+        };
+        let paths = search.run(search.initial_paths())?;
+        Ok(paths
+            .into_iter()
+            .map(|path| Analysis {
+                analyzer: self,
+                path,
+            })
+            .collect())
+    }
+
+    /// The analyses of a normalized, lowercase word, as `RuleBasedAnalyzer.analyze`
+    /// returns them.
+    ///
+    /// Of the paths that differ only in their dictionary item, such as `yok` with and
+    /// without voicing, it keeps the one whose item has the lowest index, in the
+    /// place of the first of them.
+    pub fn analyze(&self, word: &str) -> Result<Vec<Analysis<'_>>, Error> {
+        let mut kept: Vec<Analysis> = Vec::new();
+        let mut places: HashMap<Key, usize> = HashMap::new();
+        for analysis in self.paths(word)? {
+            match places.get(&analysis.key()) {
+                Some(&place) => {
+                    if analysis.item().index < kept[place].item().index {
+                        kept[place] = analysis;
+                    }
+                }
+                None => {
+                    places.insert(analysis.key(), kept.len());
+                    kept.push(analysis);
+                }
+            }
+        }
+        Ok(kept)
+    }
+}
+
+impl<'a> Analysis<'a> {
+    /// The row of the analysis's dictionary item in the lexicon cache.
+    ///
+    /// A `Dummy` item, such as "zeytinyağ" for "zeytinyağı", gives way to the item it
+    /// refers to, as in `parse_analysis`.
+    pub fn item_row(&self) -> ItemRow {
+        let lexicon = &self.analyzer.lexicon;
+        let stem_item = self.stem_item_row();
+        let item = &lexicon.items[stem_item as usize];
+        match item.ref_item {
+            Some(ref_item) if item.attributes & lexicon.dummy != 0 => ref_item,
+            _ => stem_item,
+        }
+    }
+
+    /// The row of the item whose stem the word starts with, before `Dummy` items
+    /// give way to the ones they refer to.
+    pub fn stem_item_row(&self) -> ItemRow {
+        self.analyzer.lexicon.stems[self.path.stem as usize].item
+    }
+
+    fn item(&self) -> &'a Item {
+        let analyzer: &'a Analyzer = self.analyzer;
+        &analyzer.lexicon.items[self.item_row() as usize]
+    }
+
+    /// The id of the dictionary item, such as `kitap_Noun`.
+    pub fn item_id(&self) -> &'a str {
+        &self.item().id
+    }
+
+    pub fn lemma(&self) -> &'a str {
+        &self.item().lemma
+    }
+
+    /// The id of the stem's item, such as `zeytinyağ_Noun` for "zeytinyağları".
+    pub fn stem_item_id(&self) -> &'a str {
+        let analyzer: &'a Analyzer = self.analyzer;
+        &analyzer.lexicon.items[self.stem_item_row() as usize].id
+    }
+
+    /// Each state the path reaches, starting with the root, and the letters it adds.
+    pub fn states(&self) -> impl Iterator<Item = (&'a str, &str)> + '_ {
+        let analyzer: &'a Analyzer = self.analyzer;
+        self.path.nodes.iter().map(move |node| {
+            let state = &analyzer.graph.states[node.state as usize];
+            (state.id.as_str(), &*node.surface)
+        })
+    }
+
+    /// Each morpheme id, such as `Noun`, `A3pl` and `Abl`, and the letters it adds,
+    /// without `Nom` and `Pnon`, as `SingleAnalysis.morphemes` has them.
+    pub fn morphemes(&self) -> impl Iterator<Item = (&'a str, &str)> + '_ {
+        let analyzer: &'a Analyzer = self.analyzer;
+        self.morpheme_ids().map(move |(id, surface)| {
+            (
+                analyzer.graph.morphemes[id as usize].id.as_str(),
+                &**surface,
+            )
+        })
+    }
+
+    fn morpheme_ids(&self) -> impl Iterator<Item = (MorphemeId, &Arc<str>)> + '_ {
+        let analyzer: &'a Analyzer = self.analyzer;
+        self.path.nodes.iter().filter_map(move |node| {
+            let morpheme = analyzer.graph.states[node.state as usize].morpheme;
+            let skipped = analyzer.graph.skipped_morphemes.contains(&morpheme);
+            (!skipped).then_some((morpheme, &node.surface))
+        })
+    }
+
+    fn key(&self) -> Key<'a> {
+        let item = self.item();
+        (
+            &item.lemma,
+            &item.primary_pos,
+            &item.secondary_pos,
+            self.morpheme_ids()
+                .map(|(id, surface)| (id, surface.clone()))
+                .collect(),
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn items(analyses: &[Analysis]) -> Vec<String> {
+        analyses.iter().map(|a| a.item_id().to_owned()).collect()
+    }
+
+    #[test]
+    fn duplicates_keep_the_item_with_the_lowest_index() {
+        let analyzer = Analyzer::bundled(false).unwrap();
+        let paths = analyzer.paths("yok").unwrap();
+        assert_eq!(items(&paths)[..2], ["yok_Adj_1", "yok_Adj"]);
+        let analyses = analyzer.analyze("yok").unwrap();
+        assert_eq!(
+            items(&analyses),
+            ["yok_Adj", "yok_Conj", "yok_Adv", "yok_Noun"]
+        );
+    }
+
+    #[test]
+    fn dummy_items_give_way_to_the_items_they_refer_to() {
+        let analyzer = Analyzer::bundled(false).unwrap();
+        let analyses = analyzer.analyze("zeytinyağları").unwrap();
+        assert_eq!(analyses[0].stem_item_id(), "zeytinyağ_Noun");
+        assert_eq!(analyses[0].item_id(), "zeytinyağı_Noun");
+        let morphemes: Vec<_> = analyses[0].morphemes().collect();
+        assert_eq!(
+            morphemes,
+            [("Noun", "zeytinyağ"), ("A3sg", ""), ("P3pl", "ları")]
+        );
+    }
+
+    #[test]
+    fn the_informal_graph_has_the_suffixes_of_spoken_turkish() {
+        let formal = Analyzer::bundled(false).unwrap();
+        assert!(formal.analyze("geliyom").unwrap().is_empty());
+        let informal = Analyzer::bundled(true).unwrap();
+        let analyses = informal.analyze("geliyom").unwrap();
+        let morphemes: Vec<_> = analyses[0].morphemes().collect();
+        assert_eq!(
+            morphemes,
+            [("Verb", "gel"), ("Prog1_Informal", "iyo"), ("A1sg", "m")]
+        );
+    }
+
+    #[test]
+    fn letters_without_diacritics_match_letters_with_them() {
+        let analyzer = Analyzer::bundled(false).unwrap();
+        assert!(analyzer.analyze("cocuklari").unwrap().is_empty());
+        let analyzer = analyzer.ignoring_diacritics();
+        let analyses = analyzer.analyze("cocuklari").unwrap();
+        assert!(analyses.iter().any(|a| a.item_id() == "çocuk_Noun"));
+        let morphemes: Vec<_> = analyses[0].morphemes().collect();
+        assert_eq!(morphemes[0], ("Noun", "çocuk"));
+    }
+
+    #[test]
+    fn errors_name_the_file_and_line() {
+        let error = Analyzer::new(
+            LEXICON_CACHE,
+            &[GRAPH, ("extra.txt", "\nfrom noun_S\n  -> missing_S")],
+        )
+        .err()
+        .unwrap();
+        assert_eq!(error.0, "extra.txt, line 3: unknown state \"missing_S\"");
+    }
+}

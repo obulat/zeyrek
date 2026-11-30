@@ -15,7 +15,9 @@ Layout, all integers little-endian::
     b"ZYLX"  u32 format version  u32 header length  header (UTF-8 JSON)  column data
 
 The header lists each column's `name`, `type`, `count`, `offset` and
-`length`, with offsets from the start of the column data. A `str` column is its
+`length`, with offsets from the start of the column data. It also has the names of
+the attributes, in the order of their bits, and the value of each `SecondaryPos` by
+its name, which the graph files use. A `str` column is its
 values in UTF-8, separated by NUL bytes. `u64` and `i32` columns are packed arrays.
 
 Item columns, one row per dictionary item in lexicon order: `item_lemma`,
@@ -139,6 +141,7 @@ def dump(lexicon: RootLexicon, stems: StemTransitionsMapBased) -> bytes:
             "phonetic_attributes": [
                 attribute.name for attribute in _PHONETIC_ATTRIBUTES
             ],
+            "secondary_pos": {pos.name: pos.value or "" for pos in SecondaryPos},
             "columns": header_columns,
         },
         ensure_ascii=False,

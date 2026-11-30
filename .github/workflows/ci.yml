@@ -38,6 +38,31 @@ jobs:
     - name: Build the docs
       run: uv run --no-dev --group docs sphinx-build -W -b html docs docs/_build/html
 
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust/zeyrek-core
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v7
+
+    - name: Check formatting
+      run: cargo fmt --check
+
+    - name: Lint
+      run: cargo clippy --locked --all-targets -- -D warnings
+
+    - name: Test
+      run: cargo test --locked
+
+    - name: Compare with zeyrek's search
+      run: |
+        cargo build --locked --release
+        ZEYREK_CORE_BIN="$PWD/target/release/zeyrek-analyze" uv run --no-group docs pytest --no-cov ../../tests/test_rust_core.py
+
   build:
     runs-on: ubuntu-latest
     strategy:

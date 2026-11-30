@@ -1,0 +1,423 @@
+//! The search through the graph, as `RuleBasedAnalyzer` in `zeyrek/rulebasedanalyzer.py`
+//! does it, with the conditions of `zeyrek/conditions.py`.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+use crate::data::{Condition, Error, Graph, Lexicon, StateId, Token, Transition};
+use crate::phonetics::{self, *};
+
+/// A morpheme of a path: the state it reaches and the letters it adds. Ignoring
+/// diacritics, the letters are the suffix's, which can differ from the word's.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Node {
+    pub state: StateId,
+    pub surface: Arc<str>,
+}
+
+/// A path through the graph. `nodes[0]` is the root, whose state is the stem's.
+#[derive(Clone, Debug)]
+pub struct Path {
+    pub stem: u32,
+    pub nodes: Vec<Node>,
+    /// The byte offset in the word of the letters that are left.
+    tail: usize,
+    attributes: u64,
+    terminal: bool,
+    has_suffix_surface: bool,
+}
+
+impl Path {
+    fn state(&self) -> StateId {
+        self.nodes[self.nodes.len() - 1].state
+    }
+
+    fn previous_state(&self) -> Option<StateId> {
+        let n = self.nodes.len();
+        (n >= 2).then(|| self.nodes[n - 2].state)
+    }
+
+    fn extend(
+        &self,
+        graph: &Graph,
+        to: StateId,
+        surface: &str,
+        tail: usize,
+        attributes: u64,
+    ) -> Path {
+        let mut nodes = Vec::with_capacity(self.nodes.len() + 1);
+        nodes.extend_from_slice(&self.nodes);
+        nodes.push(Node {
+            state: to,
+            surface: Arc::from(surface),
+        });
+        Path {
+            stem: self.stem,
+            nodes,
+            tail,
+            attributes,
+            terminal: graph.states[to as usize].terminal,
+            has_suffix_surface: self.has_suffix_surface || !surface.is_empty(),
+        }
+    }
+}
+
+/// Stem surfaces by their spelling without diacritics, in sorted order, as
+/// `StemTransitionsMapBased.generate_ascii_keys` builds them: "cocuk" gives "çocuk"
+/// and "çoçuk".
+pub fn ascii_index(lexicon: &Lexicon) -> HashMap<String, Vec<String>> {
+    let mut surfaces: Vec<&String> = lexicon.stems_by_surface.keys().collect();
+    surfaces.sort();
+    let mut index: HashMap<String, Vec<String>> = HashMap::new();
+    for surface in surfaces {
+        if surface.chars().any(|c| ascii_counterpart(c).is_some()) {
+            index
+                .entry(to_ascii(surface))
+                .or_default()
+                .push(surface.clone());
+        }
+    }
+    index
+}
+
+pub struct Search<'a> {
+    pub graph: &'a Graph,
+    pub lexicon: &'a Lexicon,
+    pub word: &'a str,
+    /// With an index, letters match with or without their diacritics, as
+    /// `RuleBasedAnalyzer(ignore_diacritics=True)` matches them.
+    pub ascii_index: Option<&'a HashMap<String, Vec<String>>>,
+}
+
+impl Search<'_> {
+    fn stem_path(&self, row: u32, tail: usize) -> Path {
+        let stem = &self.lexicon.stems[row as usize];
+        Path {
+            stem: row,
+            nodes: vec![Node {
+                state: stem.state,
+                surface: stem.surface.clone(),
+            }],
+            tail,
+            attributes: stem.attributes,
+            terminal: self.graph.states[stem.state as usize].terminal,
+            has_suffix_surface: false,
+        }
+    }
+
+    fn rows(&self, surface: &str) -> &[u32] {
+        self.lexicon
+            .stems_by_surface
+            .get(surface)
+            .map_or(&[], Vec::as_slice)
+    }
+
+    /// The paths that start at the stems the word begins with, shortest stem first.
+    ///
+    /// Ignoring diacritics, a prefix gives its own stems, then the stems spelled the
+    /// same without diacritics, each once, as `prefix_matches` does.
+    pub fn initial_paths(&self) -> Vec<Path> {
+        let mut paths = Vec::new();
+        let ends = self
+            .word
+            .char_indices()
+            .map(|(i, _)| i)
+            .skip(1)
+            .chain([self.word.len()]);
+        for end in ends {
+            let prefix = &self.word[..end];
+            let similar = self
+                .ascii_index
+                .and_then(|index| index.get(&to_ascii(prefix)));
+            let Some(similar) = similar else {
+                paths.extend(
+                    self.rows(prefix)
+                        .iter()
+                        .map(|&row| self.stem_path(row, end)),
+                );
+                continue;
+            };
+            // `StemTransition` equality: the surface, the item and the attributes.
+            let mut seen = HashSet::new();
+            let candidates = std::iter::once(prefix).chain(similar.iter().map(String::as_str));
+            for surface in candidates {
+                for &row in self.rows(surface) {
+                    let stem = &self.lexicon.stems[row as usize];
+                    if seen.insert((stem.surface.clone(), stem.item, stem.attributes)) {
+                        paths.push(self.stem_path(row, end));
+                    }
+                }
+            }
+        }
+        paths
+    }
+
+    /// Advances every path, one suffix at a time, and returns the ones that end.
+    ///
+    /// zeyrek prunes cyclic paths before searching more than 30, but a starting path
+    /// has one node, so it never prunes any, and neither does this.
+    pub fn run(&self, mut paths: Vec<Path>) -> Result<Vec<Path>, Error> {
+        let mut result = Vec::new();
+        while !paths.is_empty() {
+            let mut next = Vec::new();
+            for path in paths {
+                if path.tail == self.word.len()
+                    && path.terminal
+                    && path.attributes & CANNOT_TERMINATE == 0
+                {
+                    result.push(path);
+                } else {
+                    self.advance(&path, &mut next)?;
+                }
+            }
+            paths = next;
+        }
+        Ok(result)
+    }
+
+    /// The byte length of the start of `tail` that `surface` matches, if it does.
+    fn matches(&self, tail: &str, surface: &str) -> Option<usize> {
+        if self.ascii_index.is_none() {
+            return tail.starts_with(surface).then_some(surface.len());
+        }
+        let mut length = 0;
+        let mut letters = tail.chars();
+        for expected in surface.chars() {
+            let letter = letters.next()?;
+            if letter != expected && ascii_counterpart(letter) != Some(expected) {
+                return None;
+            }
+            length += letter.len_utf8();
+        }
+        Some(length)
+    }
+
+    fn advance(&self, path: &Path, next: &mut Vec<Path>) -> Result<(), Error> {
+        let tail = &self.word[path.tail..];
+        for transition in &self.graph.states[path.state() as usize].outgoing {
+            let has_surface_form = !transition.tokens.is_empty();
+            if tail.is_empty() && has_surface_form {
+                continue;
+            }
+            let surface = generate_surface(transition, path.attributes)?;
+            let Some(length) = self.matches(tail, &surface) else {
+                continue;
+            };
+            if let Some(condition) = &transition.condition {
+                if !self.accepts(condition, path) {
+                    continue;
+                }
+            }
+            if !has_surface_form {
+                next.push(path.extend(self.graph, transition.to, "", path.tail, path.attributes));
+                continue;
+            }
+            let mut attributes = if length == tail.len() {
+                path.attributes
+            } else {
+                phonetics::calculate(&surface, path.attributes)
+            };
+            attributes &= !CANNOT_TERMINATE;
+            match transition.tokens.last() {
+                Some(Token::LastVoiced(_)) => attributes |= EXPECTS_CONSONANT,
+                Some(Token::LastNotVoiced(_)) => attributes |= EXPECTS_VOWEL | CANNOT_TERMINATE,
+                _ => {}
+            }
+            let tail = path.tail + length;
+            next.push(path.extend(self.graph, transition.to, &surface, tail, attributes));
+        }
+        Ok(())
+    }
+
+    fn derivative(&self, state: StateId) -> bool {
+        self.graph.states[state as usize].derivative
+    }
+
+    fn morpheme(&self, state: StateId) -> u16 {
+        self.graph.states[state as usize].morpheme
+    }
+
+    /// The index of the node that starts the path's last inflectional group.
+    fn last_derivation(&self, path: &Path) -> Option<usize> {
+        path.nodes
+            .iter()
+            .rposition(|node| self.derivative(node.state))
+    }
+
+    fn accepts(&self, condition: &Condition, path: &Path) -> bool {
+        use Condition as C;
+        let item = &self.lexicon.items[self.lexicon.stems[path.stem as usize].item as usize];
+        let item_row = self.lexicon.stems[path.stem as usize].item;
+        match condition {
+            C::And(conditions) => conditions.iter().all(|c| self.accepts(c, path)),
+            C::Or(conditions) => {
+                conditions.is_empty() || conditions.iter().any(|c| self.accepts(c, path))
+            }
+            C::Not(condition) => !self.accepts(condition, path),
+            C::HasAnyRootAttribute(mask) => item.attributes & mask != 0,
+            C::HasPhoneticAttribute(bit) => path.attributes & bit != 0,
+            C::DictionaryItemIs(row) => *row == Some(item_row),
+            C::DictionaryItemIsAny(rows) => rows.contains(&item_row),
+            C::SecondaryPosIs(pos) => item.secondary_pos == *pos,
+            C::HasAnySuffixSurface => path.has_suffix_surface,
+            C::HasTail => path.tail != self.word.len(),
+            C::HasTailSequence(morphemes) => {
+                let n = morphemes.len();
+                path.nodes.len() >= n
+                    && path.nodes[path.nodes.len() - n..]
+                        .iter()
+                        .zip(morphemes)
+                        .all(|(node, &m)| self.morpheme(node.state) == m)
+            }
+            C::ContainsMorphemeSequence(morphemes) => {
+                if path.nodes.len() < morphemes.len() {
+                    return false;
+                }
+                // As in zeyrek, a mismatch starts over without checking the node again.
+                let mut matched = 0;
+                for node in &path.nodes {
+                    if self.morpheme(node.state) == morphemes[matched] {
+                        matched += 1;
+                        if matched == morphemes.len() {
+                            return true;
+                        }
+                    } else {
+                        matched = 0;
+                    }
+                }
+                false
+            }
+            C::ContainsMorpheme(morphemes) => path
+                .nodes
+                .iter()
+                .any(|node| morphemes.contains(&self.morpheme(node.state))),
+            C::PreviousMorphemeIs(m) => path
+                .previous_state()
+                .is_some_and(|s| self.morpheme(s) == *m),
+            C::PreviousMorphemeIsAny(ms) => path
+                .previous_state()
+                .is_some_and(|s| ms.contains(&self.morpheme(s))),
+            C::PreviousStateIs(state) => path.previous_state() == Some(*state),
+            C::PreviousStateIsNot(state) => path.previous_state() != Some(*state),
+            C::PreviousStateIsAny(states) => {
+                path.previous_state().is_some_and(|s| states.contains(&s))
+            }
+            C::RootSurfaceIsAny(surfaces) => {
+                let surface = &self.lexicon.stems[path.stem as usize].surface;
+                surfaces.iter().any(|s| s.as_str() == &**surface)
+            }
+            C::LastDerivationIsAny(states) => self
+                .last_derivation(path)
+                .is_some_and(|i| states.contains(&path.nodes[i].state)),
+            C::HasDerivation => path.nodes.iter().any(|node| self.derivative(node.state)),
+            C::CurrentGroupContainsAny(states) => {
+                for node in path.nodes.iter().rev() {
+                    if states.contains(&node.state) {
+                        return true;
+                    }
+                    if self.derivative(node.state) {
+                        return false;
+                    }
+                }
+                false
+            }
+            C::PreviousGroupContains(states) => {
+                self.previous_group_contains(path, |state| states.contains(&state))
+            }
+            C::PreviousGroupContainsMorpheme(morphemes) => self
+                .previous_group_contains(path, |state| morphemes.contains(&self.morpheme(state))),
+            C::NoSurfaceAfterDerivation => {
+                for node in path.nodes.iter().rev() {
+                    let state = &self.graph.states[node.state as usize];
+                    if state.derivative || state.pos_root {
+                        return true;
+                    }
+                    if !node.surface.is_empty() {
+                        return false;
+                    }
+                }
+                true
+            }
+        }
+    }
+
+    /// Whether a state before the last derivation, and after the one before it, matches.
+    fn previous_group_contains(&self, path: &Path, matches: impl Fn(StateId) -> bool) -> bool {
+        let Some(last) = self.last_derivation(path) else {
+            return false;
+        };
+        for node in path.nodes[..last].iter().rev() {
+            if matches(node.state) {
+                return true;
+            }
+            if self.derivative(node.state) {
+                return false;
+            }
+        }
+        false
+    }
+}
+
+/// The surface of a suffix after a stem or suffix with `attributes`, as
+/// `generate_surface` in `zeyrek/morphotactics.py` writes it.
+///
+/// As there, a vowel that is dropped after a vowel doesn't count as a position, so the
+/// token after it is dropped too if it is a vowel.
+pub fn generate_surface(transition: &Transition, root_attributes: u64) -> Result<String, Error> {
+    let mut attributes = root_attributes;
+    let mut suffix_has_vowel = false;
+    let mut index = 0;
+    let mut result = String::new();
+    for token in &transition.tokens {
+        if suffix_has_vowel && matches!(token, Token::AVowel | Token::IVowel) {
+            attributes = phonetics::calculate(&result, root_attributes);
+        }
+        match *token {
+            Token::Letter(c) | Token::LastVoiced(c) | Token::LastNotVoiced(c) => result.push(c),
+            Token::AVowel => {
+                if index == 0 && attributes & LAST_LETTER_VOWEL != 0 {
+                    continue;
+                }
+                if attributes & LAST_VOWEL_BACK != 0 {
+                    result.push('a');
+                } else if attributes & LAST_VOWEL_FRONTAL != 0 {
+                    result.push('e');
+                } else {
+                    return Err(Error(format!(
+                        "Cannot generate A form from {attributes:#x}"
+                    )));
+                }
+            }
+            Token::IVowel => {
+                if index == 0 && attributes & LAST_LETTER_VOWEL != 0 {
+                    continue;
+                }
+                let unrounded = attributes & LAST_VOWEL_UNROUNDED != 0;
+                if attributes & LAST_VOWEL_FRONTAL != 0 {
+                    result.push(if unrounded { 'i' } else { 'ü' });
+                } else if attributes & LAST_VOWEL_BACK != 0 {
+                    result.push(if unrounded { 'ı' } else { 'u' });
+                } else {
+                    return Err(Error(format!(
+                        "Cannot generate I form from {attributes:#x}"
+                    )));
+                }
+            }
+            Token::Append(c) => {
+                if attributes & LAST_LETTER_VOWEL != 0 {
+                    result.push(c);
+                }
+            }
+            Token::DevoiceFirst(c) => {
+                result.push(if attributes & LAST_LETTER_VOICELESS != 0 {
+                    devoice(c)
+                } else {
+                    c
+                });
+            }
+        }
+        suffix_has_vowel = suffix_has_vowel || result.chars().next_back().is_some_and(is_vowel);
+        index += 1;
+    }
+    Ok(result)
+}
