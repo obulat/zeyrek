@@ -6,7 +6,7 @@ second. The cache stores the result as columns that load in a few milliseconds.
 `StemTransition` only when a word needs it. Items added later, with
 `MorphAnalyzer.add_dictionary`, are kept as `RootLexicon` keeps them.
 
-The file is built from the text dictionaries with ``scripts/build_lexicon_cache.py``
+The file is built from the text dictionaries with `scripts/build_lexicon_cache.py`
 and committed; `test_cache_is_current` fails when it is out of date. It holds no
 Python objects, so other implementations can read it too.
 
@@ -14,20 +14,20 @@ Layout, all integers little-endian::
 
     b"ZYLX"  u32 format version  u32 header length  header (UTF-8 JSON)  column data
 
-The header lists each column's ``name``, ``type``, ``count``, ``offset`` and
-``length``, with offsets from the start of the column data. A ``str`` column is its
-values in UTF-8, separated by NUL bytes. ``u64`` and ``i32`` columns are packed arrays.
+The header lists each column's `name`, `type`, `count`, `offset` and
+`length`, with offsets from the start of the column data. A `str` column is its
+values in UTF-8, separated by NUL bytes. `u64` and `i32` columns are packed arrays.
 
-Item columns, one row per dictionary item in lexicon order: ``item_lemma``,
-``item_root``, ``item_primary_pos`` and ``item_secondary_pos`` (enum values, ``""``
-for none), ``item_pronunciation``, ``item_alternative_pronunciations`` (joined with
-commas), ``item_id``, ``item_attributes`` (bit ``i`` set for the ``i``-th
-`RootAttribute`), ``item_index`` and ``item_ref`` (the row of the referenced item, or
+Item columns, one row per dictionary item in lexicon order: `item_lemma`,
+`item_root`, `item_primary_pos` and `item_secondary_pos` (enum values, `""`
+for none), `item_pronunciation`, `item_alternative_pronunciations` (joined with
+commas), `item_id`, `item_attributes` (bit `i` set for the `i`-th
+`RootAttribute`), `item_index` and `item_ref` (the row of the referenced item, or
 -1).
 
 Stem columns, one row per stem, in the order the stems are generated from the
-items: ``stem_surface``, ``stem_state`` (the id of the root state), ``stem_item`` (an
-item row) and ``stem_attributes`` (bit ``i`` set for the ``i``-th `PhoneticAttribute`).
+items: `stem_surface`, `stem_state` (the id of the root state), `stem_item` (an
+item row) and `stem_attributes` (bit `i` set for the `i`-th `PhoneticAttribute`).
 """
 
 import functools
@@ -199,7 +199,7 @@ class LexiconCache:
         return result
 
     def item(self, row: int) -> DictionaryItem:
-        """A new `DictionaryItem` for a row, without its ``ref_item``."""
+        """A new `DictionaryItem` for a row, without its `ref_item`."""
         c = self.columns
         alternatives = c["item_alternative_pronunciations"][row]
         return DictionaryItem(
@@ -240,7 +240,7 @@ class CachedLexicon(RootLexicon):
 
     def cached_item(self, row: int) -> DictionaryItem:
         """The item in a row of the cache, created the first time it is needed, so
-        that each item and its ``ref_item`` stay one object."""
+        that each item and its `ref_item` stay one object."""
         item = self._cached_items[row]
         if item is None:
             item = self.cache.item(row)
