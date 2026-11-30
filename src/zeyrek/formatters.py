@@ -390,10 +390,10 @@ class ReadableFormatter(Formatter):
     """
     Writes an analysis in the terms of a grammar tradition, chosen by `style`:
 
-    - ``"leipzig"``: the Leipzig Glossing Rules, the word split into morphemes over
-      their glosses: ``kitap-lar-ım-dan`` and ``kitap-PL-1SG.POSS-ABL``, on two lines.
-    - ``"turkish"``: Turkish school grammar: ``kitap (isim) + -lar çokluk eki + ...``.
-    - ``"russian"``: Russian Turkology: ``kitap (сущ.) + -lar аффикс мн. ч. + ...``.
+    - `"leipzig"`: the Leipzig Glossing Rules, the word split into morphemes over
+      their glosses: `kitap-lar-ım-dan` and `kitap-PL-1SG.POSS-ABL`, on two lines.
+    - `"turkish"`: Turkish school grammar: `kitap (isim) + -lar çokluk eki + ...`.
+    - `"russian"`: Russian Turkology: `kitap (сущ.) + -lar аффикс мн. ч. + ...`.
 
     Morphemes with no letters that the tradition leaves out, such as the third person
     singular, are not written.
