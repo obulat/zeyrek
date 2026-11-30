@@ -18506,6 +18506,7 @@ ozuga
 öbür [P:Adj]
 öbür [P:Pron,Quant]
 öbürkü [P:Pron,Quant]
+öbürü [P:Pron,Quant]
 öcü
 öç [A:Voicing]
 öd
@@ -24554,7 +24555,7 @@ toprakçıl
 topraklamak
 toptan [P:Adj]
 toptan [P:Adv]
-topu [P:Pron]
+topu [P:Pron,Quant]
 topuk
 topukdöven
 topuklamak
@@ -25063,7 +25064,7 @@ umman
 umre
 umu
 umum [P:Adj]
-umum [P:Pron]
+umum [P:Pron,Quant]
 umumhane
 umumî [P:Adj]
 umumiyet [A:NoVoicing]

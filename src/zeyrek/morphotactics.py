@@ -2185,7 +2185,8 @@ class TurkishMorphotactics:
 
         su = self.lexicon.get_item_by_id("şu_Pron_Demons")
 
-        o_demons = self.lexicon.get_item_by_id("o_Pron_Demons")
+        # The dictionary gives the demonstrative "o" index 1, after the personal one.
+        o_demons = self.lexicon.get_item_by_id("o_Pron_Demons_1")
 
         self.pronDemons_S.add_empty(self.pA3sg_S)
         self.pronDemons_S.add(self.pA3pl_S, "nlAr")
