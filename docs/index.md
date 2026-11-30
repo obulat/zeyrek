@@ -61,7 +61,7 @@ proper noun.
 ```
 
 `disambiguate` returns one list for the whole text. `analyze_sentences` keeps the sentences apart,
-and tells where each sentence and each word is in the text. Each word has its most likely analysis
+and gives the start and end of each sentence and word in the text. Each word has its most likely analysis
 in `best` and all its analyses in `analyses`:
 
 ```pycon
@@ -69,7 +69,14 @@ in `best` and all its analyses in `analyses`:
 >>> for sentence in analyzer.analyze_sentences(text):
 ...     print(sentence.start, sentence.end, sentence.text)
 ...     for word in sentence.words:
-...         print(" ", word.start, word.end, word.word, word.best.morphemes, len(word.analyses))
+...         print(
+...             " ",
+...             word.start,
+...             word.end,
+...             word.word,
+...             word.best.morphemes,
+...             len(word.analyses),
+...         )
 0 17 Bu kitabı okudum.
   0 2 Bu ['Det'] 2
   3 9 kitabı ['Noun', 'A3sg', 'Acc'] 4

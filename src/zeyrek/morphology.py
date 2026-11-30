@@ -82,8 +82,7 @@ class Parse(NamedTuple):
 
 class WordAnalysis(NamedTuple):
     """
-    A word of a sentence with its analyses. `MorphAnalyzer.analyze_sentences`
-    returns them.
+    A word in a sentence and its analyses, from `MorphAnalyzer.analyze_sentences`.
 
     Attributes:
         word: The word as it is written in the text.
@@ -104,8 +103,8 @@ class WordAnalysis(NamedTuple):
 
 class SentenceAnalysis(NamedTuple):
     """
-    A sentence of a text and the analyses of its words.
-    `MorphAnalyzer.analyze_sentences` returns them.
+    A sentence and the analyses of its words, from
+    `MorphAnalyzer.analyze_sentences`.
 
     Attributes:
         text: The sentence as it is written in the text.
