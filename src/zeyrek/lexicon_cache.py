@@ -297,6 +297,7 @@ class CachedStemTransitions(StemTransitionsMapBased):
         self.multi_stems: dict[str, list[StemTransition]] = {}
         self.single_stems: dict[str, StemTransition] = {}
         self.different_stem_items: dict[DictionaryItem, list[StemTransition]] = {}
+        self.ascii_keys: dict[str, dict[str, None]] | None = None
         self.cache = self.lexicon.cache
         self._states = {
             state.id_: state
@@ -318,6 +319,9 @@ class CachedStemTransitions(StemTransitionsMapBased):
             )
             self._cached_transitions[row] = transition
         return transition
+
+    def surfaces(self) -> list[str]:
+        return [*self.cache.stem_rows, *super().surfaces()]
 
     def transitions_from_stem(self, stem: str) -> list[StemTransition]:
         rows = self.cache.stem_rows.get(stem, [])

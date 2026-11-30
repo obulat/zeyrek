@@ -403,6 +403,9 @@ class StemTransitionsMapBased:
         self.multi_stems: dict[str, list[StemTransition]] = {}
         self.single_stems: dict[str, StemTransition] = {}
         self.different_stem_items: dict[DictionaryItem, list[StemTransition]] = {}
+        # Stem surfaces by their spelling without diacritics: "cocuk" gives "çocuk"
+        # and "çoçuk". Built on the first analysis that ignores diacritics.
+        self.ascii_keys: dict[str, dict[str, None]] | None = None
         self.add_lexicon_items(self.lexicon.items)
 
     def add_lexicon_items(self, items: list[DictionaryItem]):
@@ -684,6 +687,24 @@ class StemTransitionsMapBased:
             self.single_stems.pop(surface_form)
         else:
             self.single_stems[surface_form] = stem_transition
+        if self.ascii_keys is not None:
+            self.add_ascii_key(surface_form)
+
+    def surfaces(self) -> list[str]:
+        """The surface of every stem, such as "kitap" and "kitab"."""
+        return [*self.single_stems, *self.multi_stems]
+
+    def generate_ascii_keys(self):
+        self.ascii_keys = {}
+        # Sorted, so the stems come in the same order whether they were generated
+        # or read from the lexicon cache.
+        for surface_form in sorted(self.surfaces()):
+            self.add_ascii_key(surface_form)
+
+    def add_ascii_key(self, surface_form: str):
+        if tr.contains_ascii_related(surface_form):
+            ascii_form = tr.to_ascii(surface_form)
+            self.ascii_keys.setdefault(ascii_form, {})[surface_form] = None
 
     def remove_stem_node(self, stem_transition: "StemTransition"):
         surface_form = stem_transition.surface
@@ -706,12 +727,31 @@ class StemTransitionsMapBased:
         else:
             return []
 
-    def prefix_matches(self, prefix: str) -> list["StemTransition"]:
+    def prefix_matches(
+        self, prefix: str, ignore_diacritics: bool = False
+    ) -> list["StemTransition"]:
+        """The stems the word starts with, with or without diacritics if `ignore_diacritics`."""
+        if not ignore_diacritics:
+            matches = []
+            current_string = ""
+            for letter in prefix:
+                current_string += letter
+                matches.extend(self.transitions_from_stem(current_string))
+            return matches
+        if self.ascii_keys is None:
+            self.generate_ascii_keys()
+        ascii_prefix = tr.to_ascii(prefix)
         matches = []
-        current_string = ""
-        for letter in prefix:
-            current_string += letter
-            matches.extend(self.transitions_from_stem(current_string))
+        for i in range(1, len(prefix) + 1):
+            stem = prefix[:i]
+            ascii_stems = self.ascii_keys.get(ascii_prefix[:i])
+            if ascii_stems is None:
+                matches.extend(self.transitions_from_stem(stem))
+                continue
+            seen = dict.fromkeys(self.transitions_from_stem(stem))
+            for ascii_stem in ascii_stems:
+                seen.update(dict.fromkeys(self.transitions_from_stem(ascii_stem)))
+            matches.extend(seen)
         return matches
 
     def transitions_from_item(

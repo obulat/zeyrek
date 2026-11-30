@@ -130,6 +130,10 @@ class MorphAnalyzer:
     Pass `informal=True` to also analyze informal, spoken Turkish, such as "geliyom"
     for "geliyorum", as Zemberek does with `useInformalAnalysis`.
 
+    With `ignore_diacritics=True`, words are analyzed with or without the marks of
+    Turkish letters, so "cocuk" is also "çocuk", as with Zemberek's
+    `ignoreDiacriticsInAnalysis`.
+
     MorphAnalyzer can analyze or lemmatize words and sentences.
 
         >>> lemmer.lemmatize('beyazlaştırmak')
@@ -146,6 +150,8 @@ class MorphAnalyzer:
             cache off.
         informal: Whether to also analyze informal, spoken Turkish, such as
             "geliyom" for "geliyorum".
+        ignore_diacritics: Whether to also analyze words as if they had the marks
+            of Turkish letters, so that "cocuk" is also "çocuk".
 
     Attributes:
         formatter: The `Formatter` that writes the `formatted` field of each
@@ -161,6 +167,7 @@ class MorphAnalyzer:
         return_all_lemmas: bool = False,
         cache_size: int = 10_000,
         informal: bool = False,
+        ignore_diacritics: bool = False,
     ):
         self.lexicon = lexicon or CachedLexicon()
 
@@ -168,7 +175,7 @@ class MorphAnalyzer:
             InformalTurkishMorphotactics if informal else TurkishMorphotactics
         )
         self.morphotactics = morphotactics(self.lexicon)
-        self.analyzer = RuleBasedAnalyzer(self.morphotactics)
+        self.analyzer = RuleBasedAnalyzer(self.morphotactics, ignore_diacritics)
         self.unknown_tokens = unknown_tokens.UnknownTokenAnalyzer(
             self.analyzer, self.morphotactics, self.lexicon
         )
