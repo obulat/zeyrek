@@ -1,0 +1,2710 @@
+# The states of zeyrek's Turkish morphotactics graph, and the suffixes that lead
+# from one state to another. Ported from Zemberek's TurkishMorphotactics.
+# zeyrek.graph_source describes the format.
+
+# ========== States
+state puncRoot_ST Punc terminal pos_root
+
+# -------------- Noun States ------------------------
+state noun_S Noun pos_root
+state nounCompoundRoot_S Noun pos_root
+state nounSuRoot_S Noun pos_root
+state nounInf1Root_S Noun pos_root
+state nounActOfRoot_S Noun pos_root
+
+# Number-Person agreement
+state a3sg_S A3sg
+state a3sgSu_S A3sg
+state a3sgCompound_S A3sg
+state a3sgInf1_S A3sg
+state a3sgActOf_S A3sg
+state a3pl_S A3pl
+state a3plActOf_S A3pl
+state a3plCompound_S A3pl
+state a3plCompound2_S A3pl
+
+# Possessive
+state pnon_S Pnon
+state pnonCompound_S Pnon
+state pnonCompound2_S Pnon
+state pnonInf1_S Pnon
+state pnonActOf Pnon
+state p1sg_S P1sg
+state p2sg_S P2sg
+state p3sg_S P3sg
+state p1pl_S P1pl
+state p2pl_S P2pl
+state p3pl_S P3pl
+
+# Case
+state nom_ST Nom terminal
+state nom_S Nom
+
+state dat_ST Dat terminal
+state abl_ST Abl terminal
+state loc_ST Loc terminal
+state ins_ST Ins terminal
+state acc_ST Acc terminal
+state gen_ST Gen terminal
+state equ_ST Equ terminal
+
+# Derivation
+state dim_S Dim derivative
+state ness_S Ness derivative
+state agt_S Agt derivative
+state related_S Related derivative
+state rel_S Rel derivative
+state relToPron_S Rel derivative
+state with_S With derivative
+state without_S Without derivative
+state justLike_S JustLike derivative
+state nounZeroDeriv_S Zero derivative
+state become_S Become derivative
+state acquire_S Acquire derivative
+
+# -------- Morphotactics for modified forms of words like "içeri->içerde"
+state nounLastVowelDropRoot_S Noun pos_root
+state adjLastVowelDropRoot_S Adj pos_root
+state postpLastVowelDropRoot_S Postp pos_root
+state a3PlLastVowelDrop_S A3pl
+state a3sgLastVowelDrop_S A3sg
+state pNonLastVowelDrop_S Pnon
+state zeroLastVowelDrop_S Zero derivative
+
+state nounProper_S Noun pos_root
+state nounAbbrv_S Noun pos_root
+
+# this will be used for proper noun separation.
+state puncProperSeparator_S Punc
+
+state nounNoSuffix_S Noun pos_root
+state nounA3sgNoSuffix_S A3sg
+state nounPnonNoSuffix_S Pnon
+state nounNomNoSuffix_ST Nom terminal id=nounNomNoSuffix_S
+
+# -------------- Adjective States ------------------------
+state adjectiveRoot_ST Adj terminal pos_root
+state adjAfterVerb_S Adj pos_root
+state adjAfterVerb_ST Adj terminal pos_root
+
+state adjZeroDeriv_S Zero derivative
+
+# After verb->adj derivations Adj can get possesive suffixes.
+# Such as "oku-duğ-um", "okuyacağı"
+state aPnon_ST Pnon terminal
+state aP1sg_ST P1sg terminal
+state aP2sg_ST P2sg terminal
+state aP3sg_ST P3sg terminal
+state aP1pl_ST P1pl terminal
+state aP2pl_ST P2pl terminal
+state aP3pl_ST P3pl terminal
+
+state aLy_S Ly derivative
+state aAsIf_S AsIf derivative
+state aAgt_S Agt derivative
+
+state aorPartNegZero_S Zero derivative
+state aorPartNegNoun_S Noun pos_root
+state aorPartNegA3sg_S A3sg
+state aorPartNegPnon_S Pnon
+state aorPartNegAbl_ST Abl terminal
+
+# --------------------- Numeral Root --------------------------------------------------
+state numeralRoot_ST Num terminal pos_root
+state numZeroDeriv_S Zero derivative
+
+# -------------- Adjective-Noun connected Verb States ------------------------
+state nVerb_S Verb pos_root
+state nVerbDegil_S Verb pos_root
+
+state nPresent_S Pres
+state nPast_S Past
+state nNarr_S Narr
+state nCond_S Cond
+state nA1sg_ST A1sg terminal
+state nA2sg_ST A2sg terminal
+state nA1pl_ST A1pl terminal
+state nA2pl_ST A2pl terminal
+state nA3sg_ST A3sg terminal
+state nA3sg_S A3sg
+state nA3pl_ST A3pl terminal
+
+state nCop_ST Cop terminal
+state nCopBeforeA3pl_S Cop
+
+state nNeg_S Neg
+
+# ----------- Pronoun states --------------------------
+# Pronouns have states similar with Nouns.
+state pronPers_S Pron pos_root
+
+state pronDemons_S Pron pos_root
+state pronQuant_S Pron pos_root
+state pronQuantModified_S Pron pos_root
+state pronQues_S Pron pos_root
+state pronReflex_S Pron pos_root
+
+# used for ben-sen modification
+state pronPers_Mod_S Pron pos_root
+
+# A root for noun->Rel->Pron derivation.
+state pronAfterRel_S Pron pos_root
+
+state pA1sg_S A1sg
+state pA2sg_S A2sg
+
+# for modified ben
+state pA1sgMod_S A1sg
+# for modified sen
+state pA2sgMod_S A2sg
+
+state pA3sg_S A3sg
+state pA3sgRel_S A3sg
+state pA1pl_S A1pl
+state pA2pl_S A2pl
+
+state pA3pl_S A3pl
+state pA3plRel_S A3pl
+
+state pQuantA3sg_S A3sg
+state pQuantA3pl_S A3pl
+# for birbirleri etc.
+state pQuantModA3pl_S A3pl
+state pQuantA1pl_S A1pl
+state pQuantA2pl_S A2pl
+
+state pQuesA3sg_S A3sg
+state pQuesA3pl_S A3pl
+
+state pReflexA3sg_S A3sg
+state pReflexA3pl_S A3pl
+state pReflexA1sg_S A1sg
+state pReflexA2sg_S A2sg
+state pReflexA1pl_S A1pl
+state pReflexA2pl_S A2pl
+
+# Possessive
+state pPnon_S Pnon
+state pPnonRel_S Pnon
+# for modified ben-sen
+state pPnonMod_S Pnon
+# kimim
+state pP1sg_S P1sg
+state pP2sg_S P2sg
+# for `birisi` etc
+state pP3sg_S P3sg
+# for `birbirimiz` etc
+state pP1pl_S P1pl
+# for `birbiriniz` etc
+state pP2pl_S P2pl
+# for `birileri` etc
+state pP3pl_S P3pl
+
+# Case
+state pNom_ST Nom terminal
+state pDat_ST Dat terminal
+state pAcc_ST Acc terminal
+state pAbl_ST Abl terminal
+state pLoc_ST Loc terminal
+state pGen_ST Gen terminal
+state pIns_ST Ins terminal
+state pEqu_ST Equ terminal
+
+state pronZeroDeriv_S Zero derivative
+
+state pvPresent_S Pres
+state pvPast_S Past
+state pvNarr_S Narr
+state pvCond_S Cond
+state pvA1sg_ST A1sg terminal
+state pvA2sg_ST A2sg terminal
+state pvA3sg_ST A3sg terminal
+state pvA3sg_S A3sg
+state pvA1pl_ST A1pl terminal
+state pvA2pl_ST A2pl terminal
+state pvA3pl_ST A3pl terminal
+
+state pvCopBeforeA3pl_S Cop
+state pvCop_ST Cop terminal
+
+state pvVerbRoot_S Verb pos_root
+
+# ------------- Adverbs -----------------
+state advRoot_ST Adv terminal pos_root
+state advNounRoot_ST Adv terminal pos_root
+state advForVerbDeriv_ST Adv terminal pos_root
+
+state avNounAfterAdvRoot_ST Noun pos_root id=advToNounRoot_ST
+state avA3sg_S A3sg
+state avPnon_S Pnon
+state avDat_ST Dat terminal
+
+state avZero_S Zero derivative
+state avZeroToVerb_S Zero derivative
+
+# ------------- Interjection, Conjunctions, Determiner and Duplicator  -----------------
+state conjRoot_ST Conj terminal pos_root
+state interjRoot_ST Interj terminal pos_root
+state detRoot_ST Det terminal pos_root
+state dupRoot_ST Dup terminal pos_root
+
+# ------------- Post Positive ------------------------------------------------
+state postpRoot_ST Postp terminal pos_root
+state postpZero_S Zero derivative
+
+state po2nRoot_S Noun
+
+state po2nA3sg_S A3sg
+state po2nA3pl_S A3pl
+
+state po2nP3sg_S P3sg
+state po2nP1sg_S P1sg
+state po2nP2sg_S P2sg
+state po2nP1pl_S P1pl
+state po2nP2pl_S P2pl
+state po2nPnon_S Pnon
+
+state po2nNom_ST Nom terminal
+state po2nDat_ST Dat terminal
+state po2nAbl_ST Abl terminal
+state po2nLoc_ST Loc terminal
+state po2nIns_ST Ins terminal
+state po2nAcc_ST Acc terminal
+state po2nGen_ST Gen terminal
+state po2nEqu_ST Equ terminal
+
+# ------------- Verbs -----------------------------------
+state verbRoot_S Verb pos_root
+state verbLastVowelDropModRoot_S Verb pos_root
+state verbLastVowelDropUnmodRoot_S Verb pos_root
+
+state vA1sg_ST A1sg terminal
+state vA2sg_ST A2sg terminal
+state vA3sg_ST A3sg terminal
+state vA1pl_ST A1pl terminal
+state vA2pl_ST A2pl terminal
+state vA3pl_ST A3pl terminal
+
+state vPast_S Past
+state vNarr_S Narr
+state vCond_S Cond
+state vCondAfterPerson_ST Cond terminal
+state vPastAfterTense_S Past
+state vNarrAfterTense_S Narr
+
+# terminal cases are used if A3pl comes before NarrAfterTense, PastAfterTense or vCond
+state vPastAfterTense_ST Past terminal
+state vNarrAfterTense_ST Narr terminal
+state vCond_ST Cond terminal
+
+state vProgYor_S Prog1
+state vProgMakta_S Prog2
+state vFut_S Fut
+
+state vCop_ST Cop terminal
+state vCopBeforeA3pl_S Cop
+
+state vNeg_S Neg
+state vUnable_S Unable
+
+# for negative before progressive-1 "Iyor"
+state vNegProg1_S Neg
+state vUnableProg1_S Unable
+
+state vImp_S Imp
+state vImpYemekYi_S Imp
+state vImpYemekYe_S Imp
+
+state vCausT_S Caus derivative id=vCaus_S
+state vCausTir_S Caus derivative id=vCausTır_S
+
+state vRecip_S Recip derivative
+state vImplicitRecipRoot_S Verb pos_root
+
+state vReflex_S Reflex derivative
+state vImplicitReflexRoot_S Verb pos_root
+
+# for progressive vowel drop.
+state verbRoot_VowelDrop_S Verb pos_root
+
+state vAor_S Aor
+state vAorNeg_S Aor
+state vAorNegEmpty_S Aor
+state vAorPartNeg_S AorPart derivative
+state vAorPart_S AorPart derivative
+
+state vAble_S Able derivative
+state vAbleNeg_S Able derivative
+state vAbleNegDerivRoot_S Verb pos_root
+
+state vPass_S Pass derivative
+
+state vOpt_S Opt
+state vDesr_S Desr
+state vNeces_S Neces
+
+state vInf1_S Inf1 derivative
+state vInf2_S Inf2 derivative
+state vInf3_S Inf3 derivative
+
+state vAgt_S Agt derivative
+state vActOf_S ActOf derivative
+
+state vPastPart_S PastPart derivative
+state vFutPart_S FutPart derivative
+state vPresPart_S PresPart derivative
+state vNarrPart_S NarrPart derivative
+
+state vFeelLike_S FeelLike derivative
+
+state vNotState_S NotState derivative
+
+state vEverSince_S EverSince derivative
+state vRepeat_S Repeat derivative
+state vAlmost_S Almost derivative
+state vHastily_S Hastily derivative
+state vStay_S Stay derivative
+state vStart_S Start derivative
+
+state vWhile_S While derivative
+state vWhen_S When derivative
+state vAsIf_S AsIf derivative
+state vSinceDoingSo_S SinceDoingSo derivative
+state vAsLongAs_S AsLongAs derivative
+state vByDoingSo_S ByDoingSo derivative
+state vAdamantly_S Adamantly derivative
+state vAfterDoing_S AfterDoingSo derivative
+state vWithoutHavingDoneSo_S WithoutHavingDoneSo derivative
+state vWithoutBeingAbleToHaveDoneSo_S WithoutBeingAbleToHaveDoneSo derivative
+
+state vDeYeRoot_S Verb pos_root
+
+# -------- Question (mi) -----------------------------------------------
+state qPresent_S Pres
+state qPast_S Past
+state qNarr_S Narr
+state qA1sg_ST A1sg terminal
+state qA2sg_ST A2sg terminal
+state qA3sg_ST A3sg terminal
+state qA1pl_ST A1pl terminal
+state qA2pl_ST A2pl terminal
+state qA3pl_ST A3pl terminal
+
+state qCopBeforeA3pl_S Cop
+state qCop_ST Cop terminal
+
+state questionRoot_S Ques pos_root
+
+# -------- Verb `imek` -----------------------------------------------
+state imekRoot_S Verb pos_root
+
+state imekPast_S Past
+state imekNarr_S Narr
+
+state imekCond_S Cond
+
+state imekA1sg_ST A1sg terminal
+state imekA2sg_ST A2sg terminal
+state imekA3sg_ST A3sg terminal
+state imekA1pl_ST A1pl terminal
+state imekA2pl_ST A2pl terminal
+state imekA3pl_ST A3pl terminal
+
+state imekCop_ST Cop terminal
+
+# ========== Noun states
+# Turkish Nouns always have Noun-Person-Possession-Case morphemes, even if there are no suffix
+# characters. elma -> Noun:elma - A3sg:ε - Pnon:ε - Nom:ε (Third person singular: No possession,
+# Nominal Case)
+
+# ev-ε-?-?
+from noun_S
+  -> a3sg_S if not ImplicitPlural
+
+  # ev-ler-?-?.
+  -> a3pl_S "lAr" if not ImplicitPlural and not CompoundP3sg
+
+  # Allow only implicit plural `hayvanat`.
+  -> a3pl_S if ImplicitPlural
+
+# --- Compound Handling ---------
+# for compound roots like "zeytinyağ-" generate two transitions
+# NounCompound--(ε)--> a3sgCompound --(ε)--> pNonCompound_S --> Nom_S
+from nounCompoundRoot_S
+  -> a3sgCompound_S if CompoundP3sgRoot
+
+from a3sgCompound_S
+  -> pnonCompound_S
+  -> p3pl_S "lArI"
+
+# ---- For compound derivations -----------------
+from pnonCompound_S
+  -> nom_S
+
+from nom_S
+  -> become_S "lAş"
+  -> acquire_S "lAn"
+  # for "zeytinyağlı"
+  -> with_S "lI" if not ContainsMorpheme(With, Without)
+  # for "zeytinyağsız"
+  -> without_S "sIz" if not ContainsMorpheme(With, Without)
+
+# for "zeytinyağlık"
+condition containsNess = ContainsMorpheme(Ness)
+
+from nom_S
+  -> ness_S "lI~k" if not containsNess
+  -> ness_S "lI!ğ" if not containsNess
+  # for "zeytinyağcı"
+  -> agt_S ">cI" if not ContainsMorpheme(Agt)
+  # for "zeytinyağsı"
+  -> justLike_S "+msI" if not ContainsMorpheme(JustLike)
+  # for "zeytinyağcık"
+  -> dim_S ">cI~k" if not HasAnySuffixSurface and not ContainsMorpheme(Dim)
+  -> dim_S ">cI!ğ" if not HasAnySuffixSurface and not ContainsMorpheme(Dim)
+  # "zeytinyağcağız"
+  -> dim_S "cAğIz" if not HasAnySuffixSurface
+
+# for compound roots like "zeytinyağ-lar-ı" generate two transition
+# NounCompound--(lAr)--> a3plCompound ---> p3sg_S, P1sg etc.
+from nounCompoundRoot_S
+  -> a3plCompound_S "lAr" if CompoundP3sgRoot
+
+  # but for pnon connection, we use lArI
+  -> a3plCompound2_S "lArI" if CompoundP3sgRoot
+
+from a3plCompound_S
+  -> p3sg_S "I"
+  -> p2sg_S "In"
+  -> p1sg_S "Im"
+  -> p1pl_S "ImIz"
+  -> p2pl_S "InIz"
+  -> p3pl_S "I"
+
+# this path is used for plural analysis (A3pl+Pnon+Nom) of compound words.
+from a3plCompound2_S
+  -> pnonCompound2_S
+
+from pnonCompound2_S
+  -> nom_ST
+
+# ------
+# Abbreviations and words like "annemler" don't take 1st and 2nd person
+# possessives. Abbreviations take 3rd person ones: CEO'su, CEO'ları.
+condition abbreviation = SecondaryPosIs(Abbreviation)
+condition p3PossessionCond = not FamilyMember
+condition possessionCond = p3PossessionCond and not abbreviation
+
+from a3sg_S
+  # ev
+  -> pnon_S if not FamilyMember
+  # evim
+  -> p1sg_S "Im" if possessionCond
+  # evin
+  -> p2sg_S "In" if possessionCond and not PreviousGroupContainsMorpheme(JustLike)
+  # evi, odası, CEO'su
+  -> p3sg_S "+sI" if p3PossessionCond
+  # "zeytinyağı" has two analyses. Pnon and P3sg.
+  -> p3sg_S if CompoundP3sg
+  # evimiz
+  -> p1pl_S "ImIz" if possessionCond
+  # eviniz
+  -> p2pl_S "InIz" if possessionCond and not PreviousGroupContainsMorpheme(JustLike)
+  # evleri, CEO'ları
+  -> p3pl_S "lArI" if p3PossessionCond
+  # evleri
+
+# ev-ler-ε-?
+from a3pl_S
+  -> pnon_S if not FamilyMember
+
+  # ev-ler-im-?
+  -> p1sg_S "Im" if possessionCond
+  -> p2sg_S "In" if possessionCond
+  # for words like "annemler"
+  -> p1sg_S if ImplicitP1sg
+  # for words like "annenler"
+  -> p2sg_S if ImplicitP2sg
+  -> p3sg_S "I" if p3PossessionCond
+  -> p1pl_S "ImIz" if possessionCond
+  -> p2pl_S "InIz" if possessionCond
+  -> p3pl_S "I" if p3PossessionCond
+
+# --- handle su - akarsu roots. ----
+from nounSuRoot_S
+  -> a3sgSu_S
+  -> a3pl_S "lar"
+
+from a3sgSu_S
+  -> pnon_S
+  -> p1sg_S "yum"
+  -> p2sg_S "yun"
+  -> p3sg_S "yu"
+  -> p1pl_S "yumuz"
+  -> p2pl_S "yunuz"
+  -> p3pl_S "lArI"
+
+# ev-?-ε-ε (ev, evler).
+from pnon_S
+  -> nom_ST if not FamilyMember
+
+condition equCond1 = (
+    not ContainsMorpheme(Adj, FutPart, PresPart, NarrPart, PastPart)
+    or ContainsMorphemeSequence(Able, Verb, PastPart)
+)
+
+# allow `yapabildiğince`
+condition equCond = PreviousMorphemeIs(A3pl) or equCond1
+
+# Not allow "zetinyağı-ya" etc.
+from pnon_S
+  # ev-e
+  -> dat_ST "+yA" if not CompoundP3sg
+  # ev-den
+  -> abl_ST ">dAn" if not CompoundP3sg
+  # evde
+  -> loc_ST ">dA" if not CompoundP3sg
+  # evi
+  -> acc_ST "+yI" if not CompoundP3sg
+  # evin, zeytinyağının
+  -> gen_ST "+nIn" if PreviousStateIsNot(a3sgSu_S)
+  # suyun
+  -> gen_ST "yIn" if PreviousStateIs(a3sgSu_S)
+  # evce
+  -> equ_ST ">cA" if not CompoundP3sg and equCond
+  # evle, zeytinyağıyla
+  -> ins_ST "+ylA"
+  # zeytinyağı-na
+  -> dat_ST "+nA" if CompoundP3sg
+  # zeytinyağı-ndan
+  -> abl_ST "+ndAn" if CompoundP3sg
+  # zeytinyağı-nda
+  -> loc_ST "+ndA" if CompoundP3sg
+  # zeytinyağı-nca
+  -> equ_ST "+ncA" if CompoundP3sg and equCond
+  # zeytinyağı-nı
+  -> acc_ST "+nI" if CompoundP3sg
+  # This transition is for words like "içeri" or "dışarı".
+  # Those words implicitly contains Dative suffix.
+  # But It is also possible to add dative suffix +yA to those words such as "içeri-ye".
+  -> dat_ST if ImplicitDative
+
+from p1sg_S
+  # evim
+  -> nom_ST
+  # evime
+  -> dat_ST "A"
+  # evimde
+  -> loc_ST "dA"
+  # evimden
+  -> abl_ST "dAn"
+  # evimle
+  -> ins_ST "lA"
+  # evimin
+  -> gen_ST "In"
+  # evimce
+  -> equ_ST "cA" if equCond or ContainsMorpheme(PastPart)
+  # evimi
+  -> acc_ST "I"
+
+from p2sg_S
+  # evin
+  -> nom_ST
+  # evine
+  -> dat_ST "A"
+  # evinde
+  -> loc_ST "dA"
+  # evinden
+  -> abl_ST "dAn"
+  # evinle
+  -> ins_ST "lA"
+  # evinin
+  -> gen_ST "In"
+  # evince
+  -> equ_ST "cA" if equCond or ContainsMorpheme(PastPart)
+  # evini
+  -> acc_ST "I"
+
+from p3sg_S
+  # evi
+  -> nom_ST
+  # evine
+  -> dat_ST "nA"
+  # evinde
+  -> loc_ST "ndA"
+  # evinden
+  -> abl_ST "ndAn"
+  # eviyle
+  -> ins_ST "ylA"
+  # evinin
+  -> gen_ST "nIn"
+  # evince
+  -> equ_ST "ncA" if equCond or ContainsMorpheme(PastPart)
+  # evini
+  -> acc_ST "nI"
+
+from p1pl_S
+  # evimiz
+  -> nom_ST
+  # evimize
+  -> dat_ST "A"
+  # evimizde
+  -> loc_ST "dA"
+  # evimizden
+  -> abl_ST "dAn"
+  # evimizden
+  -> ins_ST "lA"
+  # evimizin
+  -> gen_ST "In"
+  # evimizce
+  -> equ_ST "cA" if equCond or ContainsMorpheme(PastPart)
+  # evimizi
+  -> acc_ST "I"
+
+from p2pl_S
+  # eviniz
+  -> nom_ST
+  # evinize
+  -> dat_ST "A"
+  # evinizde
+  -> loc_ST "dA"
+  # evinizden
+  -> abl_ST "dAn"
+  # evinizle
+  -> ins_ST "lA"
+  # evinizin
+  -> gen_ST "In"
+  # evinizce
+  -> equ_ST "cA" if equCond or ContainsMorpheme(PastPart)
+  # evinizi
+  -> acc_ST "I"
+
+from p3pl_S
+  # evleri
+  -> nom_ST
+  # evlerine
+  -> dat_ST "nA"
+  # evlerinde
+  -> loc_ST "ndA"
+  # evlerinden
+  -> abl_ST "ndAn"
+  # evleriyle
+  -> ins_ST "ylA"
+  # evlerinin
+  -> gen_ST "nIn"
+  # For now we omit equCond check because adj+..+A3pl+..+Equ fails.
+  # evlerince.
+  -> equ_ST "+ncA"
+  # evlerini
+  -> acc_ST "nI"
+
+# ev-ε-ε-ε-cik (evcik). Disallow this path if visitor contains any non empty surface suffix.
+# There are two almost identical suffix transitions with templates ">cI~k" and ">cI!ğ"
+# This was necessary for some simplification during analysis. This way there will be only one
+# surface form generated for each transition.
+from nom_ST
+  -> dim_S ">cI~k" if not HasAnySuffixSurface and not abbreviation
+  -> dim_S ">cI!ğ" if not HasAnySuffixSurface and not abbreviation
+
+  # ev-ε-ε-ε-ceğiz (evceğiz)
+  -> dim_S "cAğIz" if not HasAnySuffixSurface and not abbreviation
+
+# connect dim to the noun root.
+from dim_S
+  -> noun_S
+
+condition emptyAdjNounSeq = ContainsMorphemeSequence(Adj, Zero, Noun, A3sg, Pnon, Nom)
+
+from nom_ST
+  -> ness_S "lI~k" if (
+      NoSurfaceAfterDerivation
+      and not containsNess
+      and not emptyAdjNounSeq
+  )
+  -> ness_S "lI!ğ" if (
+      NoSurfaceAfterDerivation
+      and not containsNess
+      and not emptyAdjNounSeq
+  )
+
+# connect `ness` to the noun root.
+from ness_S
+  -> noun_S
+
+from nom_ST
+  -> agt_S ">cI" if NoSurfaceAfterDerivation and not ContainsMorpheme(Adj, Agt)
+
+# connect `ness` to the noun root.
+from agt_S
+  -> noun_S
+
+# here we do not allow an adjective to pass here.
+# such as, adj->zero->noun->ε-ε-ε->zero->Verb is not acceptable because there is already a
+# adj->zero->Verb path.
+condition noun2VerbZeroDerivationCondition = (
+    HasTail
+    and not (NoSurfaceAfterDerivation and LastDerivationIs(adjZeroDeriv_S))
+)
+
+from nom_ST
+  -> nounZeroDeriv_S if noun2VerbZeroDerivationCondition
+
+# elma-ya-yım elma-ya-ydı
+from dat_ST
+  -> nounZeroDeriv_S if noun2VerbZeroDerivationCondition
+
+# elma-dan-ım elma-dan-dı
+from abl_ST
+  -> nounZeroDeriv_S if noun2VerbZeroDerivationCondition
+
+# elma-da-yım elma-da-ydı
+from loc_ST
+  -> nounZeroDeriv_S if noun2VerbZeroDerivationCondition
+
+# elma-yla-yım elma-yla-ydı
+from ins_ST
+  -> nounZeroDeriv_S if noun2VerbZeroDerivationCondition
+
+# elma-nın-ım elma-nın-dı
+from gen_ST
+  -> nounZeroDeriv_S if noun2VerbZeroDerivationCondition
+
+from nounZeroDeriv_S
+  -> nVerb_S
+
+# meyve-li
+condition noSurfaceAfterDerivation = NoSurfaceAfterDerivation
+
+from nom_ST
+  -> with_S "lI" if noSurfaceAfterDerivation and not ContainsMorpheme(With, Without)
+
+  -> without_S "sIz" if (
+      noSurfaceAfterDerivation
+      and not ContainsMorpheme(With, Without, Inf1)
+  )
+
+  -> justLike_S "+msI" if (
+      noSurfaceAfterDerivation
+      and not ContainsMorpheme(JustLike, FutPart, PastPart, PresPart, Adj)
+      and not abbreviation
+  )
+
+  # TODO: test order
+  -> justLike_S "ImsI" if (
+      not LastLetterVowel
+      and noSurfaceAfterDerivation
+      and not ContainsMorpheme(JustLike, FutPart, PastPart, PresPart, Adj)
+      and not abbreviation
+  )
+
+  -> related_S "sAl" if (
+      noSurfaceAfterDerivation
+      and not ContainsMorpheme(With, Without, Related)
+      and not abbreviation
+  )
+
+# connect With to Adjective root.
+from with_S
+  -> adjectiveRoot_ST
+
+from without_S
+  -> adjectiveRoot_ST
+
+from related_S
+  -> adjectiveRoot_ST
+
+from justLike_S
+  -> adjectiveRoot_ST
+
+# meyve-de-ki
+condition notRelRepetition = not HasTailSequence(Rel, Adj, Zero, Noun, A3sg, Pnon, Loc)
+
+from loc_ST
+  -> rel_S "ki" if notRelRepetition
+
+from rel_S
+  -> adjectiveRoot_ST
+
+# for covering dünkü, anki, yarınki etc. Unlike Oflazer, We also allow dündeki etc.
+# TODO: Use a more general grouping, not using Secondary Pos
+condition time = NoSurfaceAfterDerivation and SecondaryPosIs(Time)
+
+condition time2 = DictionaryItemIsAny(dün_Noun_Time, gün_Noun_Time, bugün_Noun_Time)
+
+from nom_ST
+  -> rel_S "ki" if time and not time2
+  -> rel_S "ki" if DictionaryItemIsAny(ileri_Noun, geri_Noun, öte_Noun, beri_Noun)
+  -> rel_S "kü" if time2 and time
+
+# After Genitive suffix, Rel suffix makes a Pronoun derivation.
+from gen_ST
+  -> relToPron_S "ki"
+
+from relToPron_S
+  -> pronAfterRel_S
+
+condition verbDeriv = ContainsMorpheme(Inf1, Inf2, Inf3, PastPart, FutPart)
+
+# Abbreviations don't take -lAş and -lAn: "alan" isn't "A" + -lAn.
+condition become_acquire = (
+    noSurfaceAfterDerivation
+    and not ContainsMorpheme(Adj)
+    and not verbDeriv
+    and not SecondaryPosIs(Abbreviation)
+)
+
+from nom_ST
+  -> become_S "lAş" if become_acquire
+
+from become_S
+  -> verbRoot_S
+
+from nom_ST
+  -> acquire_S "lAn" if become_acquire
+
+from acquire_S
+  -> verbRoot_S
+
+# Inf1 mak makes noun derivation. However, it cannot get any possessive or plural suffix.
+# Also cannot be followed by Dat, Gen, Acc case suffixes.
+# So we create a path only for it.
+from nounInf1Root_S
+  -> a3sgInf1_S
+
+from a3sgInf1_S
+  -> pnonInf1_S
+
+from pnonInf1_S
+  -> nom_ST
+  -> abl_ST "tAn"
+
+  -> loc_ST "tA"
+  -> ins_ST "lA"
+
+from nounActOfRoot_S
+  -> a3sgActOf_S
+  -> a3plActOf_S "lar"
+
+from a3sgActOf_S
+  -> pnonActOf
+
+from a3plActOf_S
+  -> pnonActOf
+
+from pnonActOf
+  -> nom_ST
+
+# ========== Proper nouns and abbreviations
+
+# ---- Proper noun handling -------
+# TODO: consider adding single quote after an overhaul.
+#   from nounProper_S -> puncProperSeparator_S "'"
+from nounProper_S
+  -> a3sg_S
+  -> a3pl_S "lAr"
+
+from puncProperSeparator_S
+  -> a3sg_S
+  -> a3pl_S "lAr"
+
+# ---- Abbreviation Handling -------
+# TODO: consider restricting possessive, most derivation and plural suffixes.
+from nounAbbrv_S
+  -> a3sg_S
+  -> a3pl_S "lAr"
+
+# ----- This is for catching words that cannot have a suffix.
+from nounNoSuffix_S
+  -> nounA3sgNoSuffix_S
+
+from nounA3sgNoSuffix_S
+  -> nounPnonNoSuffix_S
+
+from nounPnonNoSuffix_S
+  -> nounNomNoSuffix_ST
+
+# ========== Adjective states
+
+# zero morpheme derivation. Words like "yeşil-i" requires Adj to Noun conversion.
+# Since noun suffixes are not derivational a "Zero" morpheme is used for this.
+# The transition has a HasTail condition because Adj->Zero->Noun+A3sg+Pnon+Nom) is not allowed.
+from adjectiveRoot_ST
+  -> adjZeroDeriv_S if HasTail
+
+from adjZeroDeriv_S
+  -> noun_S
+
+  -> nVerb_S
+
+from adjectiveRoot_ST
+  -> aLy_S ">cA"
+
+from aLy_S
+  -> advRoot_ST
+
+from adjectiveRoot_ST
+  -> aAsIf_S ">cA" if not ContainsMorpheme(AsIf, Ly, Agt, With, JustLike)
+
+from aAsIf_S
+  -> adjectiveRoot_ST
+
+from adjectiveRoot_ST
+  -> aAgt_S ">cI" if not ContainsMorpheme(AsIf, Ly, Agt, With, JustLike)
+
+from aAgt_S
+  -> noun_S
+
+from adjectiveRoot_ST
+  -> justLike_S "+msI" if NoSurfaceAfterDerivation and not ContainsMorpheme(JustLike)
+
+  -> justLike_S "ImsI" if (
+      not LastLetterVowel
+      and NoSurfaceAfterDerivation
+      and not ContainsMorpheme(JustLike)
+  )
+
+  -> become_S "lAş" if NoSurfaceAfterDerivation
+  -> acquire_S "lAn" if NoSurfaceAfterDerivation
+
+condition c1 = PreviousMorphemeIsAny(FutPart, PastPart)
+
+from adjAfterVerb_S
+  -> aPnon_ST if c1
+  -> aP1sg_ST "Im" if c1
+  -> aP2sg_ST "In" if c1
+  -> aP3sg_ST "I" if c1
+  -> aP1pl_ST "ImIz" if c1
+  -> aP2pl_ST "InIz" if c1
+  -> aP3pl_ST "lArI" if c1
+
+from adjectiveRoot_ST
+  -> ness_S "lI~k"
+  -> ness_S "lI!ğ"
+
+from adjAfterVerb_ST
+  -> ness_S "lI~k" if PreviousMorphemeIs(AorPart)
+  -> ness_S "lI!ğ" if PreviousMorphemeIs(AorPart)
+
+  # The negative aorist participle takes the ablative: "bilmezden".
+  -> aorPartNegZero_S if PreviousStateIs(vAorPartNeg_S)
+
+from aorPartNegZero_S
+  -> aorPartNegNoun_S
+
+from aorPartNegNoun_S
+  -> aorPartNegA3sg_S
+
+from aorPartNegA3sg_S
+  -> aorPartNegPnon_S
+
+from aorPartNegPnon_S
+  -> aorPartNegAbl_ST "dAn"
+
+# ========== Numeral states
+from numeralRoot_ST
+  -> ness_S "lI~k"
+  -> ness_S "lI!ğ"
+  -> numZeroDeriv_S if HasTail
+
+from numZeroDeriv_S
+  -> noun_S
+  -> nVerb_S
+
+from numeralRoot_ST
+  -> justLike_S "+msI" if NoSurfaceAfterDerivation and not ContainsMorpheme(JustLike)
+
+  -> justLike_S "ImsI" if (
+      not LastLetterVowel
+      and NoSurfaceAfterDerivation
+      and not ContainsMorpheme(JustLike)
+  )
+
+# ========== Verb after noun adj states
+
+# elma-..-ε-yım
+from nVerb_S
+  -> nPresent_S
+
+  # elma-ydı, çorap-tı
+  -> nPast_S "+y>dI"
+  # elma-ymış
+  -> nNarr_S "+ymIş"
+
+  -> nCond_S "+ysA"
+
+  -> vWhile_S "+yken" if not HasTailSequence(NarrPart, Adj, Zero, Verb)
+
+# word "değil" is special. It contains negative suffix implicitly. Also it behaves like
+# noun->Verb Zero morpheme derivation. because it cannot have most Verb suffixes.
+# So we connect it to a separate root state "nVerbDegil" instead of Verb
+from nVerbDegil_S
+  -> nNeg_S if DictionaryItemIs(değil_Verb)
+
+copy nVerb_S to nNeg_S
+
+condition noFamily = not FamilyMember
+
+# for preventing elmamım, elmamdım
+# pP1sg_S, pDat_ST, pA1sg_S, pA1pl_S, pA3pl_S, pP2sg_S, pP1pl_S, pP3sg_S, pP1sg_S
+condition verbDeriv = (
+    ContainsMorpheme(Inf1)
+    or (
+        ContainsMorpheme(Inf2, Inf3, PastPart, FutPart, FeelLike)
+        and not PreviousGroupContains(loc_ST, abl_ST, ins_ST)
+    )
+)
+
+condition allowA1sgTrans = (
+    noFamily
+    and not ContainsMorphemeSequence(P1sg, Nom)
+    and not verbDeriv
+)
+
+condition allowA2sgTrans = (
+    noFamily
+    and not ContainsMorphemeSequence(P2sg, Nom)
+    and not verbDeriv
+)
+
+condition allowA3plTrans = (
+    noFamily
+    and not PreviousGroupContains(a3pl_S)
+    and not ContainsMorphemeSequence(P3pl, Nom)
+    and not verbDeriv
+)
+
+condition allowA2plTrans = (
+    noFamily
+    and not ContainsMorphemeSequence(P2pl, Nom)
+    and not verbDeriv
+)
+
+condition allowA1plTrans = (
+    noFamily
+    and not ContainsMorphemeSequence(P1sg, Nom)
+    and not ContainsMorphemeSequence(P1pl, Nom)
+    and not verbDeriv
+)
+
+# elma-yım
+from nPresent_S
+  -> nA1sg_ST "+yIm" if allowA1sgTrans
+  -> nA2sg_ST "sIn" if allowA2sgTrans
+
+  # elma-ε-ε-dır to non terminal A3sg. We do not allow ending with A3sg from empty Present tense.
+  -> nA3sg_S
+
+  # we allow `değil` to end with terminal A3sg from Present tense.
+  -> nA3sg_ST if DictionaryItemIs(değil_Verb)
+
+  # elma-lar, elma-da-lar as Verb.
+  # TODO: consider disallowing this for "elmalar" case.
+  # do not allow "okumak-lar"
+  -> nA3pl_ST "lAr" if (
+      not CompoundP3sg
+      and not PreviousGroupContainsMorpheme(Inf1)
+      and allowA3plTrans
+  )
+
+# elma-ydı-m. Do not allow "elmaya-yım" (Oflazer accepts this)
+from nPast_S
+  -> nA1sg_ST "m" if allowA1sgTrans
+
+from nNarr_S
+  -> nA1sg_ST "Im" if allowA1sgTrans
+
+from nPast_S
+  -> nA2sg_ST "n" if allowA2sgTrans
+
+from nNarr_S
+  -> nA2sg_ST "sIn" if allowA2sgTrans
+
+from nPast_S
+  -> nA1pl_ST "k" if allowA1plTrans
+
+from nNarr_S
+  -> nA1pl_ST "Iz" if allowA1plTrans
+
+from nPresent_S
+  -> nA1pl_ST "+yIz" if allowA1plTrans
+
+from nPast_S
+  -> nA2pl_ST "InIz" if allowA2plTrans
+
+from nNarr_S
+  -> nA2pl_ST "sInIz" if allowA2plTrans
+
+from nPresent_S
+  -> nA2pl_ST "sInIz" if allowA2plTrans
+
+# elma-ydı-lar.
+from nPast_S
+  -> nA3pl_ST "lAr" if not CompoundP3sg and allowA3plTrans
+
+# elma-ymış-lar.
+from nNarr_S
+  -> nA3pl_ST "lAr" if not CompoundP3sg and allowA3plTrans
+
+# elma-ydı-ε
+from nPast_S
+  -> nA3sg_ST
+
+# elma-ymış-ε
+from nNarr_S
+  -> nA3sg_ST
+
+  # narr+cons is allowed but not past+cond
+  -> nCond_S "sA"
+
+from nCond_S
+  -> nA1sg_ST "m" if allowA1sgTrans
+  -> nA2sg_ST "n" if allowA2sgTrans
+  -> nA1pl_ST "k" if allowA1plTrans
+  -> nA2pl_ST "nIz" if allowA2plTrans
+  -> nA3sg_ST
+  -> nA3pl_ST "lAr"
+
+# for not allowing "elma-ydı-m-dır"
+condition rejectNoCopula = not CurrentGroupContainsAny(
+    nPast_S, nCond_S, nCopBeforeA3pl_S
+)
+
+# elma-yım-dır
+from nA1sg_ST
+  -> nCop_ST "dIr" if rejectNoCopula
+
+# elmasındır
+from nA2sg_ST
+  -> nCop_ST "dIr" if rejectNoCopula
+
+# elmayızdır
+from nA1pl_ST
+  -> nCop_ST "dIr" if rejectNoCopula
+
+# elmasınızdır
+from nA2pl_ST
+  -> nCop_ST "dIr" if rejectNoCopula
+
+from nA3sg_S
+  -> nCop_ST ">dIr" if rejectNoCopula
+
+from nA3pl_ST
+  -> nCop_ST "dIr" if rejectNoCopula
+
+condition asIfCond = PreviousMorphemeIsAny(Narr)
+
+from nA3sg_ST
+  -> vAsIf_S ">cAsInA" if asIfCond
+
+from nA1sg_ST
+  -> vAsIf_S ">cAsInA" if asIfCond
+
+from nA2sg_ST
+  -> vAsIf_S ">cAsInA" if asIfCond
+
+from nA1pl_ST
+  -> vAsIf_S ">cAsInA" if asIfCond
+
+from nA2pl_ST
+  -> vAsIf_S ">cAsInA" if asIfCond
+
+from nA3pl_ST
+  -> vAsIf_S ">cAsInA" if asIfCond
+
+# Nouns in a case take A3pl before Past, Narr, Cond and While: "evdelerdi".
+condition nA3plAfterCase = (
+    PreviousStateIs(nPresent_S)
+    and PreviousGroupContains(loc_ST, abl_ST, dat_ST, ins_ST)
+)
+
+from nA3pl_ST
+  -> vPastAfterTense_ST "dI" if nA3plAfterCase
+  -> vNarrAfterTense_ST "mIş" if nA3plAfterCase
+  -> vCond_ST "sA" if nA3plAfterCase
+  -> vWhile_S "ken" if nA3plAfterCase
+
+# Copula can come before A3pl.
+from nPresent_S
+  -> nCopBeforeA3pl_S ">dIr"
+
+from nCopBeforeA3pl_S
+  -> nA3pl_ST "lAr" if not CompoundP3sg and allowA3plTrans
+
+# ========== Pronoun states
+
+# ----------- Personal Pronouns ----------------------------
+
+from pronPers_S
+  -> pA1sg_S if DictionaryItemIs(ben_Pron_Pers)
+  -> pA2sg_S if DictionaryItemIs(sen_Pron_Pers)
+  -> pA3sg_S if DictionaryItemIsAny(o_Pron_Pers, falan_Pron_Pers, falanca_Pron_Pers)
+  # Oflazer does not have "onlar" as Pronoun root.
+  -> pA3pl_S "nlAr" if DictionaryItemIs(o_Pron_Pers)
+
+  -> pA3pl_S "lAr" if DictionaryItemIsAny(falan_Pron_Pers, falanca_Pron_Pers)
+  -> pA1pl_S if DictionaryItemIs(biz_Pron_Pers)
+  -> pA1pl_S "lAr" if DictionaryItemIs(biz_Pron_Pers)
+  -> pA2pl_S if DictionaryItemIs(siz_Pron_Pers)
+  -> pA2pl_S "lAr" if DictionaryItemIs(siz_Pron_Pers)
+
+# --- modified `ben-sen` special state and transitions
+from pronPers_Mod_S
+  -> pA1sgMod_S if DictionaryItemIs(ben_Pron_Pers)
+  -> pA2sgMod_S if DictionaryItemIs(sen_Pron_Pers)
+
+from pA1sgMod_S
+  -> pPnonMod_S
+
+from pA2sgMod_S
+  -> pPnonMod_S
+
+from pPnonMod_S
+  -> pDat_ST "A"
+
+# ----
+# Possesive connecitons are not used.
+from pA1sg_S
+  -> pPnon_S
+
+from pA2sg_S
+  -> pPnon_S
+
+from pA3sg_S
+  -> pPnon_S
+
+from pA1pl_S
+  -> pPnon_S
+
+from pA2pl_S
+  -> pPnon_S
+
+from pA3pl_S
+  -> pPnon_S
+
+# ------------ Noun -> Rel -> Pron ---------------------------
+# masanınki
+from pronAfterRel_S
+  -> pA3sgRel_S
+  -> pA3plRel_S "lAr"
+
+from pA3sgRel_S
+  -> pPnonRel_S
+
+from pA3plRel_S
+  -> pPnonRel_S
+
+from pPnonRel_S
+  -> pNom_ST
+  -> pDat_ST "+nA"
+  -> pAcc_ST "+nI"
+  -> pAbl_ST "+ndAn"
+  -> pLoc_ST "+ndA"
+  -> pIns_ST "+ylA"
+  -> pGen_ST "+nIn"
+
+# ------------ Demonstrative pronouns. ------------------------
+
+from pronDemons_S
+  -> pA3sg_S
+  -> pA3pl_S "nlAr"
+
+# ------------ Quantitiva Pronouns ----------------------------
+
+# we have separate A3pl and A3sg states for Quantitive Pronouns.
+# herkes and hep cannot be singular.
+from pronQuant_S
+  -> pQuantA3sg_S if not DictionaryItemIsAny(
+      herkes_Pron_Quant, umum_Pron_Quant, hepsi_Pron_Quant, cümlesi_Pron_Quant,
+      hep_Pron_Quant, tümü_Pron_Quant, birkaçı_Pron_Quant, topu_Pron_Quant
+  )
+
+  -> pQuantA3pl_S "lAr" if not DictionaryItemIsAny(
+      hep_Pron_Quant, hepsi_Pron_Quant, birkaçı_Pron_Quant, umum_Pron_Quant,
+      cümlesi_Pron_Quant, çoğu_Pron_Quant, birçoğu_Pron_Quant, herbiri_Pron_Quant,
+      tümü_Pron_Quant, hiçbiri_Pron_Quant, topu_Pron_Quant, öbürü_Pron_Quant
+  )
+
+  # bazılarınız -> A1pl+P1pl
+  -> pQuantA1pl_S "lAr" if DictionaryItemIsAny(bazı_Pron_Quant)
+  -> pQuantA2pl_S "lAr" if DictionaryItemIsAny(bazı_Pron_Quant)
+
+  # Herkes is implicitly plural.
+  -> pQuantA3pl_S if DictionaryItemIsAny(
+      herkes_Pron_Quant, umum_Pron_Quant, birkaçı_Pron_Quant, hepsi_Pron_Quant,
+      cümlesi_Pron_Quant, çoğu_Pron_Quant, birçoğu_Pron_Quant, tümü_Pron_Quant,
+      topu_Pron_Quant
+  )
+
+  # connect "kimse" to Noun-A3sg and Noun-A3pl. It behaves like a noun.
+  -> a3sg_S if DictionaryItemIs(kimse_Pron_Quant)
+  -> a3pl_S "lAr" if DictionaryItemIsAny(kimse_Pron_Quant)
+
+  # for `birbiri-miz` `hep-imiz`
+  -> pQuantA1pl_S if DictionaryItemIsAny(
+      biri_Pron_Quant, bazı_Pron_Quant, birbiri_Pron_Quant, birkaçı_Pron_Quant,
+      herbiri_Pron_Quant, hep_Pron_Quant, kimi_Pron_Quant, çoğu_Pron_Quant,
+      birçoğu_Pron_Quant, tümü_Pron_Quant, topu_Pron_Quant, hiçbiri_Pron_Quant
+  )
+
+  # for `birbiri-niz` and `hep-iniz`
+  -> pQuantA2pl_S if DictionaryItemIsAny(
+      biri_Pron_Quant, bazı_Pron_Quant, birbiri_Pron_Quant, birkaçı_Pron_Quant,
+      herbiri_Pron_Quant, hep_Pron_Quant, kimi_Pron_Quant, çoğu_Pron_Quant,
+      birçoğu_Pron_Quant, tümü_Pron_Quant, topu_Pron_Quant, hiçbiri_Pron_Quant
+  )
+
+# this is used for birbir-ler-i, çok-lar-ı, birçok-lar-ı separate root and A3pl states are
+# used for this.
+from pronQuantModified_S
+  -> pQuantModA3pl_S
+
+from pQuantModA3pl_S
+  -> pP3pl_S "lArI"
+
+# both `biri-ne` and `birisi-ne` or `birbirine` and `birbirisine` are accepted.
+from pQuantA3sg_S
+  -> pP3sg_S if (
+      DictionaryItemIsAny(
+          biri_Pron_Quant, birbiri_Pron_Quant, kimi_Pron_Quant, herbiri_Pron_Quant,
+          hiçbiri_Pron_Quant, öbürü_Pron_Quant, öbürkü_Pron_Quant, beriki_Pron_Quant
+      )
+      and not ModifiedPronoun
+  )
+
+  -> pP3sg_S "sI" if (
+      DictionaryItemIsAny(
+          biri_Pron_Quant, bazı_Pron_Quant, kimi_Pron_Quant, birbiri_Pron_Quant,
+          herbiri_Pron_Quant, hiçbiri_Pron_Quant, öbürkü_Pron_Quant
+      )
+      and not ModifiedPronoun
+  )
+
+# there is no connection from pQuantA3pl to Pnon for preventing `biriler` (except herkes)
+from pQuantA3pl_S
+  -> pP3pl_S "I" if DictionaryItemIsAny(
+      biri_Pron_Quant, bazı_Pron_Quant, birbiri_Pron_Quant, kimi_Pron_Quant,
+      öbürkü_Pron_Quant, beriki_Pron_Quant
+  )
+  -> pP3pl_S if DictionaryItemIsAny(
+      hepsi_Pron_Quant, birkaçı_Pron_Quant, cümlesi_Pron_Quant, çoğu_Pron_Quant,
+      tümü_Pron_Quant, topu_Pron_Quant, birçoğu_Pron_Quant
+  )
+  -> pPnon_S if DictionaryItemIsAny(
+      herkes_Pron_Quant, umum_Pron_Quant, öbürkü_Pron_Quant, beriki_Pron_Quant
+  )
+
+from pQuantA1pl_S
+  -> pP1pl_S "ImIz"
+
+from pQuantA2pl_S
+  -> pP2pl_S "InIz"
+
+# ------------ Question Pronouns ----------------------------
+# `kim` (kim_Pron_Ques), `ne` and `nere`
+from pronQues_S
+  -> pQuesA3sg_S
+  -> pQuesA3pl_S "lAr"
+
+from pQuesA3sg_S
+  -> pPnon_S
+  -> pP3sg_S "+sI"
+  -> pP1sg_S "Im" if not DictionaryItemIs(ne_Pron_Ques)
+  -> pP1sg_S "yIm" if DictionaryItemIs(ne_Pron_Ques)
+  -> pP2sg_S "In" if not DictionaryItemIs(ne_Pron_Ques)
+  -> pP2sg_S "yIn" if DictionaryItemIs(ne_Pron_Ques)
+  -> pP1pl_S "ImIz" if not DictionaryItemIs(ne_Pron_Ques)
+  -> pP1pl_S "yImIz" if DictionaryItemIs(ne_Pron_Ques)
+  -> pP2pl_S "InIz" if not DictionaryItemIs(ne_Pron_Ques)
+  -> pP2pl_S "yInIz" if DictionaryItemIs(ne_Pron_Ques)
+
+from pQuesA3pl_S
+  -> pPnon_S
+  -> pP3sg_S "I"
+  -> pP1sg_S "Im"
+  -> pP2sg_S "In"
+  -> pP1pl_S "ImIz"
+  -> pP2pl_S "InIz"
+
+# ------------ Reflexive Pronouns ----------------------------
+# `kendi`
+from pronReflex_S
+  -> pReflexA1sg_S
+  -> pReflexA2sg_S
+  -> pReflexA3sg_S
+  -> pReflexA1pl_S
+  -> pReflexA2pl_S
+  -> pReflexA3pl_S
+
+from pReflexA1sg_S
+  -> pP1sg_S "Im"
+
+from pReflexA2sg_S
+  -> pP2sg_S "In"
+
+from pReflexA3sg_S
+  -> pP3sg_S "+sI"
+  -> pP3sg_S
+
+from pReflexA1pl_S
+  -> pP1pl_S "ImIz"
+
+from pReflexA2pl_S
+  -> pP2pl_S "InIz"
+
+from pReflexA3pl_S
+  -> pP3pl_S "lArI"
+
+# ------------------------
+# Case connections for all
+condition nGroup = not DictionaryItemIsAny(
+    ne_Pron_Ques, nere_Pron_Ques, falan_Pron_Pers, falanca_Pron_Pers, hep_Pron_Quant,
+    herkes_Pron_Quant
+)
+
+condition yGroup = DictionaryItemIsAny(
+    ne_Pron_Ques, nere_Pron_Ques, falan_Pron_Pers, falanca_Pron_Pers, hep_Pron_Quant,
+    herkes_Pron_Quant
+)
+
+from pPnon_S
+  -> pNom_ST
+  # not allowing `ben-e` and `sen-e`. `ban-a` and `san-a` are using different states
+  -> pDat_ST "+nA" if not DictionaryItemIsAny(
+      ben_Pron_Pers, sen_Pron_Pers, ne_Pron_Ques, nere_Pron_Ques, falan_Pron_Pers,
+      falanca_Pron_Pers, herkes_Pron_Quant
+  )
+  -> pDat_ST "+yA" if yGroup
+  -> pAcc_ST "+nI" if nGroup
+  -> pAcc_ST "+yI" if yGroup
+  -> pLoc_ST "+ndA" if nGroup
+  -> pLoc_ST ">dA" if yGroup
+  -> pAbl_ST "+ndAn" if nGroup
+  -> pAbl_ST ">dAn" if yGroup
+  -> pGen_ST "+nIn" if (
+      nGroup
+      and not DictionaryItemIsAny(biz_Pron_Pers, ben_Pron_Pers, sen_Pron_Pers)
+  )
+  # benim, senin, bizim are genitive.
+  -> pGen_ST "im" if DictionaryItemIsAny(ben_Pron_Pers, biz_Pron_Pers)
+  -> pGen_ST "in" if DictionaryItemIs(sen_Pron_Pers)
+  -> pGen_ST "+yIn" if yGroup and not DictionaryItemIsAny(biz_Pron_Pers)
+  -> pEqu_ST ">cA" if yGroup
+  -> pEqu_ST ">cA" if nGroup
+  -> pIns_ST "+ylA" if yGroup
+  -> pIns_ST "+nlA" if nGroup
+  -> pIns_ST "+nInlA" if (
+      nGroup
+      and DictionaryItemIsAny(
+          bu_Pron_Demons, şu_Pron_Demons, o_Pron_Pers, sen_Pron_Pers
+      )
+  )
+  -> pIns_ST "inle" if DictionaryItemIs(siz_Pron_Pers)
+  -> pIns_ST "imle" if DictionaryItemIsAny(biz_Pron_Pers, ben_Pron_Pers)
+
+condition conditionpP1sg_S = DictionaryItemIsAny(
+    kim_Pron_Ques, ben_Pron_Pers, ne_Pron_Ques, nere_Pron_Ques, kendi_Pron_Reflex
+)
+
+from pP1sg_S
+  -> pNom_ST
+  -> pDat_ST "+nA" if nGroup
+  -> pAcc_ST "+nI" if nGroup
+  -> pDat_ST "+yA" if yGroup
+  -> pAcc_ST "+yI" if yGroup
+  -> pLoc_ST "+ndA" if DictionaryItemIsAny(kendi_Pron_Reflex)
+  -> pAbl_ST "+ndAn" if DictionaryItemIsAny(kendi_Pron_Reflex)
+  -> pEqu_ST "+ncA" if DictionaryItemIsAny(kendi_Pron_Reflex)
+  -> pIns_ST "+nlA" if conditionpP1sg_S
+  -> pGen_ST "+nIn" if conditionpP1sg_S
+
+condition conditionP2sg = DictionaryItemIsAny(
+    kim_Pron_Ques, sen_Pron_Pers, ne_Pron_Ques, nere_Pron_Ques, kendi_Pron_Reflex
+)
+
+from pP2sg_S
+  -> pNom_ST
+  -> pDat_ST "+nA" if nGroup
+  -> pAcc_ST "+nI" if nGroup
+  -> pDat_ST "+yA" if yGroup
+  -> pAcc_ST "+yI" if yGroup
+  -> pLoc_ST "+ndA" if DictionaryItemIsAny(kendi_Pron_Reflex)
+  -> pAbl_ST "+ndAn" if DictionaryItemIsAny(kendi_Pron_Reflex)
+  -> pEqu_ST "+ncA" if DictionaryItemIsAny(kendi_Pron_Reflex)
+  -> pIns_ST "+nlA" if conditionP2sg
+  -> pGen_ST "+nIn" if conditionP2sg
+
+condition p3sgCond = DictionaryItemIsAny(
+    kendi_Pron_Reflex, kim_Pron_Ques, ne_Pron_Ques, nere_Pron_Ques, o_Pron_Pers,
+    bazı_Pron_Quant, biri_Pron_Quant, birbiri_Pron_Quant, herbiri_Pron_Quant,
+    hep_Pron_Quant, kimi_Pron_Quant, hiçbiri_Pron_Quant
+)
+
+from pP3sg_S
+  -> pNom_ST
+  -> pDat_ST "+nA" if nGroup
+  -> pAcc_ST "+nI" if nGroup
+  -> pDat_ST "+yA" if yGroup
+  -> pAcc_ST "+yI" if yGroup
+  -> pLoc_ST "+ndA" if p3sgCond
+  -> pAbl_ST "+ndAn" if p3sgCond
+  -> pGen_ST "+nIn" if p3sgCond
+  -> pEqu_ST "ncA" if p3sgCond
+  -> pIns_ST "+ylA" if p3sgCond
+
+condition hepCnd = DictionaryItemIsAny(
+    kendi_Pron_Reflex, kim_Pron_Ques, ne_Pron_Ques, nere_Pron_Ques, biz_Pron_Pers,
+    siz_Pron_Pers, biri_Pron_Quant, birbiri_Pron_Quant, birkaçı_Pron_Quant,
+    herbiri_Pron_Quant, hep_Pron_Quant, kimi_Pron_Quant, çoğu_Pron_Quant,
+    birçoğu_Pron_Quant, tümü_Pron_Quant, topu_Pron_Quant, bazı_Pron_Quant,
+    hiçbiri_Pron_Quant
+)
+
+from pP1pl_S
+  -> pNom_ST
+  -> pDat_ST "+nA" if nGroup
+  -> pAcc_ST "+nI" if nGroup
+  -> pDat_ST "+yA" if yGroup
+  -> pAcc_ST "+yI" if yGroup
+  -> pLoc_ST "+ndA" if hepCnd
+  -> pAbl_ST "+ndAn" if hepCnd
+  -> pGen_ST "+nIn" if hepCnd
+  -> pEqu_ST "+ncA" if hepCnd
+  -> pIns_ST "+nlA" if hepCnd
+
+from pP2pl_S
+  -> pNom_ST
+  -> pDat_ST "+nA" if nGroup
+  -> pAcc_ST "+nI" if nGroup
+  -> pDat_ST "+yA" if yGroup
+  -> pAcc_ST "+yI" if yGroup
+  -> pLoc_ST "+ndA" if hepCnd
+  -> pAbl_ST "+ndAn" if hepCnd
+  -> pGen_ST "+nIn" if hepCnd
+  -> pEqu_ST "+ncA" if hepCnd
+  -> pIns_ST "+nlA" if hepCnd
+
+condition hepsi_cnd = DictionaryItemIsAny(
+    kendi_Pron_Reflex, kim_Pron_Ques, ne_Pron_Ques, nere_Pron_Ques, o_Pron_Pers,
+    bazı_Pron_Quant, biri_Pron_Quant, herkes_Pron_Quant, umum_Pron_Quant,
+    birkaçı_Pron_Quant, hepsi_Pron_Quant, cümlesi_Pron_Quant, çoğu_Pron_Quant,
+    birçoğu_Pron_Quant, birbiri_Pron_Quant, tümü_Pron_Quant, kimi_Pron_Quant,
+    topu_Pron_Quant
+)
+
+from pP3pl_S
+  -> pNom_ST
+  -> pDat_ST "+nA" if nGroup
+  -> pAcc_ST "+nI" if nGroup
+  -> pDat_ST "+yA" if yGroup
+  -> pAcc_ST "+yI" if yGroup
+  -> pLoc_ST "+ndA" if hepsi_cnd
+  -> pAbl_ST "+ndAn" if hepsi_cnd
+  -> pGen_ST "+nIn" if hepsi_cnd or DictionaryItemIsAny(sen_Pron_Pers, siz_Pron_Pers)
+  -> pEqu_ST "+ncA" if hepsi_cnd
+  -> pIns_ST "+ylA" if hepsi_cnd
+
+from pNom_ST
+  -> with_S "+nlI" if DictionaryItemIsAny(
+      bu_Pron_Demons, şu_Pron_Demons, o_Pron_Demons_1, ben_Pron_Pers, sen_Pron_Pers,
+      o_Pron_Pers, biz_Pron_Pers, siz_Pron_Pers
+  )
+  -> with_S "lI" if DictionaryItemIsAny(nere_Pron_Ques)
+  -> with_S "+ylI" if DictionaryItemIsAny(ne_Pron_Ques)
+  -> without_S "+nsIz" if DictionaryItemIsAny(
+      nere_Pron_Ques, bu_Pron_Demons, şu_Pron_Demons, o_Pron_Demons_1, ben_Pron_Pers,
+      sen_Pron_Pers, o_Pron_Pers, biz_Pron_Pers, siz_Pron_Pers
+  )
+  -> without_S "+ysIz" if DictionaryItemIsAny(ne_Pron_Ques)
+
+from pGen_ST
+  -> relToPron_S "ki" if DictionaryItemIsAny(
+      nere_Pron_Ques, bu_Pron_Demons, şu_Pron_Demons, o_Pron_Demons_1, ne_Pron_Ques,
+      ben_Pron_Pers, sen_Pron_Pers, o_Pron_Pers, biz_Pron_Pers, siz_Pron_Pers,
+      kim_Pron_Ques, kendi_Pron_Reflex
+  )
+
+condition notRelRepetition = not HasTailSequence(Rel, Adj, Zero, Noun, A3sg, Pnon, Loc)
+
+from pLoc_ST
+  -> rel_S "ki" if notRelRepetition
+
+from pIns_ST
+  -> vWhile_S "+yken"
+
+# ------------- Derivation connections ---------
+from pNom_ST
+  -> pronZeroDeriv_S if HasTail
+
+from pDat_ST
+  -> pronZeroDeriv_S if HasTail
+
+from pLoc_ST
+  -> pronZeroDeriv_S if HasTail
+
+from pAbl_ST
+  -> pronZeroDeriv_S if HasTail
+
+from pGen_ST
+  -> pronZeroDeriv_S if HasTail
+
+from pIns_ST
+  -> pronZeroDeriv_S if HasTail
+
+from pronZeroDeriv_S
+  -> pvVerbRoot_S
+
+# ========== Verb after pronoun
+from pvVerbRoot_S
+  -> pvPresent_S
+
+  -> vWhile_S "+yken"
+
+  -> pvPast_S "+ydI"
+
+  -> pvNarr_S "+ymIş"
+
+  -> pvCond_S "+ysA"
+
+# disallow `benin, bizim with A1sg analysis etc.`
+condition allowA1sgTrans = not PreviousGroupContains(pA1pl_S, pP1sg_S)
+
+condition allowA1plTrans = not PreviousGroupContains(pA1sg_S, pA2sg_S, pP1sg_S, pP2sg_S)
+
+condition allowA2sgTrans = not PreviousGroupContains(pA2pl_S, pP2sg_S)
+
+condition allowA2plTrans = not PreviousGroupContains(pA2sg_S, pP2pl_S)
+
+from pvPresent_S
+  -> pvA1sg_ST "+yIm" if allowA1sgTrans
+  -> pvA2sg_ST "sIn" if allowA2sgTrans
+  # We do not allow ending with A3sg from empty Present tense.
+  -> pvA3sg_S
+  -> pvA1pl_ST "+yIz" if allowA1plTrans
+  -> pvA2pl_ST "sInIz"
+  -> pvA3pl_ST "lAr" if PreviousGroupContains(pLoc_ST)
+
+from pvPast_S
+  -> pvA1sg_ST "m" if allowA1sgTrans
+  -> pvA2sg_ST "n" if allowA2sgTrans
+  -> pvA1pl_ST "k" if allowA1plTrans
+  -> pvA2pl_ST "InIz"
+  -> pvA3pl_ST "lAr"
+  -> pvA3sg_ST
+
+from pvNarr_S
+  -> pvA1sg_ST "Im" if allowA1sgTrans
+  -> pvA2sg_ST "sIn" if allowA2sgTrans
+  -> pvA1pl_ST "Iz" if allowA1plTrans
+  -> pvA2pl_ST "sInIz"
+  -> pvA3pl_ST "lAr"
+  -> pvA3sg_ST
+  # narr+cons is allowed but not past+cond
+  -> pvCond_S "sA"
+
+from pvCond_S
+  -> pvA1sg_ST "m" if allowA1sgTrans
+  -> pvA2sg_ST "n" if allowA2sgTrans
+  -> pvA1pl_ST "k" if allowA1plTrans
+  -> pvA2pl_ST "nIz" if allowA2plTrans
+  -> pvA3sg_ST
+  -> pvA3pl_ST "lAr"
+
+condition rejectNoCopula = not CurrentGroupContainsAny(
+    pvPast_S, pvCond_S, pvCopBeforeA3pl_S
+)
+
+from pvA1sg_ST
+  -> pvCop_ST "dIr" if rejectNoCopula
+
+from pvA2sg_ST
+  -> pvCop_ST "dIr" if rejectNoCopula
+
+from pvA1pl_ST
+  -> pvCop_ST "dIr" if rejectNoCopula
+
+from pvA2pl_ST
+  -> pvCop_ST "dIr" if rejectNoCopula
+
+from pvA3sg_S
+  -> pvCop_ST ">dIr" if rejectNoCopula
+
+from pvA3pl_ST
+  -> pvCop_ST "dIr" if rejectNoCopula
+
+condition pvA3plAfterLoc = PreviousStateIs(pvPresent_S)
+
+from pvA3pl_ST
+  -> vPastAfterTense_ST "dI" if pvA3plAfterLoc
+  -> vNarrAfterTense_ST "mIş" if pvA3plAfterLoc
+  -> vCond_ST "sA" if pvA3plAfterLoc
+  -> vWhile_S "ken" if pvA3plAfterLoc
+
+# Copula can come before A3pl.
+from pvPresent_S
+  -> pvCopBeforeA3pl_S ">dIr"
+
+from pvCopBeforeA3pl_S
+  -> pvA3pl_ST "lAr"
+
+# ========== Verbs
+
+# Imperative.
+from verbRoot_S
+  -> vImp_S
+
+from vImp_S
+  # oku
+  -> vA2sg_ST
+  # oku
+  -> vA2sg_ST "sAnA"
+  # okusun
+  -> vA3sg_ST "sIn"
+  # okuyun
+  -> vA2pl_ST "+yIn"
+  # okuyunuz
+  -> vA2pl_ST "+yInIz"
+  # okuyunuz
+  -> vA2pl_ST "sAnIzA"
+  # okusunlar
+  -> vA3pl_ST "sInlAr"
+
+# Causative suffixes
+# Causes Verb-Verb derivation. There are three forms: "t", "tIr" and "Ir".
+# 1- "t" form is used if verb ends with a vowel, or immediately after "tIr" Causative.
+# 2- "tIr" form is used if verb ends with a consonant or immediately after "t" Causative.
+# 3- "Ir" form appears after some specific verbs but currently we treat them as separate verb.
+# such as "pişmek - pişirmek". Oflazer parses them as causative.
+from verbRoot_S
+  -> vCausT_S "t" if (
+      (Causative_t or LastDerivationIs(vCausTir_S))
+      and not LastDerivationIsAny(vCausT_S, vPass_S, vAble_S)
+  )
+
+  -> vCausTir_S ">dIr" if (
+      LastLetterConsonant
+      and not LastDerivationIsAny(vCausTir_S, vPass_S, vAble_S)
+  )
+
+from vCausT_S
+  -> verbRoot_S
+
+from vCausTir_S
+  -> verbRoot_S
+
+# Progressive1 suffix. "-Iyor"
+# if last letter is a vowel, this is handled with verbRoot_VowelDrop_S root.
+from verbRoot_S
+  -> vProgYor_S "Iyor" if not LastLetterVowel
+
+# For "aramak", the modified root "ar" connects to verbRoot_VowelDrop_S. Here it is connected to
+# progressive "Iyor" suffix. We use a separate root state for these for convenience.
+from verbRoot_VowelDrop_S
+  -> vProgYor_S "Iyor"
+
+from vProgYor_S
+  -> vA1sg_ST "um"
+  -> vA2sg_ST "sun"
+  -> vA3sg_ST
+  -> vA1pl_ST "uz"
+  -> vA2pl_ST "sunuz"
+  -> vA3pl_ST "lar"
+  -> vCond_S "sa"
+  -> vPastAfterTense_S "du"
+  -> vNarrAfterTense_S "muş"
+  -> vCopBeforeA3pl_S "dur"
+  -> vWhile_S "ken"
+
+# Progressive - 2 "-mAktA"
+from verbRoot_S
+  -> vProgMakta_S "mAktA"
+
+from vProgMakta_S
+  -> vA1sg_ST "yIm"
+  -> vA2sg_ST "sIn"
+  -> vA3sg_ST
+  -> vA1pl_ST "yIz"
+  -> vA2pl_ST "sInIz"
+  -> vA3pl_ST "lAr"
+  -> vCond_S "ysA"
+  -> vPastAfterTense_S "ydI"
+  -> vNarrAfterTense_S "ymIş"
+  -> vCopBeforeA3pl_S "dIr"
+  -> vWhile_S "yken"
+
+# Positive Aorist Tense.
+# For single syllable words, it forms as "ar-er". For others "ir-ır-ur-ür"
+# However there are exceptions to it as well. So dictionary items are marked as Aorist_I and
+# Aorist_A.
+from verbRoot_S
+  -> vAor_S "Ir" if Aorist_I or HasAnySuffixSurface
+  -> vAor_S "Ar" if Aorist_A and not HasAnySuffixSurface
+
+from vAor_S
+  -> vA1sg_ST "Im"
+  -> vA2sg_ST "sIn"
+  -> vA3sg_ST
+  -> vA1pl_ST "Iz"
+  -> vA2pl_ST "sInIz"
+  -> vA3pl_ST "lAr"
+  -> vPastAfterTense_S "dI"
+  -> vNarrAfterTense_S "mIş"
+  -> vCond_S "sA"
+  -> vCopBeforeA3pl_S "dIr"
+  -> vWhile_S "ken"
+
+# Negative
+from verbRoot_S
+  -> vNeg_S "mA" if not PreviousMorphemeIs(Able)
+
+from vNeg_S
+  -> vImp_S
+  -> vPast_S "dI"
+  -> vFut_S "yAcA~k"
+  -> vFut_S "yAcA!ğ"
+  -> vNarr_S "mIş"
+  -> vProgMakta_S "mAktA"
+  -> vOpt_S "yA"
+  -> vDesr_S "sA"
+  -> vNeces_S "mAlI"
+  -> vInf1_S "mAk"
+  -> vInf2_S "mA"
+  -> vInf3_S "yIş"
+  -> vActOf_S "mAcA"
+  -> vPastPart_S "dI~k"
+  -> vPastPart_S "dI!ğ"
+  -> vFutPart_S "yAcA~k"
+  -> vFutPart_S "yAcA!ğ"
+  -> vPresPart_S "yAn"
+  -> vNarrPart_S "mIş"
+  -> vSinceDoingSo_S "yAlI"
+  -> vByDoingSo_S "yArAk"
+  -> vHastily_S "yIver"
+  -> vEverSince_S "yAgör"
+  -> vAfterDoing_S "yIp"
+  -> vWhen_S "yIncA"
+  -> vAsLongAs_S "dIkçA"
+  -> vNotState_S "mAzlI~k"
+  -> vNotState_S "mAzlI!ğ"
+  -> vFeelLike_S "yAsI"
+
+# Negative form is "m" before progressive "Iyor" because last vowel drops.
+# We use a separate negative state for this.
+from verbRoot_S
+  -> vNegProg1_S "m"
+
+from vNegProg1_S
+  -> vProgYor_S "Iyor"
+
+# Negative Aorist
+# Aorist tense forms differently after negative. It can be "z" or empty.
+from vNeg_S
+  -> vAorNeg_S "z"
+  -> vAorNegEmpty_S
+
+from vAorNeg_S
+  -> vA2sg_ST "sIn"
+  -> vA3sg_ST
+  -> vA2pl_ST "sInIz"
+  -> vA3pl_ST "lAr"
+  -> vPastAfterTense_S "dI"
+  -> vNarrAfterTense_S "mIş"
+  -> vCond_S "sA"
+  -> vCopBeforeA3pl_S "dIr"
+  -> vWhile_S "ken"
+
+from vAorNegEmpty_S
+  -> vA1sg_ST "m"
+  -> vA1pl_ST "yIz"
+
+# oku-maz-ım TODO: not sure here.
+from vNeg_S
+  -> vAorPartNeg_S "z"
+
+from vAorPartNeg_S
+  -> adjAfterVerb_ST
+
+# Positive Ability.
+# This makes a Verb-Verb derivation.
+from verbRoot_S
+  -> vAble_S "+yAbil" if not LastDerivationIs(vAble_S)
+
+from vAble_S
+  -> verbRoot_S
+
+# Also for ability that comes before negative, we add a new root state.
+# From there only negative connections is possible.
+from vAbleNeg_S
+  -> vAbleNegDerivRoot_S
+
+from vAbleNegDerivRoot_S
+  -> vNeg_S "mA"
+  -> vNegProg1_S "m"
+
+# it is possible to have abil derivation after negative.
+from vNeg_S
+  -> vAble_S "yAbil"
+
+# Unable.
+from verbRoot_S
+  -> vUnable_S "+yAmA" if not PreviousMorphemeIs(Able)
+
+# careful here. We copy all outgoing transitions to "unable"
+
+copy vNeg_S to vUnable_S
+
+from verbRoot_S
+  -> vUnableProg1_S "+yAm"
+
+from vUnableProg1_S
+  -> vProgYor_S "Iyor"
+
+# Infinitive 1 "mAk"
+# Causes Verb to Noun derivation. It is connected to a special noun root state.
+from verbRoot_S
+  -> vInf1_S "mA~k"
+
+from vInf1_S
+  -> nounInf1Root_S
+
+# Infinitive 2 "mA"
+# Causes Verb to Noun derivation.
+from verbRoot_S
+  -> vInf2_S "mA"
+
+from vInf2_S
+  -> noun_S
+
+# Infinitive 3 "+yUş"
+# Causes Verb to Noun derivation.
+from verbRoot_S
+  -> vInf3_S "+yIş"
+
+from vInf3_S
+  -> noun_S
+
+# Agt 3 "+yIcI"
+# Causes Verb to Noun and Adj derivation.
+from verbRoot_S
+  -> vAgt_S "+yIcI"
+
+from vAgt_S
+  -> noun_S
+  -> adjAfterVerb_ST
+
+# ActOf "mAcA"
+# Causes Verb to Noun and Adj derivation.
+from verbRoot_S
+  -> vActOf_S "mAcA"
+
+from vActOf_S
+  -> nounActOfRoot_S
+
+# PastPart "oku-duğ-um"
+from verbRoot_S
+  -> vPastPart_S ">dI~k"
+  -> vPastPart_S ">dI!ğ"
+
+from vPastPart_S
+  -> noun_S
+  -> adjAfterVerb_S
+
+# FutPart "oku-yacağ-ım kitap"
+from verbRoot_S
+  -> vFutPart_S "+yAcA~k"
+  -> vFutPart_S "+yAcA!ğ"
+
+from vFutPart_S
+  -> noun_S if HasTail
+  -> adjAfterVerb_S
+
+# FutPart "oku-yacağ-ım kitap"
+from verbRoot_S
+  -> vNarrPart_S "mIş"
+
+from vNarrPart_S
+  -> adjectiveRoot_ST
+
+# AorPart "okunabilir-lik"
+from verbRoot_S
+  -> vAorPart_S "Ir" if Aorist_I or HasAnySuffixSurface
+  -> vAorPart_S "Ar" if Aorist_A and not HasAnySuffixSurface
+
+from vAorPart_S
+  -> adjAfterVerb_ST
+
+# PresPart
+from verbRoot_S
+  -> vPresPart_S "+yAn"
+
+from vPresPart_S
+  -> noun_S if HasTail
+  # connect to terminal Adj
+  -> adjAfterVerb_ST
+
+# FeelLike
+from verbRoot_S
+  -> vFeelLike_S "+yAsI"
+
+from vFeelLike_S
+  -> noun_S if HasTail
+  # connect to terminal Adj
+  -> adjAfterVerb_ST
+
+# NotState
+from verbRoot_S
+  -> vNotState_S "mAzlI~k"
+  -> vNotState_S "mAzlI!ğ"
+
+from vNotState_S
+  -> noun_S
+
+# reciprocal
+# TODO: for reducing ambiguity for now remove reciprocal
+#   from verbRoot_S
+#     -> vRecip_S "Iş" if not Reciprocal and not NonReciprocal and not ContainsMorpheme(Recip)
+from vRecip_S
+  -> verbRoot_S
+
+from vImplicitRecipRoot_S
+  -> vRecip_S
+
+# reflexive
+from vImplicitReflexRoot_S
+  -> vReflex_S
+
+from vReflex_S
+  -> verbRoot_S
+
+# Passive
+# Causes Verb-Verb derivation. Passive morpheme has three forms.
+# 1- If Verb ends with a vowel: "In"
+# 2- If Verb ends with letter 'l' : "InIl"
+# 3- If Verb ends with other consonants: "nIl"
+# When loading dictionary, first and second case items are marked with Passive_In
+from verbRoot_S
+  -> vPass_S "In" if Passive_In and not ContainsMorpheme(Pass)
+  -> vPass_S "InIl" if Passive_In and not ContainsMorpheme(Pass)
+  -> vPass_S "+nIl" if (
+      (PreviousStateIsAny(vCausT_S, vCausTir_S) or not Passive_In)
+      and not ContainsMorpheme(Pass)
+  )
+
+from vPass_S
+  -> verbRoot_S
+
+# Condition "oku-r-sa"
+from vCond_S
+  -> vA1sg_ST "m"
+  -> vA2sg_ST "n"
+  -> vA3sg_ST
+  -> vA1pl_ST "k"
+  -> vA2pl_ST "nIz"
+  -> vA3pl_ST "lAr"
+
+# Past "oku-du"
+from verbRoot_S
+  -> vPast_S ">dI"
+
+from vPast_S
+  -> vA1sg_ST "m"
+  -> vA2sg_ST "n"
+  -> vA3sg_ST
+  -> vA1pl_ST "k"
+  -> vA2pl_ST "nIz"
+  -> vA3pl_ST "lAr"
+
+  -> vCond_S "ysA"
+
+# Narrative "oku-muş"
+from verbRoot_S
+  -> vNarr_S "mIş"
+
+from vNarr_S
+  -> vA1sg_ST "Im"
+  -> vA2sg_ST "sIn"
+  -> vA3sg_ST
+  -> vA1pl_ST "Iz"
+  -> vA2pl_ST "sInIz"
+  -> vA3pl_ST "lAr"
+
+  -> vCond_S "sA"
+  -> vPastAfterTense_S "tI"
+  -> vCopBeforeA3pl_S "tIr"
+  -> vWhile_S "ken"
+  -> vNarrAfterTense_S "mIş"
+
+# Past after tense "oku-muş-tu"
+from vPastAfterTense_S
+  -> vA1sg_ST "m"
+  -> vA2sg_ST "n"
+  -> vA3sg_ST
+  -> vA1pl_ST "k"
+  -> vA2pl_ST "nIz"
+  -> vA3pl_ST "lAr"
+
+# Narrative after tense "oku-r-muş"
+from vNarrAfterTense_S
+  -> vA1sg_ST "Im"
+  -> vA2sg_ST "sIn"
+  # for preventing yap+ar+lar(A3pl)+mış+A3sg
+  -> vA3sg_ST
+  -> vA1pl_ST "Iz"
+  -> vA2pl_ST "sInIz"
+  -> vA3pl_ST "lAr"
+
+  -> vWhile_S "ken"
+  -> vCopBeforeA3pl_S "tIr"
+
+# Future "oku-yacak"
+from verbRoot_S
+  -> vFut_S "+yAcA~k"
+  -> vFut_S "+yAcA!ğ"
+
+from vFut_S
+  -> vA1sg_ST "Im"
+  -> vA2sg_ST "sIn"
+  -> vA3sg_ST
+  -> vA1pl_ST "Iz"
+  -> vA2pl_ST "sInIz"
+  -> vA3pl_ST "lAr"
+
+  -> vCond_S "sA"
+  -> vPastAfterTense_S "tI"
+  -> vNarrAfterTense_S "mIş"
+  -> vCopBeforeA3pl_S "tIr"
+  -> vWhile_S "ken"
+
+# `demek` and `yemek` are special because they are the only two verbs with two letters
+# and ends with a vowel.
+# Their root transform as:
+# No chabge: de-di, de-miş, de-dir
+# Change : di-yecek di-yor de-r
+# "ye" has similar behavior but not the same. Such as "yi-yin" but for "de", "de-yin"
+# TODO: this can be achieved with less repetition.
+condition diYiCondition = RootSurfaceIsAny("di", "yi")
+
+condition deYeCondition = RootSurfaceIsAny("de", "ye")
+
+condition cMultiVerb = not PreviousMorphemeIsAny(
+    EverSince, Repeat, Almost, Hastily, Stay, Start
+)
+
+from vDeYeRoot_S
+  -> vFut_S "yece~k" if diYiCondition
+  -> vFut_S "yece!ğ" if diYiCondition
+  -> vProgYor_S "yor" if diYiCondition
+  -> vAble_S "yebil" if diYiCondition
+  -> vAbleNeg_S "ye" if diYiCondition
+  -> vInf3_S "yiş" if RootSurfaceIsAny("yi")
+  -> vFutPart_S "yece~k" if diYiCondition
+  -> vFutPart_S "yece!ğ" if diYiCondition
+  -> vPresPart_S "yen" if diYiCondition
+  -> vEverSince_S "yegel" if diYiCondition and cMultiVerb
+  -> vRepeat_S "yedur" if diYiCondition and cMultiVerb
+  -> vRepeat_S "yegör" if diYiCondition and cMultiVerb
+  -> vAlmost_S "yeyaz" if diYiCondition and cMultiVerb
+  -> vStart_S "yekoy" if diYiCondition and cMultiVerb
+  -> vSinceDoingSo_S "yeli" if diYiCondition
+  -> vByDoingSo_S "yerek" if diYiCondition
+  -> vFeelLike_S "yesi" if diYiCondition
+  -> vAfterDoing_S "yip" if RootSurfaceIsAny("de")
+  -> vWithoutBeingAbleToHaveDoneSo_S "yemeden" if diYiCondition
+  -> vOpt_S "ye" if diYiCondition
+
+  -> vCausTir_S "dir" if deYeCondition
+  -> vPass_S "n" if deYeCondition
+  -> vPass_S "nil" if deYeCondition
+  -> vPast_S "di" if deYeCondition
+  -> vNarr_S "miş" if deYeCondition
+  -> vAor_S "r" if deYeCondition
+  -> vNeg_S "me" if deYeCondition
+  -> vNegProg1_S "m" if deYeCondition
+  -> vProgMakta_S "mekte" if deYeCondition
+  -> vDesr_S "se" if deYeCondition
+  -> vInf1_S "mek" if deYeCondition
+  -> vInf2_S "me" if deYeCondition
+  -> vInf3_S "yiş" if RootSurfaceIsAny("de")
+  -> vPastPart_S "di~k" if deYeCondition
+  -> vPastPart_S "di!ğ" if deYeCondition
+  -> vNarrPart_S "miş" if deYeCondition
+  -> vHastily_S "yiver" if diYiCondition and cMultiVerb
+  -> vAsLongAs_S "dikçe" if deYeCondition
+  -> vWithoutHavingDoneSo_S "meden" if deYeCondition
+  -> vWithoutHavingDoneSo_S "meksizin" if deYeCondition
+  -> vNeces_S "meli" if deYeCondition
+  -> vNotState_S "mezli~k" if deYeCondition
+  -> vNotState_S "mezli!ğ" if deYeCondition
+  -> vAfterDoing_S "yip" if RootSurfaceIsAny("yi")
+  -> vImp_S if RootSurfaceIs("de")
+  -> vImpYemekYe_S if RootSurfaceIs("ye")
+  -> vImpYemekYi_S if RootSurfaceIs("yi")
+
+# verb `yemek` has an exception case for some imperatives.
+from vImpYemekYi_S
+  -> vA2pl_ST "yin"
+  -> vA2pl_ST "yiniz"
+
+from vImpYemekYe_S
+  -> vA2sg_ST
+  -> vA2sg_ST "sene"
+  -> vA3sg_ST "sin"
+  -> vA2pl_ST "senize"
+  -> vA3pl_ST "sinler"
+
+# Optative (gel-e, gel-eyim gel-me-ye-yim)
+from verbRoot_S
+  -> vOpt_S "+yA"
+
+from vOpt_S
+  -> vA1sg_ST "yIm"
+  -> vA2sg_ST "sIn"
+  -> vA3sg_ST
+  -> vA1pl_ST "lIm"
+  -> vA2pl_ST "sInIz"
+  -> vA3pl_ST "lAr"
+  -> vPastAfterTense_S "ydI"
+  -> vNarrAfterTense_S "ymIş"
+
+# Desire (gel-se, gel-se-m gel-me-se-m)
+from verbRoot_S
+  -> vDesr_S "sA"
+
+from vDesr_S
+  -> vA1sg_ST "m"
+  -> vA2sg_ST "n"
+  -> vA3sg_ST
+  -> vA1pl_ST "k"
+  -> vA2pl_ST "nIz"
+  -> vA3pl_ST "lAr"
+  -> vPastAfterTense_S "ydI"
+  -> vNarrAfterTense_S "ymIş"
+
+from verbRoot_S
+  -> vNeces_S "mAlI"
+
+from vNeces_S
+  -> vA1sg_ST "yIm"
+  -> vA2sg_ST "sIn"
+  -> vA3sg_ST
+  -> vA1pl_ST "yIz"
+  -> vA2pl_ST "sInIz"
+  -> vA3pl_ST "lAr"
+  -> vPastAfterTense_S "ydI"
+  -> vCond_S "ysA"
+  -> vNarrAfterTense_S "ymIş"
+  -> vCopBeforeA3pl_S "dIr"
+  -> vWhile_S "yken"
+
+# A3pl exception case.
+# A3pl can appear before or after some tense suffixes.
+# "yapar-lar-dı" - "yapar-dı-lar"
+# For preventing "yapar-dı-lar-dı", are added.
+condition previousNotPastNarrCond = not PreviousStateIsAny(
+    vPastAfterTense_S, vNarrAfterTense_S, vCond_S
+)
+
+from vA3pl_ST
+  -> vPastAfterTense_ST "dI" if previousNotPastNarrCond
+  -> vNarrAfterTense_ST "mIş" if previousNotPastNarrCond
+  -> vCond_ST "sA" if previousNotPastNarrCond
+
+condition a3plCopWhile = PreviousMorphemeIsAny(Prog1, Prog2, Neces, Fut, Narr, Aor)
+
+from vA3pl_ST
+  -> vCop_ST "dIr" if a3plCopWhile
+  -> vWhile_S "ken" if a3plCopWhile
+
+condition a3sgCopWhile = PreviousMorphemeIsAny(Prog1, Prog2, Neces, Fut, Narr, Aor)
+
+from vA1sg_ST
+  -> vCop_ST "dIr" if a3sgCopWhile
+
+from vA2sg_ST
+  -> vCop_ST "dIr" if a3sgCopWhile
+
+from vA3sg_ST
+  -> vCop_ST ">dIr" if a3sgCopWhile
+
+from vA1pl_ST
+  -> vCop_ST "dIr" if a3sgCopWhile
+
+from vA2pl_ST
+  -> vCop_ST "dIr" if a3sgCopWhile
+
+from vCopBeforeA3pl_S
+  -> vA3pl_ST "lAr"
+
+# Allow Past+A2pl+Cond  Past+A2sg+Cond (geldinse, geldinizse)
+condition previousPast = PreviousMorphemeIs(Past) and not ContainsMorpheme(Cond, Desr)
+
+from vA2pl_ST
+  -> vCondAfterPerson_ST "sA" if previousPast
+
+from vA2sg_ST
+  -> vCondAfterPerson_ST "sA" if previousPast
+
+from vA1sg_ST
+  -> vCondAfterPerson_ST "sA" if previousPast
+
+from vA1pl_ST
+  -> vCondAfterPerson_ST "sA" if previousPast
+
+from verbRoot_S
+  -> vEverSince_S "+yAgel" if cMultiVerb
+  -> vRepeat_S "+yAdur" if cMultiVerb
+  -> vRepeat_S "+yAgör" if cMultiVerb
+  -> vAlmost_S "+yAyaz" if cMultiVerb
+  -> vHastily_S "+yIver" if cMultiVerb
+  -> vStay_S "+yAkal" if cMultiVerb
+  -> vStart_S "+yAkoy" if cMultiVerb
+
+from vEverSince_S
+  -> verbRoot_S
+
+from vRepeat_S
+  -> verbRoot_S
+
+from vAlmost_S
+  -> verbRoot_S
+
+from vHastily_S
+  -> verbRoot_S
+
+from vStay_S
+  -> verbRoot_S
+
+from vStart_S
+  -> verbRoot_S
+
+from vA3sg_ST
+  -> vAsIf_S ">cAsInA" if PreviousMorphemeIsAny(Aor, Narr)
+
+from verbRoot_S
+  -> vWhen_S "+yIncA"
+  -> vSinceDoingSo_S "+yAlI"
+  -> vByDoingSo_S "+yArAk"
+  -> vAdamantly_S "+yAsIyA"
+  -> vAfterDoing_S "+yIp"
+  -> vWithoutBeingAbleToHaveDoneSo_S "+yAmAdAn"
+  -> vAsLongAs_S ">dIkçA"
+  -> vWithoutHavingDoneSo_S "mAdAn"
+  -> vWithoutHavingDoneSo_S "mAksIzIn"
+
+from vAsIf_S
+  -> advRoot_ST
+
+from vSinceDoingSo_S
+  -> advRoot_ST
+
+from vByDoingSo_S
+  -> advRoot_ST
+
+from vAdamantly_S
+  -> advRoot_ST
+
+from vAfterDoing_S
+  -> advRoot_ST
+
+from vWithoutBeingAbleToHaveDoneSo_S
+  -> advRoot_ST
+
+from vAsLongAs_S
+  -> advRoot_ST
+
+from vWithoutHavingDoneSo_S
+  -> advRoot_ST
+
+from vWhile_S
+  -> advRoot_ST
+
+from vWhen_S
+  -> advNounRoot_ST
+
+# ========== Question
+
+# mı
+from questionRoot_S
+  -> qPresent_S
+  # mıydı
+  -> qPast_S "ydI"
+  # mıymış
+  -> qNarr_S "ymIş"
+
+# mıyım
+from qPresent_S
+  -> qA1sg_ST "yIm"
+  # mısın
+  -> qA2sg_ST "sIn"
+  # mı
+  -> qA3sg_ST
+
+# mıydım
+from qPast_S
+  -> qA1sg_ST "m"
+
+# mıymışım
+from qNarr_S
+  -> qA1sg_ST "Im"
+
+# mıydın
+from qPast_S
+  -> qA2sg_ST "n"
+
+# mıymışsın
+from qNarr_S
+  -> qA2sg_ST "sIn"
+
+# mıydık
+from qPast_S
+  -> qA1pl_ST "k"
+
+# mıymışız
+from qNarr_S
+  -> qA1pl_ST "Iz"
+
+# mıyız
+from qPresent_S
+  -> qA1pl_ST "+yIz"
+
+# mıydınız
+from qPast_S
+  -> qA2pl_ST "InIz"
+
+# mıymışsınız
+from qNarr_S
+  -> qA2pl_ST "sInIz"
+
+# mısınız
+from qPresent_S
+  -> qA2pl_ST "sInIz"
+
+# mıydılar
+from qPast_S
+  -> qA3pl_ST "lAr"
+
+# mıymışlar
+from qNarr_S
+  -> qA3pl_ST "lAr"
+
+# mıydı
+from qPast_S
+  -> qA3sg_ST
+
+# mıymış
+from qNarr_S
+  -> qA3sg_ST
+
+# for not allowing "mı-ydı-m-dır"
+condition rejectNoCopula = not CurrentGroupContainsAny(qPast_S)
+
+# mıyımdır
+from qA1sg_ST
+  -> qCop_ST "dIr" if rejectNoCopula
+
+# mısındır
+from qA2sg_ST
+  -> qCop_ST "dIr" if rejectNoCopula
+
+# mıdır
+from qA3sg_ST
+  -> qCop_ST ">dIr" if rejectNoCopula
+
+# mıyızdır
+from qA1pl_ST
+  -> qCop_ST "dIr" if rejectNoCopula
+
+# mısınızdır
+from qA2pl_ST
+  -> qCop_ST "dIr" if rejectNoCopula
+
+# Copula can come before A3pl.
+from qPresent_S
+  -> qCopBeforeA3pl_S ">dIr"
+
+from qCopBeforeA3pl_S
+  -> qA3pl_ST "lAr"
+
+# ========== Adverbs
+from advNounRoot_ST
+  -> avZero_S
+
+from avZero_S
+  -> avNounAfterAdvRoot_ST
+
+from avNounAfterAdvRoot_ST
+  -> avA3sg_S
+
+from avA3sg_S
+  -> avPnon_S
+
+from avPnon_S
+  -> avDat_ST "+yA"
+
+from advForVerbDeriv_ST
+  -> avZeroToVerb_S
+
+from avZeroToVerb_S
+  -> nVerb_S
+
+# ========== Last vowel drop words
+from nounLastVowelDropRoot_S
+  -> a3sgLastVowelDrop_S
+  -> a3PlLastVowelDrop_S "lAr"
+
+from a3sgLastVowelDrop_S
+  -> pNonLastVowelDrop_S
+
+from a3PlLastVowelDrop_S
+  -> pNonLastVowelDrop_S
+
+from pNonLastVowelDrop_S
+  -> loc_ST ">dA"
+  -> abl_ST ">dAn"
+
+from adjLastVowelDropRoot_S
+  -> zeroLastVowelDrop_S
+
+from postpLastVowelDropRoot_S
+  -> zeroLastVowelDrop_S
+
+from zeroLastVowelDrop_S
+  -> nounLastVowelDropRoot_S
+
+# ========== Postpositives
+from postpRoot_ST
+  -> postpZero_S
+
+from postpZero_S
+  -> nVerb_S
+
+# gibi is kind of special.
+from postpZero_S
+  -> po2nRoot_S if DictionaryItemIsAny(
+      gibi_Postp_PCGen, gibi_Postp_PCNom, sonra_Postp_PCAbl
+  )
+
+from po2nRoot_S
+  -> po2nA3sg_S
+  -> po2nA3pl_S "lAr"
+
+# gibisi, gibim-e, gibi-e, gibi-mize
+from po2nA3sg_S
+  -> po2nP3sg_S "+sI"
+  -> po2nP1sg_S "m" if DictionaryItemIsAny(gibi_Postp_PCGen, gibi_Postp_PCNom)
+  -> po2nP2sg_S "n" if DictionaryItemIsAny(gibi_Postp_PCGen, gibi_Postp_PCNom)
+  -> po2nP1pl_S "miz" if DictionaryItemIsAny(gibi_Postp_PCGen, gibi_Postp_PCNom)
+  -> po2nP2pl_S "niz" if DictionaryItemIsAny(gibi_Postp_PCGen, gibi_Postp_PCNom)
+
+# gibileri
+from po2nA3pl_S
+  -> po2nP3sg_S "+sI"
+  -> po2nPnon_S
+
+from po2nP3sg_S
+  -> po2nNom_ST
+  -> po2nDat_ST "nA"
+  -> po2nLoc_ST "ndA"
+  -> po2nAbl_ST "ndAn"
+  -> po2nIns_ST "ylA"
+  -> po2nGen_ST "nIn"
+  -> po2nAcc_ST "nI"
+
+from po2nPnon_S
+  -> po2nNom_ST
+  -> po2nDat_ST "A"
+  -> po2nLoc_ST "dA"
+  -> po2nAbl_ST "dAn"
+  -> po2nIns_ST "lA"
+  -> po2nGen_ST "In"
+  -> po2nEqu_ST "cA"
+  -> po2nAcc_ST "I"
+
+from po2nP1sg_S
+  -> po2nDat_ST "e"
+
+from po2nP2sg_S
+  -> po2nDat_ST "e"
+
+from po2nP1pl_S
+  -> po2nDat_ST "e"
+
+from po2nP2pl_S
+  -> po2nDat_ST "e"
+
+# ========== Imek
+
+# idi
+from imekRoot_S
+  -> imekPast_S "di"
+  # imiş
+  -> imekNarr_S "miş"
+  # ise
+  -> imekCond_S "se"
+
+# idim, idin, idi, idik, idiniz, idiler
+from imekPast_S
+  -> imekA1sg_ST "m"
+  -> imekA2sg_ST "n"
+  -> imekA3sg_ST
+  -> imekA1pl_ST "k"
+  -> imekA2pl_ST "niz"
+  -> imekA3pl_ST "ler"
+
+# imişim, imişsin, imiş, imişiz, imişsiniz, imişler
+from imekNarr_S
+  -> imekA1sg_ST "im"
+  -> imekA2sg_ST "sin"
+  -> imekA3sg_ST
+  -> imekA1pl_ST "iz"
+  -> imekA2pl_ST "siniz"
+  -> imekA3pl_ST "ler"
+
+from imekPast_S
+  -> imekCond_S "yse"
+
+from imekNarr_S
+  -> imekCond_S "se"
+
+from imekCond_S
+  -> imekA1sg_ST "m"
+  -> imekA2sg_ST "n"
+  -> imekA3sg_ST
+  -> imekA1pl_ST "k"
+  -> imekA2pl_ST "niz"
+  -> imekA3pl_ST "ler"
+
+# for not allowing "i-di-m-dir"
+condition rejectNoCopula = not CurrentGroupContainsAny(imekPast_S)
+
+# imişimdir, imişsindir etc.
+from imekA1sg_ST
+  -> imekCop_ST "dir" if rejectNoCopula
+
+from imekA2sg_ST
+  -> imekCop_ST "dir" if rejectNoCopula
+
+from imekA3sg_ST
+  -> imekCop_ST "tir" if rejectNoCopula
+
+from imekA1pl_ST
+  -> imekCop_ST "dir" if rejectNoCopula
+
+from imekA2pl_ST
+  -> imekCop_ST "dir" if rejectNoCopula
+
+from imekA3pl_ST
+  -> imekCop_ST "dir" if rejectNoCopula
+
+# ========== Post processing connections
+
+# Passive has an exception for some verbs like `kavurmak` or `savurmak`.
+# add passive state connection to modified root `kavr` etc.
+from verbLastVowelDropModRoot_S
+  -> vPass_S "Il"
+
+# for not allowing `kavur-ul` add all verb connections to
+# unmodified `kavur` root and remove only the passive.
+
+copy verbRoot_S to verbLastVowelDropUnmodRoot_S
+
+remove Pass from verbLastVowelDropUnmodRoot_S

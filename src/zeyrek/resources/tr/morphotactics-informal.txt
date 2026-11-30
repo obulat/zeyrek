@@ -1,0 +1,231 @@
+# The states and suffixes of informal, spoken Turkish, which
+# MorphAnalyzer(informal=True) adds to morphotactics.txt. Ported from Zemberek's
+# InformalTurkishMorphotactics. zeyrek.graph_source describes the format.
+
+# ========== States
+state vA1pl_ST_Inf A1pl_Informal terminal
+state vA1sg_ST_Inf A1sg_Informal terminal
+state vProgYor_S_Inf Prog1_Informal
+state vProgYor_S_Inf2 Prog1_Informal
+
+state vFut_S_Inf Fut_Informal
+state vFut_S_Inf2 Fut_Informal
+state vFut_S_Inf3 Fut_Informal
+
+state vFutPart_S_Inf FutPart_Informal derivative
+state adjAfterVerb_S_Inf Adj pos_root
+
+state vQues_S_Inf QuesSuffix_Informal
+
+state vNeg_S_Inf Neg_Informal
+state vUnable_S_Inf Unable_Informal
+
+state vOpt_S_Inf Opt_Informal
+state vOpt_S_Empty_Inf Opt_Informal
+state vOpt_S_Empty_Inf2 Opt_Informal
+
+# ========== Informal progressive
+
+# yap-ıyo, yap-ıo, yap-ıor
+from verbRoot_S
+  -> vProgYor_S_Inf "Iyo" if not LastLetterVowel
+  -> vProgYor_S_Inf "Io" if not LastLetterVowel
+  -> vProgYor_S_Inf2 "Ior" if not LastLetterVowel
+
+# ar-ıyo, yaz-mıyo, yaz-amıyo
+from verbRoot_VowelDrop_S, vNegProg1_S, vUnableProg1_S
+  -> vProgYor_S_Inf "Iyo"
+  -> vProgYor_S_Inf "Io"
+  -> vProgYor_S_Inf2 "Ior"
+
+# di-yo, di-o, di-or
+condition di_yi_condition = RootSurfaceIsAny("di", "yi")
+
+from vDeYeRoot_S
+  -> vProgYor_S_Inf "yo" if di_yi_condition
+  -> vProgYor_S_Inf "o" if di_yi_condition
+  -> vProgYor_S_Inf2 "or" if di_yi_condition
+
+from vProgYor_S_Inf
+  -> vA1sg_ST "m"
+  -> vA2sg_ST "sun"
+  -> vA2sg_ST "n"
+  -> vA3sg_ST
+  -> vA1pl_ST "z"
+  -> vA2pl_ST "sunuz"
+  -> vA2pl_ST "nuz"
+  -> vA3pl_ST "lar"
+  -> vCond_S "sa"
+  -> vPastAfterTense_S "du"
+  -> vNarrAfterTense_S "muş"
+  -> vCopBeforeA3pl_S "dur"
+  -> vWhile_S "ken"
+
+from vProgYor_S_Inf2
+  -> vA1sg_ST "um"
+  -> vA2sg_ST "sun"
+  -> vA3sg_ST
+  -> vA1pl_ST "uz"
+  -> vA2pl_ST "sunuz"
+  -> vA3pl_ST "lar"
+  -> vCond_S "sa"
+  -> vPastAfterTense_S "du"
+  -> vNarrAfterTense_S "muş"
+  -> vCopBeforeA3pl_S "dur"
+  -> vWhile_S "ken"
+
+# ========== Informal optative
+
+# yap-a-k
+from vOpt_S
+  -> vA1pl_ST_Inf "k"
+
+# ========== Informal future
+
+# Informal future tense: yap-ıca-m yap-aca-m yap-ca-m
+condition back_rounded = LastVowelBack and LastVowelRounded
+condition front_rounded = LastVowelFrontal and LastVowelRounded
+
+from verbRoot_S
+  -> vNeg_S_Inf "mI"
+  # ol-mı-cak / ol-mi-cak
+  -> vNeg_S_Inf "mı" if back_rounded
+  # gör-mi-cek
+  -> vNeg_S_Inf "mi" if front_rounded
+  -> vUnable_S_Inf "+yAmI"
+
+  # yap-cak-sın oku-ycak
+  -> vFut_S_Inf "+ycA~k"
+  # yap-cağ-ım
+  -> vFut_S_Inf "+ycA!ğ"
+  # gör-ücek-sin ol-ucak
+  -> vFut_S_Inf "+yIcA~k"
+  # gid-iceğ-im
+  -> vFut_S_Inf "+yIcA!ğ"
+  # yap-ca-m oku-yca-m
+  -> vFut_S_Inf2 "+ycA"
+  # yap-ıca-m oku-yuca-m
+  -> vFut_S_Inf2 "+yIcA"
+  # yap-aca-m oku-yaca-m
+  -> vFut_S_Inf2 "+yAcA"
+
+from verbRoot_VowelDrop_S
+  -> vFut_S_Inf "IycA~k"
+  -> vFut_S_Inf "IycA!ğ"
+  # izl-icek ar-ıcak
+  -> vFut_S_Inf "IcA~k"
+  -> vFut_S_Inf "IcA!ğ"
+  -> vFut_S_Inf2 "IycA"
+  # bekl-ice-m anl-ıca-m
+  -> vFut_S_Inf2 "IcA"
+
+# yap-mı-yacak-sın yap-mı-ycak-sın ol-mu-cak yap-mı-ca-m, and the same
+# after "yap-amı".
+from vNeg_S_Inf, vUnable_S_Inf
+  -> vFut_S "yAcA~k"
+  -> vFut_S "yAcA!ğ"
+  -> vFut_S_Inf "ycA~k"
+  -> vFut_S_Inf "ycA!ğ"
+  -> vFut_S_Inf "cA~k"
+  -> vFut_S_Inf "cA!ğ"
+  -> vFut_S_Inf2 "ycA"
+  -> vFut_S_Inf2 "cA"
+
+# yap-ma-yaca-m yap-ma-yacak, yap-ama-yaca-m yap-ama-yacak
+from vNeg_S, vUnable_S
+  -> vFut_S_Inf "yAcA"
+  -> vFut_S_Inf "yAcAk"
+
+from vFut_S_Inf
+  -> vA1sg_ST "+Im"
+  -> vA2sg_ST "sIn"
+  -> vA3sg_ST
+  -> vA1pl_ST "Iz"
+  -> vA2pl_ST "sInIz"
+  -> vA3pl_ST "lAr"
+
+from vFut_S_Inf2
+  # yap-ca-m
+  -> vA1sg_ST "m"
+  # yap-ca-n
+  -> vA2sg_ST "n"
+  # yap-ca-z
+  -> vA1pl_ST "z"
+  # yap-ca-nız
+  -> vA2pl_ST "nIz"
+
+from vFut_S_Inf
+  -> vCond_S "sA"
+  -> vPastAfterTense_S "tI"
+  -> vNarrAfterTense_S "mIş"
+  -> vCopBeforeA3pl_S "tIr"
+  -> vWhile_S "ken"
+
+# ========== Informal future participle
+
+# Informal future participle: kalk-cağ-ı-nı, gid-iceğ-im, yap-mı-ycağ-ı-nı,
+# di-yceğ-i
+from verbRoot_S
+  -> vFutPart_S_Inf "+ycA~k"
+  -> vFutPart_S_Inf "+ycA!ğ"
+  -> vFutPart_S_Inf "+yIcA~k" if not LastLetterVowel
+  -> vFutPart_S_Inf "+yIcA!ğ" if not LastLetterVowel
+
+from verbRoot_VowelDrop_S
+  -> vFutPart_S_Inf "IycA~k"
+  -> vFutPart_S_Inf "IycA!ğ"
+  -> vFutPart_S_Inf "IcA~k"
+  -> vFutPart_S_Inf "IcA!ğ"
+
+from vNeg_S_Inf, vUnable_S_Inf
+  -> vFutPart_S_Inf "ycA~k"
+  -> vFutPart_S_Inf "ycA!ğ"
+  -> vFutPart_S_Inf "cA~k"
+  -> vFutPart_S_Inf "cA!ğ"
+  -> vFutPart_S_Inf "yAcA~k"
+  -> vFutPart_S_Inf "yAcA!ğ"
+
+from vNeg_S, vUnable_S
+  -> vFutPart_S_Inf "ycA~k"
+  -> vFutPart_S_Inf "ycA!ğ"
+
+condition di_yi_condition = RootSurfaceIsAny("di", "yi")
+
+from vDeYeRoot_S
+  -> vFutPart_S_Inf "yce~k" if di_yi_condition
+  -> vFutPart_S_Inf "yce!ğ" if di_yi_condition
+
+from vFutPart_S_Inf
+  -> noun_S if HasTail
+  -> adjAfterVerb_S_Inf
+
+condition after_fut_part = PreviousMorphemeIs(FutPart_Informal)
+
+from adjAfterVerb_S_Inf
+  -> aPnon_ST if after_fut_part
+  -> aP1sg_ST "Im" if after_fut_part
+  -> aP2sg_ST "In" if after_fut_part
+  -> aP3sg_ST "I" if after_fut_part
+  -> aP1pl_ST "ImIz" if after_fut_part
+  -> aP2pl_ST "InIz" if after_fut_part
+  -> aP3pl_ST "lArI" if after_fut_part
+
+# ========== Informal optative a1sg
+
+# yapıyim, okuyim, bakıyim. Zemberek notes this isn't finished yet.
+from verbRoot_S
+  -> vOpt_S_Inf "I" if LastLetterConsonant
+
+# arıyim, okuyim
+from verbRoot_VowelDrop_S
+  -> vOpt_S_Inf "I"
+
+from verbRoot_S
+  -> vOpt_S_Empty_Inf if LastLetterVowel
+
+from vOpt_S_Inf
+  -> vA1sg_ST_Inf "+yIm"
+  -> vA1sg_ST_Inf "+yim"
+
+from vOpt_S_Empty_Inf
+  -> vA1sg_ST_Inf "+yim"

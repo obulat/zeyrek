@@ -88,6 +88,19 @@ If you are proposing a feature:
    uv run sphinx-autobuild docs/ docs/_build/ --watch src/zeyrek/
    ```
 
+   The morphotactics graph, its states and the suffixes between them, is defined in
+   `src/zeyrek/resources/tr/morphotactics.txt`, and the suffixes of informal Turkish
+   in `morphotactics-informal.txt`. `zeyrek/graph_source.py` describes the format.
+   `scripts/graph_tool.py` writes the files as Python code, or as Java to compare
+   with Zemberek's `TurkishMorphotactics.java`, checks them for probable mistakes,
+   and draws them with Graphviz:
+
+   ```shell
+   uv run scripts/graph_tool.py code --style java > TurkishMorphotactics.java
+   uv run scripts/graph_tool.py check
+   uv run scripts/graph_tool.py dot --state noun_S --depth 2 | dot -Tsvg > noun.svg
+   ```
+
    The analyzer loads the default lexicon from a prebuilt cache,
    `src/zeyrek/resources/tr/lexicon.cache`. If you change a dictionary in
    `src/zeyrek/resources/tr/`, or the code that parses dictionaries or generates
