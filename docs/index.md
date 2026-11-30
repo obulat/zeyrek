@@ -252,8 +252,7 @@ Zemberek has other formats in `AnalysisFormatters`, and `MorphAnalyzer` takes th
 | `"surface_sequence"` | `SequenceFormatter(add_morphemes=False)` | `kitap sız` |
 | `"stem_ending"` | `StemEndingFormatter()` | `kitap-sız` |
 
-The Oflazer style is close to the output of Kemal Oflazer's analyzer, which many Turkish corpora
-use. `^DB` marks a derivation, and the new part of speech comes before the morpheme that derives it.
+The Oflazer style is close to the output of Kemal Oflazer's analyzer. `^DB` marks a derivation, and the new part of speech comes before the morpheme that derives it.
 The morphemes are Zemberek's, so there is no `Pnon` or `Nom`:
 
 ```pycon

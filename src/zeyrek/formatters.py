@@ -379,7 +379,7 @@ class DefaultFormatter(MorphemesFormatter):
 
 
 class OflazerFormatter(Formatter):
-    """Writes an analysis in the style of Kemal Oflazer's analyzer, as Zemberek does.
+    """Writes an analysis in the style of Kemal Oflazer's analyzer.
 
     For example, `kitap+Noun+A3sg^DB+Adj+Without` for "kitapsız". `^DB` marks a
     derivation, and the new part of speech comes before the morpheme that derives
@@ -456,7 +456,7 @@ class SequenceFormatter(Formatter):
 class StemEndingFormatter(Formatter):
     """Writes the stem and the ending of a word, separated by a hyphen.
 
-    For example, `kitab-ımdaki` for "kitabımdaki" and `kitap-` for "kitap", as
+    For example, `kitab-ımdaki` for "kitabımdaki" and `kitap-` for "kitap". This is
     Zemberek's `getStemAndEnding`.
     """
 

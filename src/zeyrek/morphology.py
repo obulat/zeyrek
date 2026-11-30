@@ -154,8 +154,8 @@ class MorphAnalyzer:
             dictionaries.
         formatter: How to write the `formatted` field of each `Parse`: a name from
             `MorphAnalyzer.formatters` or a `Formatter`. Defaults to Zemberek's
-            format. `"UD"` writes Universal Dependencies features; `"leipzig"`,
-            `"turkish"` and `"russian"` use the terms of a grammar tradition; the
+            format. `"UD"` writes Universal Dependencies features, and `"leipzig"`,
+            `"turkish"` and `"russian"` use the terms of a grammar tradition. The
             other names are Zemberek's other formats.
         return_all_lemmas: Whether `lemmatize` returns every possible lemma of each
             word, instead of the lemma of its most likely analysis.
