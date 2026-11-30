@@ -88,6 +88,10 @@ If you are proposing a feature:
    uv run sphinx-autobuild docs/ docs/_build/ --watch src/zeyrek/
    ```
 
+   The morphotactics graph, its states and the suffixes between them, is defined in
+   `src/zeyrek/resources/tr/morphotactics.txt`, and the suffixes of informal Turkish
+   in `morphotactics-informal.txt`. `zeyrek/graph_source.py` describes the format.
+
    The analyzer loads the default lexicon from a prebuilt cache,
    `src/zeyrek/resources/tr/lexicon.cache`. If you change a dictionary in
    `src/zeyrek/resources/tr/`, or the code that parses dictionaries or generates

@@ -435,3 +435,42 @@ class PreviousStateIsAny(Condition):
     def accept(self, path):
         previous_state = path.previous_state
         return previous_state is not None and previous_state in self.states
+
+
+STATE, STATES = "state", "states"
+MORPHEME, MORPHEMES = "morpheme", "morphemes"
+ITEM, ITEMS = "item", "items"
+ROOT_ATTRIBUTE, ROOT_ATTRIBUTES = "root_attribute", "root_attributes"
+PHONETIC_ATTRIBUTE = "phonetic_attribute"
+SECONDARY_POS = "secondary_pos"
+STRING, STRINGS = "string", "strings"
+
+# The fields of each condition class, and the kind of value in each. The graph files
+# give a condition's arguments in this order.
+CONDITION_FIELDS: dict[type, dict[str, str]] = {
+    HasRootAttribute: {"attribute": ROOT_ATTRIBUTE},
+    HasAnyRootAttribute: {"attributes": ROOT_ATTRIBUTES},
+    HasPhoneticAttribute: {"attribute": PHONETIC_ATTRIBUTE},
+    DictionaryItemIs: {"dict_item": ITEM},
+    DictionaryItemIsAny: {"items": ITEMS},
+    SecondaryPosIs: {"pos": SECONDARY_POS},
+    HasAnySuffixSurface: {},
+    HasTail: {},
+    HasTailSequence: {"morphemes": MORPHEMES},
+    ContainsMorphemeSequence: {"morphemes": MORPHEMES},
+    ContainsMorpheme: {"morphemes": MORPHEMES},
+    PreviousMorphemeIs: {"morpheme": MORPHEME},
+    PreviousMorphemeIsAny: {"morphemes": MORPHEMES},
+    PreviousStateIs: {"state": STATE},
+    PreviousStateIsNot: {"state": STATE},
+    PreviousStateIsAny: {"states": STATES},
+    RootSurfaceIs: {"surface": STRING},
+    RootSurfaceIsAny: {"surfaces": STRINGS},
+    LastDerivationIs: {"state": STATE},
+    LastDerivationIsAny: {"states": STATES},
+    HasDerivation: {},
+    CurrentGroupContainsAny: {"states": STATES},
+    PreviousGroupContains: {"states": STATES},
+    PreviousGroupContainsMorpheme: {"morphemes": MORPHEMES},
+    NoSurfaceAfterDerivation: {},
+}
