@@ -388,6 +388,22 @@ the formal morphemes.</p>
 remember”. Use <code class="docutils literal notranslate"><span class="pre">informal=True</span></code> for texts that need it, so that formal texts don’t get the
 extra analyses.</p>
 </section>
+<section id="words-without-turkish-letters">
+<h3>Words without Turkish letters<a class="headerlink" href="#words-without-turkish-letters" title="Link to this heading">¶</a></h3>
+<p>Text typed on a keyboard without Turkish letters writes <code class="docutils literal notranslate"><span class="pre">çocuk</span></code> as <code class="docutils literal notranslate"><span class="pre">cocuk</span></code> and <code class="docutils literal notranslate"><span class="pre">ışık</span></code> as <code class="docutils literal notranslate"><span class="pre">isik</span></code>.
+<code class="docutils literal notranslate"><span class="pre">ignore_diacritics=True</span></code> analyzes each letter as itself or as the same letter with or without
+its marks, as Zemberek’s <code class="docutils literal notranslate"><span class="pre">ignoreDiacriticsInAnalysis</span></code> does. The analyses are of the words with
+Turkish letters:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ascii_analyzer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">ignore_diacritics</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ascii_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"ogretmenlerimizden"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'[öğretmen:Noun] öğretmen:Noun+ler:A3pl+imiz:P1pl+den:Abl'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ascii_analyzer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"Cocuklar agaca tirmandi."</span><span class="p">)</span>
+<span class="go">['çocuk', 'ağaç', 'tırmanmak', '.']</span>
+</pre></div>
+</div>
+<p>A word gets the analyses of every word it can be read as, so <code class="docutils literal notranslate"><span class="pre">isik</span></code> is both <code class="docutils literal notranslate"><span class="pre">ışık</span></code> and the name
+<code class="docutils literal notranslate"><span class="pre">Işık</span></code>, and analysis is about twice as slow.</p>
+</section>
 </section>
 <section id="formatters">
 <h2>Formatters<a class="headerlink" href="#formatters" title="Link to this heading">¶</a></h2>
@@ -519,7 +535,6 @@ lowercase word, which isn’t a proper noun.</p></li>
 <p>Zeyrek is in alpha, and its API can still change. It ports Zemberek’s morphological analysis,
 disambiguation and tokenization, but not yet:</p>
 <ul class="simple">
-<li><p>text written without Turkish letters, such as <code class="docutils literal notranslate"><span class="pre">cocuk</span></code> for <code class="docutils literal notranslate"><span class="pre">çocuk</span></code>;</p></li>
 <li><p>spelling suggestions and normalization;</p></li>
 <li><p>generating words from a lemma and morphemes.</p></li>
 </ul>
@@ -594,6 +609,7 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
 <li><a class="reference internal" href="#user-guide">User Guide</a><ul>
 <li><a class="reference internal" href="#adding-words">Adding words</a></li>
 <li><a class="reference internal" href="#informal-turkish">Informal Turkish</a></li>
+<li><a class="reference internal" href="#words-without-turkish-letters">Words without Turkish letters</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#formatters">Formatters</a><ul>
