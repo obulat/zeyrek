@@ -325,5 +325,10 @@ class MorphAnalyzer:
         :param path_to_dictionary: string path to the dictionary file
         """
         lexicon_from_path = self.lexicon.add_dictionary_from_path(path_to_dictionary)
-        self.morphotactics.stem_transitions.add_lexicon_items(lexicon_from_path.items)
+        added = [
+            item
+            for item in lexicon_from_path.items
+            if self.lexicon.get_item_by_id(item.id_) is item
+        ]
+        self.morphotactics.stem_transitions.add_lexicon_items(added)
         self._cached_analyses.cache_clear()

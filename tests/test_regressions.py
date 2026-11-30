@@ -293,6 +293,17 @@ def test_abbreviations_do_not_take_become_or_acquire(analyzer):
     assert not [f for f in formatted if "Abbrv" in f]
 
 
+def test_a_word_already_in_the_dictionaries_adds_no_stems(tmp_path):
+    analyzer = MorphAnalyzer()
+    stems = analyzer.morphotactics.stem_transitions
+    before = len(stems.prefix_matches("kitabı"))
+    dictionary = tmp_path / "words.txt"
+    dictionary.write_text("kitap [A:Voicing]\nglorbu\n", encoding="utf8")
+    analyzer.add_dictionary(str(dictionary))
+    assert len(stems.prefix_matches("kitabı")) == before
+    assert stems.prefix_matches("glorbu")
+
+
 @pytest.mark.parametrize(
     "word",
     [
