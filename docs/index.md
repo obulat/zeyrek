@@ -240,17 +240,18 @@ To leave out the letters of each morpheme, use a `DefaultFormatter` with `add_su
 
 ### Zemberek's other formats
 
-Zemberek has other formats in `AnalysisFormatters`, and `MorphAnalyzer` takes them by name:
+Zemberek has other formats in `AnalysisFormatters`, and `MorphAnalyzer` takes them by name. Here they
+are for `kitabımızdaymış`, "it was apparently in our book":
 
-| Name | Formatter | `kitapsız` |
+| Name | Formatter | `kitabımızdaymış` |
 |---|---|---|
-| `"lexical"` | `DefaultFormatter(add_surface=False)` | `[kitap:Noun] Noun+A3sg\|Without→Adj` |
-| `"morphemes"` | `MorphemesFormatter(add_surface=False)` | `Noun+A3sg\|Without→Adj` |
-| `"oflazer"` | `OflazerFormatter()` | `kitap+Noun+A3sg^DB+Adj+Without` |
-| `"sequence"` | `SequenceFormatter()` | `kitap:Noun + A3sg + sız:Without + Adj` |
-| `"lexical_sequence"` | `SequenceFormatter(add_surface=False)` | `Noun + A3sg + Without + Adj` |
-| `"surface_sequence"` | `SequenceFormatter(add_morphemes=False)` | `kitap sız` |
-| `"stem_ending"` | `StemEndingFormatter()` | `kitap-sız` |
+| `"lexical"` | `DefaultFormatter(add_surface=False)` | `[kitap:Noun] Noun+A3sg+P1pl+Loc\|Zero→Verb+Narr+A3sg` |
+| `"morphemes"` | `MorphemesFormatter(add_surface=False)` | `Noun+A3sg+P1pl+Loc\|Zero→Verb+Narr+A3sg` |
+| `"oflazer"` | `OflazerFormatter()` | `kitab+Noun+A3sg+P1pl+Loc^DB+Verb+Zero+Narr+A3sg` |
+| `"sequence"` | `SequenceFormatter()` | `kitab:Noun + A3sg + ımız:P1pl + da:Loc + Zero + Verb + ymış:Narr + A3sg` |
+| `"lexical_sequence"` | `SequenceFormatter(add_surface=False)` | `Noun + A3sg + P1pl + Loc + Zero + Verb + Narr + A3sg` |
+| `"surface_sequence"` | `SequenceFormatter(add_morphemes=False)` | `kitab ımız da ymış` |
+| `"stem_ending"` | `StemEndingFormatter()` | `kitab-ımızdaymış` |
 
 The Oflazer style is close to the output of Kemal Oflazer's analyzer. `^DB` marks a derivation, and the new part of speech comes before the morpheme that derives it.
 The morphemes are Zemberek's, so there is no `Pnon` or `Nom`:
