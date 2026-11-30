@@ -367,6 +367,26 @@ numerals, URLs, emails, hashtags and mentions.</p>
 </pre></div>
 </div>
 </section>
+<section id="informal-turkish">
+<h3>Informal Turkish<a class="headerlink" href="#informal-turkish" title="Link to this heading">¶</a></h3>
+<p>Spoken Turkish, and texts written the way it sounds, shorten many suffixes: <code class="docutils literal notranslate"><span class="pre">geliyom</span></code> for
+<code class="docutils literal notranslate"><span class="pre">geliyorum</span></code>, <code class="docutils literal notranslate"><span class="pre">yapcaz</span></code> for <code class="docutils literal notranslate"><span class="pre">yapacağız</span></code>, <code class="docutils literal notranslate"><span class="pre">yazak</span></code> for <code class="docutils literal notranslate"><span class="pre">yazalım</span></code>. An analyzer created with
+<code class="docutils literal notranslate"><span class="pre">informal=True</span></code> analyzes these words as Zemberek does with <code class="docutils literal notranslate"><span class="pre">useInformalAnalysis</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">informal_analyzer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">informal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"geliyom"</span><span class="p">,</span> <span class="s2">"yapcaz"</span><span class="p">,</span> <span class="s2">"yazmıycam"</span><span class="p">]:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">informal_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="n">word</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">[gelmek:Verb] gel:Verb+iyo:Prog1_Informal+m:A1sg</span>
+<span class="go">[yapmak:Verb] yap:Verb+ca:Fut_Informal+z:A1pl</span>
+<span class="go">[yazmak:Verb] yaz:Verb+mı:Neg_Informal+yca:Fut_Informal+m:A1sg</span>
+</pre></div>
+</div>
+<p>The shortened suffixes get their own morphemes, such as <code class="docutils literal notranslate"><span class="pre">Prog1_Informal</span></code> for <code class="docutils literal notranslate"><span class="pre">Prog1</span></code>. They are
+listed in <a class="reference internal" href="tags.html#informal-morphemes"><span class="std std-ref">Tags</span></a>. The UD formatter writes them with the features of
+the formal morphemes.</p>
+<p>Some formal words get informal analyses too: <code class="docutils literal notranslate"><span class="pre">ancak</span></code>, “but”, can also be <code class="docutils literal notranslate"><span class="pre">an-cak</span></code>, “will
+remember”. Use <code class="docutils literal notranslate"><span class="pre">informal=True</span></code> for texts that need it, so that formal texts don’t get the
+extra analyses.</p>
+</section>
 </section>
 <section id="formatters">
 <h2>Formatters<a class="headerlink" href="#formatters" title="Link to this heading">¶</a></h2>
@@ -498,7 +518,6 @@ lowercase word, which isn’t a proper noun.</p></li>
 <p>Zeyrek is in alpha, and its API can still change. It ports Zemberek’s morphological analysis,
 disambiguation and tokenization, but not yet:</p>
 <ul class="simple">
-<li><p>informal Turkish, such as <code class="docutils literal notranslate"><span class="pre">geliyom</span></code> for <code class="docutils literal notranslate"><span class="pre">geliyorum</span></code>;</p></li>
 <li><p>text written without Turkish letters, such as <code class="docutils literal notranslate"><span class="pre">cocuk</span></code> for <code class="docutils literal notranslate"><span class="pre">çocuk</span></code>;</p></li>
 <li><p>spelling suggestions and normalization;</p></li>
 <li><p>generating words from a lemma and morphemes.</p></li>
@@ -568,6 +587,7 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
 <li><a class="reference internal" href="#usage">Usage</a></li>
 <li><a class="reference internal" href="#user-guide">User Guide</a><ul>
 <li><a class="reference internal" href="#adding-words">Adding words</a></li>
+<li><a class="reference internal" href="#informal-turkish">Informal Turkish</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#formatters">Formatters</a><ul>
