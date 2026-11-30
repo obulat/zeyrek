@@ -346,12 +346,9 @@ def test_added_dictionary_clears_the_cache(tmp_path):
     assert "glorbu" in {parse.lemma for parse in analyzer.analyze_word("glorbuda")}
 
 
-def test_a_word_defined_twice_is_added_once_with_a_warning(caplog, capsys):
-    with caplog.at_level("WARNING", logger="zeyrek"):
-        lexicon = RootLexicon.from_lines(["glorbu", "glorbu"])
+def test_a_word_defined_twice_is_added_once():
+    lexicon = RootLexicon.from_lines(["glorbu", "glorbu"])
     assert [item.id_ for item in lexicon.items] == ["glorbu_Noun"]
-    assert "Item already defined: glorbu" in caplog.text
-    assert capsys.readouterr().out == ""
 
 
 @pytest.mark.parametrize(

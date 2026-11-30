@@ -324,10 +324,9 @@ class RootLexicon:
         return processor.process_lines(lines)
 
     def add(self, item: DictionaryItem):
-        if item.id_ in self.id_dict:
-            logger.warning(
-                "Duplicated item %s with %s", item, self.id_dict.get(item.id_)
-            )
+        existing = self.get_item_by_id(item.id_)
+        if existing is not None:
+            logger.warning("Duplicated item %s with %s", item, existing)
             return
         self.item_set[item] = None
         self.id_dict[item.id_] = item

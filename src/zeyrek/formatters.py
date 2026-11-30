@@ -307,42 +307,7 @@ class UDFormatter(Formatter, ABC):
         elif pos == "Num":
             return self.format_num(analysis)
 
-        # result = f"[{analysis.dict_item.lemma}:{analysis.dict_item.primary_pos.value}"
-        # if analysis.dict_item.secondary_pos != SecondaryPos.NONE:
-        #     result = (
-        #         f"{result},{analysis.dict_item.secondary_pos.name}] "
-        #     )  # TODO: check name works
-        # else:
-        #     result = f"{result}] "
-        result = format_dict_item(
-            analysis.dict_item.lemma,
-            analysis.dict_item.primary_pos.value,
-            analysis.dict_item.secondary_pos.value,
-        )
-        result += self.format_morphemes(stem=analysis.stem, surfaces=analysis.morphemes)
-        return result
-
-    def format_morphemes(self, stem: str, surfaces: list[tuple[Morpheme, str]]) -> str:
-        result = []
-        if self.add_surface:
-            result.append(f"{stem}:")
-        result.append(surfaces[0][0].id_)
-        if len(surfaces) > 1 and not surfaces[1][0].derivational:
-            result.append("+")
-        for i, sf in enumerate(surfaces):
-            if i == 0:
-                continue
-            m, surface = sf
-            if m.derivational:
-                result.append("|")
-            if self.add_surface and len(surface) > 0:
-                result.append(f"{surface}:")
-            result.append(m.id_)
-            if m.derivational:
-                result.append("→")
-            elif i < len(surfaces) - 1 and not surfaces[i + 1][0].derivational:
-                result.append("+")
-        return "".join(result)
+        return DefaultFormatter(self.add_surface).format(analysis)
 
 
 class DefaultFormatter(Formatter, ABC):
@@ -359,11 +324,6 @@ class DefaultFormatter(Formatter, ABC):
         self.add_surface = add_surface
 
     def format(self, analysis: SingleAnalysis) -> str:
-        result = f"[{analysis.dict_item.lemma}:{analysis.dict_item.primary_pos.value}"
-        if analysis.dict_item.secondary_pos != SecondaryPos.NONE:
-            result = f"{result},{analysis.dict_item.secondary_pos.value}] "  # TODO: check name works
-        else:
-            result = f"{result}] "
         result = format_dict_item(
             analysis.dict_item.lemma,
             analysis.dict_item.primary_pos.value,

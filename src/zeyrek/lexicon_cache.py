@@ -250,12 +250,6 @@ class CachedLexicon(RootLexicon):
                 item.ref_item = self.cached_item(ref)
         return item
 
-    def add(self, item: DictionaryItem):
-        if item.id_ in self.cache.rows_by_id:
-            print(f"Duplicated item id_ of {item}: {item.id_}")
-            return
-        super().add(item)
-
     def get_item_by_id(self, id_) -> "DictionaryItem | None":
         row = self.cache.rows_by_id.get(id_)
         return super().get_item_by_id(id_) if row is None else self.cached_item(row)
