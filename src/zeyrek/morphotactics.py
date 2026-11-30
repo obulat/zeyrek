@@ -466,7 +466,7 @@ class StemTransitionsMapBased:
                 surfaces = {transition.surface.replace("i", "ı")}
                 if len(turkish) == len(transition.surface):
                     surfaces.add(turkish)
-                for surface in surfaces - {transition.surface}:
+                for surface in sorted(surfaces - {transition.surface}):
                     variant = StemTransition(
                         dict_item, transition.to_, transition.attrs, surface
                     )
@@ -747,7 +747,13 @@ class TurkishMorphotactics:
             "böyle_Adv": self.advForVerbDeriv_ST,
             "şöyle_Adv": self.advForVerbDeriv_ST,
         }
-        self.stem_transitions = StemTransitionsMapBased(self)
+        # Imported here because lexicon_cache builds on this module.
+        from zeyrek.lexicon_cache import CachedLexicon, CachedStemTransitions
+
+        if isinstance(lexicon, CachedLexicon):
+            self.stem_transitions = CachedStemTransitions(self)
+        else:
+            self.stem_transitions = StemTransitionsMapBased(self)
 
     def make_states(self):
         """
