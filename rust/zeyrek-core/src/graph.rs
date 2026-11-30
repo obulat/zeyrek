@@ -8,7 +8,7 @@ use crate::data::{
     Transition,
 };
 use crate::phonetics;
-use crate::source::{self, Argument, Expression, Statement};
+use crate::source::{self, Argument, Expression, Statement, TransitionDefinition};
 
 /// Splits a suffix template as `SuffixTemplateTokenizer` in `zeyrek/morphotactics.py` does.
 pub fn tokenize(template: &str) -> Result<Vec<Token>, String> {
@@ -73,8 +73,45 @@ struct Builder<'a> {
     root_attributes: HashMap<&'a str, u32>,
 }
 
+/// The bit of a phonetic attribute, by its name.
+fn phonetic_attribute(name: &str) -> Option<u64> {
+    phonetics::NAMES
+        .iter()
+        .position(|n| *n == name)
+        .map(|bit| 1 << bit)
+}
+
+fn argument_names(arguments: &[Argument]) -> Result<Vec<&str>, String> {
+    arguments
+        .iter()
+        .map(|argument| match argument {
+            Argument::Name(name) => Ok(name.as_str()),
+            Argument::String(s) => Err(format!("{s:?} should be a name")),
+        })
+        .collect()
+}
+
+fn argument_strings(arguments: &[Argument]) -> Result<Vec<String>, String> {
+    arguments
+        .iter()
+        .map(|argument| match argument {
+            Argument::String(s) => Ok(s.clone()),
+            Argument::Name(n) => Err(format!("{n:?} should be a string")),
+        })
+        .collect()
+}
+
+/// The only value of a condition class that takes one argument.
+fn single<T>(class: &str, values: Vec<T>) -> Result<T, String> {
+    match <[T; 1]>::try_from(values) {
+        Ok([value]) => Ok(value),
+        Err(_) => Err(format!("{class} takes one argument")),
+    }
+}
+
 impl Builder<'_> {
-    fn morpheme(&mut self, id: &str) -> MorphemeId {
+    /// The morpheme of a state, added the first time a state names it.
+    fn add_morpheme(&mut self, id: &str) -> MorphemeId {
         if let Some(&morpheme) = self.morpheme_ids.get(id) {
             return morpheme;
         }
@@ -82,6 +119,14 @@ impl Builder<'_> {
         self.morphemes.push(Morpheme { id: id.to_owned() });
         self.morpheme_ids.insert(id.to_owned(), morpheme);
         morpheme
+    }
+
+    /// A morpheme that a state names, as `TurkishMorphotactics.morpheme` finds it.
+    fn morpheme(&self, id: &str) -> Result<MorphemeId, String> {
+        self.morpheme_ids
+            .get(id)
+            .copied()
+            .ok_or_else(|| format!("unknown morpheme {id:?}"))
     }
 
     fn state(&self, name: &str) -> Result<StateId, String> {
@@ -100,7 +145,7 @@ impl Builder<'_> {
     }
 
     fn build(
-        &mut self,
+        &self,
         expression: &Expression,
         named: &HashMap<String, Condition>,
     ) -> Result<Condition, String> {
@@ -123,8 +168,8 @@ impl Builder<'_> {
         if let Some(condition) = named.get(name) {
             return Ok(condition.clone());
         }
-        if let Some(bit) = phonetics::NAMES.iter().position(|n| *n == name) {
-            return Ok(Condition::HasPhoneticAttribute(1 << bit));
+        if let Some(bit) = phonetic_attribute(name) {
+            return Ok(Condition::HasPhoneticAttribute(bit));
         }
         if let Some(mask) = self.root_attribute(name) {
             return Ok(Condition::HasAnyRootAttribute(mask));
@@ -138,114 +183,116 @@ impl Builder<'_> {
         })
     }
 
-    fn call(&mut self, name: &str, arguments: &[Argument]) -> Result<Condition, String> {
-        let names = || -> Result<Vec<&str>, String> {
-            arguments
-                .iter()
-                .map(|argument| match argument {
-                    Argument::Name(name) => Ok(name.as_str()),
-                    Argument::String(s) => Err(format!("{s:?} should be a name")),
-                })
+    fn call(&self, name: &str, arguments: &[Argument]) -> Result<Condition, String> {
+        use Condition as C;
+        let one_name = || single(name, argument_names(arguments)?);
+        let states = || -> Result<Vec<StateId>, String> {
+            argument_names(arguments)?
+                .into_iter()
+                .map(|state| self.state(state))
                 .collect()
         };
-        let strings = || -> Result<Vec<String>, String> {
-            arguments
-                .iter()
-                .map(|argument| match argument {
-                    Argument::String(s) => Ok(s.clone()),
-                    Argument::Name(n) => Err(format!("{n:?} should be a string")),
-                })
+        let morphemes = || -> Result<Vec<MorphemeId>, String> {
+            argument_names(arguments)?
+                .into_iter()
+                .map(|id| self.morpheme(id))
                 .collect()
         };
-        let one = |values: Vec<&str>| -> Result<String, String> {
-            match values.as_slice() {
-                [value] => Ok((*value).to_owned()),
-                _ => Err(format!("{name} takes one argument")),
-            }
-        };
-        let states = |values: Vec<&str>| -> Result<Vec<StateId>, String> {
-            values.iter().map(|value| self.state(value)).collect()
-        };
-        let condition = match name {
-            "PreviousStateIs" => Condition::PreviousStateIs(states(vec![&one(names()?)?])?[0]),
-            "PreviousStateIsNot" => {
-                Condition::PreviousStateIsNot(states(vec![&one(names()?)?])?[0])
-            }
-            "LastDerivationIs" => Condition::LastDerivationIsAny(states(vec![&one(names()?)?])?),
-            "PreviousStateIsAny" => Condition::PreviousStateIsAny(states(names()?)?),
-            "LastDerivationIsAny" => Condition::LastDerivationIsAny(states(names()?)?),
-            "CurrentGroupContainsAny" => Condition::CurrentGroupContainsAny(states(names()?)?),
-            "PreviousGroupContains" => Condition::PreviousGroupContains(states(names()?)?),
+        Ok(match name {
+            "PreviousStateIs" => C::PreviousStateIs(self.state(one_name()?)?),
+            "PreviousStateIsNot" => C::PreviousStateIsNot(self.state(one_name()?)?),
+            "LastDerivationIs" => C::LastDerivationIsAny(vec![self.state(one_name()?)?]),
+            "PreviousStateIsAny" => C::PreviousStateIsAny(states()?),
+            "LastDerivationIsAny" => C::LastDerivationIsAny(states()?),
+            "CurrentGroupContainsAny" => C::CurrentGroupContainsAny(states()?),
+            "PreviousGroupContains" => C::PreviousGroupContains(states()?),
             "RootSurfaceIs" => {
-                let mut surfaces = strings()?;
-                if surfaces.len() != 1 {
-                    return Err(format!("{name} takes one argument"));
-                }
-                Condition::RootSurfaceIsAny(vec![surfaces.remove(0)])
+                C::RootSurfaceIsAny(vec![single(name, argument_strings(arguments)?)?])
             }
-            "RootSurfaceIsAny" => Condition::RootSurfaceIsAny(strings()?),
-            "DictionaryItemIs" => Condition::DictionaryItemIs(self.item(&one(names()?)?)),
+            "RootSurfaceIsAny" => C::RootSurfaceIsAny(argument_strings(arguments)?),
+            "DictionaryItemIs" => C::DictionaryItemIs(self.item(one_name()?)),
             // As `DictionaryItemIsAny` does, it leaves out items the lexicon doesn't have.
-            "DictionaryItemIsAny" => Condition::DictionaryItemIsAny(
-                names()?.iter().filter_map(|id| self.item(id)).collect(),
+            "DictionaryItemIsAny" => C::DictionaryItemIsAny(
+                argument_names(arguments)?
+                    .into_iter()
+                    .filter_map(|id| self.item(id))
+                    .collect(),
             ),
             "HasRootAttribute" | "HasAnyRootAttribute" => {
                 let mut mask = 0;
-                for attribute in names()? {
+                for attribute in argument_names(arguments)? {
                     mask |= self
                         .root_attribute(attribute)
                         .ok_or_else(|| format!("unknown root attribute {attribute:?}"))?;
                 }
-                Condition::HasAnyRootAttribute(mask)
+                C::HasAnyRootAttribute(mask)
             }
             "HasPhoneticAttribute" => {
-                let attribute = one(names()?)?;
-                match phonetics::NAMES.iter().position(|n| *n == attribute) {
-                    Some(bit) => Condition::HasPhoneticAttribute(1 << bit),
-                    None => return Err(format!("unknown phonetic attribute {attribute:?}")),
-                }
+                let attribute = one_name()?;
+                let bit = phonetic_attribute(attribute)
+                    .ok_or_else(|| format!("unknown phonetic attribute {attribute:?}"))?;
+                C::HasPhoneticAttribute(bit)
             }
             "SecondaryPosIs" => {
-                let pos = one(names()?)?;
-                match self.lexicon.secondary_pos.get(&pos) {
-                    Some(value) => Condition::SecondaryPosIs(value.clone()),
-                    None => return Err(format!("unknown secondary part of speech {pos:?}")),
-                }
+                let pos = one_name()?;
+                let value = self
+                    .lexicon
+                    .secondary_pos
+                    .get(pos)
+                    .ok_or_else(|| format!("unknown secondary part of speech {pos:?}"))?;
+                C::SecondaryPosIs(value.clone())
             }
-            "PreviousMorphemeIs" => {
-                let id = one(names()?)?;
-                Condition::PreviousMorphemeIs(self.morpheme(&id))
-            }
-            "HasTailSequence"
-            | "ContainsMorphemeSequence"
-            | "ContainsMorpheme"
-            | "PreviousMorphemeIsAny"
-            | "PreviousGroupContainsMorpheme" => {
-                let morphemes = names()?.iter().map(|id| self.morpheme(id)).collect();
-                match name {
-                    "HasTailSequence" => Condition::HasTailSequence(morphemes),
-                    "ContainsMorphemeSequence" => Condition::ContainsMorphemeSequence(morphemes),
-                    "ContainsMorpheme" => Condition::ContainsMorpheme(morphemes),
-                    "PreviousMorphemeIsAny" => Condition::PreviousMorphemeIsAny(morphemes),
-                    _ => Condition::PreviousGroupContainsMorpheme(morphemes),
-                }
-            }
+            "PreviousMorphemeIs" => C::PreviousMorphemeIs(self.morpheme(one_name()?)?),
+            "HasTailSequence" => C::HasTailSequence(morphemes()?),
+            "ContainsMorphemeSequence" => C::ContainsMorphemeSequence(morphemes()?),
+            "ContainsMorpheme" => C::ContainsMorpheme(morphemes()?),
+            "PreviousMorphemeIsAny" => C::PreviousMorphemeIsAny(morphemes()?),
+            "PreviousGroupContainsMorpheme" => C::PreviousGroupContainsMorpheme(morphemes()?),
             "HasTail" | "HasAnySuffixSurface" | "HasDerivation" | "NoSurfaceAfterDerivation" => {
                 return Err(format!("{name} takes none"))
             }
             _ => return Err(format!("unknown condition class {name:?}")),
+        })
+    }
+
+    /// A transition of a `from` statement: its source state, and the transition with
+    /// the template's condition and the one the file gives it.
+    fn transition(
+        &self,
+        source: &str,
+        definition: &TransitionDefinition,
+        named: &HashMap<String, Condition>,
+    ) -> Result<(StateId, Transition), String> {
+        let from = self.state(source)?;
+        let to = self.state(&definition.target)?;
+        let given = definition
+            .condition
+            .as_ref()
+            .map(|expression| self.build(expression, named))
+            .transpose()?;
+        let condition = match (template_condition(&definition.template), given) {
+            (Some(template), Some(given)) => Some(Condition::And(vec![template, given])),
+            (template, given) => template.or(given),
         };
-        Ok(condition)
+        let tokens = tokenize(&definition.template)?;
+        Ok((
+            from,
+            Transition {
+                to,
+                tokens,
+                condition,
+            },
+        ))
     }
 }
 
 impl Graph {
-    /// Builds the graph from the files, each a name and its text, and points the
-    /// lexicon's stems at its states. The informal graph is the formal file and then
-    /// the informal one.
+    /// Builds the graph from the files, each a name and its text, and finds the state
+    /// of each stem, from the state ids of the lexicon cache. The informal graph is
+    /// the formal file and then the informal one.
     pub fn build(
         files: &[(&str, &str)],
-        lexicon: &mut Lexicon,
+        lexicon: &Lexicon,
         stem_states: &[String],
     ) -> Result<Graph, Error> {
         let parsed: Vec<(&str, Vec<Statement>)> = files
@@ -287,7 +334,7 @@ impl Graph {
                             "{file}, line {line}: state {name:?} is defined twice"
                         )));
                     }
-                    let morpheme = builder.morpheme(morpheme);
+                    let morpheme = builder.add_morpheme(morpheme);
                     builder
                         .state_names
                         .insert(name.clone(), builder.states.len() as StateId);
@@ -324,33 +371,11 @@ impl Graph {
                         transitions,
                     } => {
                         for source in sources {
-                            for transition in transitions {
-                                let built = (|| -> Result<(StateId, Transition), String> {
-                                    let from = builder.state(source)?;
-                                    let to = builder.state(&transition.target)?;
-                                    let user = match &transition.condition {
-                                        Some(expression) => {
-                                            Some(builder.build(expression, &named)?)
-                                        }
-                                        None => None,
-                                    };
-                                    let condition =
-                                        match (template_condition(&transition.template), user) {
-                                            (Some(t), Some(u)) => Some(Condition::And(vec![t, u])),
-                                            (t, u) => t.or(u),
-                                        };
-                                    let tokens = tokenize(&transition.template)?;
-                                    Ok((
-                                        from,
-                                        Transition {
-                                            to,
-                                            tokens,
-                                            condition,
-                                        },
-                                    ))
-                                })()
-                                .map_err(located(transition.line))?;
-                                builder.states[built.0 as usize].outgoing.push(built.1);
+                            for definition in transitions {
+                                let (from, transition) = builder
+                                    .transition(source, definition, &named)
+                                    .map_err(located(definition.line))?;
+                                builder.states[from as usize].outgoing.push(transition);
                             }
                         }
                     }
@@ -370,7 +395,7 @@ impl Graph {
                         line,
                     } => {
                         let source = builder.state(source).map_err(located(*line))?;
-                        let morpheme = builder.morpheme(morpheme);
+                        let morpheme = builder.morpheme(morpheme).map_err(located(*line))?;
                         let states = &builder.states;
                         let kept: Vec<Transition> = states[source as usize]
                             .outgoing
@@ -390,7 +415,7 @@ impl Graph {
             .enumerate()
             .map(|(i, state)| (state.id.as_str(), i as StateId))
             .collect();
-        let stem_states: Vec<StateId> = stem_states
+        let stem_states = stem_states
             .iter()
             .map(|id| {
                 ids.get(id.as_str()).copied().ok_or_else(|| {
@@ -402,23 +427,15 @@ impl Graph {
             .collect::<Result<_, _>>()?;
         let skipped_morphemes = ["Nom", "Pnon"]
             .iter()
-            .map(|id| {
-                builder
-                    .morpheme_ids
-                    .get(*id)
-                    .copied()
-                    .ok_or_else(|| Error(format!("the graph has no morpheme {id}")))
-            })
+            .map(|id| builder.morpheme(id).map_err(Error))
             .collect::<Result<_, _>>()?;
         let Builder {
             states, morphemes, ..
         } = builder;
-        for (stem, state) in lexicon.stems.iter_mut().zip(stem_states) {
-            stem.state = state;
-        }
         Ok(Graph {
             morphemes,
             states,
+            stem_states,
             skipped_morphemes,
         })
     }

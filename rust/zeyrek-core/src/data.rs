@@ -27,7 +27,6 @@ pub struct Item {
 
 pub struct Stem {
     pub surface: Arc<str>,
-    pub state: StateId,
     pub item: ItemRow,
     pub attributes: u64,
 }
@@ -110,13 +109,15 @@ pub enum Condition {
 pub struct Graph {
     pub morphemes: Vec<Morpheme>,
     pub states: Vec<State>,
+    /// The state of each stem, by its row in the lexicon.
+    pub stem_states: Vec<StateId>,
     /// `Nom` and `Pnon`, which analyses leave out, as `parse_analysis` in
     /// `zeyrek/rulebasedanalyzer.py` does.
     pub skipped_morphemes: Vec<MorphemeId>,
 }
 
 #[derive(Debug)]
-pub struct Error(pub String);
+pub struct Error(pub(crate) String);
 
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -146,8 +147,7 @@ struct CacheHeader {
 #[derive(Deserialize)]
 struct CacheColumn {
     name: String,
-    #[serde(rename = "type")]
-    type_: String,
+    r#type: String,
     count: usize,
     offset: usize,
     length: usize,
@@ -163,10 +163,14 @@ impl<'a> Columns<'a> {
         let Some(column) = self.columns.get(name) else {
             return error(format!("The lexicon cache has no column {name}"));
         };
-        if column.type_ != type_ {
-            return error(format!("Column {name} is {}, not {type_}", column.type_));
+        if column.r#type != type_ {
+            return error(format!("Column {name} is {}, not {type_}", column.r#type));
         }
-        match self.data.get(column.offset..column.offset + column.length) {
+        let raw = column
+            .offset
+            .checked_add(column.length)
+            .and_then(|end| self.data.get(column.offset..end));
+        match raw {
             Some(raw) => Ok((raw, column.count)),
             None => error(format!("Column {name} is outside the file")),
         }
@@ -223,7 +227,8 @@ fn check_phonetic_attributes(names: &[String]) -> Result<(), Error> {
 }
 
 impl Lexicon {
-    /// Reads a lexicon cache. Stem states stay names until `Graph::build` resolves them.
+    /// Reads a lexicon cache, and the state id of each stem, which `Graph::build`
+    /// finds in the graph.
     pub fn load(data: &[u8]) -> Result<(Lexicon, Vec<String>), Error> {
         if data.len() < 12 || &data[..4] != CACHE_MAGIC {
             return error("Not a zeyrek lexicon cache");
@@ -233,14 +238,15 @@ impl Lexicon {
             return error(format!("Unsupported lexicon cache version {version}"));
         }
         let header_length = u32::from_le_bytes(data[8..12].try_into().unwrap()) as usize;
-        let Some(header) = data.get(12..12 + header_length) else {
+        let header_end = 12usize.saturating_add(header_length);
+        let Some(header) = data.get(12..header_end) else {
             return error("The lexicon cache is cut short");
         };
         let header: CacheHeader =
             serde_json::from_slice(header).map_err(|e| Error(format!("Cache header: {e}")))?;
         check_phonetic_attributes(&header.phonetic_attributes)?;
         let columns = Columns {
-            data: &data[12 + header_length..],
+            data: &data[header_end..],
             columns: header
                 .columns
                 .into_iter()
@@ -304,6 +310,10 @@ impl Lexicon {
         let state_names = columns.strings("stem_state")?;
         let stem_items = columns.i32s("stem_item")?;
         let stem_attributes = columns.u64s("stem_attributes")?;
+        let stem_lengths = [state_names.len(), stem_items.len(), stem_attributes.len()];
+        if stem_lengths.iter().any(|&length| length != surfaces.len()) {
+            return error("The stem columns have different lengths");
+        }
         let mut stems = Vec::with_capacity(surfaces.len());
         let mut stems_by_surface: HashMap<String, Vec<u32>> = HashMap::new();
         for (row, surface) in surfaces.into_iter().enumerate() {
@@ -319,7 +329,6 @@ impl Lexicon {
                 .push(row as u32);
             stems.push(Stem {
                 surface: Arc::from(surface),
-                state: 0,
                 item: item as ItemRow,
                 attributes: stem_attributes[row],
             });

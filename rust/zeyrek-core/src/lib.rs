@@ -19,6 +19,7 @@ use std::sync::{Arc, OnceLock};
 pub use data::Error;
 use data::{Graph, Item, ItemRow, Lexicon, MorphemeId};
 use search::Path;
+use std::collections::hash_map::Entry;
 
 const LEXICON_CACHE: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -61,8 +62,8 @@ impl Analyzer {
     /// text. The informal graph is `morphotactics.txt` and then
     /// `morphotactics-informal.txt`.
     pub fn new(lexicon_cache: &[u8], graph_files: &[(&str, &str)]) -> Result<Analyzer, Error> {
-        let (mut lexicon, stem_states) = Lexicon::load(lexicon_cache)?;
-        let graph = Graph::build(graph_files, &mut lexicon, &stem_states)?;
+        let (lexicon, stem_states) = Lexicon::load(lexicon_cache)?;
+        let graph = Graph::build(graph_files, &lexicon, &stem_states)?;
         Ok(Analyzer {
             graph,
             lexicon,
@@ -124,14 +125,15 @@ impl Analyzer {
         let mut kept: Vec<Analysis> = Vec::new();
         let mut places: HashMap<Key, usize> = HashMap::new();
         for analysis in self.paths(word)? {
-            match places.get(&analysis.key()) {
-                Some(&place) => {
+            match places.entry(analysis.key()) {
+                Entry::Occupied(place) => {
+                    let place = *place.get();
                     if analysis.item().index < kept[place].item().index {
                         kept[place] = analysis;
                     }
                 }
-                None => {
-                    places.insert(analysis.key(), kept.len());
+                Entry::Vacant(place) => {
+                    place.insert(kept.len());
                     kept.push(analysis);
                 }
             }
@@ -145,7 +147,7 @@ impl<'a> Analysis<'a> {
     ///
     /// A `Dummy` item, such as "zeytinyağ" for "zeytinyağı", gives way to the item it
     /// refers to, as in `parse_analysis`.
-    pub fn item_row(&self) -> ItemRow {
+    fn item_row(&self) -> ItemRow {
         let lexicon = &self.analyzer.lexicon;
         let stem_item = self.stem_item_row();
         let item = &lexicon.items[stem_item as usize];
@@ -157,13 +159,12 @@ impl<'a> Analysis<'a> {
 
     /// The row of the item whose stem the word starts with, before `Dummy` items
     /// give way to the ones they refer to.
-    pub fn stem_item_row(&self) -> ItemRow {
+    fn stem_item_row(&self) -> ItemRow {
         self.analyzer.lexicon.stems[self.path.stem as usize].item
     }
 
     fn item(&self) -> &'a Item {
-        let analyzer: &'a Analyzer = self.analyzer;
-        &analyzer.lexicon.items[self.item_row() as usize]
+        &self.analyzer.lexicon.items[self.item_row() as usize]
     }
 
     /// The id of the dictionary item, such as `kitap_Noun`.
@@ -177,13 +178,12 @@ impl<'a> Analysis<'a> {
 
     /// The id of the stem's item, such as `zeytinyağ_Noun` for "zeytinyağları".
     pub fn stem_item_id(&self) -> &'a str {
-        let analyzer: &'a Analyzer = self.analyzer;
-        &analyzer.lexicon.items[self.stem_item_row() as usize].id
+        &self.analyzer.lexicon.items[self.stem_item_row() as usize].id
     }
 
     /// Each state the path reaches, starting with the root, and the letters it adds.
     pub fn states(&self) -> impl Iterator<Item = (&'a str, &str)> + '_ {
-        let analyzer: &'a Analyzer = self.analyzer;
+        let analyzer = self.analyzer;
         self.path.nodes.iter().map(move |node| {
             let state = &analyzer.graph.states[node.state as usize];
             (state.id.as_str(), &*node.surface)
@@ -193,7 +193,7 @@ impl<'a> Analysis<'a> {
     /// Each morpheme id, such as `Noun`, `A3pl` and `Abl`, and the letters it adds,
     /// without `Nom` and `Pnon`, as `SingleAnalysis.morphemes` has them.
     pub fn morphemes(&self) -> impl Iterator<Item = (&'a str, &str)> + '_ {
-        let analyzer: &'a Analyzer = self.analyzer;
+        let analyzer = self.analyzer;
         self.morpheme_ids().map(move |(id, surface)| {
             (
                 analyzer.graph.morphemes[id as usize].id.as_str(),
@@ -203,7 +203,7 @@ impl<'a> Analysis<'a> {
     }
 
     fn morpheme_ids(&self) -> impl Iterator<Item = (MorphemeId, &Arc<str>)> + '_ {
-        let analyzer: &'a Analyzer = self.analyzer;
+        let analyzer = self.analyzer;
         self.path.nodes.iter().filter_map(move |node| {
             let morpheme = analyzer.graph.states[node.state as usize].morpheme;
             let skipped = analyzer.graph.skipped_morphemes.contains(&morpheme);
@@ -289,6 +289,28 @@ mod tests {
         )
         .err()
         .unwrap();
-        assert_eq!(error.0, "extra.txt, line 3: unknown state \"missing_S\"");
+        assert_eq!(
+            error.to_string(),
+            "extra.txt, line 3: unknown state \"missing_S\""
+        );
+    }
+
+    #[test]
+    fn morphemes_that_no_state_has_are_errors() {
+        for (text, message) in [
+            (
+                "remove Nuon from noun_S",
+                "line 1: unknown morpheme \"Nuon\"",
+            ),
+            (
+                "\ncondition c = PreviousMorphemeIs(A3sgg)",
+                "line 2: unknown morpheme \"A3sgg\"",
+            ),
+        ] {
+            let error = Analyzer::new(LEXICON_CACHE, &[GRAPH, ("extra.txt", text)])
+                .err()
+                .unwrap();
+            assert_eq!(error.to_string(), format!("extra.txt, {message}"));
+        }
     }
 }

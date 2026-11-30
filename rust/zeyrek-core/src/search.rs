@@ -4,8 +4,14 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use crate::data::{Condition, Error, Graph, Lexicon, StateId, Token, Transition};
-use crate::phonetics::{self, *};
+use crate::data::{
+    Condition, Error, Graph, ItemRow, Lexicon, MorphemeId, StateId, Token, Transition,
+};
+use crate::phonetics::{
+    self, ascii_counterpart, devoice, is_vowel, to_ascii, CANNOT_TERMINATE, EXPECTS_CONSONANT,
+    EXPECTS_VOWEL, LAST_LETTER_VOICELESS, LAST_LETTER_VOWEL, LAST_VOWEL_BACK, LAST_VOWEL_FRONTAL,
+    LAST_VOWEL_UNROUNDED,
+};
 
 /// A morpheme of a path: the state it reaches and the letters it adds. Ignoring
 /// diacritics, the letters are the suffix's, which can differ from the word's.
@@ -92,15 +98,16 @@ pub struct Search<'a> {
 impl Search<'_> {
     fn stem_path(&self, row: u32, tail: usize) -> Path {
         let stem = &self.lexicon.stems[row as usize];
+        let state = self.graph.stem_states[row as usize];
         Path {
             stem: row,
             nodes: vec![Node {
-                state: stem.state,
+                state,
                 surface: stem.surface.clone(),
             }],
             tail,
             attributes: stem.attributes,
-            terminal: self.graph.states[stem.state as usize].terminal,
+            terminal: self.graph.states[state as usize].terminal,
             has_suffix_surface: false,
         }
     }
@@ -204,7 +211,8 @@ impl Search<'_> {
                 continue;
             };
             if let Some(condition) = &transition.condition {
-                if !self.accepts(condition, path) {
+                let item_row = self.lexicon.stems[path.stem as usize].item;
+                if !self.accepts(condition, path, item_row) {
                     continue;
                 }
             }
@@ -233,7 +241,7 @@ impl Search<'_> {
         self.graph.states[state as usize].derivative
     }
 
-    fn morpheme(&self, state: StateId) -> u16 {
+    fn morpheme(&self, state: StateId) -> MorphemeId {
         self.graph.states[state as usize].morpheme
     }
 
@@ -244,16 +252,16 @@ impl Search<'_> {
             .rposition(|node| self.derivative(node.state))
     }
 
-    fn accepts(&self, condition: &Condition, path: &Path) -> bool {
+    /// Whether a path whose stem is of the item in `item_row` meets the condition.
+    fn accepts(&self, condition: &Condition, path: &Path, item_row: ItemRow) -> bool {
         use Condition as C;
-        let item = &self.lexicon.items[self.lexicon.stems[path.stem as usize].item as usize];
-        let item_row = self.lexicon.stems[path.stem as usize].item;
+        let item = &self.lexicon.items[item_row as usize];
         match condition {
-            C::And(conditions) => conditions.iter().all(|c| self.accepts(c, path)),
+            C::And(conditions) => conditions.iter().all(|c| self.accepts(c, path, item_row)),
             C::Or(conditions) => {
-                conditions.is_empty() || conditions.iter().any(|c| self.accepts(c, path))
+                conditions.is_empty() || conditions.iter().any(|c| self.accepts(c, path, item_row))
             }
-            C::Not(condition) => !self.accepts(condition, path),
+            C::Not(condition) => !self.accepts(condition, path, item_row),
             C::HasAnyRootAttribute(mask) => item.attributes & mask != 0,
             C::HasPhoneticAttribute(bit) => path.attributes & bit != 0,
             C::DictionaryItemIs(row) => *row == Some(item_row),

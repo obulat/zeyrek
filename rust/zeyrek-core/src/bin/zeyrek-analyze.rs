@@ -12,15 +12,18 @@
 //! and the message. With `ZEYREK_BENCH=1`, it prints the load and analysis times to
 //! stderr.
 
+use std::fmt::Write as _;
 use std::io::{BufRead, Write};
 use std::time::Instant;
 
 use zeyrek_core::Analysis;
 
+const FLAGS: [&str; 3] = ["--informal", "--ignore-diacritics", "--paths"];
+
 fn analysis_line(analysis: &Analysis) -> String {
     let mut line = analysis.item_id().to_owned();
     for (morpheme, surface) in analysis.morphemes() {
-        line += &format!(" {surface}:{morpheme}");
+        let _ = write!(line, " {surface}:{morpheme}");
     }
     line
 }
@@ -28,14 +31,18 @@ fn analysis_line(analysis: &Analysis) -> String {
 fn path_line(analysis: &Analysis) -> String {
     let mut line = analysis.stem_item_id().to_owned();
     for (state, surface) in analysis.states() {
-        line += &format!(" {surface}/{state}");
+        let _ = write!(line, " {surface}/{state}");
     }
     line
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(unknown) = args.iter().find(|a| !FLAGS.contains(&a.as_str())) {
+        return Err(format!("unknown option {unknown:?}, expected any of {FLAGS:?}").into());
+    }
     let flag = |name: &str| args.iter().any(|a| a == name);
+    let paths = flag("--paths");
 
     let start = Instant::now();
     let mut analyzer = zeyrek_core::Analyzer::bundled(flag("--informal"))?;
@@ -48,7 +55,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let start = Instant::now();
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
     for word in &words {
-        let result = if flag("--paths") {
+        let result = if paths {
             analyzer
                 .paths(word)
                 .map(|a| a.iter().map(path_line).collect::<Vec<_>>())
