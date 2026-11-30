@@ -42,7 +42,7 @@ class RuleBasedAnalyzer:
             length = len(candidate.surface)
             tail = word[length:]
             paths.append(SearchPath.initial(candidate, tail))
-        return [parse_analysis(path) for path in self.search(paths)]
+        return _deduplicate([parse_analysis(path) for path in self.search(paths)])
 
     def analyze_with_stem(self, stem_transition, ending: str):
         """Analyzes the ending of a word whose stem is not in the lexicon."""
@@ -243,3 +243,23 @@ def parse_analysis(search_path: SearchPath) -> SingleAnalysis:
     return SingleAnalysis(
         dict_item, morphemes[0][1], ending, morphemes, group_boundaries, pos
     )
+
+
+def _deduplicate(analyses: list[SingleAnalysis]) -> list[SingleAnalysis]:
+    """Drops analyses that differ only in their dictionary item, as Zemberek does.
+
+    Two items with the same lemma and part of speech, such as `yok` with and without
+    voicing, give the same analysis of `yok`. The item with the lower index is kept.
+    """
+    kept: dict[tuple, SingleAnalysis] = {}
+    for analysis in analyses:
+        item = analysis.dict_item
+        key = (
+            item.lemma,
+            item.primary_pos,
+            item.secondary_pos,
+            tuple(analysis.morphemes),
+        )
+        if key not in kept or item.index < kept[key].dict_item.index:
+            kept[key] = analysis
+    return list(kept.values())
