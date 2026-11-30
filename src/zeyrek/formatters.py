@@ -24,9 +24,21 @@ def is_new_word(morpheme: Morpheme) -> bool:
 
 
 class Formatter:
-    """Abstract formatter class."""
+    """The base class of formatters.
+
+    A formatter writes the `formatted` field of each `zeyrek.Parse`.
+    Subclasses implement `format`.
+    """
 
     def format(self, analysis: SingleAnalysis) -> str:
+        """Writes an analysis as a string.
+
+        Args:
+            analysis: The analysis to write.
+
+        Returns:
+            The analysis as a string.
+        """
         raise NotImplementedError
 
     def format_all(self, analyses: list[SingleAnalysis]) -> str:
@@ -34,6 +46,17 @@ class Formatter:
 
 
 class UDFormatter(Formatter, ABC):
+    """Writes the Universal Dependencies features of an analysis.
+
+    Nouns, adjectives, verbs, pronouns and numerals get the features of the part of
+    speech the word ends in, such as `Case=Abl|Number=Plur|Person=3`. Other parts of
+    speech are written in the default format.
+
+    Args:
+        add_surface: Whether the default format includes the letters that each
+            morpheme adds to the word.
+    """
+
     possessives: ClassVar[dict[str, tuple[str, str]]] = {
         "P1sg": ("|Number[psor]=Sing", "|Person[psor]=1"),
         "P1pl": ("|Number[psor]=Plur", "|Person[psor]=1"),
@@ -323,6 +346,15 @@ class UDFormatter(Formatter, ABC):
 
 
 class DefaultFormatter(Formatter, ABC):
+    """Writes an analysis as Zemberek does.
+
+    For example, `[kitap:Noun] kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl`.
+
+    Args:
+        add_surface: Whether to include the letters that each morpheme adds to the
+            word, such as `lar:` in `lar:A3pl`.
+    """
+
     def __init__(self, add_surface=True):
         self.add_surface = add_surface
 

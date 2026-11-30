@@ -60,4 +60,6 @@ default-groups = ["dev", "docs"]
 extend-select = ["I", "UP", "B"]
 
 [tool.pytest.ini_options]
-addopts = "--cov=zeyrek --cov-report=term-missing --cov-report=xml"
+testpaths = ["tests", "src"]
+addopts = "--doctest-modules --cov=zeyrek --cov-report=term-missing --cov-report=xml"
+doctest_optionflags = ["ELLIPSIS"]
