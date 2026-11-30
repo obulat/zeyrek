@@ -165,20 +165,3 @@ def test_informal_words_get_the_ud_features_of_formal_ones():
             informal.analyze_word(informal_word)[0].formatted
             == formal.analyze_word(formal_word)[0].formatted
         )
-
-
-@pytest.fixture(scope="module")
-def text_analyzer():
-    """An informal analyzer whose stems are generated, not read from the cache."""
-    return MorphAnalyzer(lexicon=RootLexicon.default_text_dictionaries(), informal=True)
-
-
-@pytest.mark.parametrize(
-    "word", ["geliyom", "okuyacam", "yazmıycam", "gidiceğim", "yazak", "okuyim"]
-)
-def test_informal_analysis_is_the_same_with_the_lexicon_cache(
-    analyzer, text_analyzer, word
-):
-    assert [parse.formatted for parse in analyzer.analyze_word(word)] == [
-        parse.formatted for parse in text_analyzer.analyze_word(word)
-    ]

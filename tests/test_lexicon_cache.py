@@ -1,3 +1,5 @@
+import functools
+
 import pytest
 
 from zeyrek import lexicon_cache
@@ -6,7 +8,7 @@ from zeyrek.lexicon_cache import CachedLexicon, CachedStemTransitions
 from zeyrek.morphology import MorphAnalyzer
 from zeyrek.morphotactics import TurkishMorphotactics
 
-WORDS = [
+FORMAL_WORDS = [
     "evlerimizden",
     "kitabımdan",
     "keşfi",
@@ -20,6 +22,8 @@ WORDS = [
     "AIDS'e",
     "xyzlerde",
 ]
+INFORMAL_WORDS = ["geliyom", "okuyacam", "yazmıycam", "gidiceğim", "yazak", "okuyim"]
+ASCII_WORDS = ["Cocuk", "Gunes", "isik", "ogretmenlerimizden"]
 
 
 @pytest.fixture(scope="module")
@@ -67,10 +71,29 @@ def test_cached_stems_match_generated_stems(text_morphotactics):
         )
 
 
-@pytest.mark.parametrize("word", WORDS)
-def test_cached_lexicon_analyzes_words_the_same(text_lexicon, word):
-    cached = MorphAnalyzer()
-    from_text = MorphAnalyzer(lexicon=text_lexicon)
+@pytest.fixture(scope="module")
+def analyzers(text_lexicon):
+    """Gives an analyzer with the lexicon cache, and one whose stems are generated
+    from the text dictionaries, both with the analysis option named by `mode`."""
+
+    @functools.cache
+    def build(mode):
+        options = {} if mode == "formal" else {mode: True}
+        return MorphAnalyzer(**options), MorphAnalyzer(lexicon=text_lexicon, **options)
+
+    return build
+
+
+@pytest.mark.parametrize(
+    ("mode", "word"),
+    [
+        *[("formal", word) for word in FORMAL_WORDS],
+        *[("informal", word) for word in INFORMAL_WORDS],
+        *[("ignore_diacritics", word) for word in ASCII_WORDS],
+    ],
+)
+def test_cached_lexicon_analyzes_words_the_same(analyzers, mode, word):
+    cached, from_text = analyzers(mode)
     assert isinstance(cached.lexicon, CachedLexicon)
     assert cached.analyze_word(word) == from_text.analyze_word(word)
 
