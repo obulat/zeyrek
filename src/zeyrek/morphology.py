@@ -149,7 +149,9 @@ class MorphAnalyzer:
         lexicon: The dictionary items to analyze words with. Defaults to Zemberek's
             dictionaries.
         formatter: `"UD"` to write the `formatted` field of each `Parse` as
-            Universal Dependencies features. Defaults to Zemberek's format.
+            Universal Dependencies features, `"leipzig"`, `"turkish"` or
+            `"russian"` to write it in the terms of a grammar tradition, or a
+            `Formatter`. Defaults to Zemberek's format.
         return_all_lemmas: Whether `lemmatize` returns every possible lemma of each
             word, instead of the lemma of its most likely analysis.
         cache_size: The number of words whose analyses are cached. `0` turns the
