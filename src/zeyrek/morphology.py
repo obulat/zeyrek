@@ -150,6 +150,8 @@ class MorphAnalyzer:
             cache off.
         informal: Whether to also analyze informal, spoken Turkish, such as
             "geliyom" for "geliyorum".
+        ignore_diacritics: Whether to also analyze words as if they had the marks
+            of Turkish letters, so that "cocuk" is also "çocuk".
 
     Attributes:
         formatter: The `Formatter` that writes the `formatted` field of each
