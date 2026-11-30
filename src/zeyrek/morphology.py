@@ -3,7 +3,7 @@
 import functools
 import itertools
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from functools import partial
 from typing import ClassVar, NamedTuple
 
@@ -25,7 +25,7 @@ from zeyrek.lexicon import RootLexicon
 from zeyrek.lexicon_cache import CachedLexicon
 from zeyrek.morphotactics import TurkishMorphotactics
 from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer, SingleAnalysis
-from zeyrek.tokenization import TokenType
+from zeyrek.tokenization import Token, TokenType
 
 APOSTROPHE_ROOTS = (SecondaryPos.ProperNoun, SecondaryPos.Abbreviation)
 # Ottoman Turkish joins nouns with the Persian izafet, "bakiye-i ömür", and the
@@ -80,6 +80,46 @@ class Parse(NamedTuple):
         return len(self.morphemes)
 
 
+class WordAnalysis(NamedTuple):
+    """
+    A word of a sentence with its analyses. `MorphAnalyzer.analyze_sentences`
+    returns them.
+
+    Attributes:
+        word: The word as it is written in the text.
+        start: Where the word starts in the text.
+        end: Where the word ends in the text: the word is `text[start:end]`.
+        best: The most likely analysis of the word in its sentence, the one
+            `MorphAnalyzer.disambiguate` chooses.
+        analyses: Every analysis of the word, as `MorphAnalyzer.analyze_word`
+            returns them.
+    """
+
+    word: str
+    start: int
+    end: int
+    best: Parse
+    analyses: list[Parse]
+
+
+class SentenceAnalysis(NamedTuple):
+    """
+    A sentence of a text and the analyses of its words.
+    `MorphAnalyzer.analyze_sentences` returns them.
+
+    Attributes:
+        text: The sentence as it is written in the text.
+        start: Where the sentence starts in the text.
+        end: Where the sentence ends in the text: the sentence is `text[start:end]`.
+        words: The words of the sentence.
+    """
+
+    text: str
+    start: int
+    end: int
+    words: list[WordAnalysis]
+
+
 def _normalize(word: str) -> str:
     """Lowercases a word, drops dots and straightens apostrophes: "Prof." is "prof"."""
     word = tr.lower(word)
@@ -88,10 +128,6 @@ def _normalize(word: str) -> str:
 
 def _tokenize_text(text: str) -> list[str]:
     return tokenization.tokenize_to_strings(text)
-
-
-def _tokenize_sentences(text: str) -> list[list[str]]:
-    return [_tokenize_text(sentence) for sentence in tokenization.sentences(text)]
 
 
 def _derived_lemmas(analysis: SingleAnalysis) -> list[str]:
@@ -263,13 +299,6 @@ class MorphAnalyzer:
         match = OTTOMAN_LINK.fullmatch(word)
         return self.analyzer.analyze(match[1]) if match else []
 
-    def _analyze_text(self, text, verbose=False):
-        result = []
-        for sentence in tokenization.sentences(text):
-            sentence_analysis = self.analyze(sentence)
-            result.append((sentence, sentence_analysis))
-        return result
-
     def _to_parse(self, word: str, analysis: "SingleAnalysis | None") -> Parse:
         if analysis is None:
             return Parse(word, "Unk", "Unk", ["Unk"], "Unk")
@@ -320,6 +349,15 @@ class MorphAnalyzer:
         analyses = [list(self._parse(word)) for word in words]
         return self._disambiguator.best_analyses(words, analyses)
 
+    def _sentences(
+        self, text: str
+    ) -> "Iterator[tuple[int, int, list[Token], list[SingleAnalysis | None]]]":
+        """Where each sentence starts and ends, its tokens and their best analyses."""
+        for start, end in tokenization.sentence_spans(text):
+            tokens = tokenization.tokenize(text[start:end])
+            best = self._best_analyses([token.text for token in tokens])
+            yield start, end, tokens, best
+
     def disambiguate(self, text: str) -> list[Parse]:
         """
         Returns the most likely analysis of each word of the text, chosen from the
@@ -337,9 +375,54 @@ class MorphAnalyzer:
             One Parse for each word; an 'Unk' Parse if the word is unknown
         """
         return [
-            self._to_parse(word, analysis)
-            for words in _tokenize_sentences(text)
-            for word, analysis in zip(words, self._best_analyses(words), strict=True)
+            self._to_parse(token.text, analysis)
+            for _, _, tokens, best in self._sentences(text)
+            for token, analysis in zip(tokens, best, strict=True)
+        ]
+
+    def analyze_sentences(self, text: str) -> list[SentenceAnalysis]:
+        """
+        Splits a text into sentences and analyzes their words. Each word has its
+        most likely analysis, the one `disambiguate` chooses, and all its analyses.
+        Sentences and words have their start and end in the text.
+
+            >>> text = "Kitabı okudum. Güzeldi!"
+            >>> for sentence in analyzer.analyze_sentences(text):
+            ...     print(sentence.start, sentence.end, sentence.text)
+            ...     for word in sentence.words:
+            ...         print(" ", word.start, word.end, word.word, word.best.lemma)
+            0 14 Kitabı okudum.
+              0 6 Kitabı kitap
+              7 13 okudum okumak
+              13 14 . .
+            15 23 Güzeldi!
+              15 22 Güzeldi güzel
+              22 23 ! !
+
+        Args:
+            text: The text to analyze, split into sentences and words with
+                `zeyrek.tokenization`.
+
+        Returns:
+            The sentences of the text, in order.
+        """
+        return [
+            SentenceAnalysis(
+                text[start:end],
+                start,
+                end,
+                [
+                    WordAnalysis(
+                        token.text,
+                        start + token.start,
+                        start + token.end,
+                        self._to_parse(token.text, analysis),
+                        self.analyze_word(token.text),
+                    )
+                    for token, analysis in zip(tokens, best, strict=True)
+                ],
+            )
+            for start, end, tokens, best in self._sentences(text)
         ]
 
     def lemmatize(self, text: str) -> "list[tuple[str, list]] | list[str]":
@@ -360,11 +443,9 @@ class MorphAnalyzer:
         """
         if not self.return_all_lemmas:
             return [
-                analysis.dict_item.lemma if analysis else word
-                for words in _tokenize_sentences(text)
-                for word, analysis in zip(
-                    words, self._best_analyses(words), strict=True
-                )
+                analysis.dict_item.lemma if analysis else token.text
+                for _, _, tokens, best in self._sentences(text)
+                for token, analysis in zip(tokens, best, strict=True)
             ]
         result = []
         for word in _tokenize_text(text):

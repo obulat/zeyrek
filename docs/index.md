@@ -60,6 +60,30 @@ proper noun.
 [.:Punc] .:Punc
 ```
 
+`disambiguate` returns one list for the whole text. `analyze_sentences` keeps the sentences apart,
+and tells where each sentence and each word is in the text. Each word has its most likely analysis
+in `best` and all its analyses in `analyses`:
+
+```pycon
+>>> text = "Bu kitabı okudum. Ali'nin kitabı masada."
+>>> for sentence in analyzer.analyze_sentences(text):
+...     print(sentence.start, sentence.end, sentence.text)
+...     for word in sentence.words:
+...         print(" ", word.start, word.end, word.word, word.best.morphemes, len(word.analyses))
+0 17 Bu kitabı okudum.
+  0 2 Bu ['Det'] 2
+  3 9 kitabı ['Noun', 'A3sg', 'Acc'] 4
+  10 16 okudum ['Verb', 'Past', 'A1sg'] 1
+  16 17 . ['Punc'] 1
+18 40 Ali'nin kitabı masada.
+  18 25 Ali'nin ['Noun', 'A3sg', 'Gen'] 4
+  26 32 kitabı ['Noun', 'A3sg', 'P3sg'] 4
+  33 39 masada ['Noun', 'A3sg', 'Loc'] 2
+  39 40 . ['Punc'] 1
+```
+
+The text of a sentence or a word is `text[start:end]`.
+
 If you only need the base form of words, or lemmas, you can call `lemmatize`. It returns
 the lemma of the most likely analysis of each word:
 
@@ -355,6 +379,14 @@ an abbreviation or in a time doesn't end a sentence:
 ```pycon
 >>> sentences("Prof. Dr. Ali geldi. Saat 10.30'da gitti!")
 ['Prof. Dr. Ali geldi.', "Saat 10.30'da gitti!"]
+```
+
+`sentence_spans` returns where each sentence starts and ends in the text instead:
+
+```pycon
+>>> from zeyrek.tokenization import sentence_spans
+>>> sentence_spans("Ali geldi. Veli gitti!")
+[(0, 10), (11, 22)]
 ```
 
 ## Analyses in grammar terms

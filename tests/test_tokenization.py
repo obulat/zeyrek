@@ -8,6 +8,7 @@ import pytest
 from zeyrek.tokenization import (
     _RULES,
     TokenType,
+    sentence_spans,
     sentences,
     sentences_of_paragraph,
     tokenize,
@@ -127,3 +128,10 @@ def test_sentences_of_paragraph(paragraph, expected):
 
 def test_sentences_split_paragraphs_at_line_breaks():
     assert sentences("Bir\nİki. Üç") == ["Bir", "İki.", "Üç"]
+
+
+def test_sentence_spans_are_the_sentences_in_the_text():
+    text = "  Bir.\r\n\nİki.  Üç!\n Dört"
+    spans = sentence_spans(text)
+    assert spans == [(2, 6), (9, 13), (15, 18), (20, 24)]
+    assert [text[start:end] for start, end in spans] == sentences(text)
