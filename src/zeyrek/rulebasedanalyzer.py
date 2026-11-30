@@ -245,28 +245,21 @@ def parse_analysis(search_path: SearchPath) -> SingleAnalysis:
     )
 
 
-def _is_same_analysis(a: SingleAnalysis, b: SingleAnalysis) -> bool:
-    return (
-        a.dict_item.primary_pos == b.dict_item.primary_pos
-        and a.dict_item.secondary_pos == b.dict_item.secondary_pos
-        and a.dict_item.lemma == b.dict_item.lemma
-        and a.morphemes == b.morphemes
-    )
-
-
 def _deduplicate(analyses: list[SingleAnalysis]) -> list[SingleAnalysis]:
     """Drops analyses that differ only in their dictionary item, as Zemberek does.
 
     Two items with the same lemma and part of speech, such as `yok` with and without
     voicing, give the same analysis of `yok`. The item with the lower index is kept.
     """
-    result: list[SingleAnalysis] = []
-    for candidate in analyses:
-        for i, existing in enumerate(result):
-            if _is_same_analysis(existing, candidate):
-                if candidate.dict_item.index < existing.dict_item.index:
-                    result[i] = candidate
-                break
-        else:
-            result.append(candidate)
-    return result
+    kept: dict[tuple, SingleAnalysis] = {}
+    for analysis in analyses:
+        item = analysis.dict_item
+        key = (
+            item.lemma,
+            item.primary_pos,
+            item.secondary_pos,
+            tuple(analysis.morphemes),
+        )
+        if key not in kept or item.index < kept[key].dict_item.index:
+            kept[key] = analysis
+    return list(kept.values())
