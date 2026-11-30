@@ -89,7 +89,6 @@ class RuleBasedAnalyzer:
         """
         new_paths = []
         # for all outgoing transitions.
-        # print(f"\n\n ADVANCE {path} for {len(path.current_state.outgoing)} transitions")
         for transition in path.current_state.outgoing:
             if not isinstance(transition, SuffixTransition):
                 continue
@@ -156,7 +155,6 @@ class RuleBasedAnalyzer:
         logger.debug("FINAL: ")
         for i, p in enumerate(new_paths):
             logger.debug("\t %s: %s", i, p)
-        # print()
         return new_paths
 
     # for preventing excessive branching during search, we remove paths that has more than
