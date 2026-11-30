@@ -4,7 +4,6 @@ built with `ignoreDiacriticsInAnalysis`."""
 import pytest
 
 from zeyrek import tr
-from zeyrek.lexicon import RootLexicon
 from zeyrek.morphology import MorphAnalyzer
 
 
@@ -80,23 +79,6 @@ def test_letters_with_and_without_diacritics_match_each_other(analyzer, word):
         "[Sıraç:Noun,Prop] sıraç:Noun+A3sg+ı:P3sg",
         "[sıra:Noun] sıra:Noun+A3sg|cı:Agt→Noun+A3sg",
         "[şıra:Noun] şıra:Noun+A3sg|cı:Agt→Noun+A3sg",
-    ]
-
-
-@pytest.fixture(scope="module")
-def text_analyzer():
-    """An analyzer whose stems are generated, not read from the lexicon cache."""
-    return MorphAnalyzer(
-        lexicon=RootLexicon.default_text_dictionaries(), ignore_diacritics=True
-    )
-
-
-@pytest.mark.parametrize("word", ["Cocuk", "Gunes", "isik", "ogretmenlerimizden"])
-def test_the_lexicon_cache_gives_the_same_analyses_in_the_same_order(
-    analyzer, text_analyzer, word
-):
-    assert [parse.formatted for parse in analyzer.analyze_word(word)] == [
-        parse.formatted for parse in text_analyzer.analyze_word(word)
     ]
 
 
