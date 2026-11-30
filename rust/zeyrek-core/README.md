@@ -3,8 +3,7 @@
 zeyrek's rule-based analysis of Turkish words in Rust, to make the Python package
 faster and to run zeyrek in the browser through WebAssembly.
 
-It reads the same files as the Python analyzer, from `src/zeyrek/resources/tr`, and
-builds them into the crate:
+It reads the same files as the Python analyzer, from `src/zeyrek/resources/tr`:
 
 - `morphotactics.txt` and `morphotactics-informal.txt`: the morphotactics graph, its
   states and the suffixes between them. `zeyrek/graph_source.py` describes the format,
@@ -15,15 +14,27 @@ builds them into the crate:
 `RuleBasedAnalyzer.analyze`: it finds every path through the graph, gives each
 `Dummy` item's analyses to the item it refers to, and drops the analyses that differ
 only in their dictionary item. `Analyzer::paths` returns the paths before that.
-`Analyzer::bundled(true)` is the analyzer of `MorphAnalyzer(informal=True)`, and
 `.ignoring_diacritics()` analyzes words as `MorphAnalyzer(ignore_diacritics=True)`
 does. Normalizing words, analyzing words the lexicon doesn't have, disambiguation and
-formatting are still only in Python, and there are no Python or WebAssembly bindings
-yet.
+formatting are still only in Python.
+
+`Analyzer::bundled(true)` is the analyzer of `MorphAnalyzer(informal=True)`, with the
+files built into the crate. It's in the default `bundled` feature, which
+`zeyrek-analyze` needs too. `Analyzer::new` reads the files it's given instead.
+
+## In Python
+
+`rust/zeyrek-core-py` builds the `zeyrek-core` package, whose `zeyrek_core` module
+`RuleBasedAnalyzer` searches with when it's installed (`pip install zeyrek[fast]`).
+`zeyrek/rust_search.py` passes it the lexicon cache and graph files of the analyzer,
+without the `bundled` feature, and turns the paths it finds into zeyrek's objects. It
+leaves the search to Python when items have been added to the analyzer with
+`add_dictionary`, which only Python knows about.
 
 ## Build and test
 
 ```shell
+cd rust
 cargo test
 cargo build --release
 echo evlerimizden | target/release/zeyrek-analyze
@@ -31,14 +42,25 @@ echo geliyom | target/release/zeyrek-analyze --informal
 echo cocuklari | target/release/zeyrek-analyze --ignore-diacritics
 ```
 
-`tests/test_rust_core.py` compares the paths and analyses with zeyrek's, on 30,000
-words with the formal graph, 10,000 with the informal one, and 20,000 written without
-some of their diacritics:
+`uv sync --extra fast` builds `zeyrek-core` into the virtual environment, and then
+every test of zeyrek runs with the search in Rust. `tests/test_rust_core.py` compares
+the paths and analyses of the two searches, on 30,000 words with the formal graph,
+10,000 with the informal one, and 20,000 written without some of their diacritics:
 
 ```shell
-ZEYREK_CORE_BIN=rust/zeyrek-core/target/release/zeyrek-analyze uv run pytest tests/test_rust_core.py
+uv sync --extra fast
+uv run pytest tests/test_rust_core.py
 ```
 
-A change to the graph files or the dictionaries reaches the crate when it's rebuilt.
+After changing the Rust code, run `uv sync --extra fast --reinstall-package zeyrek-core`
+to build it again. A change to the graph files or the dictionaries needs no rebuild of
+the Python package, which reads them from zeyrek; `zeyrek-analyze` has them built in.
 After changing a dictionary, rebuild the cache first with
 `uv run scripts/build_lexicon_cache.py`.
+
+## Release
+
+`zeyrek-core` is released to PyPI on its own, by pushing a tag such as
+`zeyrek-core-v0.1.0` (`.github/workflows/publish_zeyrek_core.yml`). zeyrek's `fast`
+extra asks for `zeyrek-core>=0.1,<0.2`, so a release that changes what the search
+returns gets a new minor version, and zeyrek a release that asks for it.

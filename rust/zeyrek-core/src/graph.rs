@@ -339,6 +339,7 @@ impl Graph {
                         .state_names
                         .insert(name.clone(), builder.states.len() as StateId);
                     builder.states.push(State {
+                        name: name.clone(),
                         id: id.clone(),
                         morpheme,
                         terminal: *terminal,

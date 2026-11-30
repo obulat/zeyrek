@@ -7,10 +7,15 @@ description = "zeyrek's rule-based analysis of Turkish words, from the graph fil
 license = "MIT AND Apache-2.0"
 publish = false
 
+[features]
+default = ["bundled"]
+# `Analyzer::bundled`, with zeyrek's lexicon cache and graph files built in.
+bundled = []
+
+[[bin]]
+name = "zeyrek-analyze"
+required-features = ["bundled"]
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-
-[profile.release]
-lto = true
-codegen-units = 1

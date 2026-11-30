@@ -49,6 +49,9 @@ pub struct Morpheme {
 }
 
 pub struct State {
+    /// The name of the state in the graph files, such as `nounNomNoSuffix_ST`.
+    pub name: String,
+    /// The id of the state, which is its name unless the files give it another.
     pub id: String,
     pub morpheme: MorphemeId,
     pub terminal: bool,

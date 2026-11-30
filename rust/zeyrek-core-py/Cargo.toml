@@ -1,0 +1,15 @@
+[package]
+name = "zeyrek-core-py"
+version = "0.1.0"
+edition = "2021"
+description = "Python bindings of zeyrek-core, the zeyrek-core package on PyPI"
+license = "MIT AND Apache-2.0"
+publish = false
+
+[lib]
+name = "zeyrek_core_py"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["abi3-py310"] }
+zeyrek-core = { path = "../zeyrek-core", default-features = false }

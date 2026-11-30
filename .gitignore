@@ -105,4 +105,4 @@ ENV/
 
 
 # Rust
-rust/*/target/
+rust/target/

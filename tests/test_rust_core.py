@@ -1,16 +1,11 @@
-"""Checks that zeyrek-core, the Rust analyzer in `rust/zeyrek-core`, finds the same
-paths and analyses as `RuleBasedAnalyzer`: with the formal and the informal graph, and
+"""Checks that zeyrek-core, the Rust search of `zeyrek[fast]`, finds the same paths
+and analyses as the search in Python: with the formal and the informal graph, and
 ignoring diacritics.
 
-Runs when `ZEYREK_CORE_BIN` points at a built `zeyrek-analyze`:
-
-    cargo build --release --manifest-path rust/zeyrek-core/Cargo.toml
-    ZEYREK_CORE_BIN=rust/zeyrek-core/target/release/zeyrek-analyze uv run pytest tests/test_rust_core.py
+Runs when zeyrek-core is installed, with `uv sync --extra fast`.
 """
 
-import os
 import random
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -19,9 +14,8 @@ import zeyrek
 from zeyrek import lexicon_cache, tr
 from zeyrek.morphology import MorphAnalyzer, _normalize
 from zeyrek.morphotactics import SearchPath
-from zeyrek.rulebasedanalyzer import _deduplicate, parse_analysis
+from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer
 
-BINARY = os.environ.get("ZEYREK_CORE_BIN")
 FIRST_10K = Path(zeyrek.__file__).parent / "resources" / "tr" / "first-10K"
 SUFFIXES = (
     "lar ler ları leri dan den ten tan ımız imizden laşacak leştirilemeyecek sız "
@@ -33,7 +27,7 @@ INFORMAL_SUFFIXES = (
     "ecem mıcam micem mıycak ıyim yim ak ek cak cek ıcak icek cağını ceğini ıcaz"
 )
 
-pytestmark = pytest.mark.skipif(not BINARY, reason="ZEYREK_CORE_BIN is not set")
+pytest.importorskip("zeyrek_core")
 
 
 def generated_words(
@@ -65,40 +59,15 @@ def first_10k() -> list[str]:
     return [w for w in (tr.normalize_circumflex(_normalize(w)) for w in words) if w]
 
 
-def python_lines(analyzer, word: str) -> tuple[str, str]:
-    """The paths and the analyses of a word, as `zeyrek-analyze` writes them."""
+def python_paths(analyzer: RuleBasedAnalyzer, word: str) -> list:
     stems = analyzer.stem_transitions.prefix_matches(word, analyzer.ignore_diacritics)
     paths = analyzer.search(
         [SearchPath.initial(s, word[len(s.surface) :]) for s in stems]
     )
-    path_lines = [
-        " ".join(
-            [path.dict_item.id_]
-            + [f"{t.surface}/{t.state.id_}" for t in path.transitions]
-        )
+    return [
+        (path.dict_item, [(t.state, t.surface) for t in path.transitions])
         for path in paths
     ]
-    analysis_lines = [
-        " ".join(
-            [analysis.dict_item.id_]
-            + [f"{surface}:{morpheme.id_}" for morpheme, surface in analysis.morphemes]
-        )
-        for analysis in _deduplicate([parse_analysis(path) for path in paths])
-    ]
-    return " | ".join(path_lines), " | ".join(analysis_lines)
-
-
-def rust_lines(words: list[str], *flags: str) -> list[str]:
-    output = subprocess.run(
-        [BINARY, *flags],
-        input="\n".join(words) + "\n",
-        capture_output=True,
-        text=True,
-        encoding="utf8",
-        check=True,
-    ).stdout.splitlines()
-    assert len(output) == len(words)
-    return output
 
 
 def without_diacritics() -> list[str]:
@@ -123,14 +92,13 @@ def without_diacritics() -> list[str]:
     ],
     ids=["formal", "informal", "ignore_diacritics"],
 )
-def test_rust_core_finds_the_same_analyses(options, words):
+def test_rust_search_finds_the_same_paths_and_analyses(options, words):
     words = words()
-    analyzer = MorphAnalyzer(**options).analyzer
-    flags = ["--" + option.replace("_", "-") for option in options]
-    rust_paths = rust_lines(words, *flags, "--paths")
-    rust_analyses = rust_lines(words, *flags)
+    rust = MorphAnalyzer(**options).analyzer
+    assert rust.rust is not None
+    python = RuleBasedAnalyzer(rust.morphotactics, rust.ignore_diacritics)
+    python.rust = None
 
-    for word, paths, analyses in zip(words, rust_paths, rust_analyses, strict=True):
-        expected_paths, expected_analyses = python_lines(analyzer, word)
-        assert paths == f"{word}\t{expected_paths}"
-        assert analyses == f"{word}\t{expected_analyses}"
+    for word in words:
+        assert rust.rust.paths(word) == python_paths(python, word), word
+        assert rust.analyze(word) == python.analyze(word), word

@@ -40,9 +40,6 @@ jobs:
 
   rust:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: rust/zeyrek-core
     steps:
     - uses: actions/checkout@v7
 
@@ -50,18 +47,23 @@ jobs:
       uses: astral-sh/setup-uv@v7
 
     - name: Check formatting
+      working-directory: rust
       run: cargo fmt --check
 
     - name: Lint
-      run: cargo clippy --locked --all-targets -- -D warnings
+      working-directory: rust
+      run: |
+        cargo clippy --locked --all-targets -- -D warnings
+        cargo clippy --locked -p zeyrek-core --no-default-features --all-targets -- -D warnings
 
     - name: Test
+      working-directory: rust
       run: cargo test --locked
 
-    - name: Compare with zeyrek's search
-      run: |
-        cargo build --locked --release
-        ZEYREK_CORE_BIN="$PWD/target/release/zeyrek-analyze" uv run --no-group docs pytest --no-cov ../../tests/test_rust_core.py
+    # Every test, with the search in Rust, and test_rust_core.py comparing it with
+    # the search in Python.
+    - name: Test zeyrek with zeyrek-core
+      run: uv run --extra fast --no-group docs pytest --no-cov
 
   build:
     runs-on: ubuntu-latest

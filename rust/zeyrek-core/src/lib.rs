@@ -21,10 +21,12 @@ use data::{Graph, Item, ItemRow, Lexicon, MorphemeId};
 use search::Path;
 use std::collections::hash_map::Entry;
 
+#[cfg(feature = "bundled")]
 const LEXICON_CACHE: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../src/zeyrek/resources/tr/lexicon.cache"
 ));
+#[cfg(feature = "bundled")]
 const GRAPH: (&str, &str) = (
     "morphotactics.txt",
     include_str!(concat!(
@@ -32,6 +34,7 @@ const GRAPH: (&str, &str) = (
         "/../../src/zeyrek/resources/tr/morphotactics.txt"
     )),
 );
+#[cfg(feature = "bundled")]
 const INFORMAL_GRAPH: (&str, &str) = (
     "morphotactics-informal.txt",
     include_str!(concat!(
@@ -73,7 +76,9 @@ impl Analyzer {
     }
 
     /// The analyzer of `MorphAnalyzer()`, or of `MorphAnalyzer(informal=True)`, with
-    /// the files of the zeyrek package, which are built into the crate.
+    /// the files of the zeyrek package, which are built into the crate with the
+    /// `bundled` feature.
+    #[cfg(feature = "bundled")]
     pub fn bundled(informal: bool) -> Result<Analyzer, Error> {
         if informal {
             Analyzer::new(LEXICON_CACHE, &[GRAPH, INFORMAL_GRAPH])
@@ -87,6 +92,12 @@ impl Analyzer {
     pub fn ignoring_diacritics(mut self) -> Analyzer {
         self.ignore_diacritics = true;
         self
+    }
+
+    /// The name of each state of the graph, by the index that [`Analysis::steps`]
+    /// gives.
+    pub fn state_names(&self) -> impl Iterator<Item = &str> {
+        self.graph.states.iter().map(|state| state.name.as_str())
     }
 
     /// Every path through the graph that a normalized, lowercase word takes, in the
@@ -163,6 +174,20 @@ impl<'a> Analysis<'a> {
         self.analyzer.lexicon.stems[self.path.stem as usize].item
     }
 
+    /// The row of the stem in the stem columns of the lexicon cache.
+    pub fn stem_row(&self) -> u32 {
+        self.path.stem
+    }
+
+    /// Each state the path reaches, starting with the root, as its index in
+    /// [`Analyzer::state_names`], and the letters it adds.
+    pub fn steps(&self) -> impl Iterator<Item = (u16, &str)> + '_ {
+        self.path
+            .nodes
+            .iter()
+            .map(|node| (node.state, &*node.surface))
+    }
+
     fn item(&self) -> &'a Item {
         &self.analyzer.lexicon.items[self.item_row() as usize]
     }
@@ -224,7 +249,7 @@ impl<'a> Analysis<'a> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "bundled"))]
 mod tests {
     use super::*;
 

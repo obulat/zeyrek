@@ -1,0 +1,71 @@
+"""The search of `RuleBasedAnalyzer` in Rust, from the `zeyrek-core` package.
+
+``pip install zeyrek[fast]`` installs it. The analyzer searches with it when it can:
+with the lexicon cache and before any dictionary items are added to the analyzer,
+which only the Python search knows about.
+"""
+
+from zeyrek.lexicon import DictionaryItem
+from zeyrek.lexicon_cache import CachedStemTransitions
+from zeyrek.morphotactics import MorphemeState, TurkishMorphotactics
+
+try:
+    import zeyrek_core
+except ImportError:
+    zeyrek_core = None
+
+Steps = list[tuple[MorphemeState, str]]
+"""Each state a path reaches, starting with the root, and the letters it adds."""
+
+
+class RustSearch:
+    """Finds the paths of a word with zeyrek-core, as `DictionaryItem`s and
+    `MorphemeState`s of `morphotactics`."""
+
+    def __init__(self, morphotactics: TurkishMorphotactics, ignore_diacritics: bool):
+        self.stems: CachedStemTransitions = morphotactics.stem_transitions
+        graph_files = [
+            (path.name, path.read_text("utf8")) for path in morphotactics.graph_files
+        ]
+        self.analyzer = zeyrek_core.Analyzer(
+            self.stems.cache.data, graph_files, ignore_diacritics
+        )
+        self.states = [
+            getattr(morphotactics, name) for name in self.analyzer.state_names()
+        ]
+
+    @classmethod
+    def load(
+        cls, morphotactics: TurkishMorphotactics, ignore_diacritics: bool
+    ) -> "RustSearch | None":
+        """The search of `morphotactics`, or `None` without zeyrek-core or the
+        lexicon cache."""
+        if zeyrek_core is None or not isinstance(
+            morphotactics.stem_transitions, CachedStemTransitions
+        ):
+            return None
+        return cls(morphotactics, ignore_diacritics)
+
+    @property
+    def has_every_stem(self) -> bool:
+        """Whether every stem is in the cache: none were added to the analyzer."""
+        return not (self.stems.single_stems or self.stems.multi_stems)
+
+    def paths(self, word: str) -> list[tuple[DictionaryItem, Steps]]:
+        """Every path of `word`, in the order `RuleBasedAnalyzer.search` finds them."""
+        return self._items(self.analyzer.paths(word))
+
+    def analyze(self, word: str) -> list[tuple[DictionaryItem, Steps]]:
+        """The paths of the analyses of `word`, without the ones that
+        `_deduplicate` drops."""
+        return self._items(self.analyzer.analyze(word))
+
+    def _items(self, paths) -> list[tuple[DictionaryItem, Steps]]:
+        states = self.states
+        return [
+            (
+                self.stems.cached_transition(row).dict_item,
+                [(states[state], surface) for state, surface in steps],
+            )
+            for row, steps in paths
+        ]
