@@ -144,6 +144,8 @@ class MorphAnalyzer:
             word, instead of the lemma of its most likely analysis.
         cache_size: The number of words whose analyses are cached. `0` turns the
             cache off.
+        informal: Whether to also analyze informal, spoken Turkish, such as
+            "geliyom" for "geliyorum".
 
     Attributes:
         formatter: The `Formatter` that writes the `formatted` field of each
