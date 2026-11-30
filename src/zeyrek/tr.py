@@ -194,6 +194,36 @@ def normalize_circumflex(word):
     return word.translate(decircumflex)
 
 
+turkish_to_ascii = str.maketrans("çÇğĞıİöÖşŞüÜâîûÂÎÛ", "cCgGiIoOsSuUaiuAIU")
+# Each letter and the letter it is written as without, or with, its diacritic mark.
+ascii_equal = dict(
+    zip("cCgGiIoOsSuUçÇğĞıİöÖşŞüÜ", "çÇğĞıİöÖşŞüÜcCgGiIoOsSuU", strict=True)
+)
+
+
+def to_ascii(word: str) -> str:
+    """Writes a word without Turkish letters: "çocuğu" is "cocugu"."""
+    return word.translate(turkish_to_ascii)
+
+
+def contains_ascii_related(word: str) -> bool:
+    """Whether the word has a letter that is written differently without diacritics."""
+    return any(letter in ascii_equal for letter in word)
+
+
+def is_ascii_equal(letter: str, other: str) -> bool:
+    """Whether two letters are the same letter with or without diacritics: "s" and "ş"."""
+    return letter == other or ascii_equal.get(letter) == other
+
+
+def starts_with_ignore_diacritics(word: str, prefix: str) -> bool:
+    """Whether the word starts with the prefix, ignoring diacritics: "kışı" and "kis"."""
+    return len(word) >= len(prefix) and all(
+        is_ascii_equal(letter, other)
+        for letter, other in zip(word, prefix, strict=False)
+    )
+
+
 def _last_syllable_length(word: str, end: int, strict: bool) -> int:
     """The length of the syllable that ends at `end`, or -1 if there isn't one."""
     if end == 0:

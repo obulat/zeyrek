@@ -183,6 +183,24 @@ Some formal words get informal analyses too: `ancak`, "but", can also be `an-cak
 remember". Use `informal=True` for texts that need it, so that formal texts don't get the
 extra analyses.
 
+### Words without Turkish letters
+
+Text typed on a keyboard without Turkish letters writes `çocuk` as `cocuk` and `ışık` as `isik`.
+`ignore_diacritics=True` analyzes each letter as itself or as the same letter with or without
+its marks, as Zemberek's `ignoreDiacriticsInAnalysis` does. The analyses are of the words with
+Turkish letters:
+
+```pycon
+>>> ascii_analyzer = zeyrek.MorphAnalyzer(ignore_diacritics=True)
+>>> ascii_analyzer.analyze_word("ogretmenlerimizden")[0].formatted
+'[öğretmen:Noun] öğretmen:Noun+ler:A3pl+imiz:P1pl+den:Abl'
+>>> ascii_analyzer.lemmatize("Cocuklar agaca tirmandi.")
+['çocuk', 'ağaç', 'tırmanmak', '.']
+```
+
+A word gets the analyses of every word it can be read as, so `isik` is both `ışık` and the name
+`Işık`, and analysis is about twice as slow.
+
 ## Formatters
 
 A formatter turns an analysis into the `formatted` string of a `Parse`. Zeyrek has two formatters.
@@ -327,7 +345,6 @@ Zeyrek analyzes words as Zemberek 0.20.1 does, with these differences:
 Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
 disambiguation and tokenization, but not yet:
 
-- text written without Turkish letters, such as `cocuk` for `çocuk`;
 - spelling suggestions and normalization;
 - generating words from a lemma and morphemes.
 

@@ -1,6 +1,7 @@
 import logging
 from typing import NamedTuple
 
+from zeyrek import tr
 from zeyrek.attributes import (
     PhoneticAttribute,
     PrimaryPos,
@@ -25,16 +26,20 @@ class RuleBasedAnalyzer:
     MAX_REPEATING_SUFFIX_TYPE_COUNT = 3
     """
     This is a Morphological Analyzer implementation.
+
+    With `ignore_diacritics`, it ignores the diacritic marks of the input, so for
+    "siraci" or "şıraçi" it returns the analyses of both "sıracı" and "şıracı".
     """
 
-    def __init__(self, morphotactics):
+    def __init__(self, morphotactics, ignore_diacritics: bool = False):
         self.morphotactics = morphotactics
         self.stem_transitions = morphotactics.stem_transitions
+        self.ignore_diacritics = ignore_diacritics
 
     def analyze(self, word):
 
         # get stem candidates.
-        candidates = self.stem_transitions.prefix_matches(word)
+        candidates = self.stem_transitions.prefix_matches(word, self.ignore_diacritics)
 
         # generate initial search paths.
         paths = []
@@ -102,7 +107,11 @@ class RuleBasedAnalyzer:
             surface = generate_surface(transition, path.phonetic_attributes)
 
             # no need to go further if generated surface form is not a prefix of the paths's tail.
-            tail_starts_with = path.tail.startswith(surface)
+            tail_starts_with = (
+                tr.starts_with_ignore_diacritics(path.tail, surface)
+                if self.ignore_diacritics
+                else path.tail.startswith(surface)
+            )
             if not tail_starts_with:
                 logger.debug(
                     "Rejecting path %s: tail doesnt start with %s-%s",
@@ -128,7 +137,7 @@ class RuleBasedAnalyzer:
             surface_transition = SurfaceTransition(surface, transition)
 
             # if tail is equal to surface, no need to calculate phonetic attributes.
-            tail_equals_surface = path.tail == surface
+            tail_equals_surface = len(path.tail) == len(surface)
             attributes = (
                 set(path.phonetic_attributes)
                 if tail_equals_surface
