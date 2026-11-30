@@ -42,7 +42,7 @@ class RuleBasedAnalyzer:
             length = len(candidate.surface)
             tail = word[length:]
             paths.append(SearchPath.initial(candidate, tail))
-        return [parse_analysis(path) for path in self.search(paths)]
+        return _deduplicate([parse_analysis(path) for path in self.search(paths)])
 
     def analyze_with_stem(self, stem_transition, ending: str):
         """Analyzes the ending of a word whose stem is not in the lexicon."""
@@ -243,3 +243,30 @@ def parse_analysis(search_path: SearchPath) -> SingleAnalysis:
     return SingleAnalysis(
         dict_item, morphemes[0][1], ending, morphemes, group_boundaries, pos
     )
+
+
+def _is_same_analysis(a: SingleAnalysis, b: SingleAnalysis) -> bool:
+    return (
+        a.dict_item.primary_pos == b.dict_item.primary_pos
+        and a.dict_item.secondary_pos == b.dict_item.secondary_pos
+        and a.dict_item.lemma == b.dict_item.lemma
+        and a.morphemes == b.morphemes
+    )
+
+
+def _deduplicate(analyses: list[SingleAnalysis]) -> list[SingleAnalysis]:
+    """Drops analyses that differ only in their dictionary item, as Zemberek does.
+
+    Two items with the same lemma and part of speech, such as `yok` with and without
+    voicing, give the same analysis of `yok`. The item with the lower index is kept.
+    """
+    result: list[SingleAnalysis] = []
+    for candidate in analyses:
+        for i, existing in enumerate(result):
+            if _is_same_analysis(existing, candidate):
+                if candidate.dict_item.index < existing.dict_item.index:
+                    result[i] = candidate
+                break
+        else:
+            result.append(candidate)
+    return result

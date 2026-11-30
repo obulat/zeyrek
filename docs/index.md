@@ -145,8 +145,7 @@ Attributes go in brackets after the word, separated by semicolons:
   `blender`.
 - `Roots:` gives the parts of a compound, with `A:CompoundP3sg`: `[A:CompoundP3sg; Roots:göl-baş]`.
 
-Add only words that aren't in the dictionaries yet. A word that is already there gets each
-analysis twice.
+A word that is already in the dictionaries can be added again: its analyses aren't repeated.
 
 Words missing from the dictionaries are analyzed as Zemberek does: proper nouns and
 abbreviations written with an apostrophe, numbers, dates, clock times, percentages, Roman

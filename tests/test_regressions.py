@@ -293,6 +293,39 @@ def test_abbreviations_do_not_take_become_or_acquire(analyzer):
     assert not [f for f in formatted if "Abbrv" in f]
 
 
+@pytest.mark.parametrize(
+    "word",
+    [
+        "yoksa", "yok", "yoktan", "yoku", "yoğu", "gasp", "gasptan", "stok",
+        "stoktan", "kayıt", "kayıttan", "Selçuklu", "sır", "koyun", "hal",
+    ],
+)  # fmt: skip
+def test_analyses_are_not_duplicated(analyzer, word):
+    formatted = [parse.formatted for parse in analyzer.analyze_word(word)]
+    assert formatted != ["Unk"]
+    assert len(formatted) == len(set(formatted))
+
+
+@pytest.mark.parametrize(
+    "word, formatted",
+    [
+        ("yoku", "[yok:Adj] yok:Adj|Zero→Noun+A3sg+u:Acc"),
+        ("yoğu", "[yok:Adj] yoğ:Adj|Zero→Noun+A3sg+u:Acc"),
+    ],
+)
+def test_both_voicings_of_yok_are_kept(analyzer, word, formatted):
+    assert formatted in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+def test_duplicate_analyses_keep_the_item_with_the_lower_index():
+    lexicon = RootLexicon.from_lines(
+        ["yok [P:Adj; A:NoVoicing; Index:2]", "yok [P:Adj; A:Voicing; Index:1]"]
+    )
+    analyses = MorphAnalyzer(lexicon=lexicon)._parse("yoksa")
+    assert analyses
+    assert {analysis.dict_item.index for analysis in analyses} == {1}
+
+
 def test_added_dictionary_clears_the_cache(tmp_path):
     analyzer = MorphAnalyzer()
     assert [parse.lemma for parse in analyzer.analyze_word("glorbuda")] == ["Unk"]
