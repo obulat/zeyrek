@@ -24,7 +24,7 @@ def is_new_word(morpheme: Morpheme) -> bool:
 
 
 class Formatter:
-    """Abstract formatter class.
+    """The base class of formatters.
 
     A formatter writes the `formatted` field of each `zeyrek.Parse`.
     Subclasses implement `format`.
