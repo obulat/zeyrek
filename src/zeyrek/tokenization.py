@@ -52,7 +52,7 @@ class Token(NamedTuple):
     """A token of a text.
 
     Attributes:
-        text: The token, which is ``text[start:end]`` of the text it comes from.
+        text: The token, which is `text[start:end]` of the text it comes from.
         type: The kind of token.
         start: Where the token starts in the text.
         end: Where the token ends in the text.

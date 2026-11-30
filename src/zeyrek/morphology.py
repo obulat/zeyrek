@@ -148,15 +148,15 @@ class MorphAnalyzer:
     Args:
         lexicon: The dictionary items to analyze words with. Defaults to Zemberek's
             dictionaries.
-        formatter: ``"UD"`` to write the ``formatted`` field of each `Parse` as
+        formatter: `"UD"` to write the `formatted` field of each `Parse` as
             Universal Dependencies features. Defaults to Zemberek's format.
         return_all_lemmas: Whether `lemmatize` returns every possible lemma of each
             word, instead of the lemma of its most likely analysis.
-        cache_size: The number of words whose analyses are cached. ``0`` turns the
+        cache_size: The number of words whose analyses are cached. `0` turns the
             cache off.
 
     Attributes:
-        formatter: The `Formatter` that writes the ``formatted`` field of each
+        formatter: The `Formatter` that writes the `formatted` field of each
             `Parse`. Set it to change the format.
     """
 
@@ -398,7 +398,7 @@ class MorphAnalyzer:
         - part of speech (a word without part of speech is assumed to be a noun)
         - secondary part of speech and root attributes (NoVoicing, etc.)
 
-        example dictionary line: ``biyomedikal [P:Adj; A:InverseHarmony]``
+        example dictionary line: `biyomedikal [P:Adj; A:InverseHarmony]`
         List of possible root attributes can be found in :py:mod:`zeyrek.attributes`
         in :py:class:`~zeyrek.attributes.RootAttribute`
 

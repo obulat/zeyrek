@@ -45,12 +45,12 @@ logger = logging.getLogger(__name__)
 
 
 class Morpheme(NamedTuple):
-    """A morpheme, such as ``Morpheme(name="Ablative", id_="Abl", pos=None)``.
+    """A morpheme, such as `Morpheme(name="Ablative", id_="Abl", pos=None)`.
 
     Attributes:
-        name: The morpheme's full name, such as ``"Ablative"``.
-        id_: The morpheme's short name in analyses, such as ``"Abl"``.
-        pos: The part of speech of a root morpheme, or ``None``.
+        name: The morpheme's full name, such as `"Ablative"`.
+        id_: The morpheme's short name in analyses, such as `"Abl"`.
+        pos: The part of speech of a root morpheme, or `None`.
         derivational: Whether the morpheme starts a new inflectional group.
         informal: Whether the morpheme is only used in informal Turkish.
     """

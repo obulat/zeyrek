@@ -184,14 +184,14 @@ class SingleAnalysis(NamedTuple):
     A `zeyrek.formatters.Formatter` writes it as a string.
 
     Attributes:
-        dict_item: The dictionary item of the word's root. Its ``lemma``,
-            ``primary_pos`` and ``secondary_pos`` are the lemma and parts of speech.
-        stem: The root as it is written in the word, such as ``"kitab"`` in
-            ``"kitabımdan"``.
-        suffix: The rest of the word after the stem, such as ``"ımdan"``.
+        dict_item: The dictionary item of the word's root. Its `lemma`,
+            `primary_pos` and `secondary_pos` are the lemma and parts of speech.
+        stem: The root as it is written in the word, such as `"kitab"` in
+            `"kitabımdan"`.
+        suffix: The rest of the word after the stem, such as `"ımdan"`.
         morphemes: Each morpheme and the letters it adds to the word, starting with
-            the root, such as ``(Morpheme(name="Ablative", id_="Abl", ...), "dan")``.
-        group_boundaries: The index in ``morphemes`` where each inflectional group
+            the root, such as `(Morpheme(name="Ablative", id_="Abl", ...), "dan")`.
+        group_boundaries: The index in `morphemes` where each inflectional group
             starts.
         pos: The part of speech of the word's last inflectional group.
     """
