@@ -377,12 +377,10 @@ class StemTransitionsMapBased:
     special_roots: ClassVar[set[str]] = {
         "içeri_Noun",
         "içeri_Adj",
-        "dışarı_Adj",
         "şura_Noun",
         "bura_Noun",
         "ora_Noun",
         "dışarı_Noun",
-        "dışarı_Postp",
         "yukarı_Noun",
         "yukarı_Adj",
         "ileri_Noun",
@@ -585,9 +583,7 @@ class StemTransitionsMapBased:
         if item_id in [
             "içeri_Noun",
             "içeri_Adj",
-            "dışarı_Adj",
             "dışarı_Noun",
-            "dışarı_Postp",
             "yukarı_Noun",
             "ileri_Noun",
             "yukarı_Adj",
