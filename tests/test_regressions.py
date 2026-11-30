@@ -11,6 +11,7 @@ from zeyrek.attributes import PhoneticAttribute, calculate_phonetic_attributes
 from zeyrek.lexicon import RootLexicon
 from zeyrek.lexicon_helpers import turkish_numbers_to_string
 from zeyrek.morphology import MorphAnalyzer
+from zeyrek.morphotactics import SuffixTransition, generate_surface
 
 FIRST_10K = Path(zeyrek.__file__).parent / "resources" / "tr" / "first-10K"
 
@@ -604,3 +605,15 @@ def test_pronouns_that_the_graph_names(analyzer, word, item, analysis):
 def test_inside_and_outside_are_postpositions(analyzer, word):
     """As in "kapıdan içeri girdi" and "evden dışarı çıktı"."""
     assert (f"{word}_Postp_PCAbl", "Postp") in item_analyses(analyzer, word)
+
+
+@pytest.mark.parametrize(("stem", "surface"), [("araba", "ı"), ("kitap", "aı")])
+def test_only_the_first_vowel_of_a_suffix_is_dropped_after_a_vowel(
+    analyzer, stem, surface
+):
+    """No suffix starts with two vowels, but Zemberek counts a dropped vowel as the
+    first position, so the vowel after it is kept."""
+    morphotactics = analyzer.morphotactics
+    transition = SuffixTransition(morphotactics.noun_S, morphotactics.a3pl_S, "AI")
+    attributes = calculate_phonetic_attributes(stem)
+    assert generate_surface(transition, attributes) == surface

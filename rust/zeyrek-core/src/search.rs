@@ -360,15 +360,11 @@ impl Search<'_> {
 
 /// The surface of a suffix after a stem or suffix with `attributes`, as
 /// `generate_surface` in `zeyrek/morphotactics.py` writes it.
-///
-/// As there, a vowel that is dropped after a vowel doesn't count as a position, so the
-/// token after it is dropped too if it is a vowel.
 pub fn generate_surface(transition: &Transition, root_attributes: u64) -> Result<String, Error> {
     let mut attributes = root_attributes;
     let mut suffix_has_vowel = false;
-    let mut index = 0;
     let mut result = String::new();
-    for token in &transition.tokens {
+    for (index, token) in transition.tokens.iter().enumerate() {
         if suffix_has_vowel && matches!(token, Token::AVowel | Token::IVowel) {
             attributes = phonetics::calculate(&result, root_attributes);
         }
@@ -417,7 +413,27 @@ pub fn generate_surface(transition: &Transition, root_attributes: u64) -> Result
             }
         }
         suffix_has_vowel = suffix_has_vowel || result.chars().next_back().is_some_and(is_vowel);
-        index += 1;
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::graph::tokenize;
+
+    fn surface(stem: &str, template: &str) -> String {
+        let transition = Transition {
+            to: 0,
+            tokens: tokenize(template).unwrap(),
+            condition: None,
+        };
+        generate_surface(&transition, phonetics::calculate(stem, 0)).unwrap()
+    }
+
+    #[test]
+    fn only_the_first_vowel_of_a_suffix_is_dropped_after_a_vowel() {
+        assert_eq!(surface("araba", "AI"), "ı");
+        assert_eq!(surface("kitap", "AI"), "aı");
+    }
 }
