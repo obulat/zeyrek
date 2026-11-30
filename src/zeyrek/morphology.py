@@ -11,6 +11,7 @@ from zeyrek.attributes import SecondaryPos
 from zeyrek.disambiguation import Disambiguator
 from zeyrek.formatters import DefaultFormatter, Formatter, UDFormatter
 from zeyrek.lexicon import RootLexicon
+from zeyrek.lexicon_cache import CachedLexicon
 from zeyrek.morphotactics import Morpheme, TurkishMorphotactics
 from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer, SingleAnalysis
 from zeyrek.tokenization import TokenType
@@ -126,7 +127,7 @@ class MorphAnalyzer:
         return_all_lemmas: bool = False,
         cache_size: int = 10_000,
     ):
-        self.lexicon = lexicon or RootLexicon.default_text_dictionaries()
+        self.lexicon = lexicon or CachedLexicon()
 
         self.morphotactics = TurkishMorphotactics(self.lexicon)
         self.analyzer = RuleBasedAnalyzer(self.morphotactics)

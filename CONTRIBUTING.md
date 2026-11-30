@@ -84,6 +84,16 @@ If you are proposing a feature:
    uv run sphinx-autobuild docs/ docs/_build/ --watch src/zeyrek/
    ```
 
+   The analyzer loads the default lexicon from a prebuilt cache,
+   `src/zeyrek/resources/tr/lexicon.cache`. If you change a dictionary in
+   `src/zeyrek/resources/tr/`, or the code that parses dictionaries or generates
+   stems, rebuild it and commit it with your change. `test_cache_is_current`
+   fails until you do:
+
+   ```shell
+   uv run scripts/build_lexicon_cache.py
+   ```
+
 5. Commit your changes, push your branch to GitHub, and open a pull request.
 
 ## Pull request guidelines
