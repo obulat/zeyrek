@@ -189,10 +189,88 @@ impl Weights {
     }
 }
 
+/// Turns byte offsets of a text, in increasing order, into character offsets.
+struct CharOffsets<'a> {
+    text: &'a str,
+    byte: usize,
+    char: usize,
+}
+
+impl CharOffsets<'_> {
+    fn of(&mut self, byte: usize) -> usize {
+        self.char += self.text[self.byte..byte].chars().count();
+        self.byte = byte;
+        self.char
+    }
+}
+
+/// zeyrek's tokenizer and sentence extractor, as `zeyrek.tokenization` has them.
+#[pyclass(frozen, module = "zeyrek_core")]
+struct Tokenizer(zeyrek_core::Tokenizer);
+
+#[pymethods]
+impl Tokenizer {
+    #[new]
+    fn new(abbreviations: &str, model: &[u8]) -> PyResult<Self> {
+        zeyrek_core::Tokenizer::new(abbreviations, model)
+            .map(Tokenizer)
+            .map_err(value_error)
+    }
+
+    /// The tokens of a text, each as its text, the name of its type, and where it
+    /// starts and ends, in characters.
+    #[pyo3(signature = (text, keep_spaces = false))]
+    fn tokenize(
+        &self,
+        py: Python<'_>,
+        text: &str,
+        keep_spaces: bool,
+    ) -> Vec<(String, &'static str, usize, usize)> {
+        py.detach(|| {
+            let mut offsets = CharOffsets {
+                text,
+                byte: 0,
+                char: 0,
+            };
+            self.0
+                .tokenize(text, keep_spaces)
+                .iter()
+                .map(|token| {
+                    let start = offsets.of(token.start);
+                    let end = offsets.of(token.end);
+                    (
+                        text[token.start..token.end].to_owned(),
+                        token.kind.name(),
+                        start,
+                        end,
+                    )
+                })
+                .collect()
+        })
+    }
+
+    /// Where each sentence of a text starts and ends, in characters.
+    fn sentence_spans(&self, py: Python<'_>, text: &str) -> Vec<(usize, usize)> {
+        py.detach(|| {
+            let mut offsets = CharOffsets {
+                text,
+                byte: 0,
+                char: 0,
+            };
+            self.0
+                .sentence_spans(text)
+                .iter()
+                .map(|&(start, end)| (offsets.of(start), offsets.of(end)))
+                .collect()
+        })
+    }
+}
+
 #[pymodule]
 #[pyo3(name = "zeyrek_core")]
 fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<Analyzer>()?;
     module.add_class::<Word>()?;
-    module.add_class::<Weights>()
+    module.add_class::<Weights>()?;
+    module.add_class::<Tokenizer>()
 }

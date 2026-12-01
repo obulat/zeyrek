@@ -17,6 +17,7 @@ mod graph;
 mod phonetics;
 mod search;
 mod source;
+mod tokenizer;
 
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
@@ -26,6 +27,7 @@ use data::{Graph, Item, ItemRow, Lexicon, MorphemeId};
 pub use disambiguation::{Weights, Word};
 use search::Path;
 use std::collections::hash_map::Entry;
+pub use tokenizer::{Token, TokenType, Tokenizer};
 
 #[cfg(feature = "bundled")]
 const LEXICON_CACHE: &[u8] = include_bytes!(concat!(

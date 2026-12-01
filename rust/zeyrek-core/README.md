@@ -18,6 +18,14 @@ only in their dictionary item. `Analyzer::paths` returns the paths before that.
 does. Normalizing words, analyzing words the lexicon doesn't have and formatting are
 still only in Python.
 
+`Tokenizer` splits a text into tokens and sentences as `zeyrek/tokenization.py` does,
+from `src/zeyrek/resources/tokenization`: `abbreviations.txt`, and Zemberek's
+`sentence-boundary-model.bin`. `Tokenizer::tokenize` gives the same tokens, of the
+same types, and `Tokenizer::sentence_spans` the same sentences. Its offsets are in
+bytes, where Python's are in characters. Python's `str.isspace` and `str.isdigit`
+differ from Rust's `char` methods, so the tokenizer has tables of the characters
+they're true for, from Python 3.13.
+
 `Weights` reads Zemberek's disambiguation model,
 `src/zeyrek/resources/tr/ambiguity/model_15k_v25.bin`, and `Weights::best_path` is the
 Viterbi search of `Disambiguator._search`: it chooses the same analyses of a sentence,

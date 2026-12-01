@@ -84,3 +84,21 @@ class Weights:
         """The index of the best candidate of each word, as
         `Disambiguator._search` chooses them. Raises `ValueError` if a word has no
         candidates."""
+
+class Tokenizer:
+    """zeyrek's tokenizer and sentence extractor, as `zeyrek.tokenization` has
+    them."""
+
+    def __init__(self, abbreviations: str, model: bytes) -> None:
+        """Reads zeyrek's `abbreviations.txt` and Zemberek's sentence boundary
+        model, as its bytes. Raises `ValueError` if the model can't be read."""
+
+    def tokenize(
+        self, text: str, keep_spaces: bool = False
+    ) -> list[tuple[str, str, int, int]]:
+        """The tokens of `text`, as `zeyrek.tokenization.tokenize` makes them: each
+        token's text, the name of its `TokenType`, and where it starts and ends."""
+
+    def sentence_spans(self, text: str) -> list[tuple[int, int]]:
+        """Where each sentence of `text` starts and ends, as
+        `zeyrek.tokenization.sentence_spans` finds them."""
