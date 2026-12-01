@@ -1,6 +1,8 @@
 """The search of zeyrek's `RuleBasedAnalyzer` and of its `Disambiguator`, in Rust."""
 
-Path = tuple[int, list[tuple[int, str]]]
+from typing import TypeAlias
+
+Path: TypeAlias = tuple[int, list[tuple[int, str]]]
 """The row of the path's stem in the stem columns of the lexicon cache, and each
 state it reaches, starting with the root, as its index in `Analyzer.state_names`,
 with the letters it adds."""
