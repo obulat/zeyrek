@@ -185,6 +185,10 @@ def _unknown(token: str) -> _Word:
     )._replace(ends_sentence=token == ".")
 
 
+def _core_unknown(token: str) -> "zeyrek_core.Word":
+    return zeyrek_core.Word(*_unknown(token))
+
+
 class Disambiguator:
     def __init__(self, weights: "Weights | None" = None):
         self.weights = weights or default_weights()
@@ -284,21 +288,17 @@ class Disambiguator:
         three words at a time. It runs in zeyrek-core when it's installed.
         """
         rust = self._rust_weights()
-        if rust is not None:
-            path = rust.best_path(
-                [
-                    [self._core_word(a) for a in word_analyses]
-                    or [zeyrek_core.Word(*_unknown(token))]
-                    for token, word_analyses in zip(tokens, analyses, strict=True)
-                ]
-            )
-        else:
-            path = self._best_path(
-                [
-                    [self._word(a) for a in word_analyses] or [_unknown(token)]
-                    for token, word_analyses in zip(tokens, analyses, strict=True)
-                ]
-            )
+        word, unknown, best_path = (
+            (self._core_word, _core_unknown, rust.best_path)
+            if rust is not None
+            else (self._word, _unknown, self._best_path)
+        )
+        path = best_path(
+            [
+                [word(a) for a in word_analyses] or [unknown(token)]
+                for token, word_analyses in zip(tokens, analyses, strict=True)
+            ]
+        )
         return [
             word_analyses[k] if word_analyses else None
             for word_analyses, k in zip(analyses, path, strict=True)

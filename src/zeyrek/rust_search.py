@@ -83,10 +83,10 @@ class RustSearch:
         return self._items(self.analyzer.analyze(word))
 
     def _items(self, paths) -> list[tuple[DictionaryItem, Steps]]:
-        states = self.states
+        states, items = self.states, self.stems.cache.columns["stem_item"]
         return [
             (
-                self.stems.cached_transition(row).dict_item,
+                self.stems.lexicon.cached_item(items[row]),
                 [(states[state], surface) for state, surface in steps],
             )
             for row, steps in paths
