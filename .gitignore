@@ -103,3 +103,9 @@ ENV/
 
 # Rust
 rust/target/
+
+# Benchmarks: downloaded corpora, outputs and builds
+benchmarks/data/
+benchmarks/out/
+benchmarks/zemberek/target/
+benchmarks/zemberek/dependency-reduced-pom.xml

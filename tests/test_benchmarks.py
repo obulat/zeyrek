@@ -1,0 +1,162 @@
+"""Tests of the corpus readers and the scoring of the benchmarks in `benchmarks/`."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "benchmarks"))
+
+from datasets import GoldToken, read_conllu, read_trmor
+from score import (
+    analysis_key,
+    inflection_key,
+    normalize_lemma,
+    score_file,
+)
+
+TRMOR2016 = """﻿<DOC> <DOC>+BDTag\r
+<S> <S>+BSTag\r
+Orhan Orhan+Noun+Prop+A3sg+Pnon+Nom\r
+yeni yeni+Adj yen+Noun+A3sg+Pnon+Acc\r
+- -+Punc\r
+</S> </S>+ESTag\r
+<S> <S>+BSTag\r
+Ulus ?\r
+</S> </S>+ESTag\r
+"""
+
+TRMOR2018 = """<DATA>
+<CORPUS id="0" path="Test">
+<S id="0.1.1">
+Hazine\thazine+Noun+A3sg+Pnon+Nom\tHazine+Noun+Prop+A3sg+Pnon+Nom
+rahatlattı\trahatla+Verb^DB+Verb+Caus+Pos+Past+A3sg
+</S>
+"""
+
+CONLLU = """# sent_id = 1
+1\tİki\tiki\tNUM\tANum\tNumType=Card\t3\tnummod\t_\t_
+2-3\tağlayacaktı\t_\t_\t_\t_\t_\t_\t_\t_
+2\tağlayacak\tağla\tVERB\tPtcp\t_\t0\troot\t_\t_
+3\ttı\ty\tAUX\tZero\t_\t2\tcop\t_\t_
+4\t.\t.\tPUNCT\tStop\t_\t2\tpunct\t_\t_
+
+"""
+
+
+def test_read_trmor_with_spaces(tmp_path):
+    path = tmp_path / "trmor2016.test"
+    path.write_text(TRMOR2016, encoding="utf-8")
+    assert list(read_trmor(path)) == [
+        [
+            GoldToken("Orhan", "Orhan", "Orhan+Noun+Prop+A3sg+Pnon+Nom"),
+            GoldToken("yeni", "yeni", "yeni+Adj"),
+            GoldToken("-", "-", "-+Punc", punctuation=True),
+        ],
+        [GoldToken("Ulus", None)],
+    ]
+
+
+def test_read_trmor_with_tabs(tmp_path):
+    path = tmp_path / "trmor2018.train"
+    path.write_text(TRMOR2018, encoding="utf-8")
+    assert [[t.word for t in s] for s in read_trmor(path)] == [["Hazine", "rahatlattı"]]
+
+
+def test_trmor_gold_is_refused(tmp_path):
+    path = tmp_path / "handtagged" / "trmor2018.gold"
+    path.parent.mkdir()
+    path.write_text(TRMOR2018, encoding="utf-8")
+    with pytest.raises(ValueError):
+        list(read_trmor(path))
+
+
+def test_read_conllu_multiword_token(tmp_path):
+    path = tmp_path / "test.conllu"
+    path.write_text(CONLLU, encoding="utf-8")
+    assert list(read_conllu(path)) == [
+        [
+            GoldToken("İki", "iki"),
+            GoldToken("ağlayacaktı", "ağla"),
+            GoldToken(".", ".", punctuation=True),
+        ]
+    ]
+
+
+@pytest.mark.parametrize(
+    ("oflazer", "zemberek"),
+    [
+        # Pnon, Nom and Pos aren't marked in Zemberek.
+        ("kitap+Noun+A3sg+Pnon+Nom", "kitap+Noun+A3sg"),
+        # The proper noun tag stands elsewhere, and abbreviations are proper nouns.
+        ("Merkez+Noun+A3sg+Pnon+Prop+Acc", "merkez+Noun+Prop+A3sg+Acc"),
+        ("Abd+Noun+Prop+A3sg+Pnon+Dat", "abd+Noun+Abbrv+A3sg+Dat"),
+        ("an+Noun+A3sg+Pnon+Loc", "an+Noun+Time+A3sg+Loc"),
+        ("geç+Verb+Pos^DB+Adverb+ByDoingSo", "geç+Verb^DB+Adv+ByDoingSo"),
+        ("gel+Verb+Pos+Fut+Cop+A3sg", "gel+Verb+Fut+A3sg+Cop"),
+        (
+            "gir+Verb^DB+Verb+Able+Neg^DB+Noun+FutPart+A3sg+P3sg+Nom",
+            "gir+Verb+Unable^DB+Noun+FutPart+A3sg+P3sg",
+        ),
+        (
+            "düşün+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+Pnon+Dat",
+            "düşün+Verb^DB+Noun+PresPart+A3pl+Dat",
+        ),
+        ("o+Pron+PersP+A3sg+Pnon+Nom", "o+Pron+Pers+A3sg"),
+        ("1+Num+Ord", "1.+Num+Ord"),
+    ],
+)
+def test_analysis_key(oflazer, zemberek):
+    assert analysis_key(oflazer) == analysis_key(zemberek)
+
+
+def test_analysis_key_tells_analyses_apart():
+    assert analysis_key("kitap+Noun+A3sg+Pnon+Acc") != analysis_key(
+        "kitap+Noun+A3sg+P3sg"
+    )
+
+
+def test_inflection_key_ignores_lexicalized_derivations():
+    assert inflection_key("çık+Verb^DB+Verb+Caus+Pos+Past+A3sg") == inflection_key(
+        "çıkar+Verb+Past+A3sg"
+    )
+
+
+def test_normalize_lemma():
+    assert normalize_lemma("Işık") == "ışık"
+    assert normalize_lemma("İstanbul") == "istanbul"
+    assert normalize_lemma("kâr") == "kar"
+
+
+def test_score_file(tmp_path):
+    gold = [
+        [
+            GoldToken("kitabı", "kitap", "kitap+Noun+A3sg+Pnon+Acc"),
+            GoldToken(".", ".", ".+Punc", punctuation=True),
+        ]
+    ]
+    predicted = [
+        {
+            "root": "kitap",
+            "lemmas": ["kitap"],
+            "analysis": "kitap+Noun+A3sg+P3sg",
+            "candidates": ["kitap+Noun+A3sg+Acc", "kitap+Noun+A3sg+P3sg"],
+            "candidate_lemmas": ["kitap"],
+        },
+        {
+            "root": ".",
+            "lemmas": ["."],
+            "analysis": ".+Punc",
+            "candidates": [".+Punc"],
+            "candidate_lemmas": ["."],
+        },
+    ]
+    path = tmp_path / "predictions.jsonl"
+    path.write_text(json.dumps(predicted) + "\n", encoding="utf-8")
+    score = score_file(gold, path)
+    assert score.totals["lemma"] == 1
+    assert score.rate("lemma") == "100.0%"
+    assert score.rate("analysis") == "0.0%"
+    assert score.rate("analysis_possible") == "100.0%"
+    assert score.rate("analysis_ambiguous") == "0.0%"
