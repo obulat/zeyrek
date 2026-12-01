@@ -265,6 +265,10 @@ class RootAttribute(Enum):
     # "aıds". Its stems also accept the Turkish spellings, "aıds".
     LocaleEn = auto()
 
+    # Vulgar, profane or obscene words and severe slurs. They are analyzed and pass
+    # the spell check, but aren't suggested as corrections.
+    Vulgar = auto()
+
     # This is used for temporary DictionaryItems created for words that cannot be analyzed.
     Unknown = 0
 
