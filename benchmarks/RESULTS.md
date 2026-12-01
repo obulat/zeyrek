@@ -15,13 +15,15 @@ Measured on 2026-12-01 with `benchmarks/run.sh`, on the corpora at the commits i
   its source and run in Docker on Java 21.
 
 Each percentage is the share of the scored words where the system's choice
-matches the annotation; see [README.md](README.md) for each measure. The analyses
+matches the annotation; see the [benchmarks' README](https://github.com/obulat/zeyrek/blob/main/benchmarks/README.md) for each measure. The analyses
 are compared after reducing Oflazer's and Zemberek's tags to what they have in
 common, so the TrMor scores compare zeyrek with Zemberek, not with the systems
 under "Published results", which were trained on these corpora.
 
 The speed was measured on an Apple M4 Pro, with Python 3.13, one run each.
 Zemberek ran in Docker's Linux virtual machine, and zeyrek on macOS.
+
+## Scores by corpus
 
 ### trmor2016
 

@@ -852,6 +852,7 @@ normalizer's methods, the tokenizer's functions and the formatter classes, with 
 zemberek
 tags
 api
+benchmarks
 ```
 
 ## Changelog
