@@ -6,7 +6,7 @@ Measured on 2026-12-01 with `benchmarks/run.sh`, on the corpora at the commits i
 * **zeyrek-0.2.0**: the latest release on PyPI. It has no disambiguator, so it
   chooses the first analysis left after the rule `lemmatize` uses: proper nouns
   for capitalized words, other analyses for lowercase ones.
-* **main**: `main` at commit 23ee809, not released yet, with the disambiguator,
+* **main**: `main` at commit 185c3a7, not released yet, with the disambiguator,
   in pure Python. (`run.sh` calls this column `zeyrek-checkout`: the code
   checked out where it runs.)
 * **main, fast**: the same code with `zeyrek[fast]`, which searches and
@@ -35,17 +35,17 @@ Scored 16858 words of 1286 sentences.
 | Lemma: root of the chosen analysis | 87.9% | 93.8% | 93.8% | 93.8% |
 | Lemma: any stem of the chosen analysis | 88.9% | 94.6% | 94.6% | 94.6% |
 | Lemma: among the stems of any analysis | 97.4% | 98.0% | 98.0% | 98.0% |
-| Analysis: chosen one is correct | 62.4% | 83.5% | 83.5% | 83.5% |
+| Analysis: chosen one is correct | 62.4% | 83.6% | 83.6% | 83.5% |
 | Analysis: part of speech and inflections are correct | 69.7% | 90.9% | 90.9% | 90.9% |
-| Analysis: correct one is among the analyses | 92.0% | 92.6% | 92.6% | 92.7% |
+| Analysis: correct one is among the analyses | 92.0% | 92.7% | 92.7% | 92.7% |
 | Analysis: correct, among ambiguous words it covers | 49.6% | 84.7% | 84.7% | 84.5% |
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.5 | 0.1 | 0.1 | 0.7 |
-| Words per second | 3,072 | 2,596 | 38,913 | 51,093 |
-| Analysis time (s) | 6.3 | 7.4 | 0.5 | 0.4 |
-| Peak memory (MB) | 117 | 171 | 198 | 379 |
+| Startup (s) | 0.5 | 0.1 | 0.1 | 0.6 |
+| Words per second | 3,058 | 2,315 | 43,678 | 37,329 |
+| Analysis time (s) | 6.3 | 8.3 | 0.4 | 0.5 |
+| Peak memory (MB) | 114 | 193 | 183 | 386 |
 
 ### trmor2006
 
@@ -64,10 +64,10 @@ Scored 787 words of 42 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.5 | 0.1 | 0.1 | 0.5 |
-| Words per second | 3,035 | 2,216 | 23,944 | 5,904 |
+| Startup (s) | 0.6 | 0.1 | 0.1 | 0.9 |
+| Words per second | 2,883 | 2,014 | 28,733 | 7,908 |
 | Analysis time (s) | 0.3 | 0.4 | 0.0 | 0.1 |
-| Peak memory (MB) | 117 | 115 | 152 | 225 |
+| Peak memory (MB) | 115 | 114 | 153 | 209 |
 
 ### trmor2018
 
@@ -86,10 +86,10 @@ Scored 384952 words of 34673 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.5 | 0.1 | 0.1 | 0.6 |
-| Words per second | 3,268 | 3,684 | 50,914 | 133,566 |
-| Analysis time (s) | 141.0 | 125.0 | 9.0 | 3.4 |
-| Peak memory (MB) | 117 | 494 | 361 | 773 |
+| Startup (s) | 0.6 | 0.1 | 0.1 | 0.6 |
+| Words per second | 3,242 | 3,948 | 57,049 | 163,939 |
+| Analysis time (s) | 142.1 | 116.7 | 8.1 | 2.8 |
+| Peak memory (MB) | 112 | 477 | 222 | 852 |
 
 ### ud-boun
 
@@ -104,10 +104,10 @@ Scored 9987 words of 979 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.6 | 0.1 | 0.1 | 0.9 |
-| Words per second | 3,290 | 2,520 | 32,918 | 21,532 |
-| Analysis time (s) | 3.7 | 4.8 | 0.4 | 0.6 |
-| Peak memory (MB) | 112 | 161 | 191 | 324 |
+| Startup (s) | 0.5 | 0.1 | 0.1 | 0.6 |
+| Words per second | 3,432 | 2,561 | 38,758 | 27,183 |
+| Analysis time (s) | 3.5 | 4.7 | 0.3 | 0.4 |
+| Peak memory (MB) | 120 | 160 | 187 | 344 |
 
 ### ud-imst
 
@@ -122,10 +122,10 @@ Scored 7817 words of 1100 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.6 | 0.1 | 0.1 | 0.6 |
-| Words per second | 3,377 | 2,345 | 34,452 | 30,469 |
-| Analysis time (s) | 2.9 | 4.2 | 0.3 | 0.3 |
-| Peak memory (MB) | 115 | 136 | 170 | 277 |
+| Startup (s) | 0.5 | 0.1 | 0.1 | 0.4 |
+| Words per second | 3,561 | 2,836 | 44,118 | 48,995 |
+| Analysis time (s) | 2.7 | 3.4 | 0.2 | 0.2 |
+| Peak memory (MB) | 115 | 157 | 169 | 322 |
 
 ## Published results
 
