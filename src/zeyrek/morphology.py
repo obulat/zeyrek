@@ -257,13 +257,17 @@ class MorphAnalyzer:
 
     def _analyze(self, word: str) -> list[SingleAnalysis]:
         """Analyzes a word as Zemberek's TurkishMorphology does."""
-        tokens = tokenization.tokenize(word)
-        if len(tokens) == 1:
-            token = tokens[0]
-        elif tokens and "'" in _normalize(word) and " " not in word:
-            token = tokenization.Token(word, TokenType.WordAlphanumerical, 0, len(word))
+        if tokenization.is_one_token(word):
+            # It's one token, which only words the analyzer doesn't know need.
+            token = None
         else:
-            return []
+            tokens = tokenization.tokenize(word)
+            if len(tokens) == 1:
+                token = tokens[0]
+            elif tokens and "'" in _normalize(word) and " " not in word:
+                token = Token(word, TokenType.WordAlphanumerical, 0, len(word))
+            else:
+                return []
         raw = _normalize(word)
         if not raw:
             return []
@@ -273,6 +277,8 @@ class MorphAnalyzer:
         else:
             analyses = self.analyzer.analyze(normalized)
         analyses = analyses or self._parse_ottoman_link(normalized)
+        if token is None and not analyses:
+            token = tokenization.tokenize(word)[0]
         if not analyses:
             analyses = self.unknown_tokens.analyze(token)
             # In Ottoman words like "Mün'im", an apostrophe inside the word stands

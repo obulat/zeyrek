@@ -8,6 +8,7 @@ import pytest
 from zeyrek.tokenization import (
     _RULES,
     TokenType,
+    is_one_token,
     sentence_spans,
     sentences,
     sentences_of_paragraph,
@@ -66,6 +67,28 @@ from zeyrek.tokenization import (
 )  # fmt: skip
 def test_tokenize(text, expected):
     assert [(token.text, token.type) for token in tokenize(text)] == expected
+
+
+@pytest.mark.parametrize("word", ["XIV", "Prof", "ABD", "kitaplarımızdan", "İSTANBUL"])
+def test_a_word_of_only_letters_is_one_token(word):
+    assert is_one_token(word)
+    assert [token.text for token in tokenize(word)] == [word]
+
+
+def test_words_of_only_letters_tokenize_to_themselves():
+    letters = "abcçdefgğhıijklmnoöprsştuüvyzqwxâîûABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZQWXÂÎÛ"
+    rng = random.Random(0)
+    for _ in range(5000):
+        word = "".join(rng.choice(letters) for _ in range(rng.randint(1, 12)))
+        assert is_one_token(word)
+        assert [token.text for token in tokenize(word)] == [word], word
+
+
+@pytest.mark.parametrize(
+    "text", ["Prof.", "kitap'ta", "10", "a-b", "kitap ve", "ж", ""]
+)
+def test_other_words_are_tokenized(text):
+    assert not is_one_token(text)
 
 
 @pytest.mark.parametrize(
