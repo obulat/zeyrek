@@ -53,7 +53,7 @@ pub struct Analyzer {
     graph: Graph,
     lexicon: Lexicon,
     ignore_diacritics: bool,
-    ascii_index: OnceLock<HashMap<String, Vec<String>>>,
+    ascii_index: OnceLock<HashMap<String, Vec<Arc<str>>>>,
 }
 
 /// One way a word goes through the graph.

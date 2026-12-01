@@ -71,10 +71,10 @@ impl Path {
 /// Stem surfaces by their spelling without diacritics, in sorted order, as
 /// `StemTransitionsMapBased.generate_ascii_keys` builds them: "cocuk" gives "çocuk"
 /// and "çoçuk".
-pub fn ascii_index(lexicon: &Lexicon) -> HashMap<String, Vec<String>> {
-    let mut surfaces: Vec<&String> = lexicon.stems_by_surface.keys().collect();
+pub fn ascii_index(lexicon: &Lexicon) -> HashMap<String, Vec<Arc<str>>> {
+    let mut surfaces: Vec<&Arc<str>> = lexicon.stems_by_surface.keys().collect();
     surfaces.sort();
-    let mut index: HashMap<String, Vec<String>> = HashMap::new();
+    let mut index: HashMap<String, Vec<Arc<str>>> = HashMap::new();
     for surface in surfaces {
         if surface.chars().any(|c| ascii_counterpart(c).is_some()) {
             index
@@ -92,7 +92,7 @@ pub struct Search<'a> {
     pub word: &'a str,
     /// With an index, letters match with or without their diacritics, as
     /// `RuleBasedAnalyzer(ignore_diacritics=True)` matches them.
-    pub ascii_index: Option<&'a HashMap<String, Vec<String>>>,
+    pub ascii_index: Option<&'a HashMap<String, Vec<Arc<str>>>>,
 }
 
 impl Search<'_> {
@@ -146,7 +146,8 @@ impl Search<'_> {
             };
             // `StemTransition` equality: the surface, the item and the attributes.
             let mut seen = HashSet::new();
-            let candidates = std::iter::once(prefix).chain(similar.iter().map(String::as_str));
+            let candidates =
+                std::iter::once(prefix).chain(similar.iter().map(|surface| &**surface));
             for surface in candidates {
                 for &row in self.rows(surface) {
                     let stem = &self.lexicon.stems[row as usize];
@@ -201,12 +202,15 @@ impl Search<'_> {
 
     fn advance(&self, path: &Path, next: &mut Vec<Path>) -> Result<(), Error> {
         let tail = &self.word[path.tail..];
+        // Most suffixes don't match the word, so their letters go into one buffer
+        // that only a matching suffix copies.
+        let mut surface = String::new();
         for transition in &self.graph.states[path.state() as usize].outgoing {
             let has_surface_form = !transition.tokens.is_empty();
             if tail.is_empty() && has_surface_form {
                 continue;
             }
-            let surface = generate_surface(transition, path.attributes)?;
+            generate_surface(transition, path.attributes, &mut surface)?;
             let Some(length) = self.matches(tail, &surface) else {
                 continue;
             };
@@ -366,15 +370,20 @@ impl Search<'_> {
     }
 }
 
-/// The surface of a suffix after a stem or suffix with `attributes`, as
-/// `generate_surface` in `zeyrek/morphotactics.py` writes it.
-pub fn generate_surface(transition: &Transition, root_attributes: u64) -> Result<String, Error> {
+/// Writes the surface of a suffix after a stem or suffix with `attributes` into
+/// `result`, replacing what it had, as `generate_surface` in
+/// `zeyrek/morphotactics.py` writes it.
+pub fn generate_surface(
+    transition: &Transition,
+    root_attributes: u64,
+    result: &mut String,
+) -> Result<(), Error> {
+    result.clear();
     let mut attributes = root_attributes;
     let mut suffix_has_vowel = false;
-    let mut result = String::new();
     for (index, token) in transition.tokens.iter().enumerate() {
         if suffix_has_vowel && matches!(token, Token::AVowel | Token::IVowel) {
-            attributes = phonetics::calculate(&result, root_attributes);
+            attributes = phonetics::calculate(result, root_attributes);
         }
         match *token {
             Token::Letter(c) | Token::LastVoiced(c) | Token::LastNotVoiced(c) => result.push(c),
@@ -422,7 +431,7 @@ pub fn generate_surface(transition: &Transition, root_attributes: u64) -> Result
         }
         suffix_has_vowel = suffix_has_vowel || result.chars().next_back().is_some_and(is_vowel);
     }
-    Ok(result)
+    Ok(())
 }
 
 #[cfg(test)]
@@ -436,7 +445,9 @@ mod tests {
             tokens: tokenize(template).unwrap(),
             condition: None,
         };
-        generate_surface(&transition, phonetics::calculate(stem, 0)).unwrap()
+        let mut result = String::new();
+        generate_surface(&transition, phonetics::calculate(stem, 0), &mut result).unwrap();
+        result
     }
 
     #[test]

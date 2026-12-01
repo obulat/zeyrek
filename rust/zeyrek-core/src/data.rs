@@ -35,7 +35,7 @@ pub struct Lexicon {
     pub items: Vec<Item>,
     pub rows_by_id: HashMap<String, ItemRow>,
     pub stems: Vec<Stem>,
-    pub stems_by_surface: HashMap<String, Vec<u32>>,
+    pub stems_by_surface: HashMap<Arc<str>, Vec<u32>>,
     pub root_attributes: Vec<String>,
     /// The value of each secondary part of speech by its name, such as `Abbrv` for
     /// `Abbreviation`. Items store the values, and the graph files use the names.
@@ -318,7 +318,7 @@ impl Lexicon {
             return error("The stem columns have different lengths");
         }
         let mut stems = Vec::with_capacity(surfaces.len());
-        let mut stems_by_surface: HashMap<String, Vec<u32>> = HashMap::new();
+        let mut stems_by_surface: HashMap<Arc<str>, Vec<u32>> = HashMap::new();
         for (row, surface) in surfaces.into_iter().enumerate() {
             let item = stem_items[row];
             if item < 0 || item as usize >= items.len() {
@@ -326,12 +326,13 @@ impl Lexicon {
                     "Stem {row} refers to item {item}, which doesn't exist"
                 ));
             }
+            let surface: Arc<str> = Arc::from(surface);
             stems_by_surface
                 .entry(surface.clone())
                 .or_default()
                 .push(row as u32);
             stems.push(Stem {
-                surface: Arc::from(surface),
+                surface,
                 item: item as ItemRow,
                 attributes: stem_attributes[row],
             });
