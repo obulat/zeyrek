@@ -15,7 +15,7 @@ use crate::turkish::{
     is_word_char, letter_pronunciation, normalize_circumflex, numbers_to_string,
     replace_english_letters, NumberTooLarge,
 };
-use crate::{Analysis, Analyzer, TokenType, Tokenizer, POS_MORPHEMES};
+use crate::{Analysis, Analyzer, TokenType, Tokenizer, Word, POS_MORPHEMES};
 
 const PROPER: [&str; 2] = ["Prop", "Abbrv"];
 const UNITS: [&str; 10] = [
@@ -372,6 +372,45 @@ impl WordAnalyzer {
             .iter()
             .map(WordAnalysis::of)
             .collect())
+    }
+
+    /// The parts of an analysis that the disambiguator's features and rules are made
+    /// of, as `_word` in `zeyrek/disambiguation.py` makes them from a
+    /// `SingleAnalysis`.
+    pub fn features(&self, analysis: &WordAnalysis) -> Word {
+        let item = &analysis.item;
+        let morphemes = &analysis.morphemes;
+        let mut boundaries = analysis.group_boundaries.clone();
+        boundaries.push(morphemes.len());
+        let mut groups: Vec<String> = boundaries
+            .windows(2)
+            .map(|pair| {
+                morphemes[pair[0]..pair[1]]
+                    .iter()
+                    .map(|m| m.id.as_str())
+                    .collect()
+            })
+            .collect();
+        if let Some(name) = self.analyzer.secondary_pos_name(&item.secondary_pos) {
+            groups[0].insert_str(0, name);
+        }
+        let surface: String = morphemes.iter().map(|m| m.surface.as_str()).collect();
+        let proper_noun = item.secondary_pos == "Prop";
+        let proper = proper_noun && !surface.is_empty();
+        let first = surface.chars().next();
+        Word {
+            lemma_and_groups: format!("{}+{}", item.lemma, groups.join("+")),
+            lemma: item.lemma.clone(),
+            groups,
+            is_verb: item.primary_pos == "Verb",
+            ends_sentence: surface == ".",
+            upper_proper: proper && first.is_some_and(char::is_uppercase),
+            lower_proper: proper && first.is_some_and(char::is_lowercase),
+            item: item.id.clone(),
+            proper_noun,
+            pos: analysis.pos.clone(),
+            morphemes: morphemes.iter().map(|m| m.id.clone()).collect(),
+        }
     }
 
     /// The analyses of a word, as `MorphAnalyzer._analyze` finds them.

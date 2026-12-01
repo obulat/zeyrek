@@ -16,6 +16,7 @@ mod data;
 mod disambiguation;
 mod formatters;
 mod graph;
+mod morphology;
 mod phonetics;
 mod rules;
 mod search;
@@ -33,6 +34,7 @@ pub use data::Item;
 use data::{Graph, ItemRow, Lexicon, MorphemeId, StateId};
 pub use disambiguation::{Weights, Word};
 pub use formatters::{Formatter, Style};
+pub use morphology::{Lemmas, MorphAnalyzer, Options, Parse, Resources, Sentence, WordInSentence};
 use search::Path;
 pub use search::Temporary;
 use std::collections::hash_map::Entry;
@@ -171,6 +173,15 @@ impl Analyzer {
     /// Whether the lexicon has an item with this id.
     pub fn has_item(&self, id: &str) -> bool {
         self.lexicon.rows_by_id.contains_key(id)
+    }
+
+    /// The name of a secondary part of speech by its value, such as `ProperNoun` for
+    /// `Prop`, or `None` for an item without one.
+    pub fn secondary_pos_name(&self, value: &str) -> Option<&str> {
+        self.lexicon
+            .secondary_pos_names
+            .get(value)
+            .map(String::as_str)
     }
 
     /// The bit of a root attribute, such as `CompoundP3sg`, in [`Item::attributes`],

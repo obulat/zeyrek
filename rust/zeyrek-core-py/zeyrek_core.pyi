@@ -1,6 +1,6 @@
 """The search of zeyrek's `RuleBasedAnalyzer` and of its `Disambiguator`, in Rust."""
 
-from typing import TypeAlias
+from typing import NamedTuple, TypeAlias
 
 Path: TypeAlias = tuple[int, list[tuple[int, str]]]
 """The row of the path's stem in the stem columns of the lexicon cache, and each
@@ -173,3 +173,57 @@ class Formatter:
     def named(name: str) -> Formatter:
         """The formatter `MorphAnalyzer.formatters` has by this name, such as `UD`
         or `oflazer`, or `default`."""
+
+class Parse(NamedTuple):
+    """One analysis of a word, as `zeyrek.Parse` has it."""
+
+    word: str
+    lemma: str
+    pos: str
+    morphemes: list[str]
+    formatted: str
+
+class WordAnalysis(NamedTuple):
+    """A word in a sentence and its analyses, as `zeyrek.WordAnalysis` has it."""
+
+    word: str
+    start: int
+    end: int
+    best: Parse
+    analyses: list[Parse]
+
+class SentenceAnalysis(NamedTuple):
+    """A sentence and the analyses of its words, as `zeyrek.SentenceAnalysis` has
+    it."""
+
+    text: str
+    start: int
+    end: int
+    words: list[WordAnalysis]
+
+class MorphAnalyzer:
+    """zeyrek's analyzer, with the methods of `zeyrek.MorphAnalyzer`, all in Rust."""
+
+    formatter: Formatter | str | None
+    return_all_lemmas: bool
+
+    def __init__(
+        self,
+        formatter: Formatter | str | None = None,
+        return_all_lemmas: bool = False,
+        cache_size: int = 10_000,
+        informal: bool = False,
+        ignore_diacritics: bool = False,
+        resources: str | None = None,
+    ) -> None:
+        """The analyzer, with the options of `zeyrek.MorphAnalyzer`. `formatter` is
+        a name from `zeyrek.MorphAnalyzer.formatters` or a `Formatter`; an unknown
+        name raises `KeyError`. The analyzer reads zeyrek's files from the folder
+        `resources`, by default the `resources` folder of the zeyrek package."""
+
+    def analyze_word(self, word: str) -> list[Parse]: ...
+    def analyze(self, text: str) -> list[list[Parse]]: ...
+    def disambiguate(self, text: str) -> list[Parse]: ...
+    def analyze_sentences(self, text: str) -> list[SentenceAnalysis]: ...
+    def lemmatize(self, text: str) -> list[str] | list[tuple[str, list[str]]]: ...
+    def derived_lemmas(self, word: str) -> list[list[str]]: ...

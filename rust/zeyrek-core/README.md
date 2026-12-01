@@ -33,6 +33,13 @@ the terms of the Leipzig Glossing Rules, Turkish school grammar or Russian Turko
 which `src/terms.rs` has, as `zeyrek/terms.py` does. `Formatter::named` gives the
 formatters of `MorphAnalyzer.formatters` by their names.
 
+`MorphAnalyzer` is `zeyrek.MorphAnalyzer` in Rust, with its options and methods:
+`analyze_word`, `analyze`, `disambiguate`, `analyze_sentences`, `lemmatize` and
+`derived_lemmas` give the same results. `Resources::from_folder` reads its files from
+a folder laid out as `src/zeyrek/resources`. The binding's `zeyrek_core.MorphAnalyzer`
+returns the same named tuples as zeyrek: `Parse`, `WordAnalysis` and
+`SentenceAnalysis`.
+
 `Tokenizer` splits a text into tokens and sentences as `zeyrek/tokenization.py` does,
 from `src/zeyrek/resources/tokenization`: `abbreviations.txt`, and Zemberek's
 `sentence-boundary-model.bin`. `Tokenizer::tokenize` gives the same tokens, of the
