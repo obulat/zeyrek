@@ -397,7 +397,7 @@ def infer_morphemic_attributes(
         if vowel_count > 1 and RootAttribute.Aorist_A not in result:
             result.add(RootAttribute.Aorist_I)
         # if verb has 1 syllable and there is no Aorist_I label, add Aorist_A
-        if vowel_count == 1 and RootAttribute.Aorist_A not in result:
+        if vowel_count == 1 and RootAttribute.Aorist_I not in result:
             result.add(RootAttribute.Aorist_A)
         if last == "l":
             result.add(RootAttribute.Passive_In)
