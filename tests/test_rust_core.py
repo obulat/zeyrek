@@ -1,10 +1,11 @@
 """Checks that zeyrek-core, the Rust search of `zeyrek[fast]`, finds the same paths
 and analyses as the search in Python: with the formal and the informal graph, and
-ignoring diacritics.
+ignoring diacritics. Its disambiguation has to choose the same analyses too.
 
 Runs when zeyrek-core is installed, with `uv sync --extra fast`.
 """
 
+import copy
 import random
 from pathlib import Path
 
@@ -12,6 +13,7 @@ import pytest
 
 import zeyrek
 from zeyrek import lexicon_cache, tr
+from zeyrek.disambiguation import Disambiguator, default_weights
 from zeyrek.morphology import MorphAnalyzer, _normalize
 from zeyrek.morphotactics import SearchPath
 from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer
@@ -102,3 +104,23 @@ def test_rust_search_finds_the_same_paths_and_analyses(options, words):
     for word in words:
         assert rust.rust.paths(word) == python_paths(python, word), word
         assert rust.analyze(word) == python.analyze(word), word
+
+
+def test_rust_disambiguation_chooses_the_same_analyses():
+    analyzer = MorphAnalyzer()
+    weights = default_weights()
+    assert weights.rust is not None
+    python_weights = copy.copy(weights)
+    python_weights.rust = None
+    rust, python = Disambiguator(weights), Disambiguator(python_weights)
+
+    words = [line.split()[0] for line in FIRST_10K.read_text("utf8").splitlines()]
+    rng = random.Random(10)
+    for _ in range(3000):
+        tokens = [
+            word.capitalize() if rng.random() < 0.1 else word
+            for word in rng.choices(words, k=rng.randint(1, 25))
+        ]
+        analyses = [list(analyzer._parse(token)) for token in tokens]
+        expected = python.best_analyses(tokens, analyses)
+        assert rust.best_analyses(tokens, analyses) == expected, tokens

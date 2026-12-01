@@ -1,6 +1,7 @@
 //! Python bindings of zeyrek-core, as the module `zeyrek_core`. zeyrek searches the
 //! morphotactics graph with it when it's installed; `zeyrek/rust_search.py` turns
-//! its paths into zeyrek's objects.
+//! its paths into zeyrek's objects. `zeyrek/disambiguation.py` chooses the analyses
+//! of a sentence with its `Weights`.
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -68,8 +69,67 @@ impl Analyzer {
     }
 }
 
+/// The parts of an analysis the disambiguation features are made of.
+#[pyclass(frozen, module = "zeyrek_core")]
+struct Word(zeyrek_core::Word);
+
+#[pymethods]
+impl Word {
+    #[new]
+    fn new(
+        lemma: String,
+        groups: Vec<String>,
+        lemma_and_groups: String,
+        is_verb: bool,
+        ends_sentence: bool,
+        upper_proper: bool,
+        lower_proper: bool,
+    ) -> Self {
+        Word(zeyrek_core::Word {
+            lemma,
+            groups,
+            lemma_and_groups,
+            is_verb,
+            ends_sentence,
+            upper_proper,
+            lower_proper,
+        })
+    }
+}
+
+#[pyclass(frozen, module = "zeyrek_core")]
+struct Weights(zeyrek_core::Weights);
+
+#[pymethods]
+impl Weights {
+    #[new]
+    fn new(model: &[u8]) -> PyResult<Self> {
+        zeyrek_core::Weights::new(model)
+            .map(Weights)
+            .map_err(value_error)
+    }
+
+    fn __len__(&self) -> usize {
+        self.0.len()
+    }
+
+    fn get(&self, feature: &str) -> f32 {
+        self.0.get(feature)
+    }
+
+    fn best_path(&self, sentence: Vec<Vec<PyRef<'_, Word>>>) -> PyResult<Vec<usize>> {
+        let words: Vec<Vec<&zeyrek_core::Word>> = sentence
+            .iter()
+            .map(|candidates| candidates.iter().map(|word| &word.0).collect())
+            .collect();
+        self.0.best_path(&words).map_err(value_error)
+    }
+}
+
 #[pymodule]
 #[pyo3(name = "zeyrek_core")]
 fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    module.add_class::<Analyzer>()
+    module.add_class::<Analyzer>()?;
+    module.add_class::<Word>()?;
+    module.add_class::<Weights>()
 }

@@ -6,8 +6,13 @@
 //! them. [`Analyzer`] analyzes a word as `RuleBasedAnalyzer.analyze` does.
 //! Normalizing the word first, and analyzing words the lexicon doesn't have, stay in
 //! Python for now.
+//!
+//! [`Weights`] reads Zemberek's disambiguation model, and its
+//! [`best_path`](Weights::best_path) chooses the analyses of a sentence as
+//! `Disambiguator._search` does.
 
 mod data;
+mod disambiguation;
 mod graph;
 mod phonetics;
 mod search;
@@ -18,6 +23,7 @@ use std::sync::{Arc, OnceLock};
 
 pub use data::Error;
 use data::{Graph, Item, ItemRow, Lexicon, MorphemeId};
+pub use disambiguation::{Weights, Word};
 use search::Path;
 use std::collections::hash_map::Entry;
 

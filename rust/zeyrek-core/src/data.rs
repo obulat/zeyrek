@@ -130,7 +130,7 @@ impl std::fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-fn error<T>(message: impl Into<String>) -> Result<T, Error> {
+pub(crate) fn error<T>(message: impl Into<String>) -> Result<T, Error> {
     Err(Error(message.into()))
 }
 

@@ -1,4 +1,4 @@
-"""The search of zeyrek's `RuleBasedAnalyzer`, in Rust."""
+"""The search of zeyrek's `RuleBasedAnalyzer` and of its `Disambiguator`, in Rust."""
 
 Path = tuple[int, list[tuple[int, str]]]
 """The row of the path's stem in the stem columns of the lexicon cache, and each
@@ -28,3 +28,36 @@ class Analyzer:
         """The paths of the analyses that `RuleBasedAnalyzer.analyze` returns: of the
         paths that differ only in their dictionary item, the one whose item has the
         lowest index."""
+
+class Word:
+    """The parts of an analysis the disambiguation features are made of, as
+    `_Word` in `zeyrek.disambiguation` has them."""
+
+    def __init__(
+        self,
+        lemma: str,
+        groups: list[str],
+        lemma_and_groups: str,
+        is_verb: bool,
+        ends_sentence: bool,
+        upper_proper: bool,
+        lower_proper: bool,
+    ) -> None: ...
+
+class Weights:
+    """The feature weights of Zemberek's disambiguation model."""
+
+    def __init__(self, model: bytes) -> None:
+        """Reads a model file, as its bytes. Raises `ValueError` if it can't be
+        read."""
+
+    def __len__(self) -> int:
+        """How many features the model has."""
+
+    def get(self, feature: str) -> float:
+        """The weight of a feature, or 0 if the model doesn't have it."""
+
+    def best_path(self, sentence: list[list[Word]]) -> list[int]:
+        """The index of the best candidate of each word, as
+        `Disambiguator._search` chooses them. Raises `ValueError` if a word has no
+        candidates."""

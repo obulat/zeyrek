@@ -20,6 +20,11 @@ from typing import NamedTuple
 from zeyrek.attributes import PrimaryPos, SecondaryPos
 from zeyrek.rulebasedanalyzer import SingleAnalysis
 
+try:
+    import zeyrek_core
+except ImportError:
+    zeyrek_core = None
+
 MODEL_PATH = (
     Path(__file__).parent / "resources" / "tr" / "ambiguity" / "model_15k_v25.bin"
 )
@@ -92,6 +97,9 @@ class Weights:
             failed, offset = _read_ints(data, offset + 4, failed_count)
             self._levels.append(_HashLevel(key_count, bucket_count, seeds, failed))
         self.get = functools.lru_cache(maxsize=1_000_000)(self._get)
+        # The same weights in zeyrek-core, which searches with them when it's
+        # installed.
+        self.rust = zeyrek_core.Weights(bytes(data)) if zeyrek_core else None
 
     def __len__(self):
         return len(self._data) // 2
@@ -159,6 +167,11 @@ def _word(analysis: SingleAnalysis) -> _Word:
         bool(proper and surface[0].isupper()),
         bool(proper and surface[0].islower()),
     )
+
+
+@functools.lru_cache(maxsize=100_000)
+def _core_word(analysis: SingleAnalysis) -> "zeyrek_core.Word":
+    return zeyrek_core.Word(*_word(analysis))
 
 
 def _unknown(token: str) -> _Word:
@@ -236,14 +249,32 @@ class Disambiguator:
     ) -> "list[SingleAnalysis | None]":
         """
         A Viterbi search over pairs of consecutive analyses, as the features look at
-        three words at a time.
+        three words at a time. It runs in zeyrek-core when it's installed.
         """
-        words = [[SENTENCE_BEGIN], [SENTENCE_BEGIN]]
-        words += [
-            [_word(a) for a in word_analyses] or [_unknown(token)]
-            for token, word_analyses in zip(tokens, analyses, strict=True)
+        rust = getattr(self.weights, "rust", None)
+        if rust is not None:
+            path = rust.best_path(
+                [
+                    [_core_word(a) for a in word_analyses]
+                    or [zeyrek_core.Word(*_unknown(token))]
+                    for token, word_analyses in zip(tokens, analyses, strict=True)
+                ]
+            )
+        else:
+            path = self._best_path(
+                [
+                    [_word(a) for a in word_analyses] or [_unknown(token)]
+                    for token, word_analyses in zip(tokens, analyses, strict=True)
+                ]
+            )
+        return [
+            word_analyses[k] if word_analyses else None
+            for word_analyses, k in zip(analyses, path, strict=True)
         ]
-        words.append([SENTENCE_END])
+
+    def _best_path(self, sentence: list[list[_Word]]) -> list[int]:
+        """The index of the best candidate of each word of the sentence."""
+        words = [[SENTENCE_BEGIN], [SENTENCE_BEGIN], *sentence, [SENTENCE_END]]
         # A state is the indexes of the analyses of the last two words, with the
         # score of the best path to it and that path.
         states = {(0, 0): (0.0, ())}
@@ -264,10 +295,7 @@ class Disambiguator:
                         next_states[j, k] = (total, (*path, k))
             states = next_states
         _, path = max(states.values(), key=lambda state: state[0])
-        return [
-            word_analyses[k] if word_analyses else None
-            for word_analyses, k in zip(analyses, path[:-1], strict=True)
-        ]
+        return list(path[:-1])
 
 
 # Zemberek doesn't have these rules; zeyrek adds them on top of its model.

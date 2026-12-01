@@ -15,8 +15,14 @@ It reads the same files as the Python analyzer, from `src/zeyrek/resources/tr`:
 `Dummy` item's analyses to the item it refers to, and drops the analyses that differ
 only in their dictionary item. `Analyzer::paths` returns the paths before that.
 `.ignoring_diacritics()` analyzes words as `MorphAnalyzer(ignore_diacritics=True)`
-does. Normalizing words, analyzing words the lexicon doesn't have, disambiguation and
-formatting are still only in Python.
+does. Normalizing words, analyzing words the lexicon doesn't have and formatting are
+still only in Python.
+
+`Weights` reads Zemberek's disambiguation model,
+`src/zeyrek/resources/tr/ambiguity/model_15k_v25.bin`, and `Weights::best_path` is the
+Viterbi search of `Disambiguator._search`: it chooses the same analyses of a sentence,
+from the same features. It adds the weights in the order Python does, so that ties
+break the same way. The two rules that correct the model's choices stay in Python.
 
 `Analyzer::bundled(true)` is the analyzer of `MorphAnalyzer(informal=True)`, with the
 files built into the crate. It's in the default `bundled` feature, which
@@ -29,7 +35,8 @@ files built into the crate. It's in the default `bundled` feature, which
 `zeyrek/rust_search.py` passes it the lexicon cache and graph files of the analyzer,
 without the `bundled` feature, and turns the paths it finds into zeyrek's objects. It
 leaves the search to Python when items have been added to the analyzer with
-`add_dictionary`, which only Python knows about.
+`add_dictionary`, which only Python knows about. `zeyrek/disambiguation.py` passes
+the model to `Weights` and the features of each analysis to `best_path`.
 
 ## Build and test
 
@@ -43,9 +50,11 @@ echo cocuklari | target/release/zeyrek-analyze --ignore-diacritics
 ```
 
 `uv sync --extra fast` builds `zeyrek-core` into the virtual environment, and then
-every test of zeyrek runs with the search in Rust. `tests/test_rust_core.py` compares
+every test of zeyrek runs with the searches in Rust. `tests/test_rust_core.py` compares
 the paths and analyses of the two searches, on 30,000 words with the formal graph,
-10,000 with the informal one, and 20,000 written without some of their diacritics:
+10,000 with the informal one, and 20,000 written without some of their diacritics. It
+also compares the analyses the two disambiguators choose, in 3,000 sentences of random
+frequent words:
 
 ```shell
 uv sync --extra fast
