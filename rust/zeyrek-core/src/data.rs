@@ -137,7 +137,7 @@ pub(crate) fn error<T>(message: impl Into<String>) -> Result<T, Error> {
 // ---------------------------------------------------------------- lexicon cache
 
 const CACHE_MAGIC: &[u8] = b"ZYLX";
-const CACHE_VERSION: u32 = 1;
+const CACHE_VERSION: u32 = 2;
 
 #[derive(Deserialize)]
 struct CacheHeader {

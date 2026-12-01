@@ -17,7 +17,8 @@ Layout, all integers little-endian::
 The header lists each column's `name`, `type`, `count`, `offset` and
 `length`, with offsets from the start of the column data. It also has the names of
 the attributes, in the order of their bits, and the value of each `SecondaryPos` by
-its name, which the graph files use. A `str` column is its
+its name, which the graph files use; version 1 had no such map, so only zeyrek
+reads it. A `str` column is its
 values in UTF-8, separated by NUL bytes. `u64` and `i32` columns are packed arrays.
 
 Item columns, one row per dictionary item in lexicon order: `item_lemma`,
@@ -49,7 +50,8 @@ from zeyrek.morphotactics import (
 )
 
 MAGIC = b"ZYLX"
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
+READABLE_VERSIONS = (1, FORMAT_VERSION)
 RESOURCES_DIR = Path(__file__).parent / "resources"
 CACHE_PATH = RESOURCES_DIR / "tr" / "lexicon.cache"
 
@@ -165,7 +167,7 @@ class LexiconCache:
         if data[:4] != MAGIC:
             raise ValueError("Not a zeyrek lexicon cache")
         version, header_length = struct.unpack_from("<II", data, 4)
-        if version != FORMAT_VERSION:
+        if version not in READABLE_VERSIONS:
             raise ValueError(f"Unsupported lexicon cache version {version}")
         start = 12 + header_length
         header = json.loads(data[12:start])

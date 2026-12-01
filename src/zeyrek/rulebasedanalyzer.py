@@ -39,7 +39,11 @@ class RuleBasedAnalyzer:
         self.rust = RustSearch.load(morphotactics, ignore_diacritics)
 
     def analyze(self, word):
-        if self.rust is not None and self.rust.has_every_stem:
+        if (
+            self.rust is not None
+            and self.rust.has_every_stem
+            and self.rust.can_search(word)
+        ):
             return [analysis_of(item, steps) for item, steps in self.rust.analyze(word)]
 
         # get stem candidates.

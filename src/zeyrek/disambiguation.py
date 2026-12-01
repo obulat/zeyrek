@@ -11,6 +11,7 @@ sentence with the highest total weight.
 
 import functools
 import itertools
+import logging
 import re
 import struct
 from array import array
@@ -24,6 +25,8 @@ try:
     import zeyrek_core
 except ImportError:
     zeyrek_core = None
+
+logger = logging.getLogger(__name__)
 
 MODEL_PATH = (
     Path(__file__).parent / "resources" / "tr" / "ambiguity" / "model_15k_v25.bin"
@@ -98,8 +101,15 @@ class Weights:
             self._levels.append(_HashLevel(key_count, bucket_count, seeds, failed))
         self.get = functools.lru_cache(maxsize=1_000_000)(self._get)
         # A copy of the weights in zeyrek-core, which `Disambiguator` searches with
-        # when it's installed.
-        self.rust = zeyrek_core.Weights(bytes(data)) if zeyrek_core else None
+        # when it's installed and can read them.
+        self.rust = None
+        if zeyrek_core is not None:
+            try:
+                self.rust = zeyrek_core.Weights(bytes(data))
+            except ValueError as e:
+                logger.warning(
+                    "zeyrek-core can't read %s, disambiguating in Python: %s", path, e
+                )
 
     def __len__(self):
         return len(self._data) // 2
@@ -146,7 +156,6 @@ SENTENCE_BEGIN = _boundary("<s>")
 SENTENCE_END = _boundary("</s>")._replace(ends_sentence=True)
 
 
-@functools.lru_cache(maxsize=100_000)
 def _word(analysis: SingleAnalysis) -> _Word:
     item = analysis.dict_item
     boundaries = [*analysis.group_boundaries, len(analysis.morphemes)]
@@ -169,11 +178,6 @@ def _word(analysis: SingleAnalysis) -> _Word:
     )
 
 
-@functools.lru_cache(maxsize=100_000)
-def _core_word(analysis: SingleAnalysis) -> "zeyrek_core.Word":
-    return zeyrek_core.Word(*_word(analysis))
-
-
 def _unknown(token: str) -> _Word:
     """Zemberek's `SingleAnalysis.unknown`, for a word without analyses."""
     return _Word(
@@ -184,6 +188,34 @@ def _unknown(token: str) -> _Word:
 class Disambiguator:
     def __init__(self, weights: "Weights | None" = None):
         self.weights = weights or default_weights()
+        self._words = functools.lru_cache(maxsize=100_000)(_word)
+        self._core_words = functools.lru_cache(maxsize=100_000)(
+            lambda analysis: zeyrek_core.Word(*self._word(analysis))
+        )
+
+    def _word(self, analysis: SingleAnalysis) -> _Word:
+        try:
+            return self._words(analysis)
+        except TypeError:
+            # An analysis made with lists instead of tuples can't be hashed.
+            return _word(analysis)
+
+    def _core_word(self, analysis: SingleAnalysis) -> "zeyrek_core.Word":
+        try:
+            return self._core_words(analysis)
+        except TypeError:
+            return zeyrek_core.Word(*_word(analysis))
+
+    def _rust_weights(self) -> "zeyrek_core.Weights | None":
+        """The copy of the weights in zeyrek-core, unless a subclass of `Weights` or
+        of `Disambiguator` changes the scores, which only the Python search sees."""
+        scoring = ("_unigram", "_bigram", "_trigrams", "_best_path")
+        if type(self.weights) is not Weights or any(
+            getattr(type(self), name) is not getattr(Disambiguator, name)
+            for name in scoring
+        ):
+            return None
+        return self.weights.rust
 
     def _unigram(self, word: _Word, sentence_initial: bool) -> float:
         get = self.weights.get
@@ -251,11 +283,11 @@ class Disambiguator:
         A Viterbi search over pairs of consecutive analyses, as the features look at
         three words at a time. It runs in zeyrek-core when it's installed.
         """
-        rust = getattr(self.weights, "rust", None)
+        rust = self._rust_weights()
         if rust is not None:
             path = rust.best_path(
                 [
-                    [_core_word(a) for a in word_analyses]
+                    [self._core_word(a) for a in word_analyses]
                     or [zeyrek_core.Word(*_unknown(token))]
                     for token, word_analyses in zip(tokens, analyses, strict=True)
                 ]
@@ -263,7 +295,7 @@ class Disambiguator:
         else:
             path = self._best_path(
                 [
-                    [_word(a) for a in word_analyses] or [_unknown(token)]
+                    [self._word(a) for a in word_analyses] or [_unknown(token)]
                     for token, word_analyses in zip(tokens, analyses, strict=True)
                 ]
             )

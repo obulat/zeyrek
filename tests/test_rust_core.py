@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 
 import zeyrek
-from zeyrek import lexicon_cache, tr
-from zeyrek.disambiguation import Disambiguator, default_weights
+from zeyrek import lexicon_cache, rust_search, tr
+from zeyrek.disambiguation import Disambiguator, Weights, default_weights
 from zeyrek.morphology import MorphAnalyzer, _normalize
 from zeyrek.morphotactics import SearchPath
 from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer
@@ -29,7 +29,7 @@ INFORMAL_SUFFIXES = (
     "ecem mıcam micem mıycak ıyim yim ak ek cak cek ıcak icek cağını ceğini ıcaz"
 )
 
-pytest.importorskip("zeyrek_core")
+zeyrek_core = pytest.importorskip("zeyrek_core")
 
 
 def generated_words(
@@ -124,3 +124,49 @@ def test_rust_disambiguation_chooses_the_same_analyses():
         analyses = [list(analyzer._parse(token)) for token in tokens]
         expected = python.best_analyses(tokens, analyses)
         assert rust.best_analyses(tokens, analyses) == expected, tokens
+
+
+def python_analyzer(monkeypatch) -> MorphAnalyzer:
+    with monkeypatch.context() as patch:
+        patch.setattr(rust_search, "zeyrek_core", None)
+        return MorphAnalyzer()
+
+
+def test_analyzer_searches_in_python_when_zeyrek_core_cant_read_its_files(
+    monkeypatch,
+):
+    expected = python_analyzer(monkeypatch).disambiguate("Kitabımdan okudum.")
+
+    def unreadable(*args):
+        raise ValueError("Unknown statement in the graph files")
+
+    monkeypatch.setattr(zeyrek_core, "Analyzer", unreadable)
+    monkeypatch.setattr(zeyrek_core, "Weights", unreadable)
+    analyzer = MorphAnalyzer()
+    analyzer._disambiguator = Disambiguator(Weights())
+
+    assert analyzer.disambiguate("Kitabımdan okudum.") == expected
+
+
+def test_words_with_a_lone_surrogate_are_searched_in_python(monkeypatch):
+    word = "kitap\ud800"
+    expected = python_analyzer(monkeypatch).analyze_word(word)
+    assert MorphAnalyzer().analyze_word(word) == expected
+
+
+def test_disambiguation_scores_with_a_subclass_of_weights():
+    class Negated(Weights):
+        def _get(self, feature: str) -> float:
+            return -super()._get(feature)
+
+    weights = Negated()
+    python_weights = copy.copy(weights)
+    python_weights.rust = None
+    analyzer = MorphAnalyzer()
+    tokens = ["Kitabı", "okudum", "."]
+    analyses = [list(analyzer._parse(token)) for token in tokens]
+
+    best = Disambiguator(weights).best_analyses(tokens, analyses)
+
+    assert best == Disambiguator(python_weights).best_analyses(tokens, analyses)
+    assert best != Disambiguator().best_analyses(tokens, analyses)
