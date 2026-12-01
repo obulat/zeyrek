@@ -324,6 +324,16 @@ class CachedStemTransitions(StemTransitionsMapBased):
     def surfaces(self) -> list[str]:
         return [*self.cache.stem_rows, *super().surfaces()]
 
+    def surfaces_with_pos(self) -> list[tuple[str, PrimaryPos, SecondaryPos]]:
+        # From the cache's columns, without creating the transitions and their items.
+        c = self.cache.columns
+        primary, secondary = c["item_primary_pos"], c["item_secondary_pos"]
+        cached = [
+            (surface, _PRIMARY_POS[primary[item]], _SECONDARY_POS[secondary[item]])
+            for surface, item in zip(c["stem_surface"], c["stem_item"], strict=True)
+        ]
+        return cached + super().surfaces_with_pos()
+
     def transitions_from_stem(self, stem: str) -> list[StemTransition]:
         rows = self.cache.stem_rows.get(stem, [])
         cached = [self.cached_transition(row) for row in rows]

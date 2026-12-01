@@ -666,6 +666,16 @@ class StemTransitionsMapBased:
         """The surface of every stem, such as "kitap" and "kitab"."""
         return [*self.single_stems, *self.multi_stems]
 
+    def surfaces_with_pos(self) -> list[tuple[str, PrimaryPos, SecondaryPos]]:
+        """The surface of every stem, with the parts of speech of its item."""
+        transitions = [*self.single_stems.values()]
+        for stems in self.multi_stems.values():
+            transitions.extend(stems)
+        return [
+            (t.surface, t.dict_item.primary_pos, t.dict_item.secondary_pos)
+            for t in transitions
+        ]
+
     def generate_ascii_keys(self):
         self.ascii_keys = {}
         # Sorted, so the stems come in the same order whether they were generated

@@ -117,6 +117,19 @@ If you are proposing a feature:
    and so does a change to the features or the search of the disambiguator.
    Its README says how to check that both find the same analyses.
 
+   The spell checker ranks its suggestions with Zemberek's unigram language model,
+   `src/zeyrek/resources/tr/lm-unigram.gz`, and builds words from the endings in
+   `src/zeyrek/resources/tr/endings.gz`, a gzipped copy of Zemberek's
+   `normalization/src/main/resources/endings`. Zemberek keeps the model in a
+   binary format, `lm-unigram.slm`. To rebuild it, write the model out as text
+   with `scripts/DumpUnigram.java`, which needs Zemberek's normalization module
+   on the classpath, then convert the text:
+
+   ```shell
+   java -cp <zemberek classpath> scripts/DumpUnigram.java unigram.tsv
+   uv run scripts/build_unigram_lm.py unigram.tsv
+   ```
+
 5. Commit your changes, push your branch to GitHub, and open a pull request.
 
 ## Pull request guidelines
