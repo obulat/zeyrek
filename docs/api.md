@@ -4,11 +4,17 @@
 
 ```{eval-rst}
 .. autoclass:: zeyrek.MorphAnalyzer
-   :members: analyze, analyze_word, disambiguate, lemmatize, derived_lemmas, add_dictionary
+   :members: analyze, analyze_word, disambiguate, analyze_sentences, lemmatize, derived_lemmas, add_dictionary
 
 .. autoclass:: zeyrek.Parse
    :exclude-members: word, lemma, pos, morphemes, formatted
    :special-members: __contains__, __len__
+
+.. autoclass:: zeyrek.SentenceAnalysis
+   :exclude-members: text, start, end, words
+
+.. autoclass:: zeyrek.WordAnalysis
+   :exclude-members: word, start, end, best, analyses
 ```
 
 ## Tokenization
@@ -20,6 +26,7 @@
 .. autofunction:: zeyrek.tokenization.tokenize
 .. autofunction:: zeyrek.tokenization.tokenize_to_strings
 .. autofunction:: zeyrek.tokenization.sentences
+.. autofunction:: zeyrek.tokenization.sentence_spans
 .. autofunction:: zeyrek.tokenization.sentences_of_paragraph
 
 .. autoclass:: zeyrek.tokenization.Token

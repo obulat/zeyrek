@@ -6,6 +6,6 @@ from importlib.metadata import version
 
 __version__ = version("zeyrek")
 
-from .morphology import MorphAnalyzer, Parse
+from .morphology import MorphAnalyzer, Parse, SentenceAnalysis, WordAnalysis
 
-__all__ = ["MorphAnalyzer", "Parse"]
+__all__ = ["MorphAnalyzer", "Parse", "SentenceAnalysis", "WordAnalysis"]

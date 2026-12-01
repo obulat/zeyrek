@@ -314,7 +314,7 @@ _WEB_WORDS = (
 )
 _LOWER_VOWELS = "aeıioöuüâîû"
 _UPPER_VOWELS = "AEIİOÖUÜÂÎÛ"
-_LINE_BREAKS = re.compile(r"[\n\r]+")
+_PARAGRAPHS = re.compile(r"[^\n\r]+")
 
 
 @functools.cache
@@ -523,6 +523,31 @@ def sentences_of_paragraph(paragraph: str) -> list[str]:
 _JAVA_TRIMMED = "".join(chr(code) for code in range(33))
 
 
+def sentence_spans(text: str) -> list[tuple[int, int]]:
+    """Where each sentence of `text` starts and ends, as `sentences` splits it.
+
+    >>> text = "Ali geldi. Saat 10.30'da gitti!"
+    >>> [text[start:end] for start, end in sentence_spans(text)]
+    ['Ali geldi.', "Saat 10.30'da gitti!"]
+
+    Args:
+        text: The text to split.
+
+    Returns:
+        The start and end of each sentence in `text`, without the spaces around it.
+    """
+    spans = []
+    for paragraph in _PARAGRAPHS.finditer(text):
+        offset = paragraph.start()
+        for start, end in _sentence_spans(paragraph.group()):
+            sentence = paragraph.group()[start:end]
+            stripped = sentence.strip(_JAVA_TRIMMED)
+            if stripped:
+                start += offset + len(sentence) - len(sentence.lstrip(_JAVA_TRIMMED))
+                spans.append((start, start + len(stripped)))
+    return spans
+
+
 def sentences(text: str) -> list[str]:
     """The sentences of `text`, which ends a paragraph at each line break.
 
@@ -539,8 +564,4 @@ def sentences(text: str) -> list[str]:
     Returns:
         The sentences, without the spaces around them.
     """
-    return [
-        sentence
-        for paragraph in _LINE_BREAKS.split(text)
-        for sentence in sentences_of_paragraph(paragraph)
-    ]
+    return [text[start:end] for start, end in sentence_spans(text)]
