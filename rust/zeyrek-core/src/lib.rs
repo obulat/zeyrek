@@ -67,9 +67,9 @@ pub struct Analysis<'a> {
 type Key<'a> = (&'a str, &'a str, &'a str, Vec<(MorphemeId, Arc<str>)>);
 
 impl Analyzer {
-    /// Loads a lexicon cache and graph files, each a file name, for errors, and its
-    /// text. The informal graph is `morphotactics.txt` and then
-    /// `morphotactics-informal.txt`.
+    /// Loads a lexicon cache and graph files. Each graph file is its name, which
+    /// errors mention, and its text. The informal graph is `morphotactics.txt`
+    /// followed by `morphotactics-informal.txt`.
     pub fn new(lexicon_cache: &[u8], graph_files: &[(&str, &str)]) -> Result<Analyzer, Error> {
         let (lexicon, stem_states) = Lexicon::load(lexicon_cache)?;
         let graph = Graph::build(graph_files, &lexicon, &stem_states)?;
@@ -162,8 +162,8 @@ impl Analyzer {
 impl<'a> Analysis<'a> {
     /// The row of the analysis's dictionary item in the lexicon cache.
     ///
-    /// A `Dummy` item, such as "zeytinyağ" for "zeytinyağı", gives way to the item it
-    /// refers to, as in `parse_analysis`.
+    /// A `Dummy` item, such as "zeytinyağ" for "zeytinyağı", is replaced by the item
+    /// it refers to, as in `parse_analysis`.
     fn item_row(&self) -> ItemRow {
         let lexicon = &self.analyzer.lexicon;
         let stem_item = self.stem_item_row();
@@ -174,8 +174,8 @@ impl<'a> Analysis<'a> {
         }
     }
 
-    /// The row of the item whose stem the word starts with, before `Dummy` items
-    /// give way to the ones they refer to.
+    /// The row of the item whose stem the word starts with, before a `Dummy` item is
+    /// replaced by the one it refers to.
     fn stem_item_row(&self) -> ItemRow {
         self.analyzer.lexicon.stems[self.path.stem as usize].item
     }

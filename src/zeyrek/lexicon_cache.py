@@ -7,7 +7,7 @@ second. The cache stores the result as columns that load in a few milliseconds.
 `MorphAnalyzer.add_dictionary`, are kept as `RootLexicon` keeps them.
 
 The file is built from the text dictionaries with `scripts/build_lexicon_cache.py`
-and committed; `test_cache_is_current` fails when it is out of date. It holds no
+and committed; `test_cache_is_current` fails when it is out of date. It has no
 Python objects, so other implementations can read it too.
 
 Layout, all integers little-endian::

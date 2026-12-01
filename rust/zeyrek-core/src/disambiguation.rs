@@ -14,8 +14,8 @@ use crate::data::{error, Error};
 const MAGIC: u32 = 0xCAFE_BEEF;
 const MPHF_SEED: u32 = 0x811C_9DC5;
 const MPHF_MULTIPLIER: u32 = 16_777_619;
-/// How many weights, and how many strings, the cache keeps before it starts over:
-/// as many weights as Python's.
+/// The cache starts over when it has this many weights or strings. Python's cache
+/// keeps as many weights.
 const CACHE_SIZE: usize = 1_000_000;
 
 struct HashLevel {
@@ -29,7 +29,7 @@ struct HashLevel {
 pub struct Weights {
     data: Vec<i32>,
     levels: Vec<HashLevel>,
-    /// The weights of the features searches looked up, as they come up again.
+    /// The weights that searches looked up, since the same features come up again.
     cache: Mutex<Cache>,
 }
 
@@ -307,9 +307,8 @@ impl Weights {
     }
 }
 
-/// The weights a search looked up, by their features, and the strings the features
-/// are made of: the lemmas, groups, and lemmas with their groups of the words it saw,
-/// by their ids.
+/// The weights that searches looked up, by feature, and an id for each string that
+/// features are made of: the lemmas, groups, and lemmas with groups of the words.
 #[derive(Default)]
 struct Cache {
     weights: FxHashMap<Feature, f32>,
@@ -317,8 +316,8 @@ struct Cache {
     strings: Vec<Box<str>>,
 }
 
-/// A feature of the model, as its kind and the ids of the strings in it, or a
-/// number. `Cache::write` writes it as the model has it.
+/// A feature of the model: its kind, and the ids of its strings or a number.
+/// `Cache::write` writes it as the model has it.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 struct Feature(Kind, u32, u32, u32);
 
@@ -397,8 +396,8 @@ impl Candidate<'_> {
     }
 }
 
-/// The scores of a search, from the weights of the features, which it looks up in the
-/// cache first.
+/// Scores the candidates of a search from the weights of their features, looking in
+/// the cache before the model.
 struct Scorer<'a> {
     weights: &'a Weights,
     cache: MutexGuard<'a, Cache>,

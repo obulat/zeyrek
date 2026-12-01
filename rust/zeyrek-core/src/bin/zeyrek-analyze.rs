@@ -7,10 +7,9 @@
 //! it prints every path before duplicates are dropped instead: the stem's item id,
 //! then each state as `letters/state`. With `--informal`, it uses the graph with the
 //! suffixes of spoken Turkish, and with `--ignore-diacritics` it analyzes words as if
-//! they had the diacritics they're missing. A word that zeyrek can't analyze either
-//! prints `ERROR`
-//! and the message. With `ZEYREK_BENCH=1`, it prints the load and analysis times to
-//! stderr.
+//! they had the diacritics they're missing. For a word that zeyrek can't analyze, it
+//! prints `ERROR` and the message. With `ZEYREK_BENCH=1`, it prints the load and
+//! analysis times to stderr.
 
 use std::fmt::Write as _;
 use std::io::{BufRead, Write};

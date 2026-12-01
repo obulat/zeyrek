@@ -97,8 +97,8 @@ class Weights:
             failed, offset = _read_ints(data, offset + 4, failed_count)
             self._levels.append(_HashLevel(key_count, bucket_count, seeds, failed))
         self.get = functools.lru_cache(maxsize=1_000_000)(self._get)
-        # The same weights in zeyrek-core, which searches with them when it's
-        # installed.
+        # A copy of the weights in zeyrek-core, which `Disambiguator` searches with
+        # when it's installed.
         self.rust = zeyrek_core.Weights(bytes(data)) if zeyrek_core else None
 
     def __len__(self):

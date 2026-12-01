@@ -38,7 +38,7 @@ pub struct Lexicon {
     pub stems_by_surface: HashMap<String, Vec<u32>>,
     pub root_attributes: Vec<String>,
     /// The value of each secondary part of speech by its name, such as `Abbrv` for
-    /// `Abbreviation`: items have values and the graph files names.
+    /// `Abbreviation`. Items store the values, and the graph files use the names.
     pub secondary_pos: HashMap<String, String>,
     /// The bit of the `Dummy` root attribute.
     pub dummy: u64,

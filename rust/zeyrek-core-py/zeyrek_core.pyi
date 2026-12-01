@@ -14,8 +14,9 @@ class Analyzer:
         graph_files: list[tuple[str, str]],
         ignore_diacritics: bool = False,
     ) -> None:
-        """Loads a lexicon cache, as its bytes, and graph files, each a file name, for
-        errors, and its text. Raises `ValueError` if they can't be read."""
+        """Loads a lexicon cache from its bytes, and graph files as pairs of a name,
+        which errors mention, and the text. Raises `ValueError` if they can't be
+        read."""
 
     def state_names(self) -> list[str]:
         """The name of each state of the graph, by its index."""

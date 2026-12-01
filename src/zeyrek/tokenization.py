@@ -122,9 +122,8 @@ _PUNCTUATION_START = (
 )
 _EMOTICON_START = f"[{re.escape(''.join({emoticon[0] for emoticon in _EMOTICONS}))}]"
 
-# The rules in the order of the grammar, each with a character class of the
-# characters its tokens can start with and its alternatives, as the longest
-# alternative wins.
+# The rules, in the grammar's order. Each has a character class of the characters
+# its tokens can start with, and its alternatives, of which the longest match wins.
 _RULES: list[tuple[TokenType, str, list[str]]] = [
     (TokenType.SpaceTab, "[ \\t\\u00a0]", ["[ \\t\\u00a0]+"]),
     (TokenType.NewLine, "[\\n\\r]", ["[\\n\\r]"]),
