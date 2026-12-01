@@ -283,6 +283,34 @@ proper noun.
 <span class="go">[.:Punc] .:Punc</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">disambiguate</span></code> returns one list for the whole text. <code class="docutils literal notranslate"><span class="pre">analyze_sentences</span></code> keeps the sentences apart,
+and gives the start and end of each sentence and word in the text. Each word has its most likely analysis
+in <code class="docutils literal notranslate"><span class="pre">best</span></code> and all its analyses in <code class="docutils literal notranslate"><span class="pre">analyses</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">text</span> <span class="o">=</span> <span class="s2">"Bu kitabı okudum. Ali'nin kitabı masada."</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_sentences</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">sentence</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">sentence</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">sentence</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">sentence</span><span class="o">.</span><span class="n">words</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="nb">print</span><span class="p">(</span>
+<span class="gp">... </span>            <span class="s2">" "</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="n">word</span><span class="o">.</span><span class="n">start</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="n">word</span><span class="o">.</span><span class="n">end</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="n">word</span><span class="o">.</span><span class="n">word</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="n">word</span><span class="o">.</span><span class="n">best</span><span class="o">.</span><span class="n">morphemes</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="nb">len</span><span class="p">(</span><span class="n">word</span><span class="o">.</span><span class="n">analyses</span><span class="p">),</span>
+<span class="gp">... </span>        <span class="p">)</span>
+<span class="go">0 17 Bu kitabı okudum.</span>
+<span class="go">  0 2 Bu ['Det'] 2</span>
+<span class="go">  3 9 kitabı ['Noun', 'A3sg', 'Acc'] 4</span>
+<span class="go">  10 16 okudum ['Verb', 'Past', 'A1sg'] 1</span>
+<span class="go">  16 17 . ['Punc'] 1</span>
+<span class="go">18 40 Ali'nin kitabı masada.</span>
+<span class="go">  18 25 Ali'nin ['Noun', 'A3sg', 'Gen'] 4</span>
+<span class="go">  26 32 kitabı ['Noun', 'A3sg', 'P3sg'] 4</span>
+<span class="go">  33 39 masada ['Noun', 'A3sg', 'Loc'] 2</span>
+<span class="go">  39 40 . ['Punc'] 1</span>
+</pre></div>
+</div>
+<p>The text of a sentence or a word is <code class="docutils literal notranslate"><span class="pre">text[start:end]</span></code>.</p>
 <p>If you only need the base form of words, or lemmas, you can call <code class="docutils literal notranslate"><span class="pre">lemmatize</span></code>. It returns
 the lemma of the most likely analysis of each word:</p>
 <div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"Mektup onun tarafından yazıldı."</span><span class="p">)</span>
@@ -569,6 +597,12 @@ are in <code class="docutils literal notranslate"><span class="pre">zeyrek.token
 an abbreviation or in a time doesn’t end a sentence:</p>
 <div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sentences</span><span class="p">(</span><span class="s2">"Prof. Dr. Ali geldi. Saat 10.30'da gitti!"</span><span class="p">)</span>
 <span class="go">['Prof. Dr. Ali geldi.', "Saat 10.30'da gitti!"]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">sentence_spans</span></code> returns where each sentence starts and ends in the text instead:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.tokenization</span><span class="w"> </span><span class="kn">import</span> <span class="n">sentence_spans</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sentence_spans</span><span class="p">(</span><span class="s2">"Ali geldi. Veli gitti!"</span><span class="p">)</span>
+<span class="go">[(0, 10), (11, 22)]</span>
 </pre></div>
 </div>
 </section>
