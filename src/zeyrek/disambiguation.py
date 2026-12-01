@@ -117,7 +117,6 @@ class Weights:
 class _Word(NamedTuple):
     """The parts of an analysis the features are made of."""
 
-    analysis: "SingleAnalysis | None"
     lemma: str
     groups: tuple[str, ...]
     lemma_and_groups: str
@@ -132,13 +131,14 @@ class _Word(NamedTuple):
 
 
 def _boundary(token: str) -> _Word:
-    return _Word(None, token, (token,), f"{token}+{token}", False, False, False, False)
+    return _Word(token, (token,), f"{token}+{token}", False, False, False, False)
 
 
 SENTENCE_BEGIN = _boundary("<s>")
 SENTENCE_END = _boundary("</s>")._replace(ends_sentence=True)
 
 
+@functools.lru_cache(maxsize=100_000)
 def _word(analysis: SingleAnalysis) -> _Word:
     item = analysis.dict_item
     boundaries = [*analysis.group_boundaries, len(analysis.morphemes)]
@@ -151,7 +151,6 @@ def _word(analysis: SingleAnalysis) -> _Word:
     surface = "".join(surface for _, surface in analysis.morphemes)
     proper = item.secondary_pos == SecondaryPos.ProperNoun and surface
     return _Word(
-        analysis,
         item.lemma,
         tuple(groups),
         f"{item.lemma}+{'+'.join(groups)}",
@@ -165,7 +164,7 @@ def _word(analysis: SingleAnalysis) -> _Word:
 def _unknown(token: str) -> _Word:
     """Zemberek's `SingleAnalysis.unknown`, for a word without analyses."""
     return _Word(
-        None, "UNK", ("UnknownSecUnknown",), "UNK+UnknownSecUnknown", *[False] * 4
+        "UNK", ("UnknownSecUnknown",), "UNK+UnknownSecUnknown", *[False] * 4
     )._replace(ends_sentence=token == ".")
 
 
@@ -266,7 +265,8 @@ class Disambiguator:
             states = next_states
         _, path = max(states.values(), key=lambda state: state[0])
         return [
-            words[position][k].analysis for position, k in enumerate(path[:-1], start=2)
+            word_analyses[k] if word_analyses else None
+            for word_analyses, k in zip(analyses, path[:-1], strict=True)
         ]
 
 

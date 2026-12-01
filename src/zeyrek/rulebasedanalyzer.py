@@ -212,8 +212,8 @@ class SingleAnalysis(NamedTuple):
     dict_item: DictionaryItem
     stem: str
     suffix: str
-    morphemes: list[tuple[Morpheme, str]]
-    group_boundaries: list[int]
+    morphemes: tuple[tuple[Morpheme, str], ...]
+    group_boundaries: tuple[int, ...]
     pos: PrimaryPos
 
 
@@ -260,7 +260,12 @@ def analysis_of(dict_item: DictionaryItem, steps: Steps) -> SingleAnalysis:
             break
 
     return SingleAnalysis(
-        dict_item, morphemes[0][1], ending, morphemes, group_boundaries, pos
+        dict_item,
+        morphemes[0][1],
+        ending,
+        tuple(morphemes),
+        tuple(group_boundaries),
+        pos,
     )
 
 
@@ -277,7 +282,7 @@ def _deduplicate(analyses: list[SingleAnalysis]) -> list[SingleAnalysis]:
             item.lemma,
             item.primary_pos,
             item.secondary_pos,
-            tuple(analysis.morphemes),
+            analysis.morphemes,
         )
         if key not in kept or item.index < kept[key].dict_item.index:
             kept[key] = analysis
