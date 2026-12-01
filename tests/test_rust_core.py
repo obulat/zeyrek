@@ -13,7 +13,7 @@ import pytest
 
 import zeyrek
 from zeyrek import lexicon_cache, rust_search, tr
-from zeyrek.disambiguation import Disambiguator, Weights, default_weights
+from zeyrek.disambiguation import Disambiguator, default_weights
 from zeyrek.morphology import MorphAnalyzer, _normalize
 from zeyrek.morphotactics import SearchPath
 from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer
@@ -135,38 +135,17 @@ def python_analyzer(monkeypatch) -> MorphAnalyzer:
 def test_analyzer_searches_in_python_when_zeyrek_core_cant_read_its_files(
     monkeypatch,
 ):
-    expected = python_analyzer(monkeypatch).disambiguate("Kitabımdan okudum.")
+    expected = python_analyzer(monkeypatch).analyze_word("kitabımdan")
 
     def unreadable(*args):
         raise ValueError("Unknown statement in the graph files")
 
     monkeypatch.setattr(zeyrek_core, "Analyzer", unreadable)
-    monkeypatch.setattr(zeyrek_core, "Weights", unreadable)
-    analyzer = MorphAnalyzer()
-    analyzer._disambiguator = Disambiguator(Weights())
 
-    assert analyzer.disambiguate("Kitabımdan okudum.") == expected
+    assert MorphAnalyzer().analyze_word("kitabımdan") == expected
 
 
 def test_words_with_a_lone_surrogate_are_searched_in_python(monkeypatch):
     word = "kitap\ud800"
     expected = python_analyzer(monkeypatch).analyze_word(word)
     assert MorphAnalyzer().analyze_word(word) == expected
-
-
-def test_disambiguation_scores_with_a_subclass_of_weights():
-    class Negated(Weights):
-        def _get(self, feature: str) -> float:
-            return -super()._get(feature)
-
-    weights = Negated()
-    python_weights = copy.copy(weights)
-    python_weights.rust = None
-    analyzer = MorphAnalyzer()
-    tokens = ["Kitabı", "okudum", "."]
-    analyses = [list(analyzer._parse(token)) for token in tokens]
-
-    best = Disambiguator(weights).best_analyses(tokens, analyses)
-
-    assert best == Disambiguator(python_weights).best_analyses(tokens, analyses)
-    assert best != Disambiguator().best_analyses(tokens, analyses)

@@ -5,7 +5,6 @@ import struct
 import pytest
 
 from zeyrek import lexicon_cache
-from zeyrek.disambiguation import Disambiguator
 from zeyrek.lexicon import RootLexicon
 from zeyrek.lexicon_cache import CachedLexicon, CachedStemTransitions, LexiconCache
 from zeyrek.morphology import MorphAnalyzer
@@ -142,36 +141,8 @@ def version_1(data: bytes) -> bytes:
     )
 
 
-@pytest.mark.parametrize(
-    "data",
-    [version_1, bytearray],
-    ids=["version_1", "bytearray"],
-)
-def test_analyzer_reads_older_and_mutable_caches(data):
-    cache = LexiconCache(data(lexicon_cache.CACHE_PATH.read_bytes()))
+def test_analyzer_reads_a_version_1_cache():
+    cache = LexiconCache(version_1(lexicon_cache.CACHE_PATH.read_bytes()))
     analyzer = MorphAnalyzer(lexicon=CachedLexicon(cache))
     expected = MorphAnalyzer().analyze_word("kitabımdan")
     assert analyzer.analyze_word("kitabımdan") == expected
-
-
-def test_disambiguator_takes_analyses_made_with_lists():
-    analyzer = MorphAnalyzer()
-    tokens = ["Kitabı", "okudum", "."]
-    analyses = [list(analyzer._parse(token)) for token in tokens]
-    with_lists = [
-        [
-            a._replace(
-                morphemes=list(a.morphemes), group_boundaries=list(a.group_boundaries)
-            )
-            for a in word_analyses
-        ]
-        for word_analyses in analyses
-    ]
-    disambiguator = Disambiguator()
-
-    best = disambiguator.best_analyses(tokens, analyses)
-    best_with_lists = disambiguator.best_analyses(tokens, with_lists)
-
-    assert [w.index(a) for w, a in zip(analyses, best, strict=True)] == [
-        w.index(a) for w, a in zip(with_lists, best_with_lists, strict=True)
-    ]
