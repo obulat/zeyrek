@@ -97,13 +97,28 @@ impl Analyzer {
     }
 }
 
-/// The parts of an analysis the disambiguation features are made of.
+/// The parts of an analysis the disambiguation features are made of, and the parts
+/// zeyrek's rules look at.
 #[pyclass(frozen, module = "zeyrek_core")]
 struct Word(zeyrek_core::Word);
 
 #[pymethods]
 impl Word {
     #[new]
+    #[pyo3(signature = (
+        lemma,
+        groups,
+        lemma_and_groups,
+        is_verb,
+        ends_sentence,
+        upper_proper,
+        lower_proper,
+        item = String::new(),
+        proper_noun = false,
+        pos = String::new(),
+        morphemes = Vec::new(),
+    ))]
+    #[allow(clippy::too_many_arguments)]
     fn new(
         lemma: String,
         groups: Vec<String>,
@@ -112,6 +127,10 @@ impl Word {
         ends_sentence: bool,
         upper_proper: bool,
         lower_proper: bool,
+        item: String,
+        proper_noun: bool,
+        pos: String,
+        morphemes: Vec<String>,
     ) -> Self {
         Word(zeyrek_core::Word {
             lemma,
@@ -121,7 +140,31 @@ impl Word {
             ends_sentence,
             upper_proper,
             lower_proper,
+            item,
+            proper_noun,
+            pos,
+            morphemes,
         })
+    }
+
+    #[getter]
+    fn item(&self) -> &str {
+        &self.0.item
+    }
+
+    #[getter]
+    fn proper_noun(&self) -> bool {
+        self.0.proper_noun
+    }
+
+    #[getter]
+    fn pos(&self) -> &str {
+        &self.0.pos
+    }
+
+    #[getter]
+    fn morphemes(&self) -> Vec<String> {
+        self.0.morphemes.clone()
     }
 
     #[getter]
@@ -186,6 +229,21 @@ impl Weights {
             .map(|candidates| candidates.iter().map(|word| &word.0).collect())
             .collect();
         self.0.best_path(&words).map_err(value_error)
+    }
+
+    /// The index of the chosen analysis of each word of a sentence, or `None` for a
+    /// word without analyses, with zeyrek's rules around the search.
+    fn best_analyses(
+        &self,
+        tokens: Vec<String>,
+        analyses: Vec<Vec<PyRef<'_, Word>>>,
+    ) -> PyResult<Vec<Option<usize>>> {
+        let tokens: Vec<&str> = tokens.iter().map(String::as_str).collect();
+        let words: Vec<Vec<&zeyrek_core::Word>> = analyses
+            .iter()
+            .map(|word| word.iter().map(|analysis| &analysis.0).collect())
+            .collect();
+        self.0.best_analyses(&tokens, &words).map_err(value_error)
     }
 }
 

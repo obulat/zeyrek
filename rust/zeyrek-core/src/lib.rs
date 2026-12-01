@@ -16,6 +16,7 @@ mod data;
 mod disambiguation;
 mod graph;
 mod phonetics;
+mod rules;
 mod search;
 mod source;
 mod tokenizer;
@@ -235,6 +236,13 @@ impl Analyzer {
     }
 }
 
+/// The morphemes that give a group its part of speech, with the same ids as the
+/// parts of speech: the morphemes of `morphotactics.py` that have a `pos`.
+const POS_MORPHEMES: [&str; 13] = [
+    "Noun", "Adj", "Verb", "Pron", "Adv", "Conj", "Punc", "Ques", "Postp", "Det", "Num", "Dup",
+    "Interj",
+];
+
 impl<'a> Analysis<'a> {
     /// The row of the analysis's dictionary item in the lexicon cache.
     ///
@@ -387,6 +395,8 @@ impl<'a> Analysis<'a> {
         let item = self.item();
         let mut groups = vec![String::new()];
         let mut surface = String::new();
+        let mut morphemes = Vec::new();
+        let mut last_group = 0;
         for node in &self.path.nodes {
             let state = &analyzer.graph.states[node.state as usize];
             if analyzer.graph.skipped_morphemes.contains(&state.morpheme) {
@@ -394,11 +404,19 @@ impl<'a> Analysis<'a> {
             }
             if state.derivative {
                 groups.push(String::new());
+                last_group = morphemes.len();
             }
-            let group = groups.last_mut().expect("a group");
-            group.push_str(&analyzer.graph.morphemes[state.morpheme as usize].id);
+            let id = &analyzer.graph.morphemes[state.morpheme as usize].id;
+            groups.last_mut().expect("a group").push_str(id);
+            morphemes.push(id.clone());
             surface.push_str(&node.surface);
         }
+        // The part of speech of the last group, as in `RustSearch.analyze`.
+        let pos = morphemes[last_group..]
+            .iter()
+            .find(|id| POS_MORPHEMES.contains(&id.as_str()))
+            .map_or("Unknown", String::as_str)
+            .to_owned();
         if let Some(name) = lexicon.secondary_pos_names.get(&item.secondary_pos) {
             groups[0].insert_str(0, name);
         }
@@ -413,6 +431,10 @@ impl<'a> Analysis<'a> {
             ends_sentence: surface == ".",
             upper_proper: proper && first.is_some_and(char::is_uppercase),
             lower_proper: proper && first.is_some_and(char::is_lowercase),
+            item: item.id.clone(),
+            proper_noun: lexicon.secondary_pos.get("ProperNoun") == Some(&item.secondary_pos),
+            pos,
+            morphemes,
         }
     }
 

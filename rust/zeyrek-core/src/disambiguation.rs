@@ -9,6 +9,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use rustc_hash::FxHashMap;
 
 use crate::data::{error, Error};
+use crate::rules;
 
 const MAGIC: u32 = 0xCAFE_BEEF;
 const MPHF_SEED: u32 = 0x811C_9DC5;
@@ -32,7 +33,8 @@ pub struct Weights {
     cache: Mutex<Cache>,
 }
 
-/// The parts of an analysis the features are made of, as `_Word` in Python has them.
+/// The parts of an analysis the features are made of, as `_Word` in Python has them,
+/// and the parts zeyrek's rules look at (see `rules`).
 #[derive(Clone)]
 pub struct Word {
     pub lemma: String,
@@ -42,6 +44,14 @@ pub struct Word {
     pub ends_sentence: bool,
     pub upper_proper: bool,
     pub lower_proper: bool,
+    /// The id of the dictionary item, such as `kitap_Noun`.
+    pub item: String,
+    /// Whether the dictionary item is a proper noun.
+    pub proper_noun: bool,
+    /// The part of speech of the last inflectional group, such as `Noun` or `Adj`.
+    pub pos: String,
+    /// The id of each morpheme, without `Nom` and `Pnon`.
+    pub morphemes: Vec<String>,
 }
 
 impl Word {
@@ -54,6 +64,22 @@ impl Word {
             ends_sentence,
             upper_proper: false,
             lower_proper: false,
+            item: String::new(),
+            proper_noun: false,
+            pos: String::new(),
+            morphemes: Vec::new(),
+        }
+    }
+
+    /// Zemberek's `SingleAnalysis.unknown`, for a word without analyses, as
+    /// `_unknown` in Python makes it.
+    fn unknown(token: &str) -> Word {
+        Word {
+            lemma: "UNK".to_owned(),
+            groups: vec!["UnknownSecUnknown".to_owned()],
+            lemma_and_groups: "UNK+UnknownSecUnknown".to_owned(),
+            ends_sentence: token == ".",
+            ..Word::boundary("", false)
         }
     }
 }
@@ -100,18 +126,24 @@ impl Reader<'_> {
     }
 }
 
-fn java_hash(units: &[u16]) -> u32 {
-    units.iter().fold(0u32, |h, &unit| {
-        h.wrapping_mul(31).wrapping_add(u32::from(unit))
-    })
+fn mphf_hash(units: &(impl Units + ?Sized), seed: u32) -> u32 {
+    let mut d = if seed > 0 { seed } else { MPHF_SEED };
+    units.each(|unit| d = (d ^ u32::from(unit)).wrapping_mul(MPHF_MULTIPLIER));
+    d & 0x7FFF_FFFF
 }
 
-fn mphf_hash(units: &[u16], seed: u32) -> u32 {
-    let start = if seed > 0 { seed } else { MPHF_SEED };
-    let d = units.iter().fold(start, |d, &unit| {
-        (d ^ u32::from(unit)).wrapping_mul(MPHF_MULTIPLIER)
-    });
-    d & 0x7FFF_FFFF
+/// Text in UTF-16, as Java's strings are, which the model's hashes go over a unit
+/// at a time.
+trait Units {
+    fn each(&self, f: impl FnMut(u16));
+}
+
+impl Units for [u16] {
+    fn each(&self, mut f: impl FnMut(u16)) {
+        for &unit in self {
+            f(unit);
+        }
+    }
 }
 
 impl Weights {
@@ -162,8 +194,8 @@ impl Weights {
         self.data.is_empty()
     }
 
-    fn index(&self, units: &[u16]) -> Option<usize> {
-        let initial_hash = mphf_hash(units, 0);
+    /// The index of a feature in the data, from its hash without a seed.
+    fn index(&self, units: &(impl Units + ?Sized), initial_hash: u32) -> Option<usize> {
         for (i, level) in self.levels.iter().enumerate() {
             let seed = level.seeds[initial_hash as usize % level.seeds.len()];
             if seed != 0 {
@@ -182,20 +214,79 @@ impl Weights {
     /// The weight of a feature, or 0 if the model doesn't have it.
     pub fn get(&self, feature: &str) -> f32 {
         let units: Vec<u16> = feature.encode_utf16().collect();
-        self.get_units(&units)
+        self.get_units(units.as_slice())
     }
 
-    /// The weight of a feature written in UTF-16, as Java's strings are, which the
-    /// model hashes.
-    fn get_units(&self, units: &[u16]) -> f32 {
-        let fingerprint = (java_hash(units) & 0x7FF_FFFF) as i32;
-        let Some(index) = self.index(units).map(|index| index * 2) else {
+    /// The weight of a feature in UTF-16, which the model hashes.
+    fn get_units(&self, units: &(impl Units + ?Sized)) -> f32 {
+        // Java's hash and the hash without a seed, in one pass: neither waits for
+        // the other, so the processor works on both at once.
+        let (mut java, mut initial) = (0u32, MPHF_SEED);
+        units.each(|unit| {
+            java = java.wrapping_mul(31).wrapping_add(u32::from(unit));
+            initial = (initial ^ u32::from(unit)).wrapping_mul(MPHF_MULTIPLIER);
+        });
+        let fingerprint = (java & 0x7FF_FFFF) as i32;
+        let Some(index) = self
+            .index(units, initial & 0x7FFF_FFFF)
+            .map(|index| index * 2)
+        else {
             return 0.0;
         };
         match self.data.get(index..index + 2) {
             Some(&[stored, weight]) if stored == fingerprint => f32::from_bits(weight as u32),
             _ => 0.0,
         }
+    }
+
+    /// The index of the chosen analysis of each word of a sentence, or `None` for a
+    /// word without analyses, as `Disambiguator.best_analyses` chooses them: zeyrek's
+    /// rules drop some analyses before the search, and correct its choices after it
+    /// with a second search.
+    pub fn best_analyses(
+        &self,
+        tokens: &[&str],
+        analyses: &[Vec<&Word>],
+    ) -> Result<Vec<Option<usize>>, Error> {
+        if tokens.len() != analyses.len() {
+            return error("Each token needs a list of analyses.");
+        }
+        let candidates = rules::drop_lowercase_proper_nouns(tokens, analyses);
+        let best = self.search(tokens, analyses, &candidates)?;
+        match rules::agreement_rules(tokens, analyses, &candidates, &best) {
+            Some(constrained) => self.search(tokens, analyses, &constrained),
+            None => Ok(best),
+        }
+    }
+
+    /// The chosen analysis of each word from its candidates, the indexes of some of
+    /// its analyses, as `Disambiguator._search` chooses it. A word without
+    /// candidates is searched as an unknown word.
+    fn search(
+        &self,
+        tokens: &[&str],
+        analyses: &[Vec<&Word>],
+        candidates: &[Vec<usize>],
+    ) -> Result<Vec<Option<usize>>, Error> {
+        let unknown: Vec<Option<Word>> = tokens
+            .iter()
+            .zip(candidates)
+            .map(|(token, word)| word.is_empty().then(|| Word::unknown(token)))
+            .collect();
+        let sentence: Vec<Vec<&Word>> = candidates
+            .iter()
+            .enumerate()
+            .map(|(i, word)| match &unknown[i] {
+                Some(unknown) => vec![unknown],
+                None => word.iter().map(|&k| analyses[i][k]).collect(),
+            })
+            .collect();
+        let path = self.best_path(&sentence)?;
+        Ok(candidates
+            .iter()
+            .zip(path)
+            .map(|(word, k)| word.get(k).copied())
+            .collect())
     }
 
     /// The index of the best analysis of each word of a sentence, given the
@@ -215,7 +306,6 @@ impl Weights {
         let mut scorer = Scorer {
             weights: self,
             cache,
-            feature: Vec::new(),
         };
         let begin = Word::boundary("<s>", false);
         let end = Word::boundary("</s>", true);
@@ -247,29 +337,55 @@ impl Weights {
             score: 0.0,
             back: 0,
         }]];
+        // The scores that states share, in buffers that each position reuses: the
+        // bigram scores after each previous word, the weight of each first word's
+        // lemma, and the weights of each first word's lemma and groups with each
+        // candidate's. Each is looked up when a state first needs it.
+        let mut unigrams: Vec<f64> = Vec::new();
+        let mut bigrams: Vec<f64> = Vec::new();
+        let mut has_bigrams: Vec<bool> = Vec::new();
+        let mut first_scores: Vec<Option<f64>> = Vec::new();
+        let mut lemmas: Vec<f64> = Vec::new();
+        let mut groups: Vec<f64> = Vec::new();
+        let mut slots: Vec<Option<usize>> = Vec::new();
         for position in 2..words.len() {
             let (firsts, previous_words, candidates) =
                 (&words[position - 2], &words[position - 1], &words[position]);
-            let unigrams: Vec<f64> = candidates
-                .iter()
-                .map(|word| scorer.unigram(word, position == 2))
-                .collect();
-            let mut bigrams: Vec<Option<Vec<f64>>> = vec![None; previous_words.len()];
-            let mut slots: Vec<Option<usize>> = vec![None; previous_words.len() * candidates.len()];
+            let n = candidates.len();
+            unigrams.clear();
+            unigrams.extend(
+                candidates
+                    .iter()
+                    .map(|word| scorer.unigram(word, position == 2)),
+            );
+            has_bigrams.clear();
+            has_bigrams.resize(previous_words.len(), false);
+            bigrams.resize(previous_words.len() * n, 0.0);
+            first_scores.clear();
+            first_scores.resize(firsts.len(), None);
+            lemmas.resize(firsts.len() * n, 0.0);
+            slots.clear();
+            slots.resize(previous_words.len() * n, None);
             let mut next: Vec<State> = Vec::new();
             let states = positions.last().expect("a state");
             for (s, state) in states.iter().enumerate() {
                 let (first, previous) = (&firsts[state.j], &previous_words[state.k]);
-                let bigrams = bigrams[state.k].get_or_insert_with(|| {
-                    candidates
-                        .iter()
-                        .map(|word| scorer.bigram(previous, word))
-                        .collect()
-                });
-                let trigrams = scorer.trigrams(first, previous, candidates);
+                let bigrams = &mut bigrams[state.k * n..(state.k + 1) * n];
+                if !has_bigrams[state.k] {
+                    has_bigrams[state.k] = true;
+                    for (score, word) in bigrams.iter_mut().zip(candidates) {
+                        *score = scorer.bigram(previous, word);
+                    }
+                }
+                let lemmas = &mut lemmas[state.j * n..(state.j + 1) * n];
+                let first_score = *first_scores[state.j]
+                    .get_or_insert_with(|| scorer.lemma_trigrams(first, candidates, lemmas));
+                scorer.group_trigrams(first, previous, candidates, &mut groups);
                 for k in 0..candidates.len() {
-                    let total = state.score + unigrams[k] + bigrams[k] + trigrams[k];
-                    let slot = &mut slots[state.k * candidates.len() + k];
+                    // The trigram score adds its parts in the order Python adds them.
+                    let trigram = lemmas[k] + first_score + groups[k];
+                    let total = state.score + unigrams[k] + bigrams[k] + trigram;
+                    let slot = &mut slots[state.k * n + k];
                     match *slot {
                         Some(n) if total <= next[n].score => {}
                         Some(n) => {
@@ -365,24 +481,37 @@ impl Cache {
         self.strings.clear();
     }
 
-    /// Writes a feature as the model has it, such as `3:kitap+Noun+A3sg-oku+Verb`, in
-    /// UTF-16.
-    fn write(&self, Feature(kind, a, b, c): Feature, out: &mut Vec<u16>) {
-        let text = |out: &mut Vec<u16>, text: &str| out.extend(text.bytes().map(u16::from));
-        let string =
-            |out: &mut Vec<u16>, id: u32| out.extend_from_slice(&self.strings[id as usize]);
+    /// A feature as the model has it, such as `3:kitap+Noun+A3sg-oku+Verb`.
+    fn feature(&self, feature: Feature) -> Written<'_> {
+        Written {
+            strings: &self.strings,
+            feature,
+        }
+    }
+}
+
+/// A feature as the model has it, made of the strings of the cache, which the
+/// hashes read without writing it out.
+struct Written<'a> {
+    strings: &'a [Box<[u16]>],
+    feature: Feature,
+}
+
+impl Units for Written<'_> {
+    fn each(&self, mut f: impl FnMut(u16)) {
+        let Feature(kind, a, b, c) = self.feature;
         let (prefix, strings): (&str, &[u32]) = match kind {
             Kind::LemmaAndGroups => ("4:", &[a]),
             Kind::Lemma => ("10:", &[a]),
             Kind::GroupCount => {
-                text(out, "22:");
-                return number(out, a);
+                text(&mut f, "22:");
+                return number(&mut f, a);
             }
             Kind::Group => {
-                text(out, "20:");
-                number(out, a);
-                text(out, "-");
-                return string(out, b);
+                text(&mut f, "20:");
+                number(&mut f, a);
+                text(&mut f, "-");
+                return self.strings[b as usize].each(f);
             }
             Kind::InitialProper => ("P:INIT_PROPER:", &[a]),
             Kind::Proper => ("P:PROPER", &[]),
@@ -397,28 +526,33 @@ impl Cache {
             Kind::FirstLemma => ("10c:", &[a]),
             Kind::GroupTrigram => ("15:", &[a, b, c]),
         };
-        text(out, prefix);
+        text(&mut f, prefix);
         for (i, &id) in strings.iter().enumerate() {
             if i > 0 {
-                text(out, "-");
+                text(&mut f, "-");
             }
-            string(out, id);
+            self.strings[id as usize].each(&mut f);
         }
     }
 }
 
-/// Writes a number in decimal digits.
-fn number(out: &mut Vec<u16>, n: u32) {
-    let start = out.len();
-    let mut n = n;
-    loop {
-        out.push(u16::from(b'0') + (n % 10) as u16);
-        n /= 10;
-        if n == 0 {
-            break;
-        }
+/// Passes on the units of ASCII text.
+fn text(f: &mut impl FnMut(u16), text: &str) {
+    for byte in text.bytes() {
+        f(u16::from(byte));
     }
-    out[start..].reverse();
+}
+
+/// Passes on the decimal digits of a number.
+fn number(f: &mut impl FnMut(u16), n: u32) {
+    let mut place = 1;
+    while place <= n / 10 {
+        place *= 10;
+    }
+    while place > 0 {
+        f(u16::from(b'0') + (n / place % 10) as u16);
+        place /= 10;
+    }
 }
 
 /// A word of a search, as the ids of its strings.
@@ -440,8 +574,6 @@ impl Candidate<'_> {
 struct Scorer<'a> {
     weights: &'a Weights,
     cache: MutexGuard<'a, Cache>,
-    /// The feature being looked up, written into the same buffer each time.
-    feature: Vec<u16>,
 }
 
 impl<'w> Scorer<'_> {
@@ -464,9 +596,7 @@ impl<'w> Scorer<'_> {
         if let Some(&weight) = self.cache.weights.get(&feature) {
             return f64::from(weight);
         }
-        self.feature.clear();
-        self.cache.write(feature, &mut self.feature);
-        let weight = self.weights.get_units(&self.feature);
+        let weight = self.weights.get_units(&self.cache.feature(feature));
         self.cache.weights.insert(feature, weight);
         f64::from(weight)
     }
@@ -512,28 +642,42 @@ impl<'w> Scorer<'_> {
         score
     }
 
-    fn trigrams(
+    /// The weight of the first word's lemma, which it returns, and the weight of
+    /// the first word's lemma and groups with each candidate's, which it writes
+    /// into `scores`.
+    fn lemma_trigrams(
+        &mut self,
+        first: &Candidate,
+        candidates: &[Candidate],
+        scores: &mut [f64],
+    ) -> f64 {
+        for (score, word) in scores.iter_mut().zip(candidates) {
+            *score = self.weight(
+                Kind::Trigram,
+                &[first.lemma_and_groups, word.lemma_and_groups],
+            );
+        }
+        self.weight(Kind::FirstLemma, &[first.lemma])
+    }
+
+    /// The weights of each candidate's groups after the last groups of the first two
+    /// words, added up for each candidate, into `scores`.
+    fn group_trigrams(
         &mut self,
         first: &Candidate,
         previous: &Candidate,
         candidates: &[Candidate],
-    ) -> Vec<f64> {
-        let first_score = self.weight(Kind::FirstLemma, &[first.lemma]);
+        scores: &mut Vec<f64>,
+    ) {
         let (first_last, previous_last) = (first.last_group(), previous.last_group());
-        candidates
-            .iter()
-            .map(|word| {
-                let lemmas = self.weight(
-                    Kind::Trigram,
-                    &[first.lemma_and_groups, word.lemma_and_groups],
-                );
-                let mut groups = 0.0;
-                for &group in &word.groups {
-                    groups += self.weight(Kind::GroupTrigram, &[first_last, previous_last, group]);
-                }
-                lemmas + first_score + groups
-            })
-            .collect()
+        scores.clear();
+        scores.extend(candidates.iter().map(|word| {
+            let mut groups = 0.0;
+            for &group in &word.groups {
+                groups += self.weight(Kind::GroupTrigram, &[first_last, previous_last, group]);
+            }
+            groups
+        }));
     }
 }
 
@@ -555,6 +699,10 @@ mod tests {
             ends_sentence: false,
             upper_proper: false,
             lower_proper: false,
+            item: lemma.to_owned(),
+            proper_noun: false,
+            pos: groups.first().map_or("", |g| g).to_owned(),
+            morphemes: groups.iter().map(|&g| g.to_owned()).collect(),
         }
     }
 
@@ -577,11 +725,12 @@ mod tests {
         );
         let written = |feature| {
             let mut units = Vec::new();
-            cache.write(feature, &mut units);
+            cache.feature(feature).each(|unit| units.push(unit));
             String::from_utf16(&units).unwrap()
         };
         assert_eq!(written(Feature(Kind::Group, 12, noun, 0)), "20:12-Noun");
         assert_eq!(written(Feature(Kind::GroupCount, 0, 0, 0)), "22:0");
+        assert_eq!(written(Feature(Kind::GroupCount, 10, 0, 0)), "22:10");
         assert_eq!(
             written(Feature(Kind::Bigram, kitap, oku, 0)),
             "3:kitap+Noun-oku+Verb"
