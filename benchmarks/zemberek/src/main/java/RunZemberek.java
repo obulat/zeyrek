@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 import zemberek.morphology.TurkishMorphology;
@@ -29,8 +30,13 @@ import zemberek.morphology.analysis.WordAnalysis;
 public class RunZemberek {
 
   public static void main(String[] args) throws Exception {
-    TurkishMorphology morphology = TurkishMorphology.createWithDefaults();
+    // Startup: loading the lexicon and the disambiguator's model.
     long start = System.nanoTime();
+    TurkishMorphology morphology = TurkishMorphology.createWithDefaults();
+    choose(morphology, List.of("ev"));
+    double startup = (System.nanoTime() - start) / 1e9;
+    // Only analyzing and choosing is timed, not writing the results.
+    long nanos = 0;
     int count = 0;
     try (BufferedReader lines =
             Files.newBufferedReader(Paths.get(args[0]), StandardCharsets.UTF_8);
@@ -40,14 +46,11 @@ public class RunZemberek {
       while ((line = lines.readLine()) != null) {
         List<String> words =
             line.trim().isEmpty() ? List.of() : Arrays.asList(line.split("\t", -1));
-        List<WordAnalysis> analyses = new ArrayList<>();
-        for (String word : words) {
-          analyses.add(morphology.analyze(word));
-        }
         List<String> tokens = new ArrayList<>();
         if (!words.isEmpty()) {
-          SentenceAnalysis sentence =
-              morphology.disambiguate(String.join(" ", words), analyses);
+          start = System.nanoTime();
+          SentenceAnalysis sentence = choose(morphology, words);
+          nanos += System.nanoTime() - start;
           for (SentenceWordAnalysis word : sentence) {
             tokens.add(token(word.getBestAnalysis(), word.getWordAnalysis().getAnalysisResults()));
           }
@@ -56,8 +59,46 @@ public class RunZemberek {
         count += words.size();
       }
     }
+    double seconds = nanos / 1e9;
+    String stats =
+        String.format(
+            Locale.ROOT,
+            "{\"system\": \"zemberek 0.17.1\", \"startup_seconds\": %.3f, \"words\": %d,"
+                + " \"seconds\": %.3f, \"peak_memory_mb\": %s}",
+            startup,
+            count,
+            seconds,
+            peakMemoryMb());
+    String statsPath = args[1].replaceAll("\\.jsonl$", "") + ".stats.json";
+    Files.write(Paths.get(statsPath), stats.getBytes(StandardCharsets.UTF_8));
     System.err.printf(
-        "zemberek: %d words in %.1fs%n", count, (System.nanoTime() - start) / 1e9);
+        Locale.ROOT,
+        "zemberek: started in %.1fs, %d words in %.1fs%n",
+        startup,
+        count,
+        seconds);
+  }
+
+  static SentenceAnalysis choose(TurkishMorphology morphology, List<String> words) {
+    List<WordAnalysis> analyses = new ArrayList<>();
+    for (String word : words) {
+      analyses.add(morphology.analyze(word));
+    }
+    return morphology.disambiguate(String.join(" ", words), analyses);
+  }
+
+  /** The peak resident memory of the process, on Linux. */
+  static String peakMemoryMb() {
+    try {
+      for (String line : Files.readAllLines(Paths.get("/proc/self/status"))) {
+        if (line.startsWith("VmHWM:")) {
+          return String.format(Locale.ROOT, "%.1f", Long.parseLong(line.split("\\s+")[1]) / 1024.0);
+        }
+      }
+    } catch (Exception e) {
+      // Not on Linux.
+    }
+    return "null";
   }
 
   /**

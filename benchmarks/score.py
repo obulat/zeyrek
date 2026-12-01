@@ -217,6 +217,34 @@ def _count_lines(path: Path) -> int:
         return sum(1 for _ in lines)
 
 
+def print_speed(systems: dict[str, str]):
+    """
+    Prints the startup time, the speed and the peak memory of each system, from
+    the `.stats.json` file its runner writes next to its predictions.
+    """
+    stats = {}
+    for name, path in systems.items():
+        stats_path = Path(path.removesuffix(".jsonl") + ".stats.json")
+        if stats_path.exists():
+            stats[name] = json.loads(stats_path.read_text(encoding="utf-8"))
+    if not stats:
+        return
+    print("| Speed | " + " | ".join(stats) + " |")
+    print("|---|" + "---:|" * len(stats))
+    rows = [
+        ("Startup (s)", lambda s: f"{s['startup_seconds']:.1f}"),
+        ("Words per second", lambda s: f"{s['words'] / s['seconds']:,.0f}"),
+        ("Analysis time (s)", lambda s: f"{s['seconds']:.1f}"),
+        (
+            "Peak memory (MB)",
+            lambda s: f"{s['peak_memory_mb']:,.0f}" if s["peak_memory_mb"] else "–",
+        ),
+    ]
+    for label, value in rows:
+        print(f"| {label} | " + " | ".join(value(s) for s in stats.values()) + " |")
+    print()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("dataset", choices=DATASETS)
@@ -239,6 +267,7 @@ def main():
             row = " | ".join(score.rate(metric) for score in scores.values())
             print(f"| {label} | {row} |")
     print()
+    print_speed(systems)
     if args.errors:
         for where, word, gold_value, chosen in scores[args.errors].errors:
             print(f"{where}\t{word}\n  gold:   {gold_value}\n  chosen: {chosen}")

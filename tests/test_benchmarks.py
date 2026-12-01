@@ -13,6 +13,7 @@ from score import (
     analysis_key,
     inflection_key,
     normalize_lemma,
+    print_speed,
     score_file,
 )
 
@@ -160,3 +161,24 @@ def test_score_file(tmp_path):
     assert score.rate("analysis") == "0.0%"
     assert score.rate("analysis_possible") == "100.0%"
     assert score.rate("analysis_ambiguous") == "0.0%"
+
+
+def test_print_speed(tmp_path, capsys):
+    stats = {
+        "system": "zeyrek",
+        "startup_seconds": 1.25,
+        "words": 3000,
+        "seconds": 1.5,
+        "peak_memory_mb": 120.4,
+    }
+    (tmp_path / "zeyrek.stats.json").write_text(json.dumps(stats), encoding="utf-8")
+    print_speed({"zeyrek": str(tmp_path / "zeyrek.jsonl")})
+    output = capsys.readouterr().out
+    assert "| Startup (s) | 1.2 |" in output
+    assert "| Words per second | 2,000 |" in output
+    assert "| Peak memory (MB) | 120 |" in output
+
+
+def test_print_speed_without_stats(tmp_path, capsys):
+    print_speed({"zeyrek": str(tmp_path / "zeyrek.jsonl")})
+    assert capsys.readouterr().out == ""

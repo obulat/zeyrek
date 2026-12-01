@@ -77,6 +77,19 @@ analysis are scored on their lemma only.
   disambiguator alone, on the words that have more than one analysis, one of them
   correct.
 
+Each table is followed by the speed of each system on that corpus:
+
+* **Startup**: creating the analyzer and loading the disambiguator's model.
+* **Words per second** and **Analysis time**: analyzing every word of each
+  sentence and choosing an analysis, without the startup, and without writing
+  the results. Zemberek runs on the JVM, so its first sentences are slower,
+  before the JIT compiles it; the large TrMor2018 shows the steady speed best.
+* **Peak memory**: the peak resident memory of the process, on Linux. Zemberek's
+  includes the JVM's heap, which Docker limits to 2 GB with `-Xmx2g`.
+
+The times are from one run each, on a shared machine, so they vary by a few
+percent from run to run.
+
 The analyses are compared in Oflazer's style. Zemberek's tags differ from
 Oflazer's, so `score.py` reduces both to what they have in common: it removes
 `Pnon`, `Nom` and `Pos`, which Zemberek doesn't mark, and `Time`, which Oflazer

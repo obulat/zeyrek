@@ -5,7 +5,9 @@ analysis zeyrek chooses for each word, with all its other analyses, as JSON line
     python benchmarks/run_zeyrek.py SENTENCES OUTPUT
 
 SENTENCES has a sentence on each line, its words separated by tabs. OUTPUT gets
-a JSON list for each sentence, with an object for each word (see `token`).
+a JSON list for each sentence, with an object for each word (see `token`). The
+startup time, the time spent analyzing and the peak memory are written to a
+`.stats.json` file next to it.
 
 The script uses only what every published version of zeyrek has, so that the
 benchmarks can compare them: versions with `MorphAnalyzer.disambiguate` choose
@@ -83,14 +85,32 @@ def choose(analyzer: MorphAnalyzer, words: list[str]):
     return chosen, candidates
 
 
+def peak_memory_mb() -> "float | None":
+    """The peak resident memory of this process, on Linux."""
+    try:
+        with open("/proc/self/status") as status:
+            for line in status:
+                if line.startswith("VmHWM:"):
+                    return int(line.split()[1]) / 1024
+    except OSError:
+        pass
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("sentences")
     parser.add_argument("output")
     args = parser.parse_args()
+    # Startup: creating the analyzer, and loading the disambiguator's model, which
+    # zeyrek loads on the first sentence.
+    start = time.perf_counter()
     analyzer = MorphAnalyzer()
     disambiguates = hasattr(analyzer, "_best_analyses")
-    start = time.perf_counter()
+    choose(analyzer, ["ev"])
+    startup = time.perf_counter() - start
+    # Only analyzing and choosing is timed, not writing the results.
+    seconds = 0.0
     count = 0
     with (
         open(args.sentences, encoding="utf-8") as lines,
@@ -98,17 +118,32 @@ def main():
     ):
         for line in lines:
             words = line.rstrip("\n").split("\t") if line.strip() else []
+            start = time.perf_counter()
             chosen, candidates = choose(analyzer, words) if words else ([], [])
+            seconds += time.perf_counter() - start
             tokens = [token(*pair) for pair in zip(chosen, candidates, strict=True)]
             output.write(json.dumps(tokens, ensure_ascii=False) + "\n")
             count += len(words)
-    seconds = time.perf_counter() - start
+    stats = {
+        "system": f"zeyrek {version('zeyrek')}",
+        "startup_seconds": round(startup, 3),
+        "words": count,
+        "seconds": round(seconds, 3),
+        "peak_memory_mb": peak_memory_mb(),
+    }
+    with open(stats_path(args.output), "w", encoding="utf-8") as file:
+        json.dump(stats, file)
     print(
         f"zeyrek {version('zeyrek')}"
         f" ({'disambiguator' if disambiguates else 'first analysis'}):"
-        f" {count} words in {seconds:.1f}s",
+        f" started in {startup:.1f}s, {count} words in {seconds:.1f}s",
         file=sys.stderr,
     )
+
+
+def stats_path(output: str) -> str:
+    """Where the speed and memory of a run are written, next to its output."""
+    return output.removesuffix(".jsonl") + ".stats.json"
 
 
 if __name__ == "__main__":
