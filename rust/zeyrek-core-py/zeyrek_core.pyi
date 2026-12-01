@@ -27,7 +27,7 @@ class Analyzer:
         """Every path through the graph that a normalized, lowercase word takes, in
         the order `RuleBasedAnalyzer.search` finds them."""
 
-    def analyze(self, word: str) -> list[tuple[int, list[tuple[int, str]], "Word"]]:
+    def analyze(self, word: str) -> list[tuple[int, list[tuple[int, str]], Word]]:
         """The paths of the analyses that `RuleBasedAnalyzer.analyze` returns: of the
         paths that differ only in their dictionary item, the one whose item has the
         lowest index. Each path comes with the `Word` of its analysis."""
