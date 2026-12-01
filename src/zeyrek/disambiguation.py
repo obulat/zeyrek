@@ -214,17 +214,6 @@ class Disambiguator:
         except TypeError:
             return zeyrek_core.Word(*_word(analysis))
 
-    def _rust_weights(self) -> "zeyrek_core.Weights | None":
-        """The copy of the weights in zeyrek-core, unless a subclass of `Weights` or
-        of `Disambiguator` changes the scores, which only the Python search sees."""
-        scoring = ("_unigram", "_bigram", "_trigrams", "_best_path")
-        if type(self.weights) is not Weights or any(
-            getattr(type(self), name) is not getattr(Disambiguator, name)
-            for name in scoring
-        ):
-            return None
-        return self.weights.rust
-
     def _unigram(self, word: _Word, sentence_initial: bool) -> float:
         get = self.weights.get
         score = (
@@ -289,9 +278,10 @@ class Disambiguator:
     ) -> "list[SingleAnalysis | None]":
         """
         A Viterbi search over pairs of consecutive analyses, as the features look at
-        three words at a time. It runs in zeyrek-core when it's installed.
+        three words at a time. It runs in zeyrek-core when it's installed and can
+        read the model.
         """
-        rust = self._rust_weights()
+        rust = self.weights.rust
         word, unknown, best_path = (
             (self._core_word, _core_unknown, rust.best_path)
             if rust is not None
