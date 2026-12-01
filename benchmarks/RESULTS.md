@@ -20,8 +20,14 @@ are compared after reducing Oflazer's and Zemberek's tags to what they have in
 common, so the TrMor scores compare zeyrek with Zemberek, not with the systems
 under "Published results", which were trained on these corpora.
 
-The speed was measured on an Apple M4 Pro, with Python 3.13, one run each.
-Zemberek ran in Docker's Linux virtual machine, and zeyrek on macOS.
+The speed was measured on an Apple M4 Pro, with Python 3.13, in one run of
+`run.sh` with `PASSES=3`. Zemberek ran in Docker's Linux virtual machine, and zeyrek
+on macOS. Each system analyzed each corpus three times, with a new analyzer each
+time and zeyrek's caches emptied. "Words per second" is the first pass, what one
+run of a system gets. "Warmed up" is the third pass: by then the JVM has compiled
+Zemberek's code, which makes it up to twice as fast on the small corpora, while
+zeyrek's passes take about the same time. Times on this machine also rise by a few
+percent over a long run, so systems that ran later look a little slower.
 
 ## Scores by corpus
 
@@ -42,10 +48,12 @@ Scored 16858 words of 1286 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.5 | 0.1 | 0.1 | 0.6 |
-| Words per second | 3,058 | 2,315 | 43,678 | 37,329 |
-| Analysis time (s) | 6.3 | 8.3 | 0.4 | 0.5 |
-| Peak memory (MB) | 114 | 193 | 183 | 386 |
+| Startup (s) | 0.5 | 0.1 | 0.1 | 0.5 |
+| Words per second | 3,170 | 2,747 | 44,900 | 44,382 |
+| Analysis time (s) | 6.1 | 7.0 | 0.4 | 0.4 |
+| Words per second, warmed up | 3,124 | 2,674 | 45,322 | 93,961 |
+| Analysis time, warmed up (s) | 6.2 | 7.2 | 0.4 | 0.2 |
+| Peak memory (MB) | 118 | 201 | 196 | 379 |
 
 ### trmor2006
 
@@ -64,10 +72,12 @@ Scored 787 words of 42 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.6 | 0.1 | 0.1 | 0.9 |
-| Words per second | 2,883 | 2,014 | 28,733 | 7,908 |
+| Startup (s) | 0.5 | 0.1 | 0.1 | 0.5 |
+| Words per second | 3,079 | 2,251 | 29,724 | 12,866 |
 | Analysis time (s) | 0.3 | 0.4 | 0.0 | 0.1 |
-| Peak memory (MB) | 115 | 114 | 153 | 209 |
+| Words per second, warmed up | 2,972 | 2,239 | 37,478 | 30,786 |
+| Analysis time, warmed up (s) | 0.3 | 0.4 | 0.0 | 0.0 |
+| Peak memory (MB) | 118 | 114 | 152 | 228 |
 
 ### trmor2018
 
@@ -86,10 +96,12 @@ Scored 384952 words of 34673 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.6 | 0.1 | 0.1 | 0.6 |
-| Words per second | 3,242 | 3,948 | 57,049 | 163,939 |
-| Analysis time (s) | 142.1 | 116.7 | 8.1 | 2.8 |
-| Peak memory (MB) | 112 | 477 | 222 | 852 |
+| Startup (s) | 0.5 | 0.1 | 0.1 | 0.5 |
+| Words per second | 3,382 | 3,962 | 64,792 | 145,505 |
+| Analysis time (s) | 136.2 | 116.3 | 7.1 | 3.2 |
+| Words per second, warmed up | 3,281 | 3,934 | 70,064 | 175,895 |
+| Analysis time, warmed up (s) | 140.4 | 117.1 | 6.6 | 2.6 |
+| Peak memory (MB) | 145 | 517 | 306 | 912 |
 
 ### ud-boun
 
@@ -104,10 +116,12 @@ Scored 9987 words of 979 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.5 | 0.1 | 0.1 | 0.6 |
-| Words per second | 3,432 | 2,561 | 38,758 | 27,183 |
-| Analysis time (s) | 3.5 | 4.7 | 0.3 | 0.4 |
-| Peak memory (MB) | 120 | 160 | 187 | 344 |
+| Startup (s) | 0.6 | 0.1 | 0.1 | 0.6 |
+| Words per second | 3,293 | 2,601 | 38,883 | 46,751 |
+| Analysis time (s) | 3.6 | 4.6 | 0.3 | 0.3 |
+| Words per second, warmed up | 3,181 | 2,501 | 37,430 | 82,862 |
+| Analysis time, warmed up (s) | 3.8 | 4.8 | 0.3 | 0.1 |
+| Peak memory (MB) | 114 | 165 | 170 | 280 |
 
 ### ud-imst
 
@@ -122,10 +136,12 @@ Scored 7817 words of 1100 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.5 | 0.1 | 0.1 | 0.4 |
-| Words per second | 3,561 | 2,836 | 44,118 | 48,995 |
-| Analysis time (s) | 2.7 | 3.4 | 0.2 | 0.2 |
-| Peak memory (MB) | 115 | 157 | 169 | 322 |
+| Startup (s) | 0.5 | 0.1 | 0.1 | 0.5 |
+| Words per second | 3,573 | 2,867 | 49,745 | 36,111 |
+| Analysis time (s) | 2.7 | 3.4 | 0.2 | 0.3 |
+| Words per second, warmed up | 3,404 | 2,723 | 45,139 | 81,933 |
+| Analysis time, warmed up (s) | 2.9 | 3.6 | 0.2 | 0.1 |
+| Peak memory (MB) | 120 | 146 | 169 | 324 |
 
 ## Published results
 
