@@ -21,11 +21,14 @@
 # By default, it compares the latest zeyrek on PyPI and this checkout with and
 # without `zeyrek[fast]`.
 # Set DATASETS to choose the corpora, and LIMIT to read only the first sentences
-# of each.
+# of each. Each system analyzes each corpus PASSES times (2 by default), with a new
+# analyzer each pass: the first pass is what one run gets, and the last shows the
+# speed once a JVM has compiled its code. `run:` commands get PASSES too.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 DATASETS=${DATASETS:-"trmor2016 trmor2006 trmor2018 ud-boun ud-imst"}
+export PASSES=${PASSES:-2}
 if [ $# -eq 0 ]; then
   latest=$(curl -s https://pypi.org/pypi/zeyrek/json | python3 -c 'import json, sys; print(json.load(sys.stdin)["info"]["version"])')
   set -- "zeyrek-$latest=zeyrek==$latest" "zeyrek-checkout=." \
@@ -57,13 +60,13 @@ for dataset in $DATASETS; do
       run:*)
         ${spec#run:} "$out/sentences.txt" "$out/$name.jsonl" 2>&1 | grep "words in" ;;
       .)
-        uv run --quiet python benchmarks/run_zeyrek.py "$out/sentences.txt" "$out/$name.jsonl" ;;
+        uv run --quiet python benchmarks/run_zeyrek.py --passes "$PASSES" "$out/sentences.txt" "$out/$name.jsonl" ;;
       fast)
         UV_PROJECT_ENVIRONMENT=$fast_env uv run --quiet --no-sync \
-          python benchmarks/run_zeyrek.py "$out/sentences.txt" "$out/$name.jsonl" ;;
+          python benchmarks/run_zeyrek.py --passes "$PASSES" "$out/sentences.txt" "$out/$name.jsonl" ;;
       *)
         uv run --quiet --isolated --no-project --with "$spec" \
-          python benchmarks/run_zeyrek.py "$out/sentences.txt" "$out/$name.jsonl" ;;
+          python benchmarks/run_zeyrek.py --passes "$PASSES" "$out/sentences.txt" "$out/$name.jsonl" ;;
     esac
     predictions+=("$name=$out/$name.jsonl")
   done

@@ -85,13 +85,17 @@ Each table is followed by the speed of each system on that corpus:
 * **Startup**: creating the analyzer and loading the disambiguator's model.
 * **Words per second** and **Analysis time**: analyzing every word of each
   sentence and choosing an analysis, without the startup, and without writing
-  the results. Zemberek runs on the JVM, so its first sentences are slower,
-  before the JIT compiles it; the large TrMor2018 shows the steady speed best.
-* **Peak memory**: the peak resident memory of the process. Zemberek's includes
-  the JVM's heap.
+  the results, on the first pass. That's what one run of a system gets.
+* **Warmed up**: the same on the last pass. `PASSES` (2 by default) sets how many
+  times each system analyzes each corpus, each time with a new analyzer and, for
+  zeyrek, with its caches emptied. Zemberek runs on the JVM, which compiles the
+  code that runs most only after it has run for a while, so its later passes are
+  faster. zeyrek's passes take about the same time.
+* **Peak memory**: the peak resident memory of the process after the first pass.
+  Zemberek's includes the JVM's heap.
 
-The times are from one run each, on a shared machine, so they vary by a few
-percent from run to run.
+The times vary by a few percent from run to run, and on a laptop they rise over
+a long run. To compare two versions, run them in turns.
 
 The analyses are compared in Oflazer's style. Zemberek's tags differ from
 Oflazer's, so `score.py` reduces both to what they have in common: it removes

@@ -217,10 +217,19 @@ def _count_lines(path: Path) -> int:
         return sum(1 for _ in lines)
 
 
+def warm_seconds(stats: dict) -> float:
+    """The time of the last pass, or of the only one."""
+    return stats.get("pass_seconds", [stats["seconds"]])[-1]
+
+
 def print_speed(systems: dict[str, str]):
     """
     Prints the startup time, the speed and the peak memory of each system, from
     the `.stats.json` file its runner writes next to its predictions.
+
+    The first pass is what one run of a system gets. A runner that analyzes the
+    sentences again, with a new analyzer each time, also gives the last pass's time:
+    by then a JVM has compiled the code that runs most, but the caches start empty.
     """
     stats = {}
     for name, path in systems.items():
@@ -235,6 +244,11 @@ def print_speed(systems: dict[str, str]):
         ("Startup (s)", lambda s: f"{s['startup_seconds']:.1f}"),
         ("Words per second", lambda s: f"{s['words'] / s['seconds']:,.0f}"),
         ("Analysis time (s)", lambda s: f"{s['seconds']:.1f}"),
+        (
+            "Words per second, warmed up",
+            lambda s: f"{s['words'] / warm_seconds(s):,.0f}",
+        ),
+        ("Analysis time, warmed up (s)", lambda s: f"{warm_seconds(s):.1f}"),
         (
             "Peak memory (MB)",
             lambda s: f"{s['peak_memory_mb']:,.0f}" if s["peak_memory_mb"] else "–",

@@ -169,6 +169,7 @@ def test_print_speed(tmp_path, capsys):
         "startup_seconds": 1.25,
         "words": 3000,
         "seconds": 1.5,
+        "pass_seconds": [1.5, 0.75],
         "peak_memory_mb": 120.4,
     }
     (tmp_path / "zeyrek.stats.json").write_text(json.dumps(stats), encoding="utf-8")
@@ -176,6 +177,7 @@ def test_print_speed(tmp_path, capsys):
     output = capsys.readouterr().out
     assert "| Startup (s) | 1.2 |" in output
     assert "| Words per second | 2,000 |" in output
+    assert "| Words per second, warmed up | 4,000 |" in output
     assert "| Peak memory (MB) | 120 |" in output
 
 

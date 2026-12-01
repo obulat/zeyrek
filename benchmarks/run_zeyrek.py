@@ -16,6 +16,8 @@ analysis left after preferring proper nouns for capitalized words.
 """
 
 import argparse
+import contextlib
+import gc
 import json
 import sys
 import time
@@ -100,47 +102,86 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("sentences")
     parser.add_argument("output")
+    parser.add_argument(
+        "--passes",
+        type=int,
+        default=1,
+        help="how many times to analyze the sentences, each with a new analyzer",
+    )
     args = parser.parse_args()
-    # Startup: creating the analyzer, and loading the disambiguator's model, which
-    # zeyrek loads on the first sentence.
-    start = time.perf_counter()
-    analyzer = MorphAnalyzer()
-    disambiguates = hasattr(analyzer, "_best_analyses")
-    # Whether zeyrek[fast] is installed and searches in Rust.
-    rust = getattr(getattr(analyzer, "analyzer", None), "rust", None) is not None
+    with open(args.sentences, encoding="utf-8") as lines:
+        sentences = [
+            line.rstrip("\n").split("\t") if line.strip() else [] for line in lines
+        ]
+    count = sum(len(words) for words in sentences)
+    times = []
+    for n in range(args.passes):
+        # Startup: creating the analyzer, and loading the disambiguator's model,
+        # which zeyrek loads on the first sentence. Each pass starts with a new
+        # analyzer, so its caches start empty.
+        if n > 0:
+            clear_caches()
+        start = time.perf_counter()
+        analyzer = MorphAnalyzer()
+        choose(analyzer, ["ev"])
+        if n == 0:
+            startup = time.perf_counter() - start
+            # Whether zeyrek[fast] is installed and searches in Rust.
+            searcher = getattr(analyzer, "analyzer", None)
+            rust = getattr(searcher, "rust", None) is not None
+        # Only analyzing and choosing is timed, not writing the results.
+        seconds = 0.0
+        # Only the first pass writes the results.
+        writing = n == 0
+        with (
+            open(args.output, "w", encoding="utf-8")
+            if writing
+            else contextlib.nullcontext()
+        ) as output:
+            for words in sentences:
+                start = time.perf_counter()
+                chosen, candidates = choose(analyzer, words) if words else ([], [])
+                seconds += time.perf_counter() - start
+                if writing:
+                    pairs = zip(chosen, candidates, strict=True)
+                    tokens = [token(*pair) for pair in pairs]
+                    output.write(json.dumps(tokens, ensure_ascii=False) + "\n")
+        if writing:
+            # The memory of one analyzer, before the next passes make more.
+            memory = peak_memory_mb()
+        times.append(seconds)
+        del analyzer
+        gc.collect()
+    disambiguates = hasattr(MorphAnalyzer, "_best_analyses")
     system = f"zeyrek {version('zeyrek')}" + (" (Rust)" if rust else "")
-    choose(analyzer, ["ev"])
-    startup = time.perf_counter() - start
-    # Only analyzing and choosing is timed, not writing the results.
-    seconds = 0.0
-    count = 0
-    with (
-        open(args.sentences, encoding="utf-8") as lines,
-        open(args.output, "w", encoding="utf-8") as output,
-    ):
-        for line in lines:
-            words = line.rstrip("\n").split("\t") if line.strip() else []
-            start = time.perf_counter()
-            chosen, candidates = choose(analyzer, words) if words else ([], [])
-            seconds += time.perf_counter() - start
-            tokens = [token(*pair) for pair in zip(chosen, candidates, strict=True)]
-            output.write(json.dumps(tokens, ensure_ascii=False) + "\n")
-            count += len(words)
     stats = {
         "system": system,
         "startup_seconds": round(startup, 3),
         "words": count,
-        "seconds": round(seconds, 3),
-        "peak_memory_mb": peak_memory_mb(),
+        "seconds": round(times[0], 3),
+        "pass_seconds": [round(t, 3) for t in times],
+        "peak_memory_mb": memory,
     }
     with open(stats_path(args.output), "w", encoding="utf-8") as file:
         json.dump(stats, file)
     print(
         f"{system}"
         f" ({'disambiguator' if disambiguates else 'first analysis'}):"
-        f" started in {startup:.1f}s, {count} words in {seconds:.1f}s",
+        f" started in {startup:.1f}s, {count} words in "
+        + ", then ".join(f"{t:.1f}s" for t in times),
         file=sys.stderr,
     )
+
+
+def clear_caches():
+    """Empties the caches that zeyrek keeps for the whole process, such as the
+    lexicon cache and the disambiguator's weights, which a new analyzer would
+    otherwise share with the earlier ones."""
+    for name, module in list(sys.modules.items()):
+        if name == "zeyrek" or name.startswith("zeyrek."):
+            for value in vars(module).values():
+                if callable(getattr(value, "cache_clear", None)):
+                    value.cache_clear()
 
 
 def stats_path(output: str) -> str:
