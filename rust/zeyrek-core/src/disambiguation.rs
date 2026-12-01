@@ -4,7 +4,6 @@
 //! The scores add up the model's 32-bit weights as 64-bit floats in the order the
 //! Python code adds them, so both choose the same analyses, ties included.
 
-use std::fmt::Write as _;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use rustc_hash::FxHashMap;
@@ -183,8 +182,14 @@ impl Weights {
     /// The weight of a feature, or 0 if the model doesn't have it.
     pub fn get(&self, feature: &str) -> f32 {
         let units: Vec<u16> = feature.encode_utf16().collect();
-        let fingerprint = (java_hash(&units) & 0x7FF_FFFF) as i32;
-        let Some(index) = self.index(&units).map(|index| index * 2) else {
+        self.get_units(&units)
+    }
+
+    /// The weight of a feature written in UTF-16, as Java's strings are, which the
+    /// model hashes.
+    fn get_units(&self, units: &[u16]) -> f32 {
+        let fingerprint = (java_hash(units) & 0x7FF_FFFF) as i32;
+        let Some(index) = self.index(units).map(|index| index * 2) else {
             return 0.0;
         };
         match self.data.get(index..index + 2) {
@@ -210,7 +215,7 @@ impl Weights {
         let mut scorer = Scorer {
             weights: self,
             cache,
-            feature: String::new(),
+            feature: Vec::new(),
         };
         let begin = Word::boundary("<s>", false);
         let end = Word::boundary("</s>", true);
@@ -309,11 +314,13 @@ impl Weights {
 
 /// The weights that searches looked up, by feature, and an id for each string that
 /// features are made of: the lemmas, groups, and lemmas with groups of the words.
+/// The strings are kept in UTF-16, so a feature the cache doesn't have is written
+/// as the model hashes it without converting its strings each time.
 #[derive(Default)]
 struct Cache {
     weights: FxHashMap<Feature, f32>,
     ids: FxHashMap<Box<str>, u32>,
-    strings: Vec<Box<str>>,
+    strings: Vec<Box<[u16]>>,
 }
 
 /// A feature of the model: its kind, and the ids of its strings or a number.
@@ -348,7 +355,7 @@ impl Cache {
         }
         let id = self.strings.len() as u32;
         self.ids.insert(string.into(), id);
-        self.strings.push(string.into());
+        self.strings.push(string.encode_utf16().collect());
         id
     }
 
@@ -358,28 +365,60 @@ impl Cache {
         self.strings.clear();
     }
 
-    /// Writes a feature as the model has it, such as `3:kitap+Noun+A3sg-oku+Verb`.
-    fn write(&self, Feature(kind, a, b, c): Feature, out: &mut String) {
-        let s = |id: u32| &*self.strings[id as usize];
-        let _ = match kind {
-            Kind::LemmaAndGroups => write!(out, "4:{}", s(a)),
-            Kind::Lemma => write!(out, "10:{}", s(a)),
-            Kind::GroupCount => write!(out, "22:{a}"),
-            Kind::Group => write!(out, "20:{a}-{}", s(b)),
-            Kind::InitialProper => write!(out, "P:INIT_PROPER:{}", s(a)),
-            Kind::Proper => write!(out, "P:PROPER"),
-            Kind::ProperLemma => write!(out, "P:PROPER:{}", s(a)),
-            Kind::LowerProper => write!(out, "P:LOWER_PROPER"),
-            Kind::Bigram => write!(out, "3:{}-{}", s(a), s(b)),
-            Kind::LemmaBigram => write!(out, "9:{}-{}", s(a), s(b)),
-            Kind::PreviousLemma => write!(out, "10b:{}", s(a)),
-            Kind::GroupBigram => write!(out, "17:{}-{}", s(a), s(b)),
-            Kind::EndsVerb => write!(out, "P:ENDSVERB"),
-            Kind::Trigram => write!(out, "2:{}-{}", s(a), s(b)),
-            Kind::FirstLemma => write!(out, "10c:{}", s(a)),
-            Kind::GroupTrigram => write!(out, "15:{}-{}-{}", s(a), s(b), s(c)),
+    /// Writes a feature as the model has it, such as `3:kitap+Noun+A3sg-oku+Verb`, in
+    /// UTF-16.
+    fn write(&self, Feature(kind, a, b, c): Feature, out: &mut Vec<u16>) {
+        let text = |out: &mut Vec<u16>, text: &str| out.extend(text.bytes().map(u16::from));
+        let string =
+            |out: &mut Vec<u16>, id: u32| out.extend_from_slice(&self.strings[id as usize]);
+        let (prefix, strings): (&str, &[u32]) = match kind {
+            Kind::LemmaAndGroups => ("4:", &[a]),
+            Kind::Lemma => ("10:", &[a]),
+            Kind::GroupCount => {
+                text(out, "22:");
+                return number(out, a);
+            }
+            Kind::Group => {
+                text(out, "20:");
+                number(out, a);
+                text(out, "-");
+                return string(out, b);
+            }
+            Kind::InitialProper => ("P:INIT_PROPER:", &[a]),
+            Kind::Proper => ("P:PROPER", &[]),
+            Kind::ProperLemma => ("P:PROPER:", &[a]),
+            Kind::LowerProper => ("P:LOWER_PROPER", &[]),
+            Kind::Bigram => ("3:", &[a, b]),
+            Kind::LemmaBigram => ("9:", &[a, b]),
+            Kind::PreviousLemma => ("10b:", &[a]),
+            Kind::GroupBigram => ("17:", &[a, b]),
+            Kind::EndsVerb => ("P:ENDSVERB", &[]),
+            Kind::Trigram => ("2:", &[a, b]),
+            Kind::FirstLemma => ("10c:", &[a]),
+            Kind::GroupTrigram => ("15:", &[a, b, c]),
         };
+        text(out, prefix);
+        for (i, &id) in strings.iter().enumerate() {
+            if i > 0 {
+                text(out, "-");
+            }
+            string(out, id);
+        }
     }
+}
+
+/// Writes a number in decimal digits.
+fn number(out: &mut Vec<u16>, n: u32) {
+    let start = out.len();
+    let mut n = n;
+    loop {
+        out.push(u16::from(b'0') + (n % 10) as u16);
+        n /= 10;
+        if n == 0 {
+            break;
+        }
+    }
+    out[start..].reverse();
 }
 
 /// A word of a search, as the ids of its strings.
@@ -401,8 +440,8 @@ impl Candidate<'_> {
 struct Scorer<'a> {
     weights: &'a Weights,
     cache: MutexGuard<'a, Cache>,
-    /// The feature being looked up, written into the same string each time.
-    feature: String,
+    /// The feature being looked up, written into the same buffer each time.
+    feature: Vec<u16>,
 }
 
 impl<'w> Scorer<'_> {
@@ -427,7 +466,7 @@ impl<'w> Scorer<'_> {
         }
         self.feature.clear();
         self.cache.write(feature, &mut self.feature);
-        let weight = self.weights.get(&self.feature);
+        let weight = self.weights.get_units(&self.feature);
         self.cache.weights.insert(feature, weight);
         f64::from(weight)
     }
@@ -526,6 +565,32 @@ mod tests {
         assert_eq!(weights.get("10:kitap").to_bits(), 0x3ff6_a23a);
         assert_eq!(weights.get("P:ENDSVERB").to_bits(), 0x3ffa_16af);
         assert_eq!(weights.get("yok böyle bir özellik"), 0.0);
+    }
+
+    #[test]
+    fn features_are_written_as_the_model_has_them() {
+        let mut cache = Cache::default();
+        let (noun, kitap, oku) = (
+            cache.id("Noun"),
+            cache.id("kitap+Noun"),
+            cache.id("oku+Verb"),
+        );
+        let written = |feature| {
+            let mut units = Vec::new();
+            cache.write(feature, &mut units);
+            String::from_utf16(&units).unwrap()
+        };
+        assert_eq!(written(Feature(Kind::Group, 12, noun, 0)), "20:12-Noun");
+        assert_eq!(written(Feature(Kind::GroupCount, 0, 0, 0)), "22:0");
+        assert_eq!(
+            written(Feature(Kind::Bigram, kitap, oku, 0)),
+            "3:kitap+Noun-oku+Verb"
+        );
+        assert_eq!(
+            written(Feature(Kind::GroupTrigram, noun, noun, noun)),
+            "15:Noun-Noun-Noun"
+        );
+        assert_eq!(written(Feature(Kind::EndsVerb, 0, 0, 0)), "P:ENDSVERB");
     }
 
     #[test]
