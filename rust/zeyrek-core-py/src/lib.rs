@@ -10,8 +10,31 @@ use pyo3::prelude::*;
 /// its index in `state_names`, with the letters it adds.
 type Path = (u32, Vec<(u16, String)>);
 
-/// A path of an analysis, with the parts of its disambiguation features.
-type AnalysisPath = (u32, Vec<(u16, String)>, Word);
+/// The parts of a `SingleAnalysis`, as `analysis_of` makes them: the row of its
+/// dictionary item, its stem and the rest of the word, the state that adds each
+/// morpheme and the letters it adds, the index where each inflectional group
+/// starts, and the parts of its disambiguation features.
+type AnalysisParts = (u32, String, String, Vec<u16>, Vec<String>, Vec<u16>, Word);
+
+fn parts(analysis: &zeyrek_core::Analysis) -> AnalysisParts {
+    let (steps, boundaries) = analysis.morpheme_steps();
+    let stem = steps.first().map_or("", |&(_, surface)| surface).to_owned();
+    let suffix: String = steps.iter().skip(1).map(|&(_, surface)| surface).collect();
+    let (states, surfaces) = steps
+        .iter()
+        .map(|&(state, surface)| (state, surface.to_owned()))
+        .unzip();
+    let word = Word(analysis.word());
+    (
+        analysis.item_row(),
+        stem,
+        suffix,
+        states,
+        surfaces,
+        boundaries,
+        word,
+    )
+}
 
 fn path(analysis: &zeyrek_core::Analysis) -> Path {
     let steps = analysis
@@ -62,19 +85,13 @@ impl Analyzer {
         .map_err(value_error)
     }
 
-    /// The paths of the analyses of a word, each with the parts of the analysis that
-    /// the disambiguator's features are made of.
-    fn analyze(&self, py: Python<'_>, word: &str) -> PyResult<Vec<AnalysisPath>> {
+    /// The analyses of a word, each as the parts of its `SingleAnalysis` and of its
+    /// disambiguation features.
+    fn analyze(&self, py: Python<'_>, word: &str) -> PyResult<Vec<AnalysisParts>> {
         py.detach(|| {
-            self.0.analyze(word).map(|analyses| {
-                analyses
-                    .iter()
-                    .map(|analysis| {
-                        let (row, steps) = path(analysis);
-                        (row, steps, Word(analysis.word()))
-                    })
-                    .collect()
-            })
+            self.0
+                .analyze(word)
+                .map(|analyses| analyses.iter().map(parts).collect())
         })
         .map_err(value_error)
     }

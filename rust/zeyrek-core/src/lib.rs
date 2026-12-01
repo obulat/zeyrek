@@ -164,7 +164,7 @@ impl<'a> Analysis<'a> {
     ///
     /// A `Dummy` item, such as "zeytinyağ" for "zeytinyağı", is replaced by the item
     /// it refers to, as in `parse_analysis`.
-    fn item_row(&self) -> ItemRow {
+    pub fn item_row(&self) -> ItemRow {
         let lexicon = &self.analyzer.lexicon;
         let stem_item = self.stem_item_row();
         let item = &lexicon.items[stem_item as usize];
@@ -240,6 +240,28 @@ impl<'a> Analysis<'a> {
             let skipped = analyzer.graph.skipped_morphemes.contains(&morpheme);
             (!skipped).then_some((morpheme, &node.surface))
         })
+    }
+
+    /// Each morpheme of the analysis as the state that adds it, an index in
+    /// [`Analyzer::state_names`], with the letters it adds, without `Nom` and `Pnon`;
+    /// and the index of the morpheme each inflectional group starts with. These are
+    /// `SingleAnalysis.morphemes` and `group_boundaries`, as `analysis_of` makes
+    /// them, where a derivative state starts a group.
+    pub fn morpheme_steps(&self) -> (Vec<(u16, &str)>, Vec<u16>) {
+        let graph = &self.analyzer.graph;
+        let mut steps = Vec::with_capacity(self.path.nodes.len());
+        let mut boundaries = vec![0];
+        for node in &self.path.nodes {
+            let state = &graph.states[node.state as usize];
+            if graph.skipped_morphemes.contains(&state.morpheme) {
+                continue;
+            }
+            if state.derivative {
+                boundaries.push(steps.len() as u16);
+            }
+            steps.push((node.state, &*node.surface));
+        }
+        (steps, boundaries)
     }
 
     /// The parts of the analysis that the disambiguator's features are made of, as
@@ -389,6 +411,41 @@ mod tests {
         let groups: Vec<String> = groups.iter().map(|&g| g.to_owned()).collect();
         let lemma_and_groups = format!("{lemma}+{}", groups.join("+"));
         (lemma.to_owned(), groups, lemma_and_groups, flags)
+    }
+
+    /// The state name and letters of each morpheme of an analysis, and where each
+    /// of its inflectional groups starts.
+    type MorphemeSteps = (Vec<(String, String)>, Vec<u16>);
+
+    #[test]
+    fn morphemes_and_groups_are_the_ones_analysis_of_makes() {
+        let analyzer = Analyzer::bundled(false).unwrap();
+        let names: Vec<&str> = analyzer.state_names().collect();
+        let steps = |word: &str| -> Vec<MorphemeSteps> {
+            let analyses = analyzer.analyze(word).unwrap();
+            analyses
+                .iter()
+                .map(|analysis| {
+                    let (steps, boundaries) = analysis.morpheme_steps();
+                    let steps = steps
+                        .iter()
+                        .map(|&(state, surface)| {
+                            (names[state as usize].to_owned(), surface.to_owned())
+                        })
+                        .collect();
+                    (steps, boundaries)
+                })
+                .collect()
+        };
+        // `Nom` and `Pnon` are left out, and a derivation starts a new group.
+        let okuyucu = &steps("okuyucu")[0];
+        assert_eq!(okuyucu.1, [0, 1]);
+        assert_eq!(okuyucu.0[0].1, "oku");
+        assert_eq!(okuyucu.0[1].1, "yucu");
+        let kitaplardan = &steps("kitaplardan")[0];
+        assert_eq!(kitaplardan.1, [0]);
+        let surfaces: Vec<&str> = kitaplardan.0.iter().map(|(_, s)| s.as_str()).collect();
+        assert_eq!(surfaces, ["kitap", "lar", "dan"]);
     }
 
     #[test]
