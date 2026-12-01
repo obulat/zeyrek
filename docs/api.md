@@ -30,6 +30,12 @@
    :undoc-members:
 ```
 
+## Restoring Turkish letters
+
+```{eval-rst}
+.. autofunction:: zeyrek.deasciifier.deasciify
+```
+
 ## Formatters
 
 ```{eval-rst}
