@@ -40,6 +40,9 @@ pub struct Lexicon {
     /// The value of each secondary part of speech by its name, such as `Abbrv` for
     /// `Abbreviation`. Items store the values, and the graph files use the names.
     pub secondary_pos: HashMap<String, String>,
+    /// The name of each secondary part of speech by its value, without the value of
+    /// `NONE`, which items without one have.
+    pub secondary_pos_names: HashMap<String, String>,
     /// The bit of the `Dummy` root attribute.
     pub dummy: u64,
 }
@@ -340,8 +343,15 @@ impl Lexicon {
         let Some(dummy) = header.root_attributes.iter().position(|a| a == "Dummy") else {
             return error("The lexicon cache has no Dummy root attribute");
         };
+        let secondary_pos_names = header
+            .secondary_pos
+            .iter()
+            .filter(|(_, value)| !value.is_empty())
+            .map(|(name, value)| (value.clone(), name.clone()))
+            .collect();
         let lexicon = Lexicon {
             items,
+            secondary_pos_names,
             rows_by_id,
             stems,
             stems_by_surface,

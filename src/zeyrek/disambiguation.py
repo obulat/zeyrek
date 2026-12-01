@@ -205,6 +205,10 @@ class Disambiguator:
             return _word(analysis)
 
     def _core_word(self, analysis: SingleAnalysis) -> "zeyrek_core.Word":
+        # zeyrek-core made the features of the analyses it found.
+        core_word = getattr(analysis, "core_word", None)
+        if core_word is not None:
+            return core_word
         try:
             return self._core_words(analysis)
         except TypeError:

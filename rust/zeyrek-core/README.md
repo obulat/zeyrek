@@ -23,6 +23,8 @@ still only in Python.
 Viterbi search of `Disambiguator._search`: it chooses the same analyses of a sentence,
 from the same features. It adds the weights in the order Python does, so that ties
 break the same way. The two rules that correct the model's choices stay in Python.
+`Analysis::word` makes the parts of an analysis that the features are made of, as
+`_word` in Python does, from the analysis's path.
 
 `Analyzer::bundled(true)` is the analyzer of `MorphAnalyzer(informal=True)`, with the
 files built into the crate. It's in the default `bundled` feature, which
@@ -35,8 +37,10 @@ files built into the crate. It's in the default `bundled` feature, which
 `zeyrek/rust_search.py` passes it the lexicon cache and graph files of the analyzer,
 without the `bundled` feature, and turns the paths it finds into zeyrek's objects. It
 leaves the search to Python when items have been added to the analyzer with
-`add_dictionary`, which only Python knows about. `zeyrek/disambiguation.py` passes
-the model to `Weights` and the features of each analysis to `best_path`.
+`add_dictionary`, which only Python knows about. The analyses it finds carry the
+`Word` that `Analysis::word` made for them. `zeyrek/disambiguation.py` passes the
+model to `Weights` and the `Word` of each analysis to `best_path`, and makes the
+`Word` in Python only for the analyses that zeyrek-core didn't find.
 
 ## Build and test
 
