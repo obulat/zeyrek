@@ -431,6 +431,16 @@ Turkish letters:</p>
 </div>
 <p>A word gets the analyses of every word it can be read as, so <code class="docutils literal notranslate"><span class="pre">isik</span></code> is both <code class="docutils literal notranslate"><span class="pre">ışık</span></code> and the name
 <code class="docutils literal notranslate"><span class="pre">Işık</span></code>, and analysis is about twice as slow.</p>
+<p>To get the text itself with its Turkish letters back, use <code class="docutils literal notranslate"><span class="pre">deasciify</span></code>, a port of Zemberek’s
+<code class="docutils literal notranslate"><span class="pre">Deasciifier</span></code>. It decides each c, g, i, o, s and u from the letters around it, with a table of
+patterns learned from a corpus:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.deasciifier</span><span class="w"> </span><span class="kn">import</span> <span class="n">deasciify</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciify</span><span class="p">(</span><span class="s2">"Ogretmenlerimizden ogrendiklerimizi unutmayacagiz."</span><span class="p">)</span>
+<span class="go">'Öğretmenlerimizden öğrendiklerimizi unutmayacağız.'</span>
+</pre></div>
+</div>
+<p>It doesn’t use a dictionary, so it is fast, but it can get a word wrong. On 21,000 words of news
+text, it restored 98.6% of them. It leaves <code class="docutils literal notranslate"><span class="pre">Isik</span> <span class="pre">sondu</span></code> as <code class="docutils literal notranslate"><span class="pre">Isik</span> <span class="pre">söndü</span></code>, for one.</p>
 </section>
 </section>
 <section id="formatters">

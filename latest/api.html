@@ -958,6 +958,24 @@ doesn’t end a sentence.</p>
 </dd></dl>
 
 </section>
+<section id="restoring-turkish-letters">
+<h2>Restoring Turkish letters<a class="headerlink" href="#restoring-turkish-letters" title="Link to this heading">¶</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.deasciifier.deasciify">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.deasciifier.</span></span><span class="sig-name descname"><span class="pre">deasciify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.deasciifier.deasciify" title="Link to this definition">¶</a></dt>
+<dd><p>Restore the Turkish letters of text typed with ASCII letters only.</p>
+<p>Each c, g, i, o, s and u is decided from up to <code class="xref py py-obj docutils literal notranslate"><span class="pre">context_size</span></code> letters on each side of
+it. The text isn’t checked against a dictionary, so a word can come out wrong.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.deasciifier</span><span class="w"> </span><span class="kn">import</span> <span class="n">deasciify</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciify</span><span class="p">(</span><span class="s2">"Kitabimizdaymis, ogretmenimiz soyledi."</span><span class="p">)</span>
+<span class="go">'Kitabımızdaymış, öğretmenimiz söyledi.'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</section>
 <section id="formatters">
 <h2>Formatters<a class="headerlink" href="#formatters" title="Link to this heading">¶</a></h2>
 <dl class="py class">
@@ -1356,6 +1374,10 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.tokenization.TokenType.Unknown"><code class="docutils literal notranslate"><span class="pre">TokenType.Unknown</span></code></a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li><a class="reference internal" href="#restoring-turkish-letters">Restoring Turkish letters</a><ul>
+<li><a class="reference internal" href="#zeyrek.deasciifier.deasciify"><code class="docutils literal notranslate"><span class="pre">deasciify()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#formatters">Formatters</a><ul>
