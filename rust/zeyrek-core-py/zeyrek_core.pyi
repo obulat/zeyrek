@@ -27,10 +27,16 @@ class Analyzer:
         """Every path through the graph that a normalized, lowercase word takes, in
         the order `RuleBasedAnalyzer.search` finds them."""
 
-    def analyze(self, word: str) -> list[tuple[int, list[tuple[int, str]], Word]]:
-        """The paths of the analyses that `RuleBasedAnalyzer.analyze` returns: of the
-        paths that differ only in their dictionary item, the one whose item has the
-        lowest index. Each path comes with the `Word` of its analysis."""
+    def analyze(
+        self, word: str
+    ) -> list[tuple[int, str, str, list[int], list[str], list[int], Word]]:
+        """The analyses that `RuleBasedAnalyzer.analyze` returns: of the paths that
+        differ only in their dictionary item, the one whose item has the lowest
+        index. Each is the parts of its `SingleAnalysis`, as `analysis_of` makes
+        them: the row of its item in the lexicon cache, its stem and the rest of the
+        word, the index in `state_names` of the state that adds each morpheme with
+        the letters it adds, and the index where each inflectional group starts.
+        Then the `Word` of its disambiguation features."""
 
 class Word:
     """The parts of an analysis the disambiguation features are made of, as

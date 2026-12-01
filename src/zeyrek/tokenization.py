@@ -253,6 +253,17 @@ def _lex(text: str) -> list[Token]:
     return tokens
 
 
+_ONLY_LETTERS = re.compile(f"[{_LETTERS}]+")
+
+
+def is_one_token(text: str) -> bool:
+    """Whether `tokenize` gives `text` back as a single token without looking at
+    it: a word made only of letters is, since the rule for words matches all of it
+    and no rule can match more. Its type can still be another, such as
+    `RomanNumeral` for "XIV"."""
+    return _ONLY_LETTERS.fullmatch(text) is not None
+
+
 def tokenize(text: str, keep_spaces: bool = False) -> list[Token]:
     """
     The tokens of `text`, without the spaces and line breaks unless `keep_spaces`.

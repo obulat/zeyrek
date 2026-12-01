@@ -45,8 +45,8 @@ class RuleBasedAnalyzer:
             and self.rust.can_search(word)
         ):
             return [
-                _RustAnalysis.of(analysis_of(item, steps), features)
-                for item, steps, features in self.rust.analyze(word)
+                _RustAnalysis.of(fields, features)
+                for fields, features in self.rust.analyze(word)
             ]
 
         # get stem candidates.
@@ -233,8 +233,8 @@ class _RustAnalysis(SingleAnalysis):
     `_replace` doesn't have `core_word`, since its morphemes may differ."""
 
     @classmethod
-    def of(cls, analysis: SingleAnalysis, core_word) -> "_RustAnalysis":
-        made = cls._make(analysis)
+    def of(cls, fields: tuple, core_word) -> "_RustAnalysis":
+        made = cls._make(fields)
         made.core_word = core_word
         return made
 
