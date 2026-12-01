@@ -202,13 +202,20 @@ class Disambiguator:
             score += get("P:ENDSVERB")
         return score
 
-    def _trigram(self, first: _Word, previous: _Word, word: _Word) -> float:
+    def _trigrams(
+        self, first: _Word, previous: _Word, candidates: list[_Word]
+    ) -> list[float]:
+        """The score of each candidate after `first` and `previous`."""
         get = self.weights.get
-        score = get(f"2:{first.lemma_and_groups}-{word.lemma_and_groups}") + get(
-            f"10c:{first.lemma}"
-        )
-        prefix = f"15:{first.last_group}-{previous.last_group}-"
-        return score + sum(get(prefix + group) for group in word.groups)
+        first_score = get(f"10c:{first.lemma}")
+        lemmas = f"2:{first.lemma_and_groups}-"
+        groups = f"15:{first.last_group}-{previous.last_group}-"
+        return [
+            get(lemmas + word.lemma_and_groups)
+            + first_score
+            + sum(get(groups + group) for group in word.groups)
+            for word in candidates
+        ]
 
     def best_analyses(
         self, tokens: list[str], analyses: list[list[SingleAnalysis]]
@@ -251,13 +258,9 @@ class Disambiguator:
                 first, previous = firsts[i], previous_words[j]
                 if j not in bigrams:
                     bigrams[j] = [self._bigram(previous, word) for word in candidates]
-                for k, word in enumerate(candidates):
-                    total = (
-                        score
-                        + unigrams[k]
-                        + bigrams[j][k]
-                        + self._trigram(first, previous, word)
-                    )
+                trigrams = self._trigrams(first, previous, candidates)
+                for k in range(len(candidates)):
+                    total = score + unigrams[k] + bigrams[j][k] + trigrams[k]
                     if (j, k) not in next_states or total > next_states[j, k][0]:
                         next_states[j, k] = (total, (*path, k))
             states = next_states
