@@ -1,6 +1,8 @@
 """Checks that zeyrek-core, the Rust search of `zeyrek[fast]`, finds the same paths
 and analyses as the search in Python: with the formal and the informal graph, and
-ignoring diacritics. Its disambiguation has to choose the same analyses too.
+ignoring diacritics. The parts of the disambiguation features it makes for its
+analyses have to be the ones Python makes, and its disambiguation has to choose the
+same analyses too.
 
 Runs when zeyrek-core is installed, with `uv sync --extra fast`.
 """
@@ -13,7 +15,7 @@ import pytest
 
 import zeyrek
 from zeyrek import lexicon_cache, rust_search, tr
-from zeyrek.disambiguation import Disambiguator, default_weights
+from zeyrek.disambiguation import Disambiguator, _word, default_weights
 from zeyrek.morphology import MorphAnalyzer, _normalize
 from zeyrek.morphotactics import SearchPath
 from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer
@@ -103,7 +105,22 @@ def test_rust_search_finds_the_same_paths_and_analyses(options, words):
 
     for word in words:
         assert rust.rust.paths(word) == python_paths(python, word), word
-        assert rust.analyze(word) == python.analyze(word), word
+        analyses = rust.analyze(word)
+        assert analyses == python.analyze(word), word
+        for analysis in analyses:
+            assert features(analysis.core_word) == _word(analysis), word
+
+
+def features(word: "zeyrek_core.Word") -> tuple:
+    return (
+        word.lemma,
+        tuple(word.groups),
+        word.lemma_and_groups,
+        word.is_verb,
+        word.ends_sentence,
+        word.upper_proper,
+        word.lower_proper,
+    )
 
 
 def test_rust_disambiguation_chooses_the_same_analyses():

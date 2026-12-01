@@ -27,10 +27,10 @@ class Analyzer:
         """Every path through the graph that a normalized, lowercase word takes, in
         the order `RuleBasedAnalyzer.search` finds them."""
 
-    def analyze(self, word: str) -> list[Path]:
+    def analyze(self, word: str) -> list[tuple[int, list[tuple[int, str]], Word]]:
         """The paths of the analyses that `RuleBasedAnalyzer.analyze` returns: of the
         paths that differ only in their dictionary item, the one whose item has the
-        lowest index."""
+        lowest index. Each path comes with the `Word` of its analysis."""
 
 class Word:
     """The parts of an analysis the disambiguation features are made of, as
@@ -46,6 +46,20 @@ class Word:
         upper_proper: bool,
         lower_proper: bool,
     ) -> None: ...
+    @property
+    def lemma(self) -> str: ...
+    @property
+    def groups(self) -> list[str]: ...
+    @property
+    def lemma_and_groups(self) -> str: ...
+    @property
+    def is_verb(self) -> bool: ...
+    @property
+    def ends_sentence(self) -> bool: ...
+    @property
+    def upper_proper(self) -> bool: ...
+    @property
+    def lower_proper(self) -> bool: ...
 
 class Weights:
     """The feature weights of Zemberek's disambiguation model."""

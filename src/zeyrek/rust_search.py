@@ -77,10 +77,18 @@ class RustSearch:
         """Every path of `word`, in the order `RuleBasedAnalyzer.search` finds them."""
         return self._items(self.analyzer.paths(word))
 
-    def analyze(self, word: str) -> list[tuple[DictionaryItem, Steps]]:
+    def analyze(
+        self, word: str
+    ) -> "list[tuple[DictionaryItem, Steps, zeyrek_core.Word]]":
         """The paths of the analyses of `word`, without the ones that
-        `_deduplicate` drops."""
-        return self._items(self.analyzer.analyze(word))
+        `_deduplicate` drops, each with the parts of its disambiguation features
+        that zeyrek-core made."""
+        analyses = self.analyzer.analyze(word)
+        paths = self._items((row, steps) for row, steps, _ in analyses)
+        return [
+            (item, steps, features)
+            for (item, steps), (_, _, features) in zip(paths, analyses, strict=True)
+        ]
 
     def _items(self, paths) -> list[tuple[DictionaryItem, Steps]]:
         states, items = self.states, self.stems.cache.columns["stem_item"]

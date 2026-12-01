@@ -10,6 +10,9 @@ use pyo3::prelude::*;
 /// its index in `state_names`, with the letters it adds.
 type Path = (u32, Vec<(u16, String)>);
 
+/// A path of an analysis, with the parts of its disambiguation features.
+type AnalysisPath = (u32, Vec<(u16, String)>, Word);
+
 fn path(analysis: &zeyrek_core::Analysis) -> Path {
     let steps = analysis
         .steps()
@@ -59,11 +62,19 @@ impl Analyzer {
         .map_err(value_error)
     }
 
-    fn analyze(&self, py: Python<'_>, word: &str) -> PyResult<Vec<Path>> {
+    /// The paths of the analyses of a word, each with the parts of the analysis that
+    /// the disambiguator's features are made of.
+    fn analyze(&self, py: Python<'_>, word: &str) -> PyResult<Vec<AnalysisPath>> {
         py.detach(|| {
-            self.0
-                .analyze(word)
-                .map(|analyses| analyses.iter().map(path).collect())
+            self.0.analyze(word).map(|analyses| {
+                analyses
+                    .iter()
+                    .map(|analysis| {
+                        let (row, steps) = path(analysis);
+                        (row, steps, Word(analysis.word()))
+                    })
+                    .collect()
+            })
         })
         .map_err(value_error)
     }
@@ -94,6 +105,41 @@ impl Word {
             upper_proper,
             lower_proper,
         })
+    }
+
+    #[getter]
+    fn lemma(&self) -> &str {
+        &self.0.lemma
+    }
+
+    #[getter]
+    fn groups(&self) -> Vec<String> {
+        self.0.groups.clone()
+    }
+
+    #[getter]
+    fn lemma_and_groups(&self) -> &str {
+        &self.0.lemma_and_groups
+    }
+
+    #[getter]
+    fn is_verb(&self) -> bool {
+        self.0.is_verb
+    }
+
+    #[getter]
+    fn ends_sentence(&self) -> bool {
+        self.0.ends_sentence
+    }
+
+    #[getter]
+    fn upper_proper(&self) -> bool {
+        self.0.upper_proper
+    }
+
+    #[getter]
+    fn lower_proper(&self) -> bool {
+        self.0.lower_proper
     }
 }
 

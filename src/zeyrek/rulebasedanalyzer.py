@@ -44,7 +44,10 @@ class RuleBasedAnalyzer:
             and self.rust.has_every_stem
             and self.rust.can_search(word)
         ):
-            return [analysis_of(item, steps) for item, steps in self.rust.analyze(word)]
+            return [
+                _RustAnalysis.of(analysis_of(item, steps), features)
+                for item, steps, features in self.rust.analyze(word)
+            ]
 
         # get stem candidates.
         candidates = self.stem_transitions.prefix_matches(word, self.ignore_diacritics)
@@ -219,6 +222,28 @@ class SingleAnalysis(NamedTuple):
     morphemes: tuple[tuple[Morpheme, str], ...]
     group_boundaries: tuple[int, ...]
     pos: PrimaryPos
+
+
+class _RustAnalysis(SingleAnalysis):
+    """A `SingleAnalysis` that zeyrek-core found, with `core_word`, the parts of its
+    disambiguation features that zeyrek-core made from its path, so the
+    disambiguator doesn't make them again in Python.
+
+    It equals and hashes as the same `SingleAnalysis` would. A copy made with
+    `_replace` doesn't have `core_word`, since its morphemes may differ."""
+
+    @classmethod
+    def of(cls, analysis: SingleAnalysis, core_word) -> "_RustAnalysis":
+        made = cls._make(analysis)
+        made.core_word = core_word
+        return made
+
+    def __repr__(self) -> str:
+        return "SingleAnalysis" + super().__repr__().removeprefix(type(self).__name__)
+
+    def __reduce__(self):
+        # zeyrek-core's words can't be pickled, and aren't needed to unpickle.
+        return SingleAnalysis, tuple(self)
 
 
 def parse_analysis(search_path: SearchPath) -> SingleAnalysis:
