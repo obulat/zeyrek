@@ -102,3 +102,29 @@ class Tokenizer:
     def sentence_spans(self, text: str) -> list[tuple[int, int]]:
         """Where each sentence of `text` starts and ends, as
         `zeyrek.tokenization.sentence_spans` finds them."""
+
+WordParts: TypeAlias = tuple[
+    str, str, str, str, str, str, int, str, str, list[tuple[str, str]], list[int], str
+]
+
+class WordAnalyzer:
+    """zeyrek's analysis of any word or token, as `MorphAnalyzer._analyze` does it:
+    with normalization, suffixes after an apostrophe, and the analyses of tokens
+    the lexicon doesn't have, such as proper nouns, numbers and URLs."""
+
+    def __init__(
+        self,
+        lexicon_cache: bytes,
+        graph_files: list[tuple[str, str]],
+        abbreviations: str,
+        boundary_model: bytes,
+        ordinals: str,
+        ignore_diacritics: bool = False,
+    ) -> None: ...
+    def analyze(self, word: str) -> list[WordParts]:
+        """The analyses of a word, as `MorphAnalyzer._parse` finds them. Each is
+        the id, lemma, root, primary and secondary part of speech, pronunciation and
+        index of its item, then the stem, the suffix, each morpheme id with its
+        letters, the index of the morpheme each group starts with, and the part of
+        speech of the last group. Raises `ValueError` for a number too large to
+        read."""

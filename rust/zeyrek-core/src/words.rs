@@ -1,0 +1,737 @@
+//! Analyzing any token, as `MorphAnalyzer._analyze` in `zeyrek/morphology.py` does:
+//! normalizing it, reading a suffix after an apostrophe, Ottoman words, and tokens
+//! that aren't in the lexicon, as `UnknownTokenAnalyzer` in
+//! `zeyrek/unknown_tokens.py` analyzes them: proper nouns and abbreviations, numbers,
+//! dates, clock times, Roman numerals, URLs, emails, hashtags and mentions.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use regex::Regex;
+
+use crate::data::{error, Error, Item};
+use crate::turkish::{
+    self, capitalize, contains_vowel, guess_for_abbreviation, is_digit, is_letter, is_vowel,
+    is_word_char, letter_pronunciation, normalize_circumflex, numbers_to_string,
+    replace_english_letters, NumberTooLarge,
+};
+use crate::{Analysis, Analyzer, TokenType, Tokenizer};
+
+/// The morphemes that give a group its part of speech, with the same ids as the
+/// parts of speech: the morphemes of `morphotactics.py` that have a `pos`.
+const POS_MORPHEMES: [&str; 13] = [
+    "Noun", "Adj", "Verb", "Pron", "Adv", "Conj", "Punc", "Ques", "Postp", "Det", "Num", "Dup",
+    "Interj",
+];
+const PROPER: [&str; 2] = ["Prop", "Abbrv"];
+const UNITS: [&str; 10] = [
+    "", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz",
+];
+const TENS: [&str; 10] = [
+    "", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan",
+];
+/// How numbers that end in zeros end: "0" is "sıfır", "100" is "yüz", "1000" is
+/// "bin".
+const ZEROS: [&str; 11] = [
+    "sıfır", "yüz", "bin", "bin", "bin", "milyon", "milyon", "milyon", "milyar", "milyar", "milyar",
+];
+const LETTERS: &str = "a-zA-ZçğıöşüâîûÇĞİÖŞÜÂÎÛ";
+
+/// One analysis of a word, with the fields of `SingleAnalysis`.
+#[derive(Clone, Debug)]
+pub struct WordAnalysis {
+    /// The dictionary item of the word's root.
+    pub item: Item,
+    /// The root as the word has it, such as "kitab" in "kitabımdan".
+    pub stem: String,
+    /// The rest of the word after the stem.
+    pub suffix: String,
+    /// Each morpheme id, starting with the root's, and the letters it adds.
+    pub morphemes: Vec<(String, String)>,
+    /// The index in `morphemes` where each inflectional group starts.
+    pub group_boundaries: Vec<usize>,
+    /// The part of speech of the last inflectional group.
+    pub pos: String,
+}
+
+impl WordAnalysis {
+    fn of(analysis: &Analysis) -> WordAnalysis {
+        let morphemes: Vec<(String, String)> = analysis
+            .morphemes()
+            .map(|(id, surface)| (id.to_owned(), surface.to_owned()))
+            .collect();
+        let (_, boundaries) = analysis.morpheme_steps();
+        let group_boundaries: Vec<usize> = boundaries.iter().map(|&b| usize::from(b)).collect();
+        let last_group = *group_boundaries.last().expect("a group");
+        let pos = morphemes[last_group..]
+            .iter()
+            .map(|(id, _)| id.as_str())
+            .find(|id| POS_MORPHEMES.contains(id))
+            .unwrap_or("Unknown")
+            .to_owned();
+        WordAnalysis {
+            item: analysis.item().clone(),
+            stem: morphemes.first().map_or("", |(_, s)| s).to_owned(),
+            suffix: morphemes.iter().skip(1).map(|(_, s)| s.as_str()).collect(),
+            morphemes,
+            group_boundaries,
+            pos,
+        }
+    }
+
+    /// The analysis with another item and stem, as `_copy_for` makes it.
+    fn copy_for(mut self, item: &Item, stem: &str) -> WordAnalysis {
+        self.item = item.clone();
+        stem.clone_into(&mut self.stem);
+        stem.clone_into(&mut self.morphemes[0].1);
+        self
+    }
+}
+
+/// An item that isn't in the lexicon, as `DictionaryItem` makes it, without root
+/// attributes, with the id `generate_id` gives it.
+fn item(
+    lemma: &str,
+    root: &str,
+    primary_pos: &str,
+    secondary_pos: &str,
+    pronunciation: &str,
+) -> Item {
+    let mut id = format!("{lemma}_{primary_pos}");
+    if !secondary_pos.is_empty() {
+        id = format!("{id}_{secondary_pos}");
+    }
+    Item {
+        id,
+        lemma: lemma.to_owned(),
+        root: root.to_owned(),
+        pronunciation: pronunciation.to_owned(),
+        primary_pos: primary_pos.to_owned(),
+        secondary_pos: secondary_pos.to_owned(),
+        attributes: 0,
+        index: 0,
+        ref_item: None,
+    }
+}
+
+/// `normalize_apostrophes`: the apostrophes of Zemberek's
+/// `TextUtil.normalizeApostrophes` as "'".
+fn normalize_apostrophes(text: &str) -> String {
+    text.chars()
+        .map(|c| match c {
+            '`' | '\u{91}' | '\u{92}' | '´' | '‘' | '’' | '′' => '\'',
+            _ => c,
+        })
+        .collect()
+}
+
+/// `normalize` in `unknown_tokens.py`: lowercase, with characters other than
+/// letters, dots and hyphens as "?".
+fn normalize(text: &str) -> String {
+    normalize_apostrophes(&turkish::lower(text))
+        .chars()
+        .map(|c| {
+            if is_letter(c) || c == '.' || c == '-' {
+                c
+            } else {
+                '?'
+            }
+        })
+        .collect()
+}
+
+/// `_normalize` in `morphology.py`: lowercase, without dots unless the word is only
+/// dots, with straight apostrophes.
+fn normalize_word(word: &str) -> String {
+    let lowered = turkish::lower(word);
+    let without_dots = lowered.replace('.', "");
+    normalize_apostrophes(if without_dots.is_empty() {
+        &lowered
+    } else {
+        &without_dots
+    })
+}
+
+/// "Ö", "é" and the other letters of other languages as letters without their
+/// marks.
+fn without_foreign_diacritics(word: &str) -> String {
+    const FROM: &str = "ÀÁÂÃÄÅÈÉÊËÌÍÎÏÑÒÓÔÕÙÚÛàáâãäåèéêëìíîïñòóôõùúû";
+    const TO: &str = "AAAAAAEEEEIIIINOOOOUUUaaaaaaeeeeiiiinoooouuu";
+    word.chars()
+        .map(|c| match FROM.chars().position(|f| f == c) {
+            Some(i) => TO.chars().nth(i).expect("as many letters"),
+            None => c,
+        })
+        .collect()
+}
+
+/// `numeral_ending`: the last word of how a number is read: "123" is "üç", "12300"
+/// is "yüz". It's "" when the number doesn't end in a digit.
+fn numeral_ending(number: &str) -> &'static str {
+    let mut zeros: i32 = -1;
+    for c in number.chars().rev() {
+        let Some(digit) = c.to_digit(10).filter(|_| c.is_ascii_digit()) else {
+            return if zeros >= 0 { "sıfır" } else { "" };
+        };
+        let digit = digit as usize;
+        if zeros == -1 {
+            if digit != 0 {
+                return UNITS[digit];
+            }
+            zeros = 0;
+        } else if digit != 0 {
+            return if zeros == 0 {
+                TENS[digit]
+            } else {
+                ZEROS[zeros as usize]
+            };
+        } else {
+            zeros += 1;
+            if zeros as usize == ZEROS.len() {
+                return "";
+            }
+        }
+    }
+    if zeros >= 0 {
+        ZEROS[zeros as usize]
+    } else {
+        ""
+    }
+}
+
+/// `_split_numeral`: "10'da" or "10da" as the number and its suffixes.
+fn split_numeral(text: &str) -> (&str, &str) {
+    if let Some((stem, ending)) = text.split_once('\'') {
+        return (stem, ending);
+    }
+    let cut = text
+        .char_indices()
+        .rev()
+        .find(|&(_, c)| c == '.' || c.is_ascii_digit())
+        .map_or(0, |(i, c)| i + c.len_utf8());
+    (&text[..cut], &text[cut..])
+}
+
+/// `_guess_pronunciation`.
+fn guess_pronunciation(stem: &str) -> Result<String, NumberTooLarge> {
+    if contains_vowel(stem) {
+        Ok(replace_english_letters(stem))
+    } else {
+        letter_pronunciation(stem)
+    }
+}
+
+/// `_guess_stem_pronunciation`: how an unknown stem is read, which decides the
+/// vowels of its suffixes.
+fn guess_stem_pronunciation(
+    raw_stem: &str,
+    stem: &str,
+    kind: &str,
+) -> Result<String, NumberTooLarge> {
+    if PROPER.contains(&kind) && raw_stem.chars().any(is_digit) {
+        return letter_pronunciation(&turkish::lower(raw_stem).replace('.', ""));
+    }
+    if let Some(last_dot) = raw_stem.rfind('.') {
+        if last_dot + 1 < raw_stem.len() {
+            let last_part = normalize(&raw_stem[last_dot + 1..]);
+            if !last_part.is_empty() && !contains_vowel(&last_part) {
+                let prefix = normalize(&raw_stem[..last_dot]).replace('.', "");
+                return Ok(prefix + &letter_pronunciation(&last_part)?);
+            }
+        }
+    }
+    if kind == "Abbrv" {
+        return guess_for_abbreviation(stem);
+    }
+    guess_pronunciation(stem)
+}
+
+/// The secondary part of speech of the tokens of a type that
+/// `UnknownTokenAnalyzer.analyze` reads as items of their own.
+fn token_kind(kind: TokenType) -> Option<&'static str> {
+    Some(match kind {
+        TokenType::Email => "Email",
+        TokenType::Url => "Url",
+        TokenType::HashTag => "HashTag",
+        TokenType::Mention => "Mention",
+        TokenType::Emoji | TokenType::Emoticon => "Emoticon",
+        TokenType::RomanNumeral => "RomanNumeral",
+        TokenType::Abbreviation => "Abbrv",
+        TokenType::Date => "Date",
+        TokenType::Time => "Clock",
+        _ => return None,
+    })
+}
+
+/// The root state of an item that isn't in the lexicon, as `get_root_state` gives
+/// it for a noun.
+fn root_state(secondary_pos: &str) -> &'static str {
+    match secondary_pos {
+        "Prop" | "Email" | "Url" | "HashTag" | "Mention" => "nounProper_S",
+        "Abbrv" => "nounAbbrv_S",
+        "Emoticon" | "RomanNumeral" => "nounNoSuffix_S",
+        _ => "noun_S",
+    }
+}
+
+fn too_large(_: NumberTooLarge) -> Error {
+    Error("Number is out of bounds".to_owned())
+}
+
+/// The analyzer of any word or token, with the tokenizer that tells what kind of
+/// token a word is, and the ordinal of each number word.
+pub struct WordAnalyzer {
+    pub analyzer: Analyzer,
+    pub tokenizer: Tokenizer,
+    ordinals: HashMap<String, String>,
+    numerals: Vec<(Regex, &'static str)>,
+    thousands: Regex,
+    roman: Regex,
+    compound_p3sg: u64,
+}
+
+impl WordAnalyzer {
+    /// The analyzer, with the lines of `turkish-ordinal-numbers.txt`, such as
+    /// `iki:ikinci`.
+    pub fn new(analyzer: Analyzer, tokenizer: Tokenizer, ordinals: &str) -> Result<Self, Error> {
+        let compile = |pattern: &str| {
+            Regex::new(&format!("^(?:{pattern})$"))
+                .or_else(|e| error(format!("A numeral pattern doesn't compile: {e}")))
+        };
+        let day = r"(?:0?[1-9]|[12]\d|3[01])";
+        let month = r"(?:0?[1-9]|1[0-2])";
+        let year = r"(?:\d{4}|\d{2})";
+        // Zemberek's number patterns. A number can match several: "10.30" is a real
+        // number and a clock time.
+        let numerals = vec![
+            (compile(r"[+\-]?\d+")?, "Card"),
+            (compile(r"[+\-]?\d+\.")?, "Ord"),
+            (compile(r"[+\-]?\d+-\d+")?, "Range"),
+            (compile(r"[+\-]?\d+/\d+")?, "Ratio"),
+            (compile(r"[+\-]?\d+[.,]\d+")?, "Real"),
+            (compile(r"[+\-]?%\d+(?:[.,]\d+)?")?, "Percent"),
+            (
+                compile(
+                    r"(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?|(?:[01]\d|2[0-3]|[1-9])\.[0-5]\d",
+                )?,
+                "Clock",
+            ),
+            // The same separator twice, which Python's pattern matches with `\1`.
+            (
+                compile(&format!(r"{day}\.{month}\.{year}|{day}/{month}/{year}"))?,
+                "Date",
+            ),
+        ];
+        let ordinals = ordinals
+            .lines()
+            .filter_map(|line| line.split_once(':'))
+            .map(|(number, ordinal)| (number.to_owned(), ordinal.to_owned()))
+            .collect();
+        Ok(WordAnalyzer {
+            compound_p3sg: analyzer.root_attribute("CompoundP3sg"),
+            analyzer,
+            tokenizer,
+            ordinals,
+            numerals,
+            thousands: compile(r"[+-]?\d{1,3}(?:\.\d{3})+")?,
+            roman: compile("(?i)(M{0,3})(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})")?,
+        })
+    }
+
+    /// The analyzer of `MorphAnalyzer()`, or of `MorphAnalyzer(informal=True)`, with
+    /// the files of the zeyrek package built into the crate.
+    #[cfg(feature = "bundled")]
+    pub fn bundled(informal: bool) -> Result<Self, Error> {
+        WordAnalyzer::new(
+            Analyzer::bundled(informal)?,
+            Tokenizer::bundled()?,
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../src/zeyrek/resources/tr/turkish-ordinal-numbers.txt"
+            )),
+        )
+    }
+
+    fn analyze_normalized(&self, word: &str) -> Result<Vec<WordAnalysis>, Error> {
+        Ok(self
+            .analyzer
+            .analyze(word)?
+            .iter()
+            .map(WordAnalysis::of)
+            .collect())
+    }
+
+    /// The analyses of a word, as `MorphAnalyzer._analyze` finds them.
+    pub fn analyze(&self, word: &str) -> Result<Vec<WordAnalysis>, Error> {
+        let only_letters = !word.is_empty() && word.chars().all(is_letter_of_word);
+        // A word of letters is a token of its own, which is only made when the
+        // analyzer doesn't know the word.
+        let mut token: Option<(String, TokenType)> = None;
+        if !only_letters {
+            let tokens = self.tokenizer.tokenize(word, false);
+            if tokens.len() == 1 {
+                let t = tokens[0];
+                token = Some((word[t.start..t.end].to_owned(), t.kind));
+            } else if !tokens.is_empty()
+                && normalize_word(word).contains('\'')
+                && !word.contains(' ')
+            {
+                token = Some((word.to_owned(), TokenType::WordAlphanumerical));
+            } else {
+                return Ok(Vec::new());
+            }
+        }
+        let raw = normalize_word(word);
+        if raw.is_empty() {
+            return Ok(Vec::new());
+        }
+        let normalized = normalize_circumflex(&raw);
+        let mut analyses = if normalized.contains('\'') && normalized.chars().count() > 1 {
+            self.analyze_with_apostrophe(&normalized)?
+        } else {
+            self.analyze_normalized(&normalized)?
+        };
+        if analyses.is_empty() {
+            analyses = self.analyze_ottoman_link(&normalized)?;
+        }
+        let token = match token {
+            Some(token) => token,
+            None if analyses.is_empty() => {
+                let t = self.tokenizer.tokenize(word, false)[0];
+                (word[t.start..t.end].to_owned(), t.kind)
+            }
+            None => (String::new(), TokenType::Unknown),
+        };
+        let apostrophe = normalized.find('\'');
+        if analyses.is_empty() {
+            analyses = self.analyze_unknown(&token.0, token.1)?;
+            if analyses.is_empty() && apostrophe.is_some_and(|i| 0 < i && i + 1 < normalized.len())
+            {
+                let without = normalized.replace('\'', "");
+                analyses = self.analyze_normalized(&without)?;
+                if analyses.is_empty() {
+                    analyses = self.analyze_ottoman_link(&without)?;
+                }
+            }
+            return Ok(analyses);
+        }
+        if apostrophe.is_some_and(|i| i > 0)
+            && word.chars().next().is_some_and(char::is_uppercase)
+            && self.should_add_proper_nouns(&normalized, &analyses)
+        {
+            for proper in self.analyze_unknown(&token.0, token.1)? {
+                if PROPER.contains(&proper.item.secondary_pos.as_str()) {
+                    analyses.push(proper);
+                }
+            }
+        }
+        Ok(analyses)
+    }
+
+    /// `_parse_ottoman_link`: the noun of "bakiye-i", without the izafet after the
+    /// hyphen.
+    fn analyze_ottoman_link(&self, word: &str) -> Result<Vec<WordAnalysis>, Error> {
+        let Some((noun, link)) = word.split_once('-') else {
+            return Ok(Vec::new());
+        };
+        let is_link = matches!(link, "ı" | "i" | "u" | "ü" | "ul" | "ül");
+        if !is_link || noun.is_empty() || !noun.chars().all(is_word_char) {
+            return Ok(Vec::new());
+        }
+        self.analyze_normalized(noun)
+    }
+
+    /// `analyze_with_apostrophe`: "Hastanesi'ne" as "hastanesine", keeping the nouns
+    /// whose stem is the part before the apostrophe, or that have P3sg.
+    fn analyze_with_apostrophe(&self, word: &str) -> Result<Vec<WordAnalysis>, Error> {
+        let Some(index) = word.rfind('\'') else {
+            return Ok(Vec::new());
+        };
+        if index == 0 || index + 1 == word.len() {
+            return Ok(Vec::new());
+        }
+        let stem = normalize_circumflex(&normalize(&word[..index].replace('\'', "")));
+        Ok(self
+            .analyze_normalized(&word.replace('\'', ""))?
+            .into_iter()
+            .filter(|a| {
+                a.item.primary_pos == "Noun"
+                    && (a.stem == stem || a.morphemes.iter().any(|(id, _)| id == "P3sg"))
+            })
+            .collect())
+    }
+
+    /// `should_add_proper_nouns`: whether "Irak'ta" should get a proper noun reading
+    /// besides "ırak" + -ta, when the stem before the apostrophe is a common word.
+    fn should_add_proper_nouns(&self, word: &str, analyses: &[WordAnalysis]) -> bool {
+        let Some(index) = word.rfind('\'') else {
+            return false;
+        };
+        if index == 0 || index + 1 == word.len() {
+            return false;
+        }
+        let stem = normalize(&word[..index].replace('\'', ""));
+        let mut has_common_stem = false;
+        for analysis in analyses {
+            if !matches!(analysis.item.secondary_pos.as_str(), "" | "Time") {
+                return false;
+            }
+            if analysis.stem == stem && analysis.item.attributes & self.compound_p3sg == 0 {
+                has_common_stem = true;
+            }
+        }
+        has_common_stem
+    }
+
+    /// The analyses of a token that the lexicon doesn't have, as
+    /// `UnknownTokenAnalyzer.analyze` finds them.
+    pub fn analyze_unknown(&self, text: &str, kind: TokenType) -> Result<Vec<WordAnalysis>, Error> {
+        // Unlike Zemberek, also read curly apostrophes, as in "Ali’nin".
+        let word = normalize_apostrophes(text);
+        let Some(kind) = token_kind(kind) else {
+            if word.contains('?') {
+                return Ok(Vec::new());
+            }
+            if word.chars().any(is_digit) {
+                let numerals = self.numeral(&word)?;
+                if !numerals.is_empty() {
+                    return Ok(numerals);
+                }
+            }
+            let kind = if word.contains('.') { "Abbrv" } else { "Prop" };
+            return self.analyze_word(&word, kind);
+        };
+        match kind {
+            "RomanNumeral" => self.roman_numeral(&word),
+            "Date" | "Clock" => self.numeral(&word),
+            "HashTag" | "Email" | "Url" | "Mention" => self.analyze_word(&word, kind),
+            _ => {
+                let letters: String = word.chars().filter(|&c| is_letter(c)).collect();
+                let item = item(&word, &word, "Noun", kind, &letters);
+                self.with_item(item, &word, &word)
+            }
+        }
+    }
+
+    fn analyze_word(&self, word: &str, kind: &str) -> Result<Vec<WordAnalysis>, Error> {
+        if word.contains('\'') {
+            return self.with_apostrophe(word, kind);
+        }
+        if PROPER.contains(&kind) {
+            // Unknown capitalized words without an apostrophe aren't proper nouns.
+            return Ok(Vec::new());
+        }
+        let normalized = normalize(&without_foreign_diacritics(word));
+        let pronunciation = guess_pronunciation(&normalized.replace('.', "")).map_err(too_large)?;
+        if !contains_vowel(&pronunciation) {
+            return Ok(Vec::new());
+        }
+        let item = item(&normalized, &normalized, "Noun", kind, &pronunciation);
+        self.with_item(item, &normalized, &normalized)
+    }
+
+    fn with_apostrophe(&self, word: &str, kind: &str) -> Result<Vec<WordAnalysis>, Error> {
+        let Some(index) = word.rfind('\'') else {
+            return Ok(Vec::new());
+        };
+        if index == 0 || index + 1 == word.len() {
+            return Ok(Vec::new());
+        }
+        let (stem, ending) = (&word[..index], &word[index + 1..]);
+        let clean_stem = stem.replace('\'', "");
+        let proper = PROPER.contains(&kind);
+        let stem_normalized = if proper && clean_stem.chars().any(is_digit) {
+            normalize_circumflex(&turkish::lower(&clean_stem))
+        } else {
+            normalize(&clean_stem)
+        }
+        .replace('.', "");
+        let pronunciation =
+            guess_stem_pronunciation(&clean_stem, &stem_normalized, kind).map_err(too_large)?;
+        if !contains_vowel(&pronunciation) {
+            return Ok(Vec::new());
+        }
+        let lemma = if proper {
+            capitalize(stem)
+        } else {
+            stem.to_owned()
+        };
+        let item = item(&lemma, &stem_normalized, "Noun", kind, &pronunciation);
+        let word = stem_normalized.clone() + &normalize(ending);
+        self.with_item(item, &stem_normalized, &word)
+    }
+
+    /// `_with_item`: the analyses of a word with this stem, as if the item were in
+    /// the lexicon.
+    fn with_item(&self, item: Item, stem: &str, word: &str) -> Result<Vec<WordAnalysis>, Error> {
+        let mut analyses: Vec<WordAnalysis> = self
+            .analyze_normalized(word)?
+            .into_iter()
+            .filter(|a| a.stem == stem)
+            .collect();
+        if !self.analyzer.has_item(&item.id) {
+            let state = root_state(&item.secondary_pos);
+            let temporary = Arc::new(self.analyzer.temporary_stem(item, stem, state)?);
+            analyses.extend(
+                self.analyzer
+                    .analyze_with_stem(temporary, word)?
+                    .iter()
+                    .map(WordAnalysis::of),
+            );
+        }
+        Ok(analyses)
+    }
+
+    /// `_numeral_lemma`: the numeral analyses of a number word with an ending.
+    fn numeral_lemma(&self, lemma: &str, ending: &str) -> Result<Vec<WordAnalysis>, Error> {
+        let lemma = if lemma == "dört" && ending.chars().next().is_some_and(is_vowel) {
+            "dörd"
+        } else {
+            lemma
+        };
+        Ok(self
+            .analyze_normalized(&format!("{lemma}{ending}"))?
+            .into_iter()
+            .filter(|a| a.item.primary_pos == "Num")
+            .collect())
+    }
+
+    /// `_numeral`: a number, date or clock time, with the analyses of how it's read.
+    fn numeral(&self, text: &str) -> Result<Vec<WordAnalysis>, Error> {
+        let text = turkish::lower(text);
+        let (stem, ending) = split_numeral(&text);
+        let (kinds, lemma): (Vec<&str>, String) = if self.thousands.is_match(stem) {
+            let digits = stem.trim_start_matches(['+', '-']).replace('.', "");
+            let read = numbers_to_string(&digits).map_err(too_large)?;
+            let last = read.split(' ').next_back().unwrap_or("").to_owned();
+            (vec!["Card"], last)
+        } else {
+            let kinds = self
+                .numerals
+                .iter()
+                .filter(|(pattern, _)| pattern.is_match(stem))
+                .map(|&(_, kind)| kind)
+                .collect();
+            let lemma = match stem.strip_suffix('.') {
+                Some(number) => self
+                    .ordinals
+                    .get(numeral_ending(number))
+                    .cloned()
+                    .unwrap_or_default(),
+                None => numeral_ending(stem).to_owned(),
+            };
+            (kinds, lemma)
+        };
+        if kinds.is_empty() || lemma.is_empty() {
+            return Ok(Vec::new());
+        }
+        let ending = normalize(ending);
+        let mut results = Vec::new();
+        for kind in kinds {
+            let mut reading: &str = &lemma;
+            let length = stem.chars().count();
+            if kind == "Clock" && stem.ends_with("00") && (4..=5).contains(&length) {
+                // "10.00" is read "on", not "sıfır".
+                reading = numeral_ending(&stem[..stem.len() - 3]);
+            }
+            let item = item(stem, stem, "Num", kind, &format!("{text}{reading}"));
+            for analysis in self.numeral_lemma(reading, &ending)? {
+                results.push(analysis.copy_for(&item, stem));
+            }
+        }
+        Ok(results)
+    }
+
+    /// `roman_to_decimal`, or `None` for what isn't a Roman numeral.
+    fn roman_to_decimal(&self, numeral: &str) -> Option<u32> {
+        if numeral.is_empty() || !self.roman.is_match(numeral) {
+            return None;
+        }
+        let (mut result, mut previous) = (0i64, 0i64);
+        for c in numeral.chars().rev() {
+            let value = match c.to_ascii_uppercase() {
+                'I' => 1,
+                'V' => 5,
+                'X' => 10,
+                'L' => 50,
+                'C' => 100,
+                'D' => 500,
+                'M' => 1000,
+                _ => return None,
+            };
+            result += if value < previous { -value } else { value };
+            previous = value;
+        }
+        u32::try_from(result).ok()
+    }
+
+    /// `_roman_numeral`: a Roman numeral, with the analyses of how it's read.
+    fn roman_numeral(&self, text: &str) -> Result<Vec<WordAnalysis>, Error> {
+        let (stem, ending) = text.split_once('\'').unwrap_or((text, ""));
+        let Some(decimal) = self.roman_to_decimal(stem.strip_suffix('.').unwrap_or(stem)) else {
+            return Ok(Vec::new());
+        };
+        let mut lemma = numeral_ending(&decimal.to_string()).to_owned();
+        if stem.ends_with('.') {
+            lemma = self.ordinals.get(&lemma).cloned().unwrap_or_default();
+        }
+        if lemma.is_empty() {
+            return Ok(Vec::new());
+        }
+        let item = item(stem, stem, "Num", "RomanNumeral", &format!("{text}{lemma}"));
+        Ok(self
+            .numeral_lemma(&lemma, &normalize(ending))?
+            .into_iter()
+            .map(|analysis| analysis.copy_for(&item, stem))
+            .collect())
+    }
+}
+
+/// Whether a character is one of the letters of `tokenization._LETTERS`, of which a
+/// word that is a single token is made.
+fn is_letter_of_word(c: char) -> bool {
+    c.is_ascii_alphabetic() || LETTERS[6..].contains(c)
+}
+
+#[cfg(all(test, feature = "bundled"))]
+mod tests {
+    use super::*;
+
+    fn analyses(word: &str) -> Vec<(String, String, String)> {
+        let analyzer = WordAnalyzer::bundled(false).unwrap();
+        analyzer
+            .analyze(word)
+            .unwrap()
+            .into_iter()
+            .map(|a| (a.item.id, a.stem, a.suffix))
+            .collect()
+    }
+
+    fn ids(word: &str) -> Vec<String> {
+        analyses(word).into_iter().map(|(id, _, _)| id).collect()
+    }
+
+    #[test]
+    fn tokens_the_lexicon_doesnt_have_get_items_of_their_own() {
+        assert_eq!(ids("TBMM'de"), ["Tbmm_Noun_Abbrv"]);
+        assert_eq!(ids("10.30'da"), ["10.30_Num_Real", "10.30_Num_Clock"]);
+        assert_eq!(ids("25.12.2020'de"), ["25.12.2020_Num_Date"]);
+        assert_eq!(ids("google.com'da"), ["google.com_Noun_Url"]);
+        assert_eq!(ids(":)"), [":)_Noun_Emoticon"]);
+        assert_eq!(
+            analyses("1.000'den"),
+            [("1.000_Num_Card".into(), "1.000".into(), "den".into())]
+        );
+    }
+
+    #[test]
+    fn a_common_word_with_an_apostrophe_is_a_proper_noun_too() {
+        assert_eq!(ids("Irak'ta"), ["ırak_Noun", "Irak_Noun_Prop"]);
+    }
+
+    #[test]
+    fn a_number_too_large_to_read_is_an_error() {
+        let analyzer = WordAnalyzer::bundled(false).unwrap();
+        assert!(analyzer.analyze("1.000.000.000.000.000.000'de").is_err());
+    }
+}

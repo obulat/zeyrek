@@ -13,9 +13,14 @@ pub type StateId = u16;
 pub type MorphemeId = u16;
 pub type ItemRow = u32;
 
+#[derive(Clone, Debug)]
 pub struct Item {
     pub id: String,
     pub lemma: String,
+    /// The lemma as the stems are made from it, such as `kitap` and `oku` for
+    /// `okumak`.
+    pub root: String,
+    pub pronunciation: String,
     pub primary_pos: String,
     pub secondary_pos: String,
     pub attributes: u64,
@@ -25,6 +30,7 @@ pub struct Item {
     pub ref_item: Option<ItemRow>,
 }
 
+#[derive(Clone, Debug)]
 pub struct Stem {
     pub surface: Arc<str>,
     pub item: ItemRow,
@@ -262,6 +268,8 @@ impl Lexicon {
 
         let ids = columns.strings("item_id")?;
         let lemmas = columns.strings("item_lemma")?;
+        let roots = columns.strings("item_root")?;
+        let pronunciations = columns.strings("item_pronunciation")?;
         let primary_pos = columns.strings("item_primary_pos")?;
         let secondary_pos = columns.strings("item_secondary_pos")?;
         let attributes = columns.u64s("item_attributes")?;
@@ -270,6 +278,8 @@ impl Lexicon {
         let count = ids.len();
         let lengths = [
             lemmas.len(),
+            roots.len(),
+            pronunciations.len(),
             primary_pos.len(),
             secondary_pos.len(),
             attributes.len(),
@@ -280,6 +290,8 @@ impl Lexicon {
             return error("The item columns have different lengths");
         }
         let mut items = Vec::with_capacity(count);
+        let mut roots = roots.into_iter();
+        let mut pronunciations = pronunciations.into_iter();
         for (row, (((id, lemma), primary_pos), secondary_pos)) in ids
             .into_iter()
             .zip(lemmas)
@@ -299,6 +311,8 @@ impl Lexicon {
             items.push(Item {
                 id,
                 lemma,
+                root: roots.next().expect("as many roots"),
+                pronunciation: pronunciations.next().expect("as many pronunciations"),
                 primary_pos,
                 secondary_pos,
                 attributes: attributes[row],

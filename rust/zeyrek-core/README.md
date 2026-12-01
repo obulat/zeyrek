@@ -15,8 +15,16 @@ It reads the same files as the Python analyzer, from `src/zeyrek/resources/tr`:
 `Dummy` item's analyses to the item it refers to, and drops the analyses that differ
 only in their dictionary item. `Analyzer::paths` returns the paths before that.
 `.ignoring_diacritics()` analyzes words as `MorphAnalyzer(ignore_diacritics=True)`
-does. Normalizing words, analyzing words the lexicon doesn't have and formatting are
-still only in Python.
+does. Formatting is still only in Python.
+
+`WordAnalyzer::analyze` analyzes any word or token as `MorphAnalyzer._analyze` does.
+It normalizes the word, reads a suffix after an apostrophe, as in "Hastanesi'ne",
+and analyzes Ottoman words such as "bakiye-i". It analyzes the tokens the lexicon
+doesn't have as `UnknownTokenAnalyzer` does: proper nouns and abbreviations with a
+suffix after an apostrophe, numbers, dates, clock times, Roman numerals, URLs, emails,
+hashtags, mentions and emoticons. Such a token gets an item of its own, which isn't
+in the lexicon, and `Analyzer::analyze_with_stem` searches the graph from its stem.
+It reads `turkish-ordinal-numbers.txt` from `src/zeyrek/resources/tr` too.
 
 `Tokenizer` splits a text into tokens and sentences as `zeyrek/tokenization.py` does,
 from `src/zeyrek/resources/tokenization`: `abbreviations.txt`, and Zemberek's

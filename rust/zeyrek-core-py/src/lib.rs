@@ -266,11 +266,91 @@ impl Tokenizer {
     }
 }
 
+/// An analysis of a word, with the fields of `SingleAnalysis` and its item: the
+/// item's id, lemma, root, parts of speech, pronunciation and index, the stem, the
+/// suffix, each morpheme with its letters, the groups and the last part of speech.
+type WordParts = (
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    i32,
+    String,
+    String,
+    Vec<(String, String)>,
+    Vec<usize>,
+    String,
+);
+
+fn word_parts(analysis: zeyrek_core::WordAnalysis) -> WordParts {
+    let item = analysis.item;
+    (
+        item.id,
+        item.lemma,
+        item.root,
+        item.primary_pos,
+        item.secondary_pos,
+        item.pronunciation,
+        item.index,
+        analysis.stem,
+        analysis.suffix,
+        analysis.morphemes,
+        analysis.group_boundaries,
+        analysis.pos,
+    )
+}
+
+/// zeyrek's analysis of any word, as `MorphAnalyzer._analyze` does it.
+#[pyclass(frozen, module = "zeyrek_core")]
+struct WordAnalyzer(zeyrek_core::WordAnalyzer);
+
+#[pymethods]
+impl WordAnalyzer {
+    #[new]
+    #[pyo3(signature = (
+        lexicon_cache, graph_files, abbreviations, boundary_model, ordinals,
+        ignore_diacritics = false,
+    ))]
+    fn new(
+        lexicon_cache: &[u8],
+        graph_files: Vec<(String, String)>,
+        abbreviations: &str,
+        boundary_model: &[u8],
+        ordinals: &str,
+        ignore_diacritics: bool,
+    ) -> PyResult<Self> {
+        let files: Vec<(&str, &str)> = graph_files
+            .iter()
+            .map(|(name, text)| (name.as_str(), text.as_str()))
+            .collect();
+        let mut analyzer =
+            zeyrek_core::Analyzer::new(lexicon_cache, &files).map_err(value_error)?;
+        if ignore_diacritics {
+            analyzer = analyzer.ignoring_diacritics();
+        }
+        let tokenizer =
+            zeyrek_core::Tokenizer::new(abbreviations, boundary_model).map_err(value_error)?;
+        zeyrek_core::WordAnalyzer::new(analyzer, tokenizer, ordinals)
+            .map(WordAnalyzer)
+            .map_err(value_error)
+    }
+
+    /// The analyses of a word, as `MorphAnalyzer._parse` finds them.
+    fn analyze(&self, py: Python<'_>, word: &str) -> PyResult<Vec<WordParts>> {
+        py.detach(|| self.0.analyze(word))
+            .map(|analyses| analyses.into_iter().map(word_parts).collect())
+            .map_err(value_error)
+    }
+}
+
 #[pymodule]
 #[pyo3(name = "zeyrek_core")]
 fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<Analyzer>()?;
     module.add_class::<Word>()?;
     module.add_class::<Weights>()?;
-    module.add_class::<Tokenizer>()
+    module.add_class::<Tokenizer>()?;
+    module.add_class::<WordAnalyzer>()
 }
