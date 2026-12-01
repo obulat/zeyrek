@@ -83,7 +83,7 @@ in `best` and all its analyses in `analyses`:
   10 16 okudum ['Verb', 'Past', 'A1sg'] 1
   16 17 . ['Punc'] 1
 18 40 Ali'nin kitabı masada.
-  18 25 Ali'nin ['Noun', 'A3sg', 'Gen'] 4
+  18 25 Ali'nin ['Noun', 'A3sg', 'Gen'] 2
   26 32 kitabı ['Noun', 'A3sg', 'P3sg'] 4
   33 39 masada ['Noun', 'A3sg', 'Loc'] 2
   39 40 . ['Punc'] 1
