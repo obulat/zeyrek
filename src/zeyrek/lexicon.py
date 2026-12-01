@@ -170,6 +170,8 @@ class TextLexiconProcessor:
                 attr_set.add(RootAttribute.CompoundP3sgRoot)
                 if RootAttribute.Ext in item.attributes:
                     attr_set.add(RootAttribute.Ext)
+                if RootAttribute.Vulgar in item.attributes:
+                    attr_set.add(RootAttribute.Vulgar)
                 index = 0
                 dict_item_id = f"{root}_{item.primary_pos.value}"
                 if self.lexicon.id_dict.get(dict_item_id) is not None:
