@@ -1128,9 +1128,8 @@ def generate_surface(
     root_attributes = phonetic_attributes
     root_attributes_key = None
     suffix_has_vowel = False
-    index = 0
     result = []
-    for token in transition.token_list:
+    for index, token in enumerate(transition.token_list):
         if suffix_has_vowel and token.type_ in ("A_VOWEL", "I_VOWEL"):
             root_attributes_key = root_attributes_key or frozenset(root_attributes)
             phonetic_attributes = _cached_phonetic_attributes(
@@ -1176,7 +1175,6 @@ def generate_surface(
         suffix_has_vowel = suffix_has_vowel or (
             bool(result) and result[-1] in tr.vowels_lower_set
         )
-        index += 1
     return "".join(result)
 
 

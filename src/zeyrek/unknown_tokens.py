@@ -293,7 +293,7 @@ class UnknownTokenAnalyzer:
     def _copy_for(analysis: SingleAnalysis, item: DictionaryItem, stem: str):
         (morpheme, _), *rest = analysis.morphemes
         return analysis._replace(
-            dict_item=item, stem=stem, morphemes=[(morpheme, stem), *rest]
+            dict_item=item, stem=stem, morphemes=((morpheme, stem), *rest)
         )
 
     def _numeral(self, text: str) -> list[SingleAnalysis]:

@@ -111,6 +111,12 @@ If you are proposing a feature:
    uv run scripts/build_lexicon_cache.py
    ```
 
+   `rust/zeyrek-core` is the same search in Rust, which reads the same graph files
+   and cache, and which zeyrek uses when it's installed with `uv sync --extra fast`.
+   A change to the search, or to which analyses it keeps, has to be made there too,
+   and so does a change to the features or the search of the disambiguator.
+   Its README says how to check that both find the same analyses.
+
 5. Commit your changes, push your branch to GitHub, and open a pull request.
 
 ## Pull request guidelines

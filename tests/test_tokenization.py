@@ -1,8 +1,17 @@
 """Tests for `zeyrek.tokenization`, with the tokens and sentences Zemberek gives."""
 
+import random
+import re
+
 import pytest
 
-from zeyrek.tokenization import TokenType, sentences, sentences_of_paragraph, tokenize
+from zeyrek.tokenization import (
+    _RULES,
+    TokenType,
+    sentences,
+    sentences_of_paragraph,
+    tokenize,
+)
 
 
 @pytest.mark.parametrize(
@@ -56,6 +65,39 @@ from zeyrek.tokenization import TokenType, sentences, sentences_of_paragraph, to
 )  # fmt: skip
 def test_tokenize(text, expected):
     assert [(token.text, token.type) for token in tokenize(text)] == expected
+
+
+@pytest.mark.parametrize(
+    ("token_type", "start", "patterns"), _RULES, ids=[rule[0].name for rule in _RULES]
+)
+def test_each_rule_starts_with_its_start_characters(token_type, start, patterns):
+    """The lexer tries a rule only at a character its `start` class has, so each of
+    its patterns has to match only from such a character."""
+    pools = [
+        list("1259."),
+        list("1259/:'a"),
+        list("1259+-eE.,%'a"),
+        list("a_5.@-"),
+        list("a5_./") + ["www", "http://", "com", "tr"],
+        list("aeıiouAEIİOÜçÇğĞşŞâîûXVIT0123456789 .'’-_"),
+        list(
+            " \t\u00a0\n\r_.,:;!?'’\"“”«»-/\\()[]{}^<>#@%+=*&$|~`°±×÷§–—₺€"
+            "¯ツ\u200d\ufe0f😀👍🏽🇹🇷★→ж"
+        ),
+        list("oO_-:;=)(DP38|/\\<'") + ["¯\\_(ツ)_/¯"],
+    ]
+    rng = random.Random(0)
+    compiled = [re.compile(pattern, re.DOTALL) for pattern in patterns]
+    for _ in range(5000):
+        pool = rng.choice(pools)
+        text = "".join(rng.choices(pool, k=rng.randint(1, 12)))
+        for position in range(len(text)):
+            for pattern in compiled:
+                if pattern.match(text, position):
+                    assert re.fullmatch(start, text[position], re.DOTALL), (
+                        pattern.pattern,
+                        text[position:],
+                    )
 
 
 def test_token_offsets():

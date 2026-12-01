@@ -1,0 +1,66 @@
+"""The search of zeyrek's `RuleBasedAnalyzer` and of its `Disambiguator`, in Rust."""
+
+from typing import TypeAlias
+
+Path: TypeAlias = tuple[int, list[tuple[int, str]]]
+"""The row of the path's stem in the stem columns of the lexicon cache, and each
+state it reaches, starting with the root, as its index in `Analyzer.state_names`,
+with the letters it adds."""
+
+class Analyzer:
+    """An analyzer of a lexicon cache and graph files."""
+
+    def __init__(
+        self,
+        lexicon_cache: bytes,
+        graph_files: list[tuple[str, str]],
+        ignore_diacritics: bool = False,
+    ) -> None:
+        """Loads a lexicon cache from its bytes, and graph files as pairs of a name,
+        which errors mention, and the text. Raises `ValueError` if they can't be
+        read."""
+
+    def state_names(self) -> list[str]:
+        """The name of each state of the graph, by its index."""
+
+    def paths(self, word: str) -> list[Path]:
+        """Every path through the graph that a normalized, lowercase word takes, in
+        the order `RuleBasedAnalyzer.search` finds them."""
+
+    def analyze(self, word: str) -> list[Path]:
+        """The paths of the analyses that `RuleBasedAnalyzer.analyze` returns: of the
+        paths that differ only in their dictionary item, the one whose item has the
+        lowest index."""
+
+class Word:
+    """The parts of an analysis the disambiguation features are made of, as
+    `_Word` in `zeyrek.disambiguation` has them."""
+
+    def __init__(
+        self,
+        lemma: str,
+        groups: list[str],
+        lemma_and_groups: str,
+        is_verb: bool,
+        ends_sentence: bool,
+        upper_proper: bool,
+        lower_proper: bool,
+    ) -> None: ...
+
+class Weights:
+    """The feature weights of Zemberek's disambiguation model."""
+
+    def __init__(self, model: bytes) -> None:
+        """Reads a model file, as its bytes. Raises `ValueError` if it can't be
+        read."""
+
+    def __len__(self) -> int:
+        """How many features the model has."""
+
+    def get(self, feature: str) -> float:
+        """The weight of a feature, or 0 if the model doesn't have it."""
+
+    def best_path(self, sentence: list[list[Word]]) -> list[int]:
+        """The index of the best candidate of each word, as
+        `Disambiguator._search` chooses them. Raises `ValueError` if a word has no
+        candidates."""

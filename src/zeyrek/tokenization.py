@@ -117,23 +117,34 @@ _NOT_UNKNOWN = (
     f"'’\"”“»«{_PICTOGRAPHIC}☀☘☝☹☺♥♻✌✔❣❤➡"
 )
 
-# The rules in the order of the grammar, each with its alternatives, as the longest
-# alternative wins.
-_RULES: list[tuple[TokenType, list[str]]] = [
-    (TokenType.SpaceTab, ["[ \\t\\u00a0]+"]),
-    (TokenType.NewLine, ["[\\n\\r]"]),
-    (TokenType.Time, [f"{_HOUR}[:.]{_MINUTE}(?:[:.]{_MINUTE})?{_SUFFIX}?"]),
+_PUNCTUATION_START = (
+    f'[{_APOSTROPHE}"”“»«{re.escape(_PUNCTUATION_CHARS)}\\\\\\-/()\\[\\]{{}}^]'
+)
+_EMOTICON_START = f"[{re.escape(''.join({emoticon[0] for emoticon in _EMOTICONS}))}]"
+
+# The rules, in the grammar's order. Each has a character class of the characters
+# its tokens can start with, and its alternatives, of which the longest match wins.
+_RULES: list[tuple[TokenType, str, list[str]]] = [
+    (TokenType.SpaceTab, "[ \\t\\u00a0]", ["[ \\t\\u00a0]+"]),
+    (TokenType.NewLine, "[\\n\\r]", ["[\\n\\r]"]),
+    (
+        TokenType.Time,
+        "[0-2]",
+        [f"{_HOUR}[:.]{_MINUTE}(?:[:.]{_MINUTE})?{_SUFFIX}?"],
+    ),
     (
         TokenType.Date,
+        "[0-9]",
         [
             f"[0-3]?[0-9]\\.[0-1]?[0-9]\\.{_YEAR}{_SUFFIX}?",
             f"[0-3]?[0-9]/[0-1]?[0-9]/{_YEAR}{_SUFFIX}?",
         ],
     ),
-    (TokenType.PercentNumeral, [f"%{number}" for number in _NUMBERS]),
-    (TokenType.Number, _NUMBERS),
+    (TokenType.PercentNumeral, "%", [f"%{number}" for number in _NUMBERS]),
+    (TokenType.Number, "[+\\-0-9]", _NUMBERS),
     (
         TokenType.URL,
+        "[0-9a-zA-Z_]",
         [
             f"https?://{_URL_FRAGMENT}{_SUFFIX}?",
             f"(?:https?://)?www\\.{_URL_FRAGMENT}{_SUFFIX}?",
@@ -145,6 +156,7 @@ _RULES: list[tuple[TokenType, list[str]]] = [
     ),
     (
         TokenType.Email,
+        f"[{_ALNUM}_]",
         [
             (
                 f"{_EMAIL_PART}(?:[.\\-+]{_EMAIL_PART})*@{_EMAIL_PART}"
@@ -152,30 +164,38 @@ _RULES: list[tuple[TokenType, list[str]]] = [
             )
         ],
     ),
-    (TokenType.HashTag, [f"#[{_ALNUM}_]+{_SUFFIX}?"]),
-    (TokenType.Mention, [f"@[{_ALNUM}_]+{_SUFFIX}?"]),
-    (TokenType.MetaTag, [f"<[{_ALNUM}_]+>"]),
+    (TokenType.HashTag, "#", [f"#[{_ALNUM}_]+{_SUFFIX}?"]),
+    (TokenType.Mention, "@", [f"@[{_ALNUM}_]+{_SUFFIX}?"]),
+    (TokenType.MetaTag, "<", [f"<[{_ALNUM}_]+>"]),
     (
         TokenType.Emoji,
+        f"[\U0001f1e6-\U0001f1ff{_PICTOGRAPHIC}\U0001f3fb-\U0001f3ff]",
         [
             "[\U0001f1e6-\U0001f1ff][\U0001f1e6-\U0001f1ff]",
             f"{_EMOJI_BASE}(?:\u200d{_EMOJI_BASE})*",
         ],
     ),
-    (TokenType.Emoticon, [re.escape(emoticon) for emoticon in _EMOTICONS]),
-    (TokenType.RomanNumeral, [f"[IVX]+\\.?{_SUFFIX}?"]),
+    (
+        TokenType.Emoticon,
+        _EMOTICON_START,
+        [re.escape(emoticon) for emoticon in _EMOTICONS],
+    ),
+    (TokenType.RomanNumeral, "[IVX]", [f"[IVX]+\\.?{_SUFFIX}?"]),
     (
         TokenType.AbbreviationWithDots,
+        f"[{_CAPITALS}]",
         [f"(?:[{_CAPITALS}]\\.)+[{_CAPITALS}]?{_SUFFIX}?"],
     ),
-    (TokenType.Word, [f"[{_LETTERS}]+"]),
-    (TokenType.WordAlphanumerical, [f"[{_ALNUM}]+"]),
+    (TokenType.Word, f"[{_LETTERS}]", [f"[{_LETTERS}]+"]),
+    (TokenType.WordAlphanumerical, f"[{_ALNUM}]", [f"[{_ALNUM}]+"]),
     (
         TokenType.WordWithSymbol,
+        f"[{_ALNUM}]",
         [f"[{_ALNUM}]+(?:-[{_ALNUM}]+)+{_SUFFIX}?", f"[{_ALNUM}]+{_SUFFIX}+"],
     ),
     (
         TokenType.Punctuation,
+        _PUNCTUATION_START,
         [
             f'[{_APOSTROPHE}"”“»«]',
             "\\.\\.\\.",
@@ -186,14 +206,22 @@ _RULES: list[tuple[TokenType, list[str]]] = [
     ),
     (
         TokenType.UnknownWord,
+        f"[^{_NOT_UNKNOWN}]",
         [f"[^{_NOT_UNKNOWN}]+(?:[{_APOSTROPHE}][^{_NOT_UNKNOWN}]+)*"],
     ),
-    (TokenType.Unknown, ["."]),
+    (TokenType.Unknown, ".", ["."]),
 ]
-_COMPILED = [
-    (token_type, [re.compile(pattern, re.DOTALL) for pattern in patterns])
-    for token_type, patterns in _RULES
-]
+
+
+@functools.cache
+def _patterns_starting_with(char: str) -> tuple[tuple[TokenType, re.Pattern], ...]:
+    """The patterns of the rules whose tokens can start with `char`, in order."""
+    return tuple(
+        (token_type, re.compile(pattern, re.DOTALL))
+        for token_type, start, patterns in _RULES
+        if re.fullmatch(start, char, re.DOTALL)
+        for pattern in patterns
+    )
 
 
 @functools.cache
@@ -214,15 +242,12 @@ def _lex(text: str) -> list[Token]:
     position = 0
     while position < len(text):
         best_type, best_end = TokenType.Unknown, position + 1
-        for token_type, patterns in _COMPILED:
-            for pattern in patterns:
-                match = pattern.match(text, position)
-                if match and match.end() > best_end:
-                    best_type, best_end = token_type, match.end()
-                elif (
-                    match and match.end() == best_end and best_type == TokenType.Unknown
-                ):
-                    best_type = token_type
+        for token_type, pattern in _patterns_starting_with(text[position]):
+            match = pattern.match(text, position)
+            if match and match.end() > best_end:
+                best_type, best_end = token_type, match.end()
+            elif match and match.end() == best_end and best_type == TokenType.Unknown:
+                best_type = token_type
         tokens.append(Token(text[position:best_end], best_type, position, best_end))
         position = best_end
     return tokens

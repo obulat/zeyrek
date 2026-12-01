@@ -29,6 +29,9 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+fast = ["zeyrek-core>=0.1,<0.2"]
+
 [project.urls]
 Homepage = "https://github.com/obulat/zeyrek"
 Documentation = "https://obulat.github.io/zeyrek/"
@@ -55,6 +58,9 @@ build-backend = "uv_build"
 
 [tool.uv]
 default-groups = ["dev", "docs"]
+
+[tool.uv.sources]
+zeyrek-core = { path = "rust/zeyrek-core-py" }
 
 [tool.ruff.lint]
 extend-select = ["I", "UP", "B"]

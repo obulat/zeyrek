@@ -1,10 +1,12 @@
 import functools
+import json
+import struct
 
 import pytest
 
 from zeyrek import lexicon_cache
 from zeyrek.lexicon import RootLexicon
-from zeyrek.lexicon_cache import CachedLexicon, CachedStemTransitions
+from zeyrek.lexicon_cache import CachedLexicon, CachedStemTransitions, LexiconCache
 from zeyrek.morphology import MorphAnalyzer
 from zeyrek.morphotactics import TurkishMorphotactics
 
@@ -122,3 +124,25 @@ def test_items_can_be_added_to_a_cached_lexicon(tmp_path):
 def test_cache_rejects_other_files():
     with pytest.raises(ValueError, match="Not a zeyrek lexicon cache"):
         lexicon_cache.LexiconCache(b"PK\x03\x04")
+
+
+def version_1(data: bytes) -> bytes:
+    """The cache as version 1 wrote it, without the map of secondary parts of
+    speech."""
+    (header_length,) = struct.unpack_from("<I", data, 8)
+    header = json.loads(data[12 : 12 + header_length])
+    del header["secondary_pos"]
+    new_header = json.dumps(header).encode("utf8")
+    return (
+        lexicon_cache.MAGIC
+        + struct.pack("<II", 1, len(new_header))
+        + new_header
+        + data[12 + header_length :]
+    )
+
+
+def test_analyzer_reads_a_version_1_cache():
+    cache = LexiconCache(version_1(lexicon_cache.CACHE_PATH.read_bytes()))
+    analyzer = MorphAnalyzer(lexicon=CachedLexicon(cache))
+    expected = MorphAnalyzer().analyze_word("kitabımdan")
+    assert analyzer.analyze_word("kitabımdan") == expected

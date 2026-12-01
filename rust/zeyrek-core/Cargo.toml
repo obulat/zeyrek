@@ -1,0 +1,22 @@
+[package]
+name = "zeyrek-core"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "zeyrek's rule-based analysis of Turkish words, from the graph files and lexicon cache of the zeyrek package"
+license = "MIT AND Apache-2.0"
+publish = false
+
+[features]
+default = ["bundled"]
+# `Analyzer::bundled`, with zeyrek's lexicon cache and graph files built in.
+bundled = []
+
+[[bin]]
+name = "zeyrek-analyze"
+required-features = ["bundled"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rustc-hash = "1"

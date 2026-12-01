@@ -11,6 +11,7 @@ sentence with the highest total weight.
 
 import functools
 import itertools
+import logging
 import re
 import struct
 from array import array
@@ -19,6 +20,13 @@ from typing import NamedTuple
 
 from zeyrek.attributes import PrimaryPos, SecondaryPos
 from zeyrek.rulebasedanalyzer import SingleAnalysis
+
+try:
+    import zeyrek_core
+except ImportError:
+    zeyrek_core = None
+
+logger = logging.getLogger(__name__)
 
 MODEL_PATH = (
     Path(__file__).parent / "resources" / "tr" / "ambiguity" / "model_15k_v25.bin"
@@ -92,6 +100,16 @@ class Weights:
             failed, offset = _read_ints(data, offset + 4, failed_count)
             self._levels.append(_HashLevel(key_count, bucket_count, seeds, failed))
         self.get = functools.lru_cache(maxsize=1_000_000)(self._get)
+        # A copy of the weights in zeyrek-core, which `Disambiguator` searches with
+        # when it's installed and can read them.
+        self.rust = None
+        if zeyrek_core is not None:
+            try:
+                self.rust = zeyrek_core.Weights(bytes(data))
+            except ValueError as e:
+                logger.warning(
+                    "zeyrek-core can't read %s, disambiguating in Python: %s", path, e
+                )
 
     def __len__(self):
         return len(self._data) // 2
@@ -117,7 +135,6 @@ class Weights:
 class _Word(NamedTuple):
     """The parts of an analysis the features are made of."""
 
-    analysis: "SingleAnalysis | None"
     lemma: str
     groups: tuple[str, ...]
     lemma_and_groups: str
@@ -132,7 +149,7 @@ class _Word(NamedTuple):
 
 
 def _boundary(token: str) -> _Word:
-    return _Word(None, token, (token,), f"{token}+{token}", False, False, False, False)
+    return _Word(token, (token,), f"{token}+{token}", False, False, False, False)
 
 
 SENTENCE_BEGIN = _boundary("<s>")
@@ -151,7 +168,6 @@ def _word(analysis: SingleAnalysis) -> _Word:
     surface = "".join(surface for _, surface in analysis.morphemes)
     proper = item.secondary_pos == SecondaryPos.ProperNoun and surface
     return _Word(
-        analysis,
         item.lemma,
         tuple(groups),
         f"{item.lemma}+{'+'.join(groups)}",
@@ -165,13 +181,45 @@ def _word(analysis: SingleAnalysis) -> _Word:
 def _unknown(token: str) -> _Word:
     """Zemberek's `SingleAnalysis.unknown`, for a word without analyses."""
     return _Word(
-        None, "UNK", ("UnknownSecUnknown",), "UNK+UnknownSecUnknown", *[False] * 4
+        "UNK", ("UnknownSecUnknown",), "UNK+UnknownSecUnknown", *[False] * 4
     )._replace(ends_sentence=token == ".")
+
+
+def _core_unknown(token: str) -> "zeyrek_core.Word":
+    return zeyrek_core.Word(*_unknown(token))
 
 
 class Disambiguator:
     def __init__(self, weights: "Weights | None" = None):
         self.weights = weights or default_weights()
+        self._words = functools.lru_cache(maxsize=100_000)(_word)
+        self._core_words = functools.lru_cache(maxsize=100_000)(
+            lambda analysis: zeyrek_core.Word(*self._word(analysis))
+        )
+
+    def _word(self, analysis: SingleAnalysis) -> _Word:
+        try:
+            return self._words(analysis)
+        except TypeError:
+            # An analysis made with lists instead of tuples can't be hashed.
+            return _word(analysis)
+
+    def _core_word(self, analysis: SingleAnalysis) -> "zeyrek_core.Word":
+        try:
+            return self._core_words(analysis)
+        except TypeError:
+            return zeyrek_core.Word(*_word(analysis))
+
+    def _rust_weights(self) -> "zeyrek_core.Weights | None":
+        """The copy of the weights in zeyrek-core, unless a subclass of `Weights` or
+        of `Disambiguator` changes the scores, which only the Python search sees."""
+        scoring = ("_unigram", "_bigram", "_trigrams", "_best_path")
+        if type(self.weights) is not Weights or any(
+            getattr(type(self), name) is not getattr(Disambiguator, name)
+            for name in scoring
+        ):
+            return None
+        return self.weights.rust
 
     def _unigram(self, word: _Word, sentence_initial: bool) -> float:
         get = self.weights.get
@@ -202,13 +250,20 @@ class Disambiguator:
             score += get("P:ENDSVERB")
         return score
 
-    def _trigram(self, first: _Word, previous: _Word, word: _Word) -> float:
+    def _trigrams(
+        self, first: _Word, previous: _Word, candidates: list[_Word]
+    ) -> list[float]:
+        """The score of each candidate after `first` and `previous`."""
         get = self.weights.get
-        score = get(f"2:{first.lemma_and_groups}-{word.lemma_and_groups}") + get(
-            f"10c:{first.lemma}"
-        )
-        prefix = f"15:{first.last_group}-{previous.last_group}-"
-        return score + sum(get(prefix + group) for group in word.groups)
+        first_score = get(f"10c:{first.lemma}")
+        lemmas = f"2:{first.lemma_and_groups}-"
+        groups = f"15:{first.last_group}-{previous.last_group}-"
+        return [
+            get(lemmas + word.lemma_and_groups)
+            + first_score
+            + sum(get(groups + group) for group in word.groups)
+            for word in candidates
+        ]
 
     def best_analyses(
         self, tokens: list[str], analyses: list[list[SingleAnalysis]]
@@ -230,14 +285,28 @@ class Disambiguator:
     ) -> "list[SingleAnalysis | None]":
         """
         A Viterbi search over pairs of consecutive analyses, as the features look at
-        three words at a time.
+        three words at a time. It runs in zeyrek-core when it's installed.
         """
-        words = [[SENTENCE_BEGIN], [SENTENCE_BEGIN]]
-        words += [
-            [_word(a) for a in word_analyses] or [_unknown(token)]
-            for token, word_analyses in zip(tokens, analyses, strict=True)
+        rust = self._rust_weights()
+        word, unknown, best_path = (
+            (self._core_word, _core_unknown, rust.best_path)
+            if rust is not None
+            else (self._word, _unknown, self._best_path)
+        )
+        path = best_path(
+            [
+                [word(a) for a in word_analyses] or [unknown(token)]
+                for token, word_analyses in zip(tokens, analyses, strict=True)
+            ]
+        )
+        return [
+            word_analyses[k] if word_analyses else None
+            for word_analyses, k in zip(analyses, path, strict=True)
         ]
-        words.append([SENTENCE_END])
+
+    def _best_path(self, sentence: list[list[_Word]]) -> list[int]:
+        """The index of the best candidate of each word of the sentence."""
+        words = [[SENTENCE_BEGIN], [SENTENCE_BEGIN], *sentence, [SENTENCE_END]]
         # A state is the indexes of the analyses of the last two words, with the
         # score of the best path to it and that path.
         states = {(0, 0): (0.0, ())}
@@ -251,20 +320,14 @@ class Disambiguator:
                 first, previous = firsts[i], previous_words[j]
                 if j not in bigrams:
                     bigrams[j] = [self._bigram(previous, word) for word in candidates]
-                for k, word in enumerate(candidates):
-                    total = (
-                        score
-                        + unigrams[k]
-                        + bigrams[j][k]
-                        + self._trigram(first, previous, word)
-                    )
+                trigrams = self._trigrams(first, previous, candidates)
+                for k in range(len(candidates)):
+                    total = score + unigrams[k] + bigrams[j][k] + trigrams[k]
                     if (j, k) not in next_states or total > next_states[j, k][0]:
                         next_states[j, k] = (total, (*path, k))
             states = next_states
         _, path = max(states.values(), key=lambda state: state[0])
-        return [
-            words[position][k].analysis for position, k in enumerate(path[:-1], start=2)
-        ]
+        return list(path[:-1])
 
 
 # Zemberek doesn't have these rules; zeyrek adds them on top of its model.

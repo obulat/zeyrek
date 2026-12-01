@@ -301,10 +301,10 @@ class UDFormatter(Formatter, ABC):
         # Informal morphemes, as in "geliyom", get the features of the formal
         # morphemes they stand for.
         analysis = analysis._replace(
-            morphemes=[
+            morphemes=tuple(
                 (morpheme.mapped_morpheme or morpheme, surface)
                 for morpheme, surface in analysis.morphemes
-            ]
+            )
         )
         pos = analysis.dict_item.primary_pos.value
         if pos in ("Noun", "Adj"):
@@ -508,10 +508,10 @@ class ReadableFormatter(Formatter):
         # Informal morphemes, as in "geliyom", get the terms of the formal
         # morphemes they stand for.
         analysis = analysis._replace(
-            morphemes=[
+            morphemes=tuple(
                 (morpheme.mapped_morpheme or morpheme, surface)
                 for morpheme, surface in analysis.morphemes
-            ]
+            )
         )
         steps = self._steps(analysis)
         if self.style == "leipzig":

@@ -1826,6 +1826,11 @@ version = "0.2.0"
 source = { editable = "." }
 default-groups = ["dev", "docs"]
 
+[package.optional-dependencies]
+fast = [
+    { name = "zeyrek-core" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
@@ -1845,6 +1850,8 @@ docs = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "zeyrek-core", marker = "extra == 'fast'", directory = "rust/zeyrek-core-py" }]
+provides-extras = ["fast"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1858,3 +1865,8 @@ docs = [
     { name = "sphinx", specifier = ">=7.3.7" },
     { name = "sphinx-autobuild", specifier = ">=2024.4.16" },
 ]
+
+[[package]]
+name = "zeyrek-core"
+version = "0.1.0"
+source = { directory = "rust/zeyrek-core-py" }

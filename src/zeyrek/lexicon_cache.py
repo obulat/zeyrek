@@ -7,7 +7,7 @@ second. The cache stores the result as columns that load in a few milliseconds.
 `MorphAnalyzer.add_dictionary`, are kept as `RootLexicon` keeps them.
 
 The file is built from the text dictionaries with `scripts/build_lexicon_cache.py`
-and committed; `test_cache_is_current` fails when it is out of date. It holds no
+and committed; `test_cache_is_current` fails when it is out of date. It has no
 Python objects, so other implementations can read it too.
 
 Layout, all integers little-endian::
@@ -15,7 +15,10 @@ Layout, all integers little-endian::
     b"ZYLX"  u32 format version  u32 header length  header (UTF-8 JSON)  column data
 
 The header lists each column's `name`, `type`, `count`, `offset` and
-`length`, with offsets from the start of the column data. A `str` column is its
+`length`, with offsets from the start of the column data. It also has the names of
+the attributes, in the order of their bits, and the value of each `SecondaryPos` by
+its name, which the graph files use; version 1 had no such map, so only zeyrek
+reads it. A `str` column is its
 values in UTF-8, separated by NUL bytes. `u64` and `i32` columns are packed arrays.
 
 Item columns, one row per dictionary item in lexicon order: `item_lemma`,
@@ -47,7 +50,8 @@ from zeyrek.morphotactics import (
 )
 
 MAGIC = b"ZYLX"
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
+READABLE_VERSIONS = (1, FORMAT_VERSION)
 RESOURCES_DIR = Path(__file__).parent / "resources"
 CACHE_PATH = RESOURCES_DIR / "tr" / "lexicon.cache"
 
@@ -139,6 +143,7 @@ def dump(lexicon: RootLexicon, stems: StemTransitionsMapBased) -> bytes:
             "phonetic_attributes": [
                 attribute.name for attribute in _PHONETIC_ATTRIBUTES
             ],
+            "secondary_pos": {pos.name: pos.value or "" for pos in SecondaryPos},
             "columns": header_columns,
         },
         ensure_ascii=False,
@@ -157,10 +162,12 @@ class LexiconCache:
     """The columns of a lexicon cache, with lookups by id, lemma and stem surface."""
 
     def __init__(self, data: bytes):
+        self.data = data
+        """The bytes of the cache, which zeyrek-core reads too."""
         if data[:4] != MAGIC:
             raise ValueError("Not a zeyrek lexicon cache")
         version, header_length = struct.unpack_from("<II", data, 4)
-        if version != FORMAT_VERSION:
+        if version not in READABLE_VERSIONS:
             raise ValueError(f"Unsupported lexicon cache version {version}")
         start = 12 + header_length
         header = json.loads(data[12:start])

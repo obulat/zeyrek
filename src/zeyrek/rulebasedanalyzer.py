@@ -18,6 +18,7 @@ from zeyrek.morphotactics import (
     nom,
     pnon,
 )
+from zeyrek.rust_search import RustSearch, Steps
 
 logger = logging.getLogger(__name__)
 
@@ -35,8 +36,15 @@ class RuleBasedAnalyzer:
         self.morphotactics = morphotactics
         self.stem_transitions = morphotactics.stem_transitions
         self.ignore_diacritics = ignore_diacritics
+        self.rust = RustSearch.load(morphotactics, ignore_diacritics)
 
     def analyze(self, word):
+        if (
+            self.rust is not None
+            and self.rust.has_every_stem
+            and self.rust.can_search(word)
+        ):
+            return [analysis_of(item, steps) for item, steps in self.rust.analyze(word)]
 
         # get stem candidates.
         candidates = self.stem_transitions.prefix_matches(word, self.ignore_diacritics)
@@ -208,40 +216,32 @@ class SingleAnalysis(NamedTuple):
     dict_item: DictionaryItem
     stem: str
     suffix: str
-    morphemes: list[tuple[Morpheme, str]]
-    group_boundaries: list[int]
+    morphemes: tuple[tuple[Morpheme, str], ...]
+    group_boundaries: tuple[int, ...]
     pos: PrimaryPos
 
 
 def parse_analysis(search_path: SearchPath) -> SingleAnalysis:
+    """The analysis of a path that the search found."""
+    steps = [(t.state, t.surface) for t in search_path.transitions]
+    return analysis_of(search_path.dict_item, steps)
+
+
+def analysis_of(dict_item: DictionaryItem, steps: Steps) -> SingleAnalysis:
+    """The analysis of a path through the graph, from the item of its stem and each
+    state it reaches with the letters it adds: for "kedilere", the morphemes
+    "kedi:Noun", "ler:A3pl" and "e:Dat".
     """
-    This class represents a single morphological analysis result.
-    :param search_path: The Search path that was created by MorphAnalyzer
-    :return: namedTuple with
-    - dict_item: Dictionary Item of the analysis,
-    - morpheme_data_list: Contains Morphemes and their surface form (actual
-    appearance in the normalized input). List also contain the root
-    (unchanged or modified) of the Dictionary item.
-    For example, for normalized input "kedilere"
-    This list may contain "kedi:Noun, ler:A3pl , e:Dat" information.
-    - group_boundaries: groupBoundaries holds the index values of morphemes that start inflection groups.
-    """
-    morphemes = []
+    morphemes: list[tuple[Morpheme, str]] = []
     derivation_count = 0
 
-    for transition in search_path.transitions:
-        if transition.is_derivative:
+    for state, surface in steps:
+        if state.derivative:
             derivation_count += 1
-        morpheme: Morpheme = transition.morpheme
         # we skip these two morphemes as they create visual noise and does not carry much information.
-        if morpheme in [nom, pnon]:
+        if state.morpheme in [nom, pnon]:
             continue
-        if len(transition.surface) == 0:
-            morpheme_data = (morpheme, "")
-            morphemes.append(morpheme_data)
-            continue
-        morpheme_data = (morpheme, transition.surface)
-        morphemes.append(morpheme_data)
+        morphemes.append((state.morpheme, surface))
     group_boundaries = [
         0 for _ in range(derivation_count + 1)
     ]  # we assume there is always an IG
@@ -251,12 +251,11 @@ def parse_analysis(search_path: SearchPath) -> SingleAnalysis:
         if mdata[0].derivational:
             group_boundaries[derivation_counter] = morpheme_counter
             derivation_counter += 1
-    dict_item = search_path.dict_item
     # if dictionary item is `Dummy`, use the referenced item.
     # `Dummy` items are usually generated for some compound words. For example for `zeytinyağı`
     # a DictionaryItem is generated with root "zeytinyağ". But here we switch to the original.
-    if search_path.dict_item.has_attribute(RootAttribute.Dummy):
-        dict_item = search_path.dict_item.ref_item
+    if dict_item.has_attribute(RootAttribute.Dummy):
+        dict_item = dict_item.ref_item
     ending = "".join([_[1] for _ in morphemes[1:]]) if len(morphemes) > 1 else ""
     pos = "Unknown"
     for m in morphemes[group_boundaries[-1] :]:
@@ -265,7 +264,12 @@ def parse_analysis(search_path: SearchPath) -> SingleAnalysis:
             break
 
     return SingleAnalysis(
-        dict_item, morphemes[0][1], ending, morphemes, group_boundaries, pos
+        dict_item,
+        morphemes[0][1],
+        ending,
+        tuple(morphemes),
+        tuple(group_boundaries),
+        pos,
     )
 
 
@@ -282,7 +286,7 @@ def _deduplicate(analyses: list[SingleAnalysis]) -> list[SingleAnalysis]:
             item.lemma,
             item.primary_pos,
             item.secondary_pos,
-            tuple(analysis.morphemes),
+            analysis.morphemes,
         )
         if key not in kept or item.index < kept[key].dict_item.index:
             kept[key] = analysis
