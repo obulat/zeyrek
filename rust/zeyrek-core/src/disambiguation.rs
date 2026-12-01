@@ -9,6 +9,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use rustc_hash::FxHashMap;
 
 use crate::data::{error, Error};
+use crate::rules;
 
 const MAGIC: u32 = 0xCAFE_BEEF;
 const MPHF_SEED: u32 = 0x811C_9DC5;
@@ -32,7 +33,8 @@ pub struct Weights {
     cache: Mutex<Cache>,
 }
 
-/// The parts of an analysis the features are made of, as `_Word` in Python has them.
+/// The parts of an analysis the features are made of, as `_Word` in Python has them,
+/// and the parts zeyrek's rules look at (see `rules`).
 #[derive(Clone)]
 pub struct Word {
     pub lemma: String,
@@ -42,6 +44,14 @@ pub struct Word {
     pub ends_sentence: bool,
     pub upper_proper: bool,
     pub lower_proper: bool,
+    /// The id of the dictionary item, such as `kitap_Noun`.
+    pub item: String,
+    /// Whether the dictionary item is a proper noun.
+    pub proper_noun: bool,
+    /// The part of speech of the last inflectional group, such as `Noun` or `Adj`.
+    pub pos: String,
+    /// The id of each morpheme, without `Nom` and `Pnon`.
+    pub morphemes: Vec<String>,
 }
 
 impl Word {
@@ -54,6 +64,22 @@ impl Word {
             ends_sentence,
             upper_proper: false,
             lower_proper: false,
+            item: String::new(),
+            proper_noun: false,
+            pos: String::new(),
+            morphemes: Vec::new(),
+        }
+    }
+
+    /// Zemberek's `SingleAnalysis.unknown`, for a word without analyses, as
+    /// `_unknown` in Python makes it.
+    fn unknown(token: &str) -> Word {
+        Word {
+            lemma: "UNK".to_owned(),
+            groups: vec!["UnknownSecUnknown".to_owned()],
+            lemma_and_groups: "UNK+UnknownSecUnknown".to_owned(),
+            ends_sentence: token == ".",
+            ..Word::boundary("", false)
         }
     }
 }
@@ -211,6 +237,56 @@ impl Weights {
             Some(&[stored, weight]) if stored == fingerprint => f32::from_bits(weight as u32),
             _ => 0.0,
         }
+    }
+
+    /// The index of the chosen analysis of each word of a sentence, or `None` for a
+    /// word without analyses, as `Disambiguator.best_analyses` chooses them: zeyrek's
+    /// rules drop some analyses before the search, and correct its choices after it
+    /// with a second search.
+    pub fn best_analyses(
+        &self,
+        tokens: &[&str],
+        analyses: &[Vec<&Word>],
+    ) -> Result<Vec<Option<usize>>, Error> {
+        if tokens.len() != analyses.len() {
+            return error("Each token needs a list of analyses.");
+        }
+        let candidates = rules::drop_lowercase_proper_nouns(tokens, analyses);
+        let best = self.search(tokens, analyses, &candidates)?;
+        match rules::agreement_rules(tokens, analyses, &candidates, &best) {
+            Some(constrained) => self.search(tokens, analyses, &constrained),
+            None => Ok(best),
+        }
+    }
+
+    /// The chosen analysis of each word from its candidates, the indexes of some of
+    /// its analyses, as `Disambiguator._search` chooses it. A word without
+    /// candidates is searched as an unknown word.
+    fn search(
+        &self,
+        tokens: &[&str],
+        analyses: &[Vec<&Word>],
+        candidates: &[Vec<usize>],
+    ) -> Result<Vec<Option<usize>>, Error> {
+        let unknown: Vec<Option<Word>> = tokens
+            .iter()
+            .zip(candidates)
+            .map(|(token, word)| word.is_empty().then(|| Word::unknown(token)))
+            .collect();
+        let sentence: Vec<Vec<&Word>> = candidates
+            .iter()
+            .enumerate()
+            .map(|(i, word)| match &unknown[i] {
+                Some(unknown) => vec![unknown],
+                None => word.iter().map(|&k| analyses[i][k]).collect(),
+            })
+            .collect();
+        let path = self.best_path(&sentence)?;
+        Ok(candidates
+            .iter()
+            .zip(path)
+            .map(|(word, k)| word.get(k).copied())
+            .collect())
     }
 
     /// The index of the best analysis of each word of a sentence, given the
@@ -623,6 +699,10 @@ mod tests {
             ends_sentence: false,
             upper_proper: false,
             lower_proper: false,
+            item: lemma.to_owned(),
+            proper_noun: false,
+            pos: groups.first().map_or("", |g| g).to_owned(),
+            morphemes: groups.iter().map(|&g| g.to_owned()).collect(),
         }
     }
 

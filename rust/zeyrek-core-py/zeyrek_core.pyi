@@ -40,7 +40,9 @@ class Analyzer:
 
 class Word:
     """The parts of an analysis the disambiguation features are made of, as
-    `_Word` in `zeyrek.disambiguation` has them."""
+    `_Word` in `zeyrek.disambiguation` has them, and the parts zeyrek's rules look
+    at: the dictionary item's id, whether it's a proper noun, the part of speech of
+    the last inflectional group, and the id of each morpheme."""
 
     def __init__(
         self,
@@ -51,6 +53,10 @@ class Word:
         ends_sentence: bool,
         upper_proper: bool,
         lower_proper: bool,
+        item: str = "",
+        proper_noun: bool = False,
+        pos: str = "",
+        morphemes: list[str] = ...,
     ) -> None: ...
     @property
     def lemma(self) -> str: ...
@@ -66,6 +72,14 @@ class Word:
     def upper_proper(self) -> bool: ...
     @property
     def lower_proper(self) -> bool: ...
+    @property
+    def item(self) -> str: ...
+    @property
+    def proper_noun(self) -> bool: ...
+    @property
+    def pos(self) -> str: ...
+    @property
+    def morphemes(self) -> list[str]: ...
 
 class Weights:
     """The feature weights of Zemberek's disambiguation model."""
@@ -84,3 +98,10 @@ class Weights:
         """The index of the best candidate of each word, as
         `Disambiguator._search` chooses them. Raises `ValueError` if a word has no
         candidates."""
+
+    def best_analyses(
+        self, tokens: list[str], analyses: list[list[Word]]
+    ) -> list[int | None]:
+        """The index of the chosen analysis of each word, or `None` for a word
+        without analyses, as `Disambiguator.best_analyses` chooses them: with
+        zeyrek's rules before and after the search."""

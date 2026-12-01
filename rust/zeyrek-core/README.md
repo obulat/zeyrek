@@ -22,9 +22,11 @@ still only in Python.
 `src/zeyrek/resources/tr/ambiguity/model_15k_v25.bin`, and `Weights::best_path` is the
 Viterbi search of `Disambiguator._search`: it chooses the same analyses of a sentence,
 from the same features. It adds the weights in the order Python does, so that ties
-break the same way. The two rules that correct the model's choices stay in Python.
-`Analysis::word` makes the parts of an analysis that the features are made of, as
-`_word` in Python does, from the analysis's path. `Analysis::morpheme_steps` gives
+break the same way. `Weights::best_analyses` adds zeyrek's two rules around the
+search, as `Disambiguator.best_analyses` does: it drops the proper-noun analyses of
+lowercase words, and searches again when the agreement rules correct a choice.
+`Analysis::word` makes the parts of an analysis that the features and the rules are
+made of, as `_word` in Python does, from the analysis's path. `Analysis::morpheme_steps` gives
 its morphemes and inflectional groups, as `analysis_of` makes them.
 
 `Analyzer::bundled(true)` is the analyzer of `MorphAnalyzer(informal=True)`, with the
