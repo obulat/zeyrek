@@ -32,6 +32,16 @@ if [ $# -eq 0 ]; then
     "zeyrek-checkout-fast=fast"
 fi
 
+# uv doesn't notice when zeyrek-core's Rust sources change, so `fast` builds it again
+# at the start of each run.
+fast_env=benchmarks/out/.venv-fast
+for system in "$@"; do
+  if [ "${system#*=}" = fast ]; then
+    UV_PROJECT_ENVIRONMENT=$fast_env uv sync --quiet --extra fast --reinstall-package zeyrek-core
+    break
+  fi
+done
+
 results=benchmarks/out/results.md
 mkdir -p benchmarks/out
 : > "$results"
@@ -49,7 +59,7 @@ for dataset in $DATASETS; do
       .)
         uv run --quiet python benchmarks/run_zeyrek.py "$out/sentences.txt" "$out/$name.jsonl" ;;
       fast)
-        UV_PROJECT_ENVIRONMENT=benchmarks/out/.venv-fast uv run --quiet --extra fast \
+        UV_PROJECT_ENVIRONMENT=$fast_env uv run --quiet --no-sync \
           python benchmarks/run_zeyrek.py "$out/sentences.txt" "$out/$name.jsonl" ;;
       *)
         uv run --quiet --isolated --no-project --with "$spec" \
