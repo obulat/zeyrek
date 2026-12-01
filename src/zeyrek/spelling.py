@@ -264,6 +264,15 @@ def _guess_case(word: str) -> _Case:
     return _Case.MIXED
 
 
+def _is_vulgar(analysis: SingleAnalysis) -> bool:
+    """Whether the analysis's item, or the item it refers to, is a vulgar word."""
+    item = analysis.dict_item
+    ref = item.ref_item
+    return RootAttribute.Vulgar in item.attributes or (
+        ref is not None and RootAttribute.Vulgar in ref.attributes
+    )
+
+
 def _apostrophe_required(analysis: SingleAnalysis) -> bool:
     item = analysis.dict_item
     return (
@@ -535,6 +544,9 @@ class SpellChecker:
         penalties: dict[str, float] = {}
         for candidate, edits in self._decoder.suggestions(normalized).items():
             for analysis in self.analyzer._parse(candidate):
+                # Vulgar words pass `check`, but aren't suggested.
+                if _is_vulgar(analysis):
+                    continue
                 surface = _surface_in_case(analysis, case, apostrophe)
                 differences = _diacritic_differences(stripped, surface)
                 penalty = (

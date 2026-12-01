@@ -85,6 +85,13 @@ def test_suggest_skips_words_two_edits_away(checker):
     assert checker.suggest("gelmyrum") == []
 
 
+def test_suggest_leaves_out_vulgar_words(checker):
+    # "am" is one edit from "cam", and passes the check, but isn't suggested.
+    assert checker.check("am")
+    assert "cam" in checker.suggest("cam")
+    assert "am" not in checker.suggest("cam")
+
+
 def test_suggestions_are_spelled_right(checker):
     suggestions = checker.suggest("kitaplarımızdn")
     assert suggestions
