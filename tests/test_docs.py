@@ -17,6 +17,7 @@ def test_examples(page):
     text = FENCE.sub("", (ROOT / page).read_text(encoding="utf-8"))
     test = doctest.DocTestParser().get_doctest(text, {}, page, page, 0)
     output = []
-    runner = doctest.DocTestRunner(optionflags=doctest.ELLIPSIS)
-    result = runner.run(test, out=output.append)
-    assert result.failed == 0, "".join(output)
+    # A failing example shows a diff of its expected and actual output.
+    runner = doctest.DocTestRunner(optionflags=doctest.ELLIPSIS | doctest.REPORT_UDIFF)
+    if runner.run(test, out=output.append).failed:
+        pytest.fail("".join(output), pytrace=False)
