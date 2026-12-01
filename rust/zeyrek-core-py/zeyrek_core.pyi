@@ -142,6 +142,9 @@ class WordAnalyzer:
         ordinals: str,
         ignore_diacritics: bool = False,
     ) -> None: ...
+    def formatted(self, word: str, formatter: Formatter) -> list[str]:
+        """Each analysis of a word, as the formatter writes it."""
+
     def analyze(self, word: str) -> list[WordParts]:
         """The analyses of a word, as `MorphAnalyzer._parse` finds them. Each is
         the id, lemma, root, primary and secondary part of speech, pronunciation and
@@ -149,3 +152,24 @@ class WordAnalyzer:
         letters, the index of the morpheme each group starts with, and the part of
         speech of the last group. Raises `ValueError` for a number too large to
         read."""
+
+class Formatter:
+    """A formatter of `zeyrek.formatters`, which writes an analysis as a string."""
+
+    def __init__(
+        self,
+        kind: str,
+        add_surface: bool = True,
+        use_root: bool = False,
+        add_morphemes: bool = True,
+        style: str = "leipzig",
+    ) -> None:
+        """The formatter of a class of `zeyrek.formatters`, by the class name
+        without `Formatter`: `Default`, `Morphemes`, `Oflazer`, `Sequence`,
+        `StemEnding`, `UD` or `Readable`, with the arguments of that class. Raises
+        `ValueError` for another name or style."""
+
+    @staticmethod
+    def named(name: str) -> Formatter:
+        """The formatter `MorphAnalyzer.formatters` has by this name, such as `UD`
+        or `oflazer`, or `default`."""

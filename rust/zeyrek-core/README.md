@@ -15,7 +15,7 @@ It reads the same files as the Python analyzer, from `src/zeyrek/resources/tr`:
 `Dummy` item's analyses to the item it refers to, and drops the analyses that differ
 only in their dictionary item. `Analyzer::paths` returns the paths before that.
 `.ignoring_diacritics()` analyzes words as `MorphAnalyzer(ignore_diacritics=True)`
-does. Formatting is still only in Python.
+does.
 
 `WordAnalyzer::analyze` analyzes any word or token as `MorphAnalyzer._analyze` does.
 It normalizes the word, reads a suffix after an apostrophe, as in "Hastanesi'ne",
@@ -25,6 +25,13 @@ suffix after an apostrophe, numbers, dates, clock times, Roman numerals, URLs, e
 hashtags, mentions and emoticons. Such a token gets an item of its own, which isn't
 in the lexicon, and `Analyzer::analyze_with_stem` searches the graph from its stem.
 It reads `turkish-ordinal-numbers.txt` from `src/zeyrek/resources/tr` too.
+
+`Formatter` writes an analysis as the formatters of `zeyrek/formatters.py` do, with
+their options: Zemberek's default format, the morphemes, Oflazer's format, the
+morphemes in sequence, the stem and ending, the Universal Dependencies features, and
+the terms of the Leipzig Glossing Rules, Turkish school grammar or Russian Turkology,
+which `src/terms.rs` has, as `zeyrek/terms.py` does. `Formatter::named` gives the
+formatters of `MorphAnalyzer.formatters` by their names.
 
 `Tokenizer` splits a text into tokens and sentences as `zeyrek/tokenization.py` does,
 from `src/zeyrek/resources/tokenization`: `abbreviations.txt`, and Zemberek's

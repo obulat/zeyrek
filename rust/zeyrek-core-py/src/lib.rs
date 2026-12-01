@@ -354,10 +354,69 @@ fn word_parts(analysis: zeyrek_core::WordAnalysis) -> WordParts {
         item.index,
         analysis.stem,
         analysis.suffix,
-        analysis.morphemes,
+        analysis
+            .morphemes
+            .into_iter()
+            .map(|morpheme| (morpheme.id, morpheme.surface))
+            .collect(),
         analysis.group_boundaries,
         analysis.pos,
     )
+}
+
+/// A formatter of `zeyrek.formatters`, which writes an analysis as a string.
+#[pyclass(frozen, module = "zeyrek_core")]
+struct Formatter(zeyrek_core::Formatter);
+
+#[pymethods]
+impl Formatter {
+    /// The formatter of a class of `zeyrek.formatters`, by the class name without
+    /// `Formatter`, such as `Oflazer`, with the arguments it takes.
+    #[new]
+    #[pyo3(signature = (
+        kind, add_surface = true, use_root = false, add_morphemes = true, style = "leipzig"
+    ))]
+    fn new(
+        kind: &str,
+        add_surface: bool,
+        use_root: bool,
+        add_morphemes: bool,
+        style: &str,
+    ) -> PyResult<Self> {
+        use zeyrek_core::Formatter as F;
+        let style = match style {
+            "leipzig" => zeyrek_core::Style::Leipzig,
+            "turkish" => zeyrek_core::Style::Turkish,
+            "russian" => zeyrek_core::Style::Russian,
+            _ => return Err(PyValueError::new_err(format!("Unknown style {style:?}"))),
+        };
+        Ok(Formatter(match kind {
+            "Default" => F::Default { add_surface },
+            "Morphemes" => F::Morphemes { add_surface },
+            "Oflazer" => F::Oflazer { use_root },
+            "Sequence" if add_surface || add_morphemes => F::Sequence {
+                add_surface,
+                add_morphemes,
+            },
+            "Sequence" => {
+                return Err(PyValueError::new_err(
+                    "A SequenceFormatter needs surfaces, morphemes or both",
+                ))
+            }
+            "StemEnding" => F::StemEnding,
+            "UD" => F::Ud { add_surface },
+            "Readable" => F::Readable(style),
+            _ => return Err(PyValueError::new_err(format!("Unknown formatter {kind:?}"))),
+        }))
+    }
+
+    /// The formatter `MorphAnalyzer.formatters` has by this name, such as `UD`.
+    #[staticmethod]
+    fn named(name: &str) -> PyResult<Self> {
+        zeyrek_core::Formatter::named(name)
+            .map(Formatter)
+            .ok_or_else(|| PyValueError::new_err(format!("Unknown formatter {name:?}")))
+    }
 }
 
 /// zeyrek's analysis of any word, as `MorphAnalyzer._analyze` does it.
@@ -395,6 +454,18 @@ impl WordAnalyzer {
             .map_err(value_error)
     }
 
+    /// Each analysis of a word, as a formatter writes it.
+    fn formatted(
+        &self,
+        py: Python<'_>,
+        word: &str,
+        formatter: &Formatter,
+    ) -> PyResult<Vec<String>> {
+        py.detach(|| self.0.analyze(word))
+            .map(|analyses| analyses.iter().map(|a| formatter.0.format(a)).collect())
+            .map_err(value_error)
+    }
+
     /// The analyses of a word, as `MorphAnalyzer._parse` finds them.
     fn analyze(&self, py: Python<'_>, word: &str) -> PyResult<Vec<WordParts>> {
         py.detach(|| self.0.analyze(word))
@@ -410,5 +481,6 @@ fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<Word>()?;
     module.add_class::<Weights>()?;
     module.add_class::<Tokenizer>()?;
-    module.add_class::<WordAnalyzer>()
+    module.add_class::<WordAnalyzer>()?;
+    module.add_class::<Formatter>()
 }

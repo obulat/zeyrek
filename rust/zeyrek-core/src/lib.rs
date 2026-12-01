@@ -14,11 +14,13 @@
 
 mod data;
 mod disambiguation;
+mod formatters;
 mod graph;
 mod phonetics;
 mod rules;
 mod search;
 mod source;
+mod terms;
 mod tokenizer;
 mod turkish;
 mod words;
@@ -30,11 +32,12 @@ pub use data::Error;
 pub use data::Item;
 use data::{Graph, ItemRow, Lexicon, MorphemeId, StateId};
 pub use disambiguation::{Weights, Word};
+pub use formatters::{Formatter, Style};
 use search::Path;
 pub use search::Temporary;
 use std::collections::hash_map::Entry;
 pub use tokenizer::{Token, TokenType, Tokenizer};
-pub use words::{WordAnalysis, WordAnalyzer};
+pub use words::{Morpheme, WordAnalysis, WordAnalyzer};
 
 #[cfg(feature = "bundled")]
 const LEXICON_CACHE: &[u8] = include_bytes!(concat!(
@@ -238,7 +241,7 @@ impl Analyzer {
 
 /// The morphemes that give a group its part of speech, with the same ids as the
 /// parts of speech: the morphemes of `morphotactics.py` that have a `pos`.
-const POS_MORPHEMES: [&str; 13] = [
+pub(crate) const POS_MORPHEMES: [&str; 13] = [
     "Noun", "Adj", "Verb", "Pron", "Adv", "Conj", "Punc", "Ques", "Postp", "Det", "Num", "Dup",
     "Interj",
 ];
@@ -359,6 +362,24 @@ impl<'a> Analysis<'a> {
             let skipped = analyzer.graph.skipped_morphemes.contains(&morpheme);
             (!skipped).then_some((morpheme, &node.surface))
         })
+    }
+
+    /// Each morpheme id, without `Nom` and `Pnon`, with the letters it adds and
+    /// whether it's derivational, which it is exactly when its state is derivative.
+    pub fn morpheme_parts(&self) -> Vec<(&'a str, &str, bool)> {
+        let graph = &self.analyzer.graph;
+        self.morpheme_steps()
+            .0
+            .into_iter()
+            .map(|(state, surface)| {
+                let state = &graph.states[state as usize];
+                (
+                    graph.morphemes[state.morpheme as usize].id.as_str(),
+                    surface,
+                    state.derivative,
+                )
+            })
+            .collect()
     }
 
     /// Each morpheme of the analysis as the state that adds it, an index in

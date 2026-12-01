@@ -15,14 +15,8 @@ use crate::turkish::{
     is_word_char, letter_pronunciation, normalize_circumflex, numbers_to_string,
     replace_english_letters, NumberTooLarge,
 };
-use crate::{Analysis, Analyzer, TokenType, Tokenizer};
+use crate::{Analysis, Analyzer, TokenType, Tokenizer, POS_MORPHEMES};
 
-/// The morphemes that give a group its part of speech, with the same ids as the
-/// parts of speech: the morphemes of `morphotactics.py` that have a `pos`.
-const POS_MORPHEMES: [&str; 13] = [
-    "Noun", "Adj", "Verb", "Pron", "Adv", "Conj", "Punc", "Ques", "Postp", "Det", "Num", "Dup",
-    "Interj",
-];
 const PROPER: [&str; 2] = ["Prop", "Abbrv"];
 const UNITS: [&str; 10] = [
     "", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz",
@@ -37,6 +31,16 @@ const ZEROS: [&str; 11] = [
 ];
 const LETTERS: &str = "a-zA-ZçğıöşüâîûÇĞİÖŞÜÂÎÛ";
 
+/// A morpheme of an analysis, and the letters it adds to the word.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Morpheme {
+    /// The morpheme's short name, such as `A3pl` or `Abl`.
+    pub id: String,
+    pub surface: String,
+    /// Whether the morpheme starts a new inflectional group, as "-sız" does.
+    pub derivational: bool,
+}
+
 /// One analysis of a word, with the fields of `SingleAnalysis`.
 #[derive(Clone, Debug)]
 pub struct WordAnalysis {
@@ -46,8 +50,8 @@ pub struct WordAnalysis {
     pub stem: String,
     /// The rest of the word after the stem.
     pub suffix: String,
-    /// Each morpheme id, starting with the root's, and the letters it adds.
-    pub morphemes: Vec<(String, String)>,
+    /// Each morpheme, starting with the root's, and the letters it adds.
+    pub morphemes: Vec<Morpheme>,
     /// The index in `morphemes` where each inflectional group starts.
     pub group_boundaries: Vec<usize>,
     /// The part of speech of the last inflectional group.
@@ -56,23 +60,32 @@ pub struct WordAnalysis {
 
 impl WordAnalysis {
     fn of(analysis: &Analysis) -> WordAnalysis {
-        let morphemes: Vec<(String, String)> = analysis
-            .morphemes()
-            .map(|(id, surface)| (id.to_owned(), surface.to_owned()))
+        let morphemes: Vec<Morpheme> = analysis
+            .morpheme_parts()
+            .into_iter()
+            .map(|(id, surface, derivational)| Morpheme {
+                id: id.to_owned(),
+                surface: surface.to_owned(),
+                derivational,
+            })
             .collect();
         let (_, boundaries) = analysis.morpheme_steps();
         let group_boundaries: Vec<usize> = boundaries.iter().map(|&b| usize::from(b)).collect();
         let last_group = *group_boundaries.last().expect("a group");
         let pos = morphemes[last_group..]
             .iter()
-            .map(|(id, _)| id.as_str())
+            .map(|morpheme| morpheme.id.as_str())
             .find(|id| POS_MORPHEMES.contains(id))
             .unwrap_or("Unknown")
             .to_owned();
         WordAnalysis {
             item: analysis.item().clone(),
-            stem: morphemes.first().map_or("", |(_, s)| s).to_owned(),
-            suffix: morphemes.iter().skip(1).map(|(_, s)| s.as_str()).collect(),
+            stem: morphemes.first().map_or("", |m| &m.surface).to_owned(),
+            suffix: morphemes
+                .iter()
+                .skip(1)
+                .map(|m| m.surface.as_str())
+                .collect(),
             morphemes,
             group_boundaries,
             pos,
@@ -83,7 +96,7 @@ impl WordAnalysis {
     fn copy_for(mut self, item: &Item, stem: &str) -> WordAnalysis {
         self.item = item.clone();
         stem.clone_into(&mut self.stem);
-        stem.clone_into(&mut self.morphemes[0].1);
+        stem.clone_into(&mut self.morphemes[0].surface);
         self
     }
 }
@@ -456,7 +469,7 @@ impl WordAnalyzer {
             .into_iter()
             .filter(|a| {
                 a.item.primary_pos == "Noun"
-                    && (a.stem == stem || a.morphemes.iter().any(|(id, _)| id == "P3sg"))
+                    && (a.stem == stem || a.morphemes.iter().any(|m| m.id == "P3sg"))
             })
             .collect())
     }
