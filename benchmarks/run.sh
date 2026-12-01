@@ -7,13 +7,19 @@
 #
 # A SYSTEM is one of:
 #
-# * `zemberek`: Zemberek 0.17.1, built and run in Docker from benchmarks/zemberek.
-# * `.`: zeyrek from this checkout.
+# * `run:COMMAND`: any other analyzer, such as Zemberek. COMMAND is run with the
+#   sentences file and the output file, and writes the output in the format of
+#   run_zeyrek.py.
+# * `.`: zeyrek from this checkout, in pure Python.
+# * `fast`: zeyrek from this checkout with `zeyrek[fast]`, whose search and
+#   disambiguator are in Rust. Building it needs Rust, and it gets its own
+#   environment in benchmarks/out/.venv-fast.
 # * anything else is a zeyrek requirement for pip, installed in an isolated
 #   environment with uv: a version (`zeyrek==0.2.0`), a wheel, or a branch
 #   (`git+https://github.com/obulat/zeyrek@some-branch`).
 #
-# By default, it compares the latest zeyrek on PyPI, this checkout and Zemberek.
+# By default, it compares the latest zeyrek on PyPI and this checkout with and
+# without `zeyrek[fast]`.
 # Set DATASETS to choose the corpora, and LIMIT to read only the first sentences
 # of each.
 set -euo pipefail
@@ -22,14 +28,9 @@ cd "$(dirname "$0")/.."
 DATASETS=${DATASETS:-"trmor2016 trmor2006 trmor2018 ud-boun ud-imst"}
 if [ $# -eq 0 ]; then
   latest=$(curl -s https://pypi.org/pypi/zeyrek/json | python3 -c 'import json, sys; print(json.load(sys.stdin)["info"]["version"])')
-  set -- "zeyrek-$latest=zeyrek==$latest" "zeyrek-checkout=." "zemberek=zemberek"
+  set -- "zeyrek-$latest=zeyrek==$latest" "zeyrek-checkout=." \
+    "zeyrek-checkout-fast=fast"
 fi
-
-for system in "$@"; do
-  if [ "${system#*=}" = zemberek ]; then
-    docker build --quiet --tag zeyrek-zemberek benchmarks/zemberek > /dev/null
-  fi
-done
 
 results=benchmarks/out/results.md
 mkdir -p benchmarks/out
@@ -43,11 +44,13 @@ for dataset in $DATASETS; do
     name=${system%%=*}
     spec=${system#*=}
     case $spec in
-      zemberek)
-        docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/$out:/work" \
-          zeyrek-zemberek sentences.txt "$name.jsonl" 2>&1 | grep "words in" ;;
+      run:*)
+        ${spec#run:} "$out/sentences.txt" "$out/$name.jsonl" 2>&1 | grep "words in" ;;
       .)
         uv run --quiet python benchmarks/run_zeyrek.py "$out/sentences.txt" "$out/$name.jsonl" ;;
+      fast)
+        UV_PROJECT_ENVIRONMENT=benchmarks/out/.venv-fast uv run --quiet --extra fast \
+          python benchmarks/run_zeyrek.py "$out/sentences.txt" "$out/$name.jsonl" ;;
       *)
         uv run --quiet --isolated --no-project --with "$spec" \
           python benchmarks/run_zeyrek.py "$out/sentences.txt" "$out/$name.jsonl" ;;

@@ -6,22 +6,25 @@ with Zemberek. The latest results are in [RESULTS.md](RESULTS.md).
 
 ## Running them
 
-You need [uv](https://docs.astral.sh/uv/), and Docker for Zemberek.
+You need [uv](https://docs.astral.sh/uv/).
 
 ```shell
 benchmarks/fetch_data.sh   # downloads the corpora into benchmarks/data
 benchmarks/run.sh          # writes benchmarks/out/results.md
 ```
 
-By default, `run.sh` compares the latest zeyrek on PyPI, the zeyrek of this
-checkout, and Zemberek 0.17.1. It can compare any other versions of zeyrek, such
-as a branch or a wheel, given as `NAME=REQUIREMENT`:
+By default, `run.sh` compares the latest zeyrek on PyPI and the zeyrek of this
+checkout, in pure Python (`.`) and with `zeyrek[fast]` (`fast`). `fast` builds
+zeyrek's Rust search and disambiguator, so it needs [Rust](https://rustup.rs/).
+It can compare any other versions of zeyrek, such as a branch or a wheel, given
+as `NAME=REQUIREMENT`, and any other analyzer, given as `NAME=run:COMMAND`:
 
 ```shell
 benchmarks/run.sh zeyrek-0.2.0=zeyrek==0.2.0 \
     new=git+https://github.com/obulat/zeyrek@some-branch \
     wheel=./dist/zeyrek-0.3.0-py3-none-any.whl \
-    zeyrek-checkout=. zemberek=zemberek
+    zeyrek-checkout=. zeyrek-checkout-fast=fast \
+    zemberek=run:path/to/run-zemberek.sh
 ```
 
 `DATASETS="trmor2016 ud-boun"` chooses the corpora, and `LIMIT=100` reads only
@@ -84,8 +87,8 @@ Each table is followed by the speed of each system on that corpus:
   sentence and choosing an analysis, without the startup, and without writing
   the results. Zemberek runs on the JVM, so its first sentences are slower,
   before the JIT compiles it; the large TrMor2018 shows the steady speed best.
-* **Peak memory**: the peak resident memory of the process, on Linux. Zemberek's
-  includes the JVM's heap, which Docker limits to 2 GB with `-Xmx2g`.
+* **Peak memory**: the peak resident memory of the process. Zemberek's includes
+  the JVM's heap.
 
 The times are from one run each, on a shared machine, so they vary by a few
 percent from run to run.
@@ -101,9 +104,10 @@ and Akyürek et al.; they compare zeyrek with Zemberek, not with those systems.
 ## How it works
 
 1. `datasets.py` reads a corpus and writes its words, a sentence per line.
-2. `run_zeyrek.py` runs whichever zeyrek is installed on them, and
-   `zemberek/` is a Java program that runs Zemberek. Both write, for each word,
-   the chosen analysis and all the others, as JSON lines. Versions of zeyrek
+2. `run_zeyrek.py` runs whichever zeyrek is installed on them, and writes, for
+   each word, the chosen analysis and all the others, as JSON lines, with the
+   speed and memory in a `.stats.json` file next to them. Versions of zeyrek
    without the disambiguator choose the first analysis left after the rule that
-   `lemmatize` uses.
+   `lemmatize` uses. A `run:` command, such as a program that runs Zemberek,
+   writes the same files.
 3. `score.py` compares the predictions with the annotations.

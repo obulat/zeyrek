@@ -86,15 +86,14 @@ def choose(analyzer: MorphAnalyzer, words: list[str]):
 
 
 def peak_memory_mb() -> "float | None":
-    """The peak resident memory of this process, on Linux."""
+    """The peak resident memory of this process, or `None` on Windows."""
     try:
-        with open("/proc/self/status") as status:
-            for line in status:
-                if line.startswith("VmHWM:"):
-                    return int(line.split()[1]) / 1024
-    except OSError:
-        pass
-    return None
+        import resource
+    except ImportError:
+        return None
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    # In bytes on macOS and in kilobytes on Linux.
+    return peak / 2**20 if sys.platform == "darwin" else peak / 1024
 
 
 def main():
@@ -107,6 +106,9 @@ def main():
     start = time.perf_counter()
     analyzer = MorphAnalyzer()
     disambiguates = hasattr(analyzer, "_best_analyses")
+    # Whether zeyrek[fast] is installed and searches in Rust.
+    rust = getattr(getattr(analyzer, "analyzer", None), "rust", None) is not None
+    system = f"zeyrek {version('zeyrek')}" + (" (Rust)" if rust else "")
     choose(analyzer, ["ev"])
     startup = time.perf_counter() - start
     # Only analyzing and choosing is timed, not writing the results.
@@ -125,7 +127,7 @@ def main():
             output.write(json.dumps(tokens, ensure_ascii=False) + "\n")
             count += len(words)
     stats = {
-        "system": f"zeyrek {version('zeyrek')}",
+        "system": system,
         "startup_seconds": round(startup, 3),
         "words": count,
         "seconds": round(seconds, 3),
@@ -134,7 +136,7 @@ def main():
     with open(stats_path(args.output), "w", encoding="utf-8") as file:
         json.dump(stats, file)
     print(
-        f"zeyrek {version('zeyrek')}"
+        f"{system}"
         f" ({'disambiguator' if disambiguates else 'first analysis'}):"
         f" started in {startup:.1f}s, {count} words in {seconds:.1f}s",
         file=sys.stderr,
