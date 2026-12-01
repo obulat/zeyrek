@@ -679,6 +679,87 @@ returns them.</p>
 </dd></dl>
 
 </section>
+<section id="spell-checking">
+<h2>Spell checking<a class="headerlink" href="#spell-checking" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.SpellChecker">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.</span></span><span class="sig-name descname"><span class="pre">SpellChecker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">analyzer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.SpellChecker" title="Link to this definition">¶</a></dt>
+<dd><p>Checks the spelling of Turkish words and suggests corrections.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">zeyrek</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">SpellChecker</span><span class="p">(</span><span class="n">analyzer</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"kitabımızdaymış"</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"gelmiyrum"</span><span class="p">)</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="s2">"gelmiyrum"</span><span class="p">)</span>
+<span class="go">['gelmiyorum']</span>
+</pre></div>
+</div>
+<p>Creating a checker builds a letter graph of the analyzer’s stems, which takes
+under a second and about 60 MB of memory. The first <a class="reference internal" href="#zeyrek.SpellChecker.suggest" title="zeyrek.SpellChecker.suggest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">suggest</span></code></a> loads the language
+model, another 45 MB. Create one checker and reuse it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>analyzer</strong> (<a class="reference internal" href="#zeyrek.MorphAnalyzer" title="zeyrek.MorphAnalyzer"><em>MorphAnalyzer</em></a><em> | </em><em>None</em>) – The analyzer whose dictionary the words are checked against.
+Defaults to a new <a class="reference internal" href="#zeyrek.MorphAnalyzer" title="zeyrek.MorphAnalyzer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MorphAnalyzer</span></code></a>.</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.SpellChecker.check">
+<span class="sig-name descname"><span class="pre">check</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">word</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.SpellChecker.check" title="Link to this definition">¶</a></dt>
+<dd><p>Whether a word is spelled right: whether one of its analyses, written in the
+word’s case and with its apostrophe, is the word itself.</p>
+<p>A proper noun needs its capital letter and its apostrophe.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"Ankara'dan"</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"ankaradan"</span><span class="p">)</span>
+<span class="go">False</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>word</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The word to check.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Whether the word is spelled right.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.SpellChecker.suggest">
+<span class="sig-name descname"><span class="pre">suggest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">word</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.SpellChecker.suggest" title="Link to this definition">¶</a></dt>
+<dd><p>Words one edit away from a word, most likely first.</p>
+<p>An edit deletes, adds or replaces a letter, or swaps two letters next to each
+other. Swapping a letter for the same letter with or without its marks, like
+“s” for “ş”, costs less than other edits. The suggestions are ranked by how
+many edits they need, and by how often they appear in Zemberek’s corpus. A
+word that is spelled right is suggested too.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="s2">"öğretmenlerimizdn"</span><span class="p">)</span>
+<span class="go">['öğretmenlerimizin', 'öğretmenlerimizden', 'öğretmenlerimizde', 'öğretmenlerimizdi']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="s2">"yapiyorum"</span><span class="p">)</span>
+<span class="go">['yapıyorum']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>word</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The word to correct.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The suggestions, most likely first.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
 <section id="module-zeyrek.tokenization">
 <span id="tokenization"></span><h2>Tokenization<a class="headerlink" href="#module-zeyrek.tokenization" title="Link to this heading">¶</a></h2>
 <p>Splitting Turkish text into sentences and tokens.</p>
@@ -1332,6 +1413,14 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.WordAnalysis.end"><code class="docutils literal notranslate"><span class="pre">WordAnalysis.end</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.WordAnalysis.best"><code class="docutils literal notranslate"><span class="pre">WordAnalysis.best</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.WordAnalysis.analyses"><code class="docutils literal notranslate"><span class="pre">WordAnalysis.analyses</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#spell-checking">Spell checking</a><ul>
+<li><a class="reference internal" href="#zeyrek.SpellChecker"><code class="docutils literal notranslate"><span class="pre">SpellChecker</span></code></a><ul>
+<li><a class="reference internal" href="#zeyrek.SpellChecker.check"><code class="docutils literal notranslate"><span class="pre">SpellChecker.check()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.SpellChecker.suggest"><code class="docutils literal notranslate"><span class="pre">SpellChecker.suggest()</span></code></a></li>
 </ul>
 </li>
 </ul>

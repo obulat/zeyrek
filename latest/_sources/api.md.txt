@@ -17,6 +17,13 @@
    :exclude-members: word, start, end, best, analyses
 ```
 
+## Spell checking
+
+```{eval-rst}
+.. autoclass:: zeyrek.SpellChecker
+   :members: check, suggest
+```
+
 ## Tokenization
 
 ```{eval-rst}

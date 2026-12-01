@@ -616,6 +616,27 @@ an abbreviation or in a time doesn’t end a sentence:</p>
 </pre></div>
 </div>
 </section>
+<section id="spell-checking">
+<h2>Spell checking<a class="headerlink" href="#spell-checking" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SpellChecker</span></code> checks whether a word is spelled right, and suggests words one edit away from a
+misspelling: one letter deleted, added or replaced, or two letters next to each other swapped.
+A word is spelled right when one of its analyses, written in the word’s case, is the word itself,
+so a proper noun needs its capital letter and its apostrophe:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">SpellChecker</span><span class="p">(</span><span class="n">analyzer</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"çocuklarımızın"</span><span class="p">),</span> <span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"Ankara'dan"</span><span class="p">),</span> <span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"ankaradan"</span><span class="p">)</span>
+<span class="go">(True, True, False)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="s2">"öğretmenlerimizdn"</span><span class="p">)</span>
+<span class="go">['öğretmenlerimizin', 'öğretmenlerimizden', 'öğretmenlerimizde', 'öğretmenlerimizdi']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="s2">"ankaradan"</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="go">["Ankara'dan", "Ankara'da", 'anakaradan']</span>
+</pre></div>
+</div>
+<p>The suggestions are words the analyzer accepts. They are ranked by how often they appear in
+Zemberek’s corpus and by how far they are from the misspelling, and a letter that differs only
+in its marks, like <code class="docutils literal notranslate"><span class="pre">ı</span></code> for <code class="docutils literal notranslate"><span class="pre">i</span></code>, counts as less than a whole edit. A <code class="docutils literal notranslate"><span class="pre">SpellChecker</span></code> takes under a
+second to create and about 100 MB of memory once it has made suggestions, so create one and
+reuse it.</p>
+</section>
 <section id="analyses-in-grammar-terms">
 <h2>Analyses in grammar terms<a class="headerlink" href="#analyses-in-grammar-terms" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">formatter=&quot;leipzig&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;turkish&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;russian&quot;</span></code> writes each analysis in the terms of a grammar
@@ -673,16 +694,17 @@ lowercase word, which isn’t a proper noun.</p></li>
 <section id="limitations">
 <h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h2>
 <p>Zeyrek is in alpha, and its API can still change. It ports Zemberek’s morphological analysis,
-disambiguation and tokenization, but not yet:</p>
+disambiguation, tokenization and spell checking, but not yet:</p>
 <ul class="simple">
-<li><p>spelling suggestions and normalization;</p></li>
+<li><p>normalization of noisy text, such as restoring Turkish letters and ranking spelling
+suggestions by the words around them;</p></li>
 <li><p>generating words from a lemma and morphemes.</p></li>
 </ul>
 </section>
 <section id="api-reference">
 <h2>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">¶</a></h2>
-<p>The <a class="reference internal" href="api.html"><span class="std std-doc">API reference</span></a> lists the analyzer’s methods, the tokenizer’s functions and the
-formatter classes, with their arguments.</p>
+<p>The <a class="reference internal" href="api.html"><span class="std std-doc">API reference</span></a> lists the analyzer’s methods, the spell checker’s methods, the
+tokenizer’s functions and the formatter classes, with their arguments.</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -760,6 +782,7 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
 </ul>
 </li>
 <li><a class="reference internal" href="#tokenization">Tokenization</a></li>
+<li><a class="reference internal" href="#spell-checking">Spell checking</a></li>
 <li><a class="reference internal" href="#analyses-in-grammar-terms">Analyses in grammar terms</a></li>
 <li><a class="reference internal" href="#differences-from-zemberek">Differences from Zemberek</a></li>
 <li><a class="reference internal" href="#limitations">Limitations</a></li>
