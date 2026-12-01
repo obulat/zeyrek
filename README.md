@@ -114,6 +114,16 @@ also use on its own:
 ["H.T.'nin", '2.', 'kitabı', "10:30'da", 'çıktı', '.']
 ```
 
+`SpellChecker` checks the spelling of words and suggests corrections:
+
+```pycon
+>>> checker = zeyrek.SpellChecker()
+>>> checker.check("öğretmenlerimizdn")
+False
+>>> checker.suggest("öğretmenlerimizdn")
+['öğretmenlerimizin', 'öğretmenlerimizden', 'öğretmenlerimizde', 'öğretmenlerimizdi']
+```
+
 ## Credits
 
 This package is a Python port of part of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)

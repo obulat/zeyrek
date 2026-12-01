@@ -71,6 +71,9 @@ def test_cached_stems_match_generated_stems(text_morphotactics):
         assert stems.transitions_from_item(item) == generated.transitions_from_item(
             item
         )
+    assert sorted(stems.surfaces_with_pos(), key=str) == sorted(
+        generated.surfaces_with_pos(), key=str
+    )
 
 
 @pytest.fixture(scope="module")

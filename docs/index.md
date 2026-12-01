@@ -409,6 +409,29 @@ an abbreviation or in a time doesn't end a sentence:
 [(0, 10), (11, 22)]
 ```
 
+## Spell checking
+
+`SpellChecker` checks whether a word is spelled right, and suggests words one edit away from a
+misspelling: one letter deleted, added or replaced, or two letters next to each other swapped.
+A word is spelled right when one of its analyses, written in the word's case, is the word itself,
+so a proper noun needs its capital letter and its apostrophe:
+
+```pycon
+>>> checker = zeyrek.SpellChecker(analyzer)
+>>> checker.check("çocuklarımızın"), checker.check("Ankara'dan"), checker.check("ankaradan")
+(True, True, False)
+>>> checker.suggest("öğretmenlerimizdn")
+['öğretmenlerimizin', 'öğretmenlerimizden', 'öğretmenlerimizde', 'öğretmenlerimizdi']
+>>> checker.suggest("ankaradan")[:3]
+["Ankara'dan", "Ankara'da", 'anakaradan']
+```
+
+The suggestions are words the analyzer accepts. They are ranked by how often they appear in
+Zemberek's corpus and by how far they are from the misspelling, and a letter that differs only
+in its marks, like `ı` for `i`, counts as less than a whole edit. A `SpellChecker` takes under a
+second to create and about 100 MB of memory once it has made suggestions, so create one and
+reuse it.
+
 ## Analyses in grammar terms
 
 `formatter="leipzig"`, `"turkish"` or `"russian"` writes each analysis in the terms of a grammar
@@ -471,15 +494,16 @@ Zeyrek analyzes words as Zemberek 0.20.1 does, with these differences:
 ## Limitations
 
 Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
-disambiguation and tokenization, but not yet:
+disambiguation, tokenization and spell checking, but not yet:
 
-- spelling suggestions and normalization;
+- normalization of noisy text, such as restoring Turkish letters and ranking spelling
+  suggestions by the words around them;
 - generating words from a lemma and morphemes.
 
 ## API reference
 
-The [API reference](api.md) lists the analyzer's methods, the tokenizer's functions and the
-formatter classes, with their arguments.
+The [API reference](api.md) lists the analyzer's methods, the spell checker's methods, the
+tokenizer's functions and the formatter classes, with their arguments.
 
 ```{toctree}
 :hidden:
