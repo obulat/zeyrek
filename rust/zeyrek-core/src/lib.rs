@@ -7,23 +7,27 @@
 //! the graph. [`WordAnalyzer`] returns the [`WordAnalysis`] values of any word or
 //! token. It normalizes the word first, and makes items for tokens the lexicon doesn't
 //! have, such as proper nouns and numbers. [`Tokenizer`] splits text into tokens and
-//! sentences. [`MorphAnalyzer`] uses all of these and returns [`Parse`] values, and
-//! [`Formatter`] writes an analysis as text.
+//! sentences. [`MorphAnalyzer`] uses all of these and returns [`Parse`] values.
+//! [`Deasciifier`] restores Turkish letters in ASCII text, [`SpellChecker`] checks
+//! words and suggests corrections, and [`Formatter`] writes an analysis as text.
 //!
 //! [`Weights`] reads Zemberek's disambiguation model, and its
 //! [`best_path`](Weights::best_path) chooses the analyses of a sentence as
 //! `Disambiguator._search` does.
 
 mod data;
+mod deasciifier;
 mod dictionary;
 mod disambiguation;
 mod formatters;
 mod graph;
 mod morphology;
 mod phonetics;
+mod python_chars;
 mod rules;
 mod search;
 mod source;
+mod spelling;
 mod terms;
 mod tokenizer;
 mod turkish;
@@ -35,11 +39,13 @@ use std::sync::{Arc, OnceLock};
 pub use data::Error;
 pub use data::Item;
 use data::{Graph, ItemRow, Lexicon, MorphemeId, StateId};
+pub use deasciifier::Deasciifier;
 pub use disambiguation::{Weights, Word};
 pub use formatters::{Formatter, Style};
 pub use morphology::{Lemmas, MorphAnalyzer, Options, Parse, Resources, Sentence, WordInSentence};
 use search::Path;
 pub use search::Temporary;
+pub use spelling::{gunzip, SpellChecker, UnigramModel};
 use std::collections::hash_map::Entry;
 pub use tokenizer::{Token, TokenType, Tokenizer};
 pub use words::{Morpheme, WordAnalysis, WordAnalyzer};

@@ -1,9 +1,9 @@
 """zeyrek's analyzer in Rust.
 
 `MorphAnalyzer` analyzes, disambiguates and lemmatizes text. `Tokenizer`,
-`WordAnalyzer` and `Formatter` do parts of that work on their own. `Analyzer` and
-`Weights` are the graph search and the disambiguator that zeyrek uses when
-zeyrek-core is installed.
+`WordAnalyzer`, `Formatter`, `deasciify` and `SpellChecker` do parts of that work on
+their own. `Analyzer` and `Weights` are the graph search and the disambiguator that
+zeyrek uses when zeyrek-core is installed.
 """
 
 import os
@@ -247,3 +247,20 @@ class MorphAnalyzer:
         """The most likely analysis of each word of a sentence that is already split
         into words, or `None` for a word without analyses. zeyrek's benchmarks call
         it. Python: `MorphAnalyzer._best_analyses`."""
+
+def deasciify(text: str, context_size: int = 10) -> str:
+    """Restores the Turkish letters of text typed with ASCII letters only. Whether
+    each c, g, i, o, s and u gets its Turkish letter depends on up to `context_size`
+    letters on each side of it. Python: `zeyrek.deasciifier.deasciify`."""
+
+class SpellChecker:
+    """Checks the spelling of Turkish words and suggests corrections, from the stems
+    of a `MorphAnalyzer`. Python: `zeyrek.SpellChecker`."""
+
+    analyzer: MorphAnalyzer
+    def __init__(self, analyzer: MorphAnalyzer | None = None) -> None: ...
+    def check(self, word: str) -> bool:
+        """Whether a word is spelled right: whether one of its analyses, written in
+        the word's case and with its apostrophe, is the word itself."""
+    def suggest(self, word: str) -> list[str]:
+        """Words one edit away from a word, most likely first."""

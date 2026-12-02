@@ -138,14 +138,14 @@ impl Default for Options {
 type SentenceTokens = (usize, usize, Vec<crate::Token>, Vec<Option<WordAnalysis>>);
 
 /// An analysis of a word, with the features the disambiguation model scores.
-struct Analyzed {
-    analysis: WordAnalysis,
+pub(crate) struct Analyzed {
+    pub(crate) analysis: WordAnalysis,
     features: Word,
 }
 
 /// Analyzes Turkish words and texts. Python: `zeyrek.MorphAnalyzer`.
 pub struct MorphAnalyzer {
-    words: WordAnalyzer,
+    pub(crate) words: WordAnalyzer,
     weights: Weights,
     /// How to write the `formatted` field of each [`Parse`].
     pub formatter: Formatter,
@@ -218,7 +218,7 @@ impl MorphAnalyzer {
 
     /// The analyses of a word, from the cache when the word was analyzed before.
     /// Python: `MorphAnalyzer._parse`.
-    fn parse(&self, word: &str) -> Result<Arc<[Analyzed]>, Error> {
+    pub(crate) fn parse(&self, word: &str) -> Result<Arc<[Analyzed]>, Error> {
         let cached = self
             .cache
             .lock()

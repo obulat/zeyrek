@@ -47,11 +47,24 @@ From zeyrek's default dictionaries, it makes the same items and stems as
 `lexicon.cache`, in the same order. Python: `TextLexiconProcessor` in
 `zeyrek/lexicon.py` and `StemTransitionsMapBased` in `zeyrek/morphotactics.py`.
 
+`Deasciifier` restores the Turkish letters of text typed with ASCII letters only, from
+the patterns in `src/zeyrek/resources/deasciifier/patterns.tsv`. The binding has it as
+`zeyrek_core.deasciify`. Python: `zeyrek/deasciifier.py`.
+
 `MorphAnalyzer` analyzes the sentences of a text in parallel, with rayon, in
 `disambiguate`, `analyze_sentences` and `lemmatize`. It analyzes the words of a text in
 parallel in `analyze`, and in `lemmatize` with `return_all_lemmas`. `RAYON_NUM_THREADS`
 sets the number of threads. Each search of the disambiguator takes a weight cache of its
 own from a pool, so that searches on other threads don't wait for it.
+
+`SpellChecker` checks the spelling of words and suggests corrections. It builds a letter
+graph of an analyzer's stems and the endings in `endings.gz`, finds the words one edit
+away, and ranks them by the unigram model in `lm-unigram.gz`, which `UnigramModel`
+reads. It suggests the same words as Python. Python's `str.isalpha`, `str.isupper` and
+`str.islower` tell the case of a word there, and they're true for other characters than
+Rust's `char` methods. So `src/python_chars.rs` lists the characters they're true for in
+Python 3.13. The binding has it as `zeyrek_core.SpellChecker`. Python:
+`zeyrek/spelling.py`.
 
 `Tokenizer::tokenize` splits a text into tokens, and `Tokenizer::sentence_spans` finds
 its sentences. Both give the same tokens, token types and sentences as Python, but their
