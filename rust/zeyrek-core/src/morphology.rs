@@ -5,6 +5,8 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use rayon::prelude::*;
+
 use crate::data::{error, Error};
 use crate::words::WordAnalysis;
 use crate::{Analyzer, Formatter, Tokenizer, Weights, Word, WordAnalyzer};
@@ -273,7 +275,7 @@ impl MorphAnalyzer {
     /// The analyses of each word of a text.
     pub fn analyze(&self, text: &str) -> Result<Vec<Vec<Parse>>, Error> {
         self.tokens(text)
-            .iter()
+            .into_par_iter()
             .map(|word| self.analyze_word(word))
             .collect()
     }
@@ -312,37 +314,48 @@ impl MorphAnalyzer {
 
     /// `_sentences`: where each sentence starts and ends, its words and their best
     /// analyses.
-    fn sentences(&self, text: &str) -> Result<Vec<SentenceTokens>, Error> {
+    ///
+    /// The sentences are analyzed in parallel, and `each` makes a result of each, in
+    /// their order.
+    fn sentences<T: Send>(
+        &self,
+        text: &str,
+        each: impl Fn(SentenceTokens) -> Result<T, Error> + Sync,
+    ) -> Result<Vec<T>, Error> {
         let tokenizer = &self.words.tokenizer;
-        let mut result = Vec::new();
-        for (start, end) in tokenizer.sentence_spans(text) {
-            let sentence = &text[start..end];
-            let tokens = tokenizer.tokenize(sentence, false);
-            let words: Vec<&str> = tokens.iter().map(|t| &sentence[t.start..t.end]).collect();
-            let best = self.best_analyses(&words)?;
-            result.push((start, end, tokens, best));
-        }
-        Ok(result)
+        tokenizer
+            .sentence_spans(text)
+            .into_par_iter()
+            .map(|(start, end)| {
+                let sentence = &text[start..end];
+                let tokens = tokenizer.tokenize(sentence, false);
+                let words: Vec<&str> = tokens.iter().map(|t| &sentence[t.start..t.end]).collect();
+                let best = self.best_analyses(&words)?;
+                each((start, end, tokens, best))
+            })
+            .collect()
     }
 
     /// The most likely analysis of each word of a text, chosen from the words
     /// around it with Zemberek's disambiguation model and zeyrek's rules.
     pub fn disambiguate(&self, text: &str) -> Result<Vec<Parse>, Error> {
-        let mut result = Vec::new();
-        for (start, end, tokens, best) in self.sentences(text)? {
+        let sentences = self.sentences(text, |(start, end, tokens, best)| {
             let sentence = &text[start..end];
-            for (token, analysis) in tokens.iter().zip(&best) {
-                result.push(self.to_parse(&sentence[token.start..token.end], analysis.as_ref()));
-            }
-        }
-        Ok(result)
+            Ok(tokens
+                .iter()
+                .zip(&best)
+                .map(|(token, analysis)| {
+                    self.to_parse(&sentence[token.start..token.end], analysis.as_ref())
+                })
+                .collect::<Vec<_>>())
+        })?;
+        Ok(sentences.into_iter().flatten().collect())
     }
 
     /// The sentences of a text, and each word's most likely analysis and all its
     /// analyses, with where each sentence and word is in the text.
     pub fn analyze_sentences(&self, text: &str) -> Result<Vec<Sentence>, Error> {
-        let mut result = Vec::new();
-        for (start, end, tokens, best) in self.sentences(text)? {
+        self.sentences(text, |(start, end, tokens, best)| {
             let sentence = &text[start..end];
             let mut words = Vec::with_capacity(tokens.len());
             for (token, analysis) in tokens.iter().zip(&best) {
@@ -355,14 +368,13 @@ impl MorphAnalyzer {
                     analyses: self.analyze_word(word)?,
                 });
             }
-            result.push(Sentence {
+            Ok(Sentence {
                 text: sentence.to_owned(),
                 start,
                 end,
                 words,
-            });
-        }
-        Ok(result)
+            })
+        })
     }
 
     /// The lemma of each word of a text, from its most likely analysis in its
@@ -370,31 +382,35 @@ impl MorphAnalyzer {
     /// without analyses is its own lemma.
     pub fn lemmatize(&self, text: &str) -> Result<Lemmas, Error> {
         if !self.return_all_lemmas {
-            let mut lemmas = Vec::new();
-            for (start, end, tokens, best) in self.sentences(text)? {
+            let sentences = self.sentences(text, |(start, end, tokens, best)| {
                 let sentence = &text[start..end];
-                for (token, analysis) in tokens.iter().zip(&best) {
-                    lemmas.push(match analysis {
+                Ok(tokens
+                    .iter()
+                    .zip(&best)
+                    .map(|(token, analysis)| match analysis {
                         Some(analysis) => analysis.item.lemma.clone(),
                         None => sentence[token.start..token.end].to_owned(),
-                    });
-                }
-            }
-            return Ok(Lemmas::Best(lemmas));
+                    })
+                    .collect::<Vec<_>>())
+            })?;
+            return Ok(Lemmas::Best(sentences.into_iter().flatten().collect()));
         }
-        let mut result = Vec::new();
-        for word in self.tokens(text) {
-            let mut lemmas: Vec<String> = Vec::new();
-            for analyzed in self.parse(word)?.iter() {
-                if !lemmas.contains(&analyzed.analysis.item.lemma) {
-                    lemmas.push(analyzed.analysis.item.lemma.clone());
+        let result = self
+            .tokens(text)
+            .into_par_iter()
+            .map(|word| {
+                let mut lemmas: Vec<String> = Vec::new();
+                for analyzed in self.parse(word)?.iter() {
+                    if !lemmas.contains(&analyzed.analysis.item.lemma) {
+                        lemmas.push(analyzed.analysis.item.lemma.clone());
+                    }
                 }
-            }
-            if lemmas.is_empty() {
-                lemmas.push(word.to_owned());
-            }
-            result.push((word.to_owned(), lemmas));
-        }
+                if lemmas.is_empty() {
+                    lemmas.push(word.to_owned());
+                }
+                Ok((word.to_owned(), lemmas))
+            })
+            .collect::<Result<_, Error>>()?;
         Ok(Lemmas::All(result))
     }
 

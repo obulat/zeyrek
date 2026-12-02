@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 
 use pyo3::exceptions::{PyKeyError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::PyList;
+use pyo3::types::{PyList, PyTuple};
 
 /// The row of the path's stem in the lexicon cache, and each state it reaches, as
 /// its index in `state_names`, with the letters it adds.
@@ -538,21 +538,35 @@ struct MorphAnalyzer {
     parse: Py<PyAny>,
     word_analysis: Py<PyAny>,
     sentence_analysis: Py<PyAny>,
+    /// `tuple.__new__`, which makes a named tuple without running the `__new__` of
+    /// its class in Python.
+    tuple_new: Py<PyAny>,
 }
 
 impl MorphAnalyzer {
+    /// A named tuple of the class `cls`, as `cls(*values)` makes it.
+    fn named<'py>(
+        &self,
+        py: Python<'py>,
+        cls: &Py<PyAny>,
+        values: impl IntoPyObject<'py, Target = PyTuple>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        self.tuple_new.bind(py).call1((cls, values))
+    }
+
     fn parse<'py>(
         &self,
         py: Python<'py>,
         parse: zeyrek_core::Parse,
     ) -> PyResult<Bound<'py, PyAny>> {
-        self.parse.bind(py).call1((
+        let values = (
             parse.word,
             parse.lemma,
             parse.pos,
             PyList::new(py, parse.morphemes)?,
             parse.formatted,
-        ))
+        );
+        self.named(py, &self.parse, values)
     }
 
     fn parses<'py>(
@@ -614,6 +628,7 @@ impl MorphAnalyzer {
             parse: module.getattr("Parse")?.unbind(),
             word_analysis: module.getattr("WordAnalysis")?.unbind(),
             sentence_analysis: module.getattr("SentenceAnalysis")?.unbind(),
+            tuple_new: py.get_type::<PyTuple>().getattr("__new__")?.unbind(),
         })
     }
 
@@ -685,21 +700,18 @@ impl MorphAnalyzer {
             let mut words = Vec::with_capacity(sentence.words.len());
             for word in sentence.words {
                 let (word_start, word_end) = (offsets.of(word.start), offsets.of(word.end));
-                words.push(self.word_analysis.bind(py).call1((
+                let values = (
                     word.word,
                     word_start,
                     word_end,
                     self.parse(py, word.best)?,
                     self.parses(py, word.analyses)?,
-                ))?);
+                );
+                words.push(self.named(py, &self.word_analysis, values)?);
             }
             let end = offsets.of(sentence.end);
-            items.push(self.sentence_analysis.bind(py).call1((
-                sentence.text,
-                start,
-                end,
-                PyList::new(py, words)?,
-            ))?);
+            let values = (sentence.text, start, end, PyList::new(py, words)?);
+            items.push(self.named(py, &self.sentence_analysis, values)?);
         }
         PyList::new(py, items)
     }

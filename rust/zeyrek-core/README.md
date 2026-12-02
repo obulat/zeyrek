@@ -52,6 +52,12 @@ and stems of `lexicon.cache`, in the same order.
 `src/zeyrek/resources/deasciifier/patterns.tsv`. The binding has it as
 `zeyrek_core.deasciify`.
 
+`MorphAnalyzer` analyzes the sentences of a text in parallel, with rayon, in
+`disambiguate`, `analyze_sentences` and `lemmatize`, and the words of a text in
+`analyze`. Each search of the disambiguator takes a cache of weights of its own from a
+pool, so that searches on other threads don't wait for it. `RAYON_NUM_THREADS` sets
+how many threads they use.
+
 `SpellChecker` checks the spelling of words and suggests corrections, as
 `zeyrek/spelling.py` does: it builds the same letter graph of an analyzer's stems and
 the endings of `endings.gz`, finds the same words one edit away, and ranks them with

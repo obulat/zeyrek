@@ -4,7 +4,7 @@
 //! The scores add up the model's 32-bit weights as 64-bit floats in the order the
 //! Python code adds them, so both choose the same analyses, ties included.
 
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, PoisonError};
 
 use rustc_hash::FxHashMap;
 
@@ -30,7 +30,9 @@ pub struct Weights {
     data: Vec<i32>,
     levels: Vec<HashLevel>,
     /// The weights that searches looked up, since the same features come up again.
-    cache: Mutex<Cache>,
+    /// Each search takes a cache of its own, so that searches on other threads don't
+    /// wait for it, and gives it back.
+    caches: Mutex<Vec<Cache>>,
 }
 
 /// The parts of an analysis the features are made of, as `_Word` in Python has them,
@@ -181,7 +183,7 @@ impl Weights {
         Ok(Weights {
             data,
             levels,
-            cache: Mutex::default(),
+            caches: Mutex::default(),
         })
     }
 
@@ -299,7 +301,12 @@ impl Weights {
         if sentence.iter().flatten().any(|word| word.groups.is_empty()) {
             return error("Each candidate needs at least one group.");
         }
-        let mut cache = self.cache.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut cache = self
+            .caches
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .pop()
+            .unwrap_or_default();
         if cache.weights.len() >= CACHE_SIZE || cache.strings.len() >= CACHE_SIZE {
             cache.clear();
         }
@@ -573,7 +580,18 @@ impl Candidate<'_> {
 /// the cache before the model.
 struct Scorer<'a> {
     weights: &'a Weights,
-    cache: MutexGuard<'a, Cache>,
+    cache: Cache,
+}
+
+impl Drop for Scorer<'_> {
+    fn drop(&mut self) {
+        let cache = std::mem::take(&mut self.cache);
+        self.weights
+            .caches
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(cache);
+    }
 }
 
 impl<'w> Scorer<'_> {
