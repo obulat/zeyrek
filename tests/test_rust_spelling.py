@@ -1,0 +1,98 @@
+"""Checks that `zeyrek_core.SpellChecker`, zeyrek's spell checker in Rust, accepts the
+same words as `zeyrek.SpellChecker` and suggests the same corrections, in the same
+order.
+
+Runs when zeyrek-core is installed, with `uv sync --extra fast`.
+"""
+
+import random
+
+import pytest
+
+import zeyrek
+from tests.test_rust_core import first_10k
+from tests.test_rust_dictionary import MADE_UP
+from tests.test_rust_words import made_tokens
+
+zeyrek_core = pytest.importorskip("zeyrek_core")
+
+TURKISH = "abcçdefgğhıijklmnoöprsştuüvyz"
+
+
+def misspelled(word: str, rng: random.Random) -> str:
+    """The word with one or two letters deleted, added, replaced or swapped."""
+    for _ in range(rng.choice([1, 1, 1, 2])):
+        if not word:
+            break
+        i = rng.randrange(len(word))
+        edit = rng.choice(["delete", "add", "replace", "swap", "marks"])
+        if edit == "delete":
+            word = word[:i] + word[i + 1 :]
+        elif edit == "add":
+            word = word[:i] + rng.choice(TURKISH) + word[i:]
+        elif edit == "replace":
+            word = word[:i] + rng.choice(TURKISH) + word[i + 1 :]
+        elif edit == "swap" and i + 1 < len(word):
+            word = word[:i] + word[i + 1] + word[i] + word[i + 2 :]
+        else:
+            word = word.translate(str.maketrans("çğıöşüi", "cgiosuı"))
+    return word
+
+
+def words(count: int, seed: int) -> list[str]:
+    """Words in each case, with and without apostrophes, and misspellings of them."""
+    rng = random.Random(seed)
+    frequent = first_10k()
+    proper = ["Ankara'dan", "İstanbul’da", "ANKARA'DAN", "ANKARA'dan", "Ali'nin"]
+    chosen = rng.sample(frequent, count) + rng.sample(made_tokens(seed), count // 4)
+    chosen += proper
+    variants = [w.capitalize() for w in chosen[:200]]
+    variants += [w.upper() for w in chosen[:100]]
+    variants += [w.replace("'", "’") for w in chosen if "'" in w]
+    return [*chosen, *variants, *[misspelled(w, rng) for w in chosen + variants]]
+
+
+def checkers(**options):
+    python = zeyrek.SpellChecker(zeyrek.MorphAnalyzer(**options))
+    rust = zeyrek_core.SpellChecker(zeyrek_core.MorphAnalyzer(**options))
+    return python, rust
+
+
+def test_rust_checks_spelling_as_python():
+    python, rust = checkers()
+    for word in words(3000, seed=27):
+        assert rust.check(word) == python.check(word), repr(word)
+
+
+def test_rust_suggests_what_python_does():
+    python, rust = checkers()
+    for word in words(600, seed=28):
+        assert rust.suggest(word) == python.suggest(word), repr(word)
+
+
+@pytest.mark.parametrize("options", [{"informal": True}, {"ignore_diacritics": True}])
+def test_rust_spell_checks_with_the_options_of_the_analyzer(options):
+    python, rust = checkers(**options)
+    for word in words(200, seed=29):
+        assert rust.check(word) == python.check(word), repr(word)
+        assert rust.suggest(word) == python.suggest(word), repr(word)
+
+
+def test_rust_spell_checks_the_words_of_added_dictionaries(tmp_path):
+    path = tmp_path / "words.dict"
+    path.write_text(MADE_UP, encoding="utf8")
+    python_analyzer, rust_analyzer = zeyrek.MorphAnalyzer(), zeyrek_core.MorphAnalyzer()
+    python_analyzer.add_dictionary(str(path))
+    rust_analyzer.add_dictionary(path)
+    python = zeyrek.SpellChecker(python_analyzer)
+    rust = zeyrek_core.SpellChecker(rust_analyzer)
+    assert rust.analyzer is rust_analyzer
+    rng = random.Random(30)
+    entries = [line.split(" ")[0] for line in MADE_UP.split("\n") if line.strip()]
+    for word in entries + [misspelled(w, rng) for w in entries * 3]:
+        assert rust.check(word) == python.check(word), repr(word)
+        assert rust.suggest(word) == python.suggest(word), repr(word)
+
+
+def test_rust_spell_checker_has_a_default_analyzer():
+    assert zeyrek_core.SpellChecker().suggest("gelmiyrum") == ["gelmiyorum"]

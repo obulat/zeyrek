@@ -238,3 +238,15 @@ def deasciify(text: str, context_size: int = 10) -> str:
     """Restores the Turkish letters of text typed with ASCII letters only, as
     `zeyrek.deasciifier.deasciify` does. Each c, g, i, o, s and u is decided from up
     to `context_size` letters on each side of it."""
+
+class SpellChecker:
+    """Checks the spelling of Turkish words and suggests corrections, as
+    `zeyrek.SpellChecker` does, with the stems of a `MorphAnalyzer`."""
+
+    analyzer: MorphAnalyzer
+    def __init__(self, analyzer: MorphAnalyzer | None = None) -> None: ...
+    def check(self, word: str) -> bool:
+        """Whether a word is spelled right: whether one of its analyses, written in
+        the word's case and with its apostrophe, is the word itself."""
+    def suggest(self, word: str) -> list[str]:
+        """Words one edit away from a word, most likely first."""

@@ -52,6 +52,14 @@ and stems of `lexicon.cache`, in the same order.
 `src/zeyrek/resources/deasciifier/patterns.tsv`. The binding has it as
 `zeyrek_core.deasciify`.
 
+`SpellChecker` checks the spelling of words and suggests corrections, as
+`zeyrek/spelling.py` does: it builds the same letter graph of an analyzer's stems and
+the endings of `endings.gz`, finds the same words one edit away, and ranks them with
+the unigram model of `lm-unigram.gz`, which `UnigramModel` reads. Python's
+`str.isalpha`, `str.isupper` and `str.islower`, which tell the case of a word, differ
+from Rust's `char` methods, so `src/python_chars.rs` has the characters they're true
+for, from Python 3.13. The binding has it as `zeyrek_core.SpellChecker`.
+
 `Tokenizer` splits a text into tokens and sentences as `zeyrek/tokenization.py` does,
 from `src/zeyrek/resources/tokenization`: `abbreviations.txt`, and Zemberek's
 `sentence-boundary-model.bin`. `Tokenizer::tokenize` gives the same tokens, of the
