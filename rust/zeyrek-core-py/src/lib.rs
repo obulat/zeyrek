@@ -5,6 +5,7 @@
 
 use std::ffi::CString;
 use std::path::PathBuf;
+use std::sync::OnceLock;
 
 use pyo3::exceptions::{PyKeyError, PyValueError};
 use pyo3::prelude::*;
@@ -592,13 +593,7 @@ impl MorphAnalyzer {
         };
         let folder = match resources {
             Some(folder) => folder,
-            None => py
-                .import("importlib.resources")?
-                .call_method1("files", ("zeyrek",))?
-                .call_method1("joinpath", ("resources",))?
-                .str()?
-                .extract::<String>()?
-                .into(),
+            None => zeyrek_resources(py)?,
         };
         let options = zeyrek_core::Options {
             formatter,
@@ -754,6 +749,38 @@ impl MorphAnalyzer {
     }
 }
 
+/// The `resources` folder of the zeyrek package, whose files the binding reads until
+/// it bundles its own.
+fn zeyrek_resources(py: Python<'_>) -> PyResult<PathBuf> {
+    Ok(py
+        .import("importlib.resources")?
+        .call_method1("files", ("zeyrek",))?
+        .call_method1("joinpath", ("resources",))?
+        .str()?
+        .extract::<String>()?
+        .into())
+}
+
+static DEASCIIFIER: OnceLock<zeyrek_core::Deasciifier> = OnceLock::new();
+
+/// Restores the Turkish letters of text typed with ASCII letters only, as
+/// `zeyrek.deasciifier.deasciify` does. Each c, g, i, o, s and u is decided from up to
+/// `context_size` letters on each side of it.
+#[pyfunction]
+#[pyo3(signature = (text, context_size = 10))]
+fn deasciify(py: Python<'_>, text: &str, context_size: usize) -> PyResult<String> {
+    let deasciifier = match DEASCIIFIER.get() {
+        Some(deasciifier) => deasciifier,
+        None => {
+            let path = zeyrek_resources(py)?.join("deasciifier/patterns.tsv");
+            let patterns = std::fs::read_to_string(path)?;
+            let deasciifier = zeyrek_core::Deasciifier::new(&patterns).map_err(value_error)?;
+            DEASCIIFIER.get_or_init(|| deasciifier)
+        }
+    };
+    Ok(py.detach(|| deasciifier.deasciify(text, context_size)))
+}
+
 #[pymodule]
 #[pyo3(name = "zeyrek_core")]
 fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -764,6 +791,7 @@ fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<WordAnalyzer>()?;
     module.add_class::<Formatter>()?;
     module.add_class::<MorphAnalyzer>()?;
+    module.add_function(wrap_pyfunction!(deasciify, module)?)?;
     let py = module.py();
     let code = CString::new(RESULT_TYPES).expect("no NUL");
     let types = PyModule::from_code(

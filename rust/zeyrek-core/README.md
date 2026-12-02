@@ -47,6 +47,11 @@ pronunciation implies, and generates their stems as `StemTransitionsMapBased` in
 `zeyrek/morphotactics.py` does. From zeyrek's default dictionaries, it makes the items
 and stems of `lexicon.cache`, in the same order.
 
+`Deasciifier` restores the Turkish letters of text typed without them, as
+`zeyrek/deasciifier.py` does, from the patterns of
+`src/zeyrek/resources/deasciifier/patterns.tsv`. The binding has it as
+`zeyrek_core.deasciify`.
+
 `Tokenizer` splits a text into tokens and sentences as `zeyrek/tokenization.py` does,
 from `src/zeyrek/resources/tokenization`: `abbreviations.txt`, and Zemberek's
 `sentence-boundary-model.bin`. `Tokenizer::tokenize` gives the same tokens, of the

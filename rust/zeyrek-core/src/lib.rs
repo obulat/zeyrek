@@ -13,6 +13,7 @@
 //! `Disambiguator._search` does.
 
 mod data;
+mod deasciifier;
 mod dictionary;
 mod disambiguation;
 mod formatters;
@@ -33,6 +34,7 @@ use std::sync::{Arc, OnceLock};
 pub use data::Error;
 pub use data::Item;
 use data::{Graph, ItemRow, Lexicon, MorphemeId, StateId};
+pub use deasciifier::Deasciifier;
 pub use disambiguation::{Weights, Word};
 pub use formatters::{Formatter, Style};
 pub use morphology::{Lemmas, MorphAnalyzer, Options, Parse, Resources, Sentence, WordInSentence};

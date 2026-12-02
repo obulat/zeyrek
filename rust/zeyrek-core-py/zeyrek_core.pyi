@@ -233,3 +233,8 @@ class MorphAnalyzer:
         """The most likely analysis of each word of a sentence that is split into
         words already, as zeyrek's private `MorphAnalyzer._best_analyses` chooses
         them. zeyrek's benchmarks use it."""
+
+def deasciify(text: str, context_size: int = 10) -> str:
+    """Restores the Turkish letters of text typed with ASCII letters only, as
+    `zeyrek.deasciifier.deasciify` does. Each c, g, i, o, s and u is decided from up
+    to `context_size` letters on each side of it."""
