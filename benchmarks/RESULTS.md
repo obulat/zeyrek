@@ -1,12 +1,12 @@
 # Benchmark results
 
-Measured on 2026-12-01 with `benchmarks/run.sh`, on the corpora at the commits in
+Measured on 2026-12-02 with `benchmarks/run.sh`, on the corpora at the commits in
 `fetch_data.sh`:
 
 * **zeyrek-0.2.0**: the latest release on PyPI. It has no disambiguator, so it
   chooses the first analysis left after the rule `lemmatize` uses: proper nouns
   for capitalized words, other analyses for lowercase ones.
-* **main**: `main` at commit 185c3a7, not released yet, with the disambiguator,
+* **main**: `main` at commit e8b3235, not released yet, with the disambiguator,
   in pure Python. (`run.sh` calls this column `zeyrek-checkout`: the code
   checked out where it runs.)
 * **main, fast**: the same code with `zeyrek[fast]`, which searches and
@@ -22,12 +22,19 @@ under "Published results", which were trained on these corpora.
 
 The speed was measured on an Apple M4 Pro, with Python 3.13, in one run of
 `run.sh` with `PASSES=3`. Zemberek ran in Docker's Linux virtual machine, and zeyrek
-on macOS. Each system analyzed each corpus three times, with a new analyzer each
-time and zeyrek's caches emptied. "Words per second" is the first pass, what one
-run of a system gets. "Warmed up" is the third pass: by then the JVM has compiled
-Zemberek's code, which makes it up to twice as fast on the small corpora, while
-zeyrek's passes take about the same time. Times on this machine also rise by a few
-percent over a long run, so systems that ran later look a little slower.
+on macOS.
+
+"Whole text" is the main measure. Each system gets the whole corpus as one text,
+as an application passes it, and splits it into sentences and words itself.
+zeyrek 0.2.0 has no `disambiguate`, so it has no whole-text figure.
+
+The scores can't come from that pass: splitting the joined text again gives other
+words in some sentences, which then don't line up with the annotated ones. So each
+system also analyzes the corpus's own words, sentence by sentence, three times, with
+a new analyzer each time and zeyrek's caches emptied. "Sentence by sentence" is the
+first pass, and "warmed up" the third. By then the JVM has compiled Zemberek's code,
+which makes it up to twice as fast on the small corpora, while zeyrek's passes take
+about the same time.
 
 ## Scores by corpus
 
@@ -48,12 +55,14 @@ Scored 16858 words of 1286 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.5 | 0.1 | 0.1 | 0.5 |
-| Words per second | 3,170 | 2,747 | 44,900 | 44,382 |
-| Analysis time (s) | 6.1 | 7.0 | 0.4 | 0.4 |
-| Words per second, warmed up | 3,124 | 2,674 | 45,322 | 93,961 |
-| Analysis time, warmed up (s) | 6.2 | 7.2 | 0.4 | 0.2 |
-| Peak memory (MB) | 118 | 201 | 196 | 379 |
+| Words per second, whole text | – | 2,317 | 39,715 | 76,741 |
+| Analysis time, whole text (s) | – | 8.3 | 0.5 | 0.3 |
+| Startup (s) | 0.6 | 0.1 | 0.1 | 0.9 |
+| Words per second, sentence by sentence | 3,115 | 2,722 | 53,655 | 34,706 |
+| Analysis time, sentence by sentence (s) | 6.2 | 7.1 | 0.4 | 0.6 |
+| Words per second, sentence by sentence, warmed up | 2,573 | 2,689 | 49,773 | 75,835 |
+| Analysis time, sentence by sentence, warmed up (s) | 7.5 | 7.2 | 0.4 | 0.3 |
+| Peak memory (MB) | 116 | 174 | 199 | 329 |
 
 ### trmor2006
 
@@ -72,12 +81,14 @@ Scored 787 words of 42 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.5 | 0.1 | 0.1 | 0.5 |
-| Words per second | 3,079 | 2,251 | 29,724 | 12,866 |
-| Analysis time (s) | 0.3 | 0.4 | 0.0 | 0.1 |
-| Words per second, warmed up | 2,972 | 2,239 | 37,478 | 30,786 |
-| Analysis time, warmed up (s) | 0.3 | 0.4 | 0.0 | 0.0 |
-| Peak memory (MB) | 118 | 114 | 152 | 228 |
+| Words per second, whole text | – | 2,239 | 33,154 | 25,353 |
+| Analysis time, whole text (s) | – | 0.4 | 0.0 | 0.0 |
+| Startup (s) | 0.5 | 0.0 | 0.1 | 1.1 |
+| Words per second, sentence by sentence | 2,993 | 2,262 | 30,786 | 7,766 |
+| Analysis time, sentence by sentence (s) | 0.3 | 0.4 | 0.0 | 0.1 |
+| Words per second, sentence by sentence, warmed up | 2,962 | 2,251 | 41,048 | 26,938 |
+| Analysis time, sentence by sentence, warmed up (s) | 0.3 | 0.4 | 0.0 | 0.0 |
+| Peak memory (MB) | 117 | 115 | 152 | 190 |
 
 ### trmor2018
 
@@ -96,12 +107,14 @@ Scored 384952 words of 34673 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
+| Words per second, whole text | – | 3,792 | 38,447 | 92,615 |
+| Analysis time, whole text (s) | – | 121.5 | 12.0 | 5.0 |
 | Startup (s) | 0.5 | 0.1 | 0.1 | 0.5 |
-| Words per second | 3,382 | 3,962 | 64,792 | 145,505 |
-| Analysis time (s) | 136.2 | 116.3 | 7.1 | 3.2 |
-| Words per second, warmed up | 3,281 | 3,934 | 70,064 | 175,895 |
-| Analysis time, warmed up (s) | 140.4 | 117.1 | 6.6 | 2.6 |
-| Peak memory (MB) | 145 | 517 | 306 | 912 |
+| Words per second, sentence by sentence | 3,067 | 3,860 | 72,535 | 107,759 |
+| Analysis time, sentence by sentence (s) | 150.2 | 119.3 | 6.4 | 4.3 |
+| Words per second, sentence by sentence, warmed up | 3,180 | 3,887 | 67,163 | 115,979 |
+| Analysis time, sentence by sentence, warmed up (s) | 144.9 | 118.5 | 6.9 | 4.0 |
+| Peak memory (MB) | 146 | 475 | 297 | 921 |
 
 ### ud-boun
 
@@ -116,12 +129,14 @@ Scored 9987 words of 979 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.6 | 0.1 | 0.1 | 0.6 |
-| Words per second | 3,293 | 2,601 | 38,883 | 46,751 |
-| Analysis time (s) | 3.6 | 4.6 | 0.3 | 0.3 |
-| Words per second, warmed up | 3,181 | 2,501 | 37,430 | 82,862 |
-| Analysis time, warmed up (s) | 3.8 | 4.8 | 0.3 | 0.1 |
-| Peak memory (MB) | 114 | 165 | 170 | 280 |
+| Words per second, whole text | – | 2,209 | 31,870 | 25,402 |
+| Analysis time, whole text (s) | – | 5.4 | 0.4 | 0.5 |
+| Startup (s) | 0.6 | 0.1 | 0.1 | 5.8 |
+| Words per second, sentence by sentence | 3,347 | 2,577 | 31,702 | 13,987 |
+| Analysis time, sentence by sentence (s) | 3.6 | 4.7 | 0.4 | 0.9 |
+| Words per second, sentence by sentence, warmed up | 3,289 | 2,533 | 37,547 | 26,291 |
+| Analysis time, sentence by sentence, warmed up (s) | 3.7 | 4.7 | 0.3 | 0.5 |
+| Peak memory (MB) | 115 | 166 | 173 | 294 |
 
 ### ud-imst
 
@@ -136,12 +151,14 @@ Scored 7817 words of 1100 sentences.
 
 | Speed | zeyrek-0.2.0 | main | main, fast | zemberek |
 |---|---:|---:|---:|---:|
-| Startup (s) | 0.5 | 0.1 | 0.1 | 0.5 |
-| Words per second | 3,573 | 2,867 | 49,745 | 36,111 |
-| Analysis time (s) | 2.7 | 3.4 | 0.2 | 0.3 |
-| Words per second, warmed up | 3,404 | 2,723 | 45,139 | 81,933 |
-| Analysis time, warmed up (s) | 2.9 | 3.6 | 0.2 | 0.1 |
-| Peak memory (MB) | 120 | 146 | 169 | 324 |
+| Words per second, whole text | – | 2,577 | 38,086 | 54,775 |
+| Analysis time, whole text (s) | – | 3.8 | 0.3 | 0.2 |
+| Startup (s) | 0.6 | 0.1 | 0.1 | 0.7 |
+| Words per second, sentence by sentence | 3,011 | 1,799 | 48,030 | 29,545 |
+| Analysis time, sentence by sentence (s) | 3.2 | 5.4 | 0.2 | 0.3 |
+| Words per second, sentence by sentence, warmed up | 2,577 | 2,590 | 58,383 | 67,708 |
+| Analysis time, sentence by sentence, warmed up (s) | 3.8 | 3.8 | 0.2 | 0.1 |
+| Peak memory (MB) | 113 | 124 | 172 | 300 |
 
 ## Published results
 
