@@ -13,6 +13,7 @@
 //! `Disambiguator._search` does.
 
 mod data;
+mod dictionary;
 mod disambiguation;
 mod formatters;
 mod graph;
@@ -168,6 +169,41 @@ impl Analyzer {
             surface: Arc::from(surface),
             state: state as StateId,
         })
+    }
+
+    /// Adds the items of a dictionary's text that the lexicon doesn't have, and their
+    /// stems, as `MorphAnalyzer.add_dictionary` does. The text has a word on each
+    /// line, in the format of Zemberek's dictionaries: `biyomedikal [P:Adj]`.
+    ///
+    /// Returns the number of items added. On an error, nothing is added.
+    pub fn add_dictionary(&mut self, text: &str) -> Result<usize, Error> {
+        let additions = dictionary::additions(text, &self.lexicon, &self.graph)?;
+        let added = additions.items.len();
+        let lexicon = &mut self.lexicon;
+        for item in additions.items {
+            lexicon
+                .rows_by_id
+                .insert(item.id.clone(), lexicon.items.len() as ItemRow);
+            lexicon.items.push(item);
+        }
+        for (stem, item) in additions.stems {
+            let surface: Arc<str> = Arc::from(stem.surface);
+            if let Some(index) = self.ascii_index.get_mut() {
+                search::add_ascii_key(index, &surface);
+            }
+            lexicon
+                .stems_by_surface
+                .entry(surface.clone())
+                .or_default()
+                .push(lexicon.stems.len() as u32);
+            lexicon.stems.push(data::Stem {
+                surface,
+                item,
+                attributes: stem.attributes,
+            });
+            self.graph.stem_states.push(stem.state);
+        }
+        Ok(added)
     }
 
     /// Whether the lexicon has an item with this id.

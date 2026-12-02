@@ -76,14 +76,19 @@ pub fn ascii_index(lexicon: &Lexicon) -> HashMap<String, Vec<Arc<str>>> {
     surfaces.sort();
     let mut index: HashMap<String, Vec<Arc<str>>> = HashMap::new();
     for surface in surfaces {
-        if surface.chars().any(|c| ascii_counterpart(c).is_some()) {
-            index
-                .entry(to_ascii(surface))
-                .or_default()
-                .push(surface.clone());
-        }
+        add_ascii_key(&mut index, surface);
     }
     index
+}
+
+/// Adds a stem surface to the index, after the ones it has, as `add_ascii_key` does.
+pub fn add_ascii_key(index: &mut HashMap<String, Vec<Arc<str>>>, surface: &Arc<str>) {
+    if surface.chars().any(|c| ascii_counterpart(c).is_some()) {
+        let similar = index.entry(to_ascii(surface)).or_default();
+        if !similar.contains(surface) {
+            similar.push(surface.clone());
+        }
+    }
 }
 
 /// A stem of an item that isn't in the lexicon, such as the proper noun "Ali" of

@@ -40,6 +40,13 @@ a folder laid out as `src/zeyrek/resources`. The binding's `zeyrek_core.MorphAna
 returns the same named tuples as zeyrek: `Parse`, `WordAnalysis` and
 `SentenceAnalysis`.
 
+`MorphAnalyzer::add_dictionary` adds the words of a dictionary in Zemberek's text
+format, as `zeyrek.MorphAnalyzer.add_dictionary` does. `src/dictionary.rs` reads its
+items as `TextLexiconProcessor` in `zeyrek/lexicon.py` does, with the attributes their
+pronunciation implies, and generates their stems as `StemTransitionsMapBased` in
+`zeyrek/morphotactics.py` does. From zeyrek's default dictionaries, it makes the items
+and stems of `lexicon.cache`, in the same order.
+
 `Tokenizer` splits a text into tokens and sentences as `zeyrek/tokenization.py` does,
 from `src/zeyrek/resources/tokenization`: `abbreviations.txt`, and Zemberek's
 `sentence-boundary-model.bin`. `Tokenizer::tokenize` gives the same tokens, of the

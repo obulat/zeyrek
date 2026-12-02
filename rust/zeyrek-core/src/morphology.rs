@@ -297,6 +297,19 @@ impl MorphAnalyzer {
             .collect())
     }
 
+    /// The most likely analysis of each word of a sentence that is split into words
+    /// already, as `MorphAnalyzer._best_analyses` chooses it, or `None` for a word
+    /// without analyses. zeyrek's benchmarks score the analyses of the words of
+    /// annotated corpora with it.
+    pub fn best_parses(&self, words: &[&str]) -> Result<Vec<Option<Parse>>, Error> {
+        Ok(self
+            .best_analyses(words)?
+            .iter()
+            .zip(words)
+            .map(|(analysis, word)| analysis.as_ref().map(|a| self.to_parse(word, Some(a))))
+            .collect())
+    }
+
     /// `_sentences`: where each sentence starts and ends, its words and their best
     /// analyses.
     fn sentences(&self, text: &str) -> Result<Vec<SentenceTokens>, Error> {
@@ -396,5 +409,19 @@ impl MorphAnalyzer {
             }
         }
         Ok(result)
+    }
+
+    /// Adds the words of a dictionary's text to the analyzer, as
+    /// `MorphAnalyzer.add_dictionary` does with a file: a word on each line, in the
+    /// format of Zemberek's dictionaries, with its attributes in brackets, such as
+    /// `biyomedikal [P:Adj; A:InverseHarmony]`. The words the lexicon has already
+    /// are left out.
+    pub fn add_dictionary(&mut self, text: &str) -> Result<(), Error> {
+        self.words.analyzer.add_dictionary(text)?;
+        self.cache
+            .get_mut()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+        Ok(())
     }
 }

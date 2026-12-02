@@ -4,8 +4,8 @@
 
 pub const LOWER_VOWELS: &str = "aeıioöuüâîû";
 pub const UPPER_VOWELS: &str = "AEIİOÖUÜÂÎÛ";
-const LOWER_LETTERS: &str = "abcçdefgğhıijklmnoöprsştuüvyzxwqâîû";
-const UPPER_LETTERS: &str = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZXWQÂÎÛ";
+pub(crate) const LOWER_LETTERS: &str = "abcçdefgğhıijklmnoöprsştuüvyzxwqâîû";
+pub(crate) const UPPER_LETTERS: &str = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZXWQÂÎÛ";
 
 /// The characters for which Python's `str.isspace` is true, in Python 3.13 (Unicode
 /// 15.1). Unlike `char::is_whitespace`, it counts U+001C to U+001F.

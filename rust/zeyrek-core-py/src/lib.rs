@@ -4,6 +4,7 @@
 //! of a sentence with its `Weights`.
 
 use std::ffi::CString;
+use std::path::PathBuf;
 
 use pyo3::exceptions::{PyKeyError, PyValueError};
 use pyo3::prelude::*;
@@ -725,6 +726,31 @@ impl MorphAnalyzer {
     fn derived_lemmas(&self, py: Python<'_>, word: &str) -> PyResult<Vec<Vec<String>>> {
         py.detach(|| self.inner.derived_lemmas(word))
             .map_err(value_error)
+    }
+
+    /// The most likely analysis of each word of a sentence that is split into words
+    /// already, or `None` for a word without analyses, as zeyrek's private
+    /// `MorphAnalyzer._best_analyses` chooses them. zeyrek's benchmarks use it.
+    fn _best_analyses<'py>(
+        &self,
+        py: Python<'py>,
+        words: Vec<String>,
+    ) -> PyResult<Vec<Option<Bound<'py, PyAny>>>> {
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let best = py
+            .detach(|| self.inner.best_parses(&words))
+            .map_err(value_error)?;
+        best.into_iter()
+            .map(|parse| parse.map(|parse| self.parse(py, parse)).transpose())
+            .collect()
+    }
+
+    /// Adds the words of a dictionary file to the analyzer, as
+    /// `zeyrek.MorphAnalyzer.add_dictionary` does. The file has a word on each line,
+    /// in the format of Zemberek's dictionaries: `biyomedikal [P:Adj]`.
+    fn add_dictionary(&mut self, path_to_dictionary: PathBuf) -> PyResult<()> {
+        let text = std::fs::read_to_string(path_to_dictionary)?;
+        self.inner.add_dictionary(&text).map_err(value_error)
     }
 }
 
