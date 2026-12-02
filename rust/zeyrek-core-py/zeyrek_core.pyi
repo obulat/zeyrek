@@ -6,6 +6,7 @@
 zeyrek-core is installed.
 """
 
+import os
 from typing import NamedTuple, TypeAlias
 
 Path: TypeAlias = tuple[int, list[tuple[int, str]]]
@@ -241,3 +242,8 @@ class MorphAnalyzer:
     def analyze_sentences(self, text: str) -> list[SentenceAnalysis]: ...
     def lemmatize(self, text: str) -> list[str] | list[tuple[str, list[str]]]: ...
     def derived_lemmas(self, word: str) -> list[list[str]]: ...
+    def add_dictionary(self, path_to_dictionary: str | os.PathLike[str]) -> None: ...
+    def _best_analyses(self, words: list[str]) -> list[Parse | None]:
+        """The most likely analysis of each word of a sentence that is already split
+        into words, or `None` for a word without analyses. zeyrek's benchmarks call
+        it. Python: `MorphAnalyzer._best_analyses`."""

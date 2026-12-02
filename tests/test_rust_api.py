@@ -108,3 +108,17 @@ def test_the_formatter_can_be_set_as_in_python():
     assert rust.analyze_word("kitabı") == python.analyze_word("kitabı")
     with pytest.raises(KeyError):
         zeyrek_core.MorphAnalyzer(formatter="yok")
+
+
+def test_rust_chooses_the_analyses_of_words_as_python():
+    python, rust = zeyrek.MorphAnalyzer(), zeyrek_core.MorphAnalyzer()
+    words = first_10k() + made_tokens(seed=22)[:2000]
+    rng = random.Random(22)
+    for _ in range(500):
+        sentence = rng.choices(words, k=rng.randint(1, 15))
+        best = python._best_analyses(sentence)
+        expected = [
+            python._to_parse(word, a) if a else None
+            for word, a in zip(sentence, best, strict=True)
+        ]
+        assert rust._best_analyses(sentence) == expected, sentence
