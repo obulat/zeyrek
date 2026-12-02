@@ -171,14 +171,24 @@ def test_print_speed(tmp_path, capsys):
         "seconds": 1.5,
         "pass_seconds": [1.5, 0.75],
         "peak_memory_mb": 120.4,
+        "text_seconds": 0.5,
     }
     (tmp_path / "zeyrek.stats.json").write_text(json.dumps(stats), encoding="utf-8")
     print_speed({"zeyrek": str(tmp_path / "zeyrek.jsonl")})
     output = capsys.readouterr().out
+    assert "| Words per second, whole text | 6,000 |" in output
     assert "| Startup (s) | 1.2 |" in output
-    assert "| Words per second | 2,000 |" in output
-    assert "| Words per second, warmed up | 4,000 |" in output
+    assert "| Words per second, sentence by sentence | 2,000 |" in output
+    assert "| Words per second, sentence by sentence, warmed up | 4,000 |" in output
     assert "| Peak memory (MB) | 120 |" in output
+
+
+def test_print_speed_without_whole_text(tmp_path, capsys):
+    stats = {"system": "zeyrek 0.2.0", "startup_seconds": 0.5, "words": 3000}
+    stats |= {"seconds": 1.5, "pass_seconds": [1.5], "peak_memory_mb": 100.0}
+    (tmp_path / "zeyrek.stats.json").write_text(json.dumps(stats), encoding="utf-8")
+    print_speed({"zeyrek": str(tmp_path / "zeyrek.jsonl")})
+    assert "| Words per second, whole text | – |" in capsys.readouterr().out
 
 
 def test_print_speed_without_stats(tmp_path, capsys):
