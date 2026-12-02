@@ -153,6 +153,7 @@ def main():
         del analyzer
         gc.collect()
     disambiguates = hasattr(MorphAnalyzer, "_best_analyses")
+    text_seconds = time_text(MorphAnalyzer, sentences)
     system = f"zeyrek {version('zeyrek')}" + (" (Rust)" if rust else "")
     stats = {
         "system": system,
@@ -161,6 +162,7 @@ def main():
         "seconds": round(times[0], 3),
         "pass_seconds": [round(t, 3) for t in times],
         "peak_memory_mb": memory,
+        "text_seconds": text_seconds,
     }
     with open(stats_path(args.output), "w", encoding="utf-8") as file:
         json.dump(stats, file)
@@ -171,6 +173,22 @@ def main():
         + ", then ".join(f"{t:.1f}s" for t in times),
         file=sys.stderr,
     )
+
+
+def time_text(analyzer_class, sentences: list[list[str]]) -> "float | None":
+    """The time `disambiguate` takes on the whole corpus as one text, a sentence on
+    each line, with a new analyzer, or `None` for a version without it. The text is
+    split into sentences and words again, so the words can differ from the corpus's,
+    and only the time is kept."""
+    if not hasattr(analyzer_class, "disambiguate"):
+        return None
+    text = "\n".join(" ".join(words) for words in sentences if words)
+    clear_caches()
+    analyzer = analyzer_class()
+    analyzer.disambiguate("ev")
+    start = time.perf_counter()
+    analyzer.disambiguate(text)
+    return round(time.perf_counter() - start, 3)
 
 
 def clear_caches():

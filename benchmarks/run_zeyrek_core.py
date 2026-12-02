@@ -122,6 +122,12 @@ def main():
         del analyzer
         gc.collect()
     write(sentences, args.output, oflazer)
+    text = "\n".join(" ".join(words) for words in sentences if words)
+    analyzer = zeyrek_core.MorphAnalyzer()
+    analyzer.disambiguate("ev")
+    start = time.perf_counter()
+    analyzer.disambiguate(text)
+    text_seconds = round(time.perf_counter() - start, 3)
     system = f"zeyrek-core {version('zeyrek-core')}"
     stats = {
         "system": system,
@@ -130,6 +136,7 @@ def main():
         "seconds": round(times[0], 3),
         "pass_seconds": [round(t, 3) for t in times],
         "peak_memory_mb": memory,
+        "text_seconds": text_seconds,
     }
     with open(args.output.removesuffix(".jsonl") + ".stats.json", "w") as file:
         json.dump(stats, file)

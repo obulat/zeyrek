@@ -230,6 +230,10 @@ def print_speed(systems: dict[str, str]):
     The first pass is what one run of a system gets. A runner that analyzes the
     sentences again, with a new analyzer each time, also gives the last pass's time:
     by then a JVM has compiled the code that runs most, but the caches start empty.
+
+    The first rows are the time of the whole corpus as one text, as an application
+    analyzes a text, which zeyrek in Rust does a sentence on each thread. The others
+    are the time of the passes that the scores come from, a sentence at a time.
     """
     stats = {}
     for name, path in systems.items():
@@ -241,14 +245,32 @@ def print_speed(systems: dict[str, str]):
     print("| Speed | " + " | ".join(stats) + " |")
     print("|---|" + "---:|" * len(stats))
     rows = [
-        ("Startup (s)", lambda s: f"{s['startup_seconds']:.1f}"),
-        ("Words per second", lambda s: f"{s['words'] / s['seconds']:,.0f}"),
-        ("Analysis time (s)", lambda s: f"{s['seconds']:.1f}"),
         (
-            "Words per second, warmed up",
+            "Words per second, whole text",
+            lambda s: (
+                f"{s['words'] / s['text_seconds']:,.0f}"
+                if s.get("text_seconds")
+                else "–"
+            ),
+        ),
+        (
+            "Analysis time, whole text (s)",
+            lambda s: f"{s['text_seconds']:.1f}" if s.get("text_seconds") else "–",
+        ),
+        ("Startup (s)", lambda s: f"{s['startup_seconds']:.1f}"),
+        (
+            "Words per second, sentence by sentence",
+            lambda s: f"{s['words'] / s['seconds']:,.0f}",
+        ),
+        ("Analysis time, sentence by sentence (s)", lambda s: f"{s['seconds']:.1f}"),
+        (
+            "Words per second, sentence by sentence, warmed up",
             lambda s: f"{s['words'] / warm_seconds(s):,.0f}",
         ),
-        ("Analysis time, warmed up (s)", lambda s: f"{warm_seconds(s):.1f}"),
+        (
+            "Analysis time, sentence by sentence, warmed up (s)",
+            lambda s: f"{warm_seconds(s):.1f}",
+        ),
         (
             "Peak memory (MB)",
             lambda s: f"{s['peak_memory_mb']:,.0f}" if s["peak_memory_mb"] else "–",

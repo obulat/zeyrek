@@ -93,10 +93,18 @@ analysis are scored on their lemma only.
 
 Each table is followed by the speed of each system on that corpus:
 
+* **Whole text**: the main measure of speed. The whole corpus is one text, a
+  sentence on each line, which each system analyzes as an application would: zeyrek
+  with `MorphAnalyzer.disambiguate`, and Zemberek by splitting it into sentences
+  with `TurkishSentenceExtractor` and calling `analyzeAndDisambiguate` on each. It
+  runs after the passes below, with a new analyzer. zeyrek in Rust analyzes the
+  sentences of a text in parallel, so this is the speed it gets on many cores. The
+  text is split into sentences and words again, so its words can differ from the
+  corpus's; the scores come from the passes below.
 * **Startup**: creating the analyzer and loading the disambiguator's model.
-* **Words per second** and **Analysis time**: analyzing every word of each
-  sentence and choosing an analysis, without the startup, and without writing
-  the results, on the first pass. That's what one run of a system gets.
+* **Sentence by sentence**: analyzing every word of each sentence of the corpus, as
+  the corpus splits it, and choosing an analysis, without the startup, and without
+  writing the results, on the first pass. These are the analyses that are scored.
 * **Warmed up**: the same on the last pass. `PASSES` (2 by default) sets how many
   times each system analyzes each corpus, each time with a new analyzer and, for
   zeyrek, with its caches emptied. Zemberek runs on the JVM, which compiles the
