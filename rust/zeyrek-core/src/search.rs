@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use crate::data::{
-    Condition, Error, Graph, ItemRow, Lexicon, MorphemeId, StateId, Token, Transition,
+    Condition, Error, Graph, Item, ItemRow, Lexicon, MorphemeId, StateId, Token, Transition,
 };
 use crate::phonetics::{
     self, ascii_counterpart, devoice, is_vowel, to_ascii, CANNOT_TERMINATE, EXPECTS_CONSONANT,
@@ -76,14 +76,31 @@ pub fn ascii_index(lexicon: &Lexicon) -> HashMap<String, Vec<Arc<str>>> {
     surfaces.sort();
     let mut index: HashMap<String, Vec<Arc<str>>> = HashMap::new();
     for surface in surfaces {
-        if surface.chars().any(|c| ascii_counterpart(c).is_some()) {
-            index
-                .entry(to_ascii(surface))
-                .or_default()
-                .push(surface.clone());
-        }
+        add_ascii_key(&mut index, surface);
     }
     index
+}
+
+/// Adds a stem surface to the index under its ASCII form, after the surfaces already
+/// there. A surface without letters that have an ASCII counterpart, or one the index
+/// already has, isn't added.
+pub fn add_ascii_key(index: &mut HashMap<String, Vec<Arc<str>>>, surface: &Arc<str>) {
+    if surface.chars().any(|c| ascii_counterpart(c).is_some()) {
+        let similar = index.entry(to_ascii(surface)).or_default();
+        if !similar.contains(surface) {
+            similar.push(surface.clone());
+        }
+    }
+}
+
+/// A stem of an item that isn't in the lexicon, such as the proper noun "Ali" in
+/// "Ali'nin". A search gives its stem and its item the first rows after the lexicon's.
+#[derive(Clone, Debug)]
+pub struct Temporary {
+    pub item: Item,
+    pub surface: Arc<str>,
+    pub attributes: u64,
+    pub state: StateId,
 }
 
 pub struct Search<'a> {
@@ -93,9 +110,50 @@ pub struct Search<'a> {
     /// With an index, letters match with or without their diacritics, as
     /// `RuleBasedAnalyzer(ignore_diacritics=True)` matches them.
     pub ascii_index: Option<&'a HashMap<String, Vec<Arc<str>>>>,
+    pub temporary: Option<&'a Temporary>,
 }
 
 impl Search<'_> {
+    /// The path that starts with the temporary stem, or `None` when the search has no
+    /// temporary stem or the word doesn't start with it.
+    pub fn temporary_path(&self) -> Option<Path> {
+        let temporary = self.temporary?;
+        self.word.starts_with(&*temporary.surface).then(|| Path {
+            stem: self.lexicon.stems.len() as u32,
+            nodes: vec![Node {
+                state: temporary.state,
+                surface: temporary.surface.clone(),
+            }],
+            tail: temporary.surface.len(),
+            attributes: temporary.attributes,
+            terminal: self.graph.states[temporary.state as usize].terminal,
+            has_suffix_surface: false,
+        })
+    }
+
+    /// The row of the item of a path's stem.
+    fn item_row(&self, path: &Path) -> ItemRow {
+        match self.lexicon.stems.get(path.stem as usize) {
+            Some(stem) => stem.item,
+            None => self.lexicon.items.len() as ItemRow,
+        }
+    }
+
+    fn item(&self, row: ItemRow) -> &Item {
+        match (self.lexicon.items.get(row as usize), self.temporary) {
+            (Some(item), _) => item,
+            (None, Some(temporary)) => &temporary.item,
+            (None, None) => panic!("item {row} isn't in the lexicon"),
+        }
+    }
+
+    fn stem_surface<'p>(&'p self, path: &'p Path) -> &'p str {
+        match self.lexicon.stems.get(path.stem as usize) {
+            Some(stem) => &stem.surface,
+            None => &path.nodes[0].surface,
+        }
+    }
+
     fn stem_path(&self, row: u32, tail: usize) -> Path {
         let stem = &self.lexicon.stems[row as usize];
         let state = self.graph.stem_states[row as usize];
@@ -215,8 +273,7 @@ impl Search<'_> {
                 continue;
             };
             if let Some(condition) = &transition.condition {
-                let item_row = self.lexicon.stems[path.stem as usize].item;
-                if !self.accepts(condition, path, item_row) {
+                if !self.accepts(condition, path, self.item_row(path)) {
                     continue;
                 }
             }
@@ -259,7 +316,7 @@ impl Search<'_> {
     /// Whether a path whose stem is of the item in `item_row` meets the condition.
     fn accepts(&self, condition: &Condition, path: &Path, item_row: ItemRow) -> bool {
         use Condition as C;
-        let item = &self.lexicon.items[item_row as usize];
+        let item = self.item(item_row);
         match condition {
             C::And(conditions) => conditions.iter().all(|c| self.accepts(c, path, item_row)),
             C::Or(conditions) => {
@@ -315,8 +372,8 @@ impl Search<'_> {
                 path.previous_state().is_some_and(|s| states.contains(&s))
             }
             C::RootSurfaceIsAny(surfaces) => {
-                let surface = &self.lexicon.stems[path.stem as usize].surface;
-                surfaces.iter().any(|s| s.as_str() == &**surface)
+                let surface = self.stem_surface(path);
+                surfaces.iter().any(|s| s.as_str() == surface)
             }
             C::LastDerivationIsAny(states) => self
                 .last_derivation(path)

@@ -1,7 +1,11 @@
-//! Python bindings of zeyrek-core, as the module `zeyrek_core`. zeyrek searches the
-//! morphotactics graph with it when it's installed; `zeyrek/rust_search.py` turns
-//! its paths into zeyrek's objects. `zeyrek/disambiguation.py` chooses the analyses
-//! of a sentence with its `Weights`.
+//! The Python module `zeyrek_core`, zeyrek's analyzer in Rust.
+//!
+//! - `Analyzer` finds the analyses of a word in the morphotactics graph, and `Weights`
+//!   chooses the analyses of a sentence with the disambiguation model. zeyrek uses
+//!   them when zeyrek-core is installed, in `zeyrek/rust_search.py` and
+//!   `zeyrek/disambiguation.py`.
+//! - `Tokenizer` splits a text into tokens and sentences, and `WordAnalyzer` analyzes
+//!   any word or token.
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -97,13 +101,28 @@ impl Analyzer {
     }
 }
 
-/// The parts of an analysis the disambiguation features are made of.
+/// The parts of an analysis that the disambiguation features are made of, and the
+/// parts that the rules before and after the search check.
 #[pyclass(frozen, module = "zeyrek_core")]
 struct Word(zeyrek_core::Word);
 
 #[pymethods]
 impl Word {
     #[new]
+    #[pyo3(signature = (
+        lemma,
+        groups,
+        lemma_and_groups,
+        is_verb,
+        ends_sentence,
+        upper_proper,
+        lower_proper,
+        item = String::new(),
+        proper_noun = false,
+        pos = String::new(),
+        morphemes = Vec::new(),
+    ))]
+    #[allow(clippy::too_many_arguments)]
     fn new(
         lemma: String,
         groups: Vec<String>,
@@ -112,6 +131,10 @@ impl Word {
         ends_sentence: bool,
         upper_proper: bool,
         lower_proper: bool,
+        item: String,
+        proper_noun: bool,
+        pos: String,
+        morphemes: Vec<String>,
     ) -> Self {
         Word(zeyrek_core::Word {
             lemma,
@@ -121,7 +144,31 @@ impl Word {
             ends_sentence,
             upper_proper,
             lower_proper,
+            item,
+            proper_noun,
+            pos,
+            morphemes,
         })
+    }
+
+    #[getter]
+    fn item(&self) -> &str {
+        &self.0.item
+    }
+
+    #[getter]
+    fn proper_noun(&self) -> bool {
+        self.0.proper_noun
+    }
+
+    #[getter]
+    fn pos(&self) -> &str {
+        &self.0.pos
+    }
+
+    #[getter]
+    fn morphemes(&self) -> Vec<String> {
+        self.0.morphemes.clone()
     }
 
     #[getter]
@@ -187,6 +234,186 @@ impl Weights {
             .collect();
         self.0.best_path(&words).map_err(value_error)
     }
+
+    /// The index of the chosen analysis of each word of a sentence, or `None` for a
+    /// word without analyses. Before the search, a lowercase word loses its
+    /// proper-noun analyses if it has others and the sentence has capital letters.
+    /// After it, the agreement rules can correct a choice with a second search.
+    /// Raises `ValueError` if `tokens` and `analyses` differ in length.
+    fn best_analyses(
+        &self,
+        tokens: Vec<String>,
+        analyses: Vec<Vec<PyRef<'_, Word>>>,
+    ) -> PyResult<Vec<Option<usize>>> {
+        let tokens: Vec<&str> = tokens.iter().map(String::as_str).collect();
+        let words: Vec<Vec<&zeyrek_core::Word>> = analyses
+            .iter()
+            .map(|word| word.iter().map(|analysis| &analysis.0).collect())
+            .collect();
+        self.0.best_analyses(&tokens, &words).map_err(value_error)
+    }
+}
+
+/// Turns byte offsets of a text, in increasing order, into character offsets.
+struct CharOffsets<'a> {
+    text: &'a str,
+    byte: usize,
+    char: usize,
+}
+
+impl CharOffsets<'_> {
+    fn of(&mut self, byte: usize) -> usize {
+        self.char += self.text[self.byte..byte].chars().count();
+        self.byte = byte;
+        self.char
+    }
+}
+
+/// Splits a text into tokens and sentences. Python: `zeyrek.tokenization`.
+#[pyclass(frozen, module = "zeyrek_core")]
+struct Tokenizer(zeyrek_core::Tokenizer);
+
+#[pymethods]
+impl Tokenizer {
+    #[new]
+    fn new(abbreviations: &str, model: &[u8]) -> PyResult<Self> {
+        zeyrek_core::Tokenizer::new(abbreviations, model)
+            .map(Tokenizer)
+            .map_err(value_error)
+    }
+
+    /// The tokens of a text, each as its text, the name of its type, and where it
+    /// starts and ends, in characters.
+    #[pyo3(signature = (text, keep_spaces = false))]
+    fn tokenize(
+        &self,
+        py: Python<'_>,
+        text: &str,
+        keep_spaces: bool,
+    ) -> Vec<(String, &'static str, usize, usize)> {
+        py.detach(|| {
+            let mut offsets = CharOffsets {
+                text,
+                byte: 0,
+                char: 0,
+            };
+            self.0
+                .tokenize(text, keep_spaces)
+                .iter()
+                .map(|token| {
+                    let start = offsets.of(token.start);
+                    let end = offsets.of(token.end);
+                    (
+                        text[token.start..token.end].to_owned(),
+                        token.kind.name(),
+                        start,
+                        end,
+                    )
+                })
+                .collect()
+        })
+    }
+
+    /// Where each sentence of a text starts and ends, in characters.
+    fn sentence_spans(&self, py: Python<'_>, text: &str) -> Vec<(usize, usize)> {
+        py.detach(|| {
+            let mut offsets = CharOffsets {
+                text,
+                byte: 0,
+                char: 0,
+            };
+            self.0
+                .sentence_spans(text)
+                .iter()
+                .map(|&(start, end)| (offsets.of(start), offsets.of(end)))
+                .collect()
+        })
+    }
+}
+
+/// An analysis of a word: its dictionary item's id, lemma, root, primary and
+/// secondary part of speech, pronunciation and index, then the stem, the suffix,
+/// each morpheme id with its letters, the index of the morpheme each inflectional
+/// group starts with, and the part of speech of the last group.
+type WordParts = (
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    i32,
+    String,
+    String,
+    Vec<(String, String)>,
+    Vec<usize>,
+    String,
+);
+
+fn word_parts(analysis: zeyrek_core::WordAnalysis) -> WordParts {
+    let item = analysis.item;
+    (
+        item.id,
+        item.lemma,
+        item.root,
+        item.primary_pos,
+        item.secondary_pos,
+        item.pronunciation,
+        item.index,
+        analysis.stem,
+        analysis.suffix,
+        analysis
+            .morphemes
+            .into_iter()
+            .map(|morpheme| (morpheme.id, morpheme.surface))
+            .collect(),
+        analysis.group_boundaries,
+        analysis.pos,
+    )
+}
+
+/// Analyzes any word or token, including those the lexicon doesn't have, such as
+/// proper nouns, numbers and URLs. Python: `MorphAnalyzer._analyze`.
+#[pyclass(frozen, module = "zeyrek_core")]
+struct WordAnalyzer(zeyrek_core::WordAnalyzer);
+
+#[pymethods]
+impl WordAnalyzer {
+    #[new]
+    #[pyo3(signature = (
+        lexicon_cache, graph_files, abbreviations, boundary_model, ordinals,
+        ignore_diacritics = false,
+    ))]
+    fn new(
+        lexicon_cache: &[u8],
+        graph_files: Vec<(String, String)>,
+        abbreviations: &str,
+        boundary_model: &[u8],
+        ordinals: &str,
+        ignore_diacritics: bool,
+    ) -> PyResult<Self> {
+        let files: Vec<(&str, &str)> = graph_files
+            .iter()
+            .map(|(name, text)| (name.as_str(), text.as_str()))
+            .collect();
+        let mut analyzer =
+            zeyrek_core::Analyzer::new(lexicon_cache, &files).map_err(value_error)?;
+        if ignore_diacritics {
+            analyzer = analyzer.ignoring_diacritics();
+        }
+        let tokenizer =
+            zeyrek_core::Tokenizer::new(abbreviations, boundary_model).map_err(value_error)?;
+        zeyrek_core::WordAnalyzer::new(analyzer, tokenizer, ordinals)
+            .map(WordAnalyzer)
+            .map_err(value_error)
+    }
+
+    /// The analyses of a word, as `WordParts`. Python: `MorphAnalyzer._parse`.
+    fn analyze(&self, py: Python<'_>, word: &str) -> PyResult<Vec<WordParts>> {
+        py.detach(|| self.0.analyze(word))
+            .map(|analyses| analyses.into_iter().map(word_parts).collect())
+            .map_err(value_error)
+    }
 }
 
 #[pymodule]
@@ -194,5 +421,7 @@ impl Weights {
 fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<Analyzer>()?;
     module.add_class::<Word>()?;
-    module.add_class::<Weights>()
+    module.add_class::<Weights>()?;
+    module.add_class::<Tokenizer>()?;
+    module.add_class::<WordAnalyzer>()
 }

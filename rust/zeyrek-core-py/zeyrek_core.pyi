@@ -1,4 +1,9 @@
-"""The search of zeyrek's `RuleBasedAnalyzer` and of its `Disambiguator`, in Rust."""
+"""zeyrek's analyzer in Rust.
+
+`Tokenizer` splits text into tokens and sentences, and `WordAnalyzer` analyzes any
+word or token. `Analyzer` and `Weights` are the graph search and the disambiguator
+that zeyrek uses when zeyrek-core is installed.
+"""
 
 from typing import TypeAlias
 
@@ -39,8 +44,11 @@ class Analyzer:
         Then the `Word` of its disambiguation features."""
 
 class Word:
-    """The parts of an analysis the disambiguation features are made of, as
-    `_Word` in `zeyrek.disambiguation` has them."""
+    """The parts of an analysis that the disambiguation features are made of, and the
+    parts that the rules before and after the search check. The rules check the
+    dictionary item's id, whether it's a proper noun, the part of speech of the last
+    inflectional group, and the id of each morpheme, without `Nom` and `Pnon`.
+    Python: `_Word` in `zeyrek.disambiguation`."""
 
     def __init__(
         self,
@@ -51,6 +59,10 @@ class Word:
         ends_sentence: bool,
         upper_proper: bool,
         lower_proper: bool,
+        item: str = "",
+        proper_noun: bool = False,
+        pos: str = "",
+        morphemes: list[str] = ...,
     ) -> None: ...
     @property
     def lemma(self) -> str: ...
@@ -66,6 +78,14 @@ class Word:
     def upper_proper(self) -> bool: ...
     @property
     def lower_proper(self) -> bool: ...
+    @property
+    def item(self) -> str: ...
+    @property
+    def proper_noun(self) -> bool: ...
+    @property
+    def pos(self) -> str: ...
+    @property
+    def morphemes(self) -> list[str]: ...
 
 class Weights:
     """The feature weights of Zemberek's disambiguation model."""
@@ -84,3 +104,58 @@ class Weights:
         """The index of the best candidate of each word, as
         `Disambiguator._search` chooses them. Raises `ValueError` if a word has no
         candidates."""
+
+    def best_analyses(
+        self, tokens: list[str], analyses: list[list[Word]]
+    ) -> list[int | None]:
+        """The index of the chosen analysis of each word, or `None` for a word
+        without analyses. Before the search, a lowercase word loses its proper-noun
+        analyses if it has others and the sentence has capital letters. After it,
+        the agreement rules can correct a choice with a second search. Raises
+        `ValueError` if `tokens` and `analyses` differ in length. Python:
+        `Disambiguator.best_analyses`."""
+
+class Tokenizer:
+    """Splits a text into tokens and sentences. Python: `zeyrek.tokenization`."""
+
+    def __init__(self, abbreviations: str, model: bytes) -> None:
+        """Reads the abbreviations, as the text of zeyrek's `abbreviations.txt`, and
+        Zemberek's sentence boundary model, as its bytes. Raises `ValueError` if the
+        model can't be read."""
+
+    def tokenize(
+        self, text: str, keep_spaces: bool = False
+    ) -> list[tuple[str, str, int, int]]:
+        """The tokens of `text`, each as its text, the name of its `TokenType`, and
+        where it starts and ends, in characters. With `keep_spaces`, the spaces and
+        line breaks are tokens too. Python: `zeyrek.tokenization.tokenize`."""
+
+    def sentence_spans(self, text: str) -> list[tuple[int, int]]:
+        """Where each sentence of `text` starts and ends, in characters. Python:
+        `zeyrek.tokenization.sentence_spans`."""
+
+WordParts: TypeAlias = tuple[
+    str, str, str, str, str, str, int, str, str, list[tuple[str, str]], list[int], str
+]
+
+class WordAnalyzer:
+    """Analyzes any word or token. It normalizes the word, reads a suffix after an
+    apostrophe, and analyzes tokens the lexicon doesn't have, such as proper nouns,
+    numbers and URLs. Python: `MorphAnalyzer._analyze`."""
+
+    def __init__(
+        self,
+        lexicon_cache: bytes,
+        graph_files: list[tuple[str, str]],
+        abbreviations: str,
+        boundary_model: bytes,
+        ordinals: str,
+        ignore_diacritics: bool = False,
+    ) -> None: ...
+    def analyze(self, word: str) -> list[WordParts]:
+        """The analyses of a word. Each is the id, lemma, root, primary and
+        secondary part of speech, pronunciation and index of its dictionary item,
+        then the stem, the suffix, each morpheme id with its letters, the index of
+        the morpheme each inflectional group starts with, and the part of speech of
+        the last group. Raises `ValueError` for a number too large to read. Python:
+        `MorphAnalyzer._parse`."""

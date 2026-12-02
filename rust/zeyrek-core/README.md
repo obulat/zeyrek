@@ -15,17 +15,37 @@ It reads the same files as the Python analyzer, from `src/zeyrek/resources/tr`:
 `Dummy` item's analyses to the item it refers to, and drops the analyses that differ
 only in their dictionary item. `Analyzer::paths` returns the paths before that.
 `.ignoring_diacritics()` analyzes words as `MorphAnalyzer(ignore_diacritics=True)`
-does. Normalizing words, analyzing words the lexicon doesn't have and formatting are
-still only in Python.
+does. Formatting is still only in Python.
+
+`WordAnalyzer::analyze` analyzes any word or token. It normalizes the word, reads a
+suffix after an apostrophe, as in "Hastanesi'ne", and analyzes Ottoman compounds with an
+izafet after a hyphen, such as "bakiye-i". It also analyzes tokens the lexicon doesn't
+have: proper nouns and abbreviations with a suffix after an apostrophe, numbers, dates,
+clock times, Roman numerals, URLs, emails, hashtags, mentions and emoticons. Each such
+token gets a dictionary item that isn't in the lexicon, and
+`Analyzer::analyze_with_stem` searches the graph from its stem. The analyzer also reads
+`turkish-ordinal-numbers.txt` from `src/zeyrek/resources/tr`. Python:
+`MorphAnalyzer._analyze` and `UnknownTokenAnalyzer`.
+
+`Tokenizer::tokenize` splits a text into tokens, and `Tokenizer::sentence_spans` finds
+its sentences. Both give the same tokens, token types and sentences as Python, but their
+offsets are in bytes, not characters. The tokenizer reads `abbreviations.txt` and
+Zemberek's `sentence-boundary-model.bin` from `src/zeyrek/resources/tokenization`.
+Python's `str.isspace` and `str.isdigit` are true for other characters than Rust's
+`char` methods, so the tokenizer has tables of the characters they're true for in Python
+3.13. Python: `zeyrek/tokenization.py`.
 
 `Weights` reads Zemberek's disambiguation model,
 `src/zeyrek/resources/tr/ambiguity/model_15k_v25.bin`, and `Weights::best_path` is the
 Viterbi search of `Disambiguator._search`: it chooses the same analyses of a sentence,
-from the same features. It adds the weights in the order Python does, so that ties
-break the same way. The two rules that correct the model's choices stay in Python.
-`Analysis::word` makes the parts of an analysis that the features are made of, as
-`_word` in Python does, from the analysis's path. `Analysis::morpheme_steps` gives
-its morphemes and inflectional groups, as `analysis_of` makes them.
+from the same features. It adds the weights in the order Python does, so that ties break
+the same way. `Weights::best_analyses` applies zeyrek's two rules around the search.
+Before it, a lowercase word loses its proper-noun analyses if it has others and the
+sentence has capital letters. After it, the agreement rules can correct a choice with a
+second search. Python: `Disambiguator.best_analyses`. `Analysis::word` makes the parts
+of an analysis that the features and the rules use, from its path, like `_word` in
+Python. `Analysis::morpheme_steps` gives its morphemes and inflectional groups, as
+`analysis_of` makes them.
 
 `Analyzer::bundled(true)` is the analyzer of `MorphAnalyzer(informal=True)`, with the
 files built into the crate. It's in the default `bundled` feature, which
@@ -38,9 +58,9 @@ files built into the crate. It's in the default `bundled` feature, which
 `zeyrek/rust_search.py` passes it the lexicon cache and graph files of the analyzer,
 without the `bundled` feature, and makes a `SingleAnalysis` from the parts of each
 analysis it finds. It
-leaves the search to Python when items have been added to the analyzer with
-`add_dictionary`, which only Python knows about. The analyses it finds carry the
-`Word` that `Analysis::word` made for them. `zeyrek/disambiguation.py` passes the
+leaves the search to Python when items have been added to zeyrek's analyzer with
+`add_dictionary`, because the lexicon cache it passes doesn't have them. The analyses
+it finds have the `Word` that `Analysis::word` made for them. `zeyrek/disambiguation.py` passes the
 model to `Weights` and the `Word` of each analysis to `best_path`, and makes the
 `Word` in Python only for the analyses that zeyrek-core didn't find.
 
