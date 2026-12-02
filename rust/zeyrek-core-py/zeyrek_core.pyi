@@ -1,11 +1,12 @@
 """zeyrek's analyzer in Rust.
 
-`Tokenizer` splits text into tokens and sentences, and `WordAnalyzer` analyzes any
-word or token. `Analyzer` and `Weights` are the graph search and the disambiguator
-that zeyrek uses when zeyrek-core is installed.
+`MorphAnalyzer` analyzes, disambiguates and lemmatizes text. `Tokenizer`,
+`WordAnalyzer` and `Formatter` do parts of that work on their own. `Analyzer` and
+`Weights` are the graph search and the disambiguator that zeyrek uses when
+zeyrek-core is installed.
 """
 
-from typing import TypeAlias
+from typing import NamedTuple, TypeAlias
 
 Path: TypeAlias = tuple[int, list[tuple[int, str]]]
 """The row of the path's stem in the stem columns of the lexicon cache, and each
@@ -152,6 +153,9 @@ class WordAnalyzer:
         ordinals: str,
         ignore_diacritics: bool = False,
     ) -> None: ...
+    def formatted(self, word: str, formatter: Formatter) -> list[str]:
+        """Each analysis of a word, as the formatter writes it."""
+
     def analyze(self, word: str) -> list[WordParts]:
         """The analyses of a word. Each is the id, lemma, root, primary and
         secondary part of speech, pronunciation and index of its dictionary item,
@@ -159,3 +163,81 @@ class WordAnalyzer:
         the morpheme each inflectional group starts with, and the part of speech of
         the last group. Raises `ValueError` for a number too large to read. Python:
         `MorphAnalyzer._parse`."""
+
+class Formatter:
+    """Writes an analysis as a string, in a format of `zeyrek.formatters`."""
+
+    def __init__(
+        self,
+        kind: str,
+        add_surface: bool = True,
+        use_root: bool = False,
+        add_morphemes: bool = True,
+        style: str = "leipzig",
+    ) -> None:
+        """The formatter of a class of `zeyrek.formatters`, named without
+        `Formatter`: `Default`, `Morphemes`, `Oflazer`, `Sequence`, `StemEnding`,
+        `UD` or `Readable`, with the arguments of that class. Raises `ValueError` for
+        another name or style, or a `Sequence` without surfaces and morphemes."""
+
+    @staticmethod
+    def named(name: str) -> Formatter:
+        """The formatter of this name in `MorphAnalyzer.formatters`, such as
+        `default`, `UD` or `oflazer`. Raises `ValueError` for an unknown name."""
+
+class Parse(NamedTuple):
+    """One analysis of a word: the word, its lemma, its part of speech, its
+    morphemes, and the analysis as the formatter writes it."""
+
+    word: str
+    lemma: str
+    pos: str
+    morphemes: list[str]
+    formatted: str
+
+class WordAnalysis(NamedTuple):
+    """A word in a sentence, where it starts and ends, its most likely analysis, and
+    all its analyses."""
+
+    word: str
+    start: int
+    end: int
+    best: Parse
+    analyses: list[Parse]
+
+class SentenceAnalysis(NamedTuple):
+    """A sentence, where it starts and ends, and the analyses of its words."""
+
+    text: str
+    start: int
+    end: int
+    words: list[WordAnalysis]
+
+class MorphAnalyzer:
+    """A morphological analyzer of Turkish. It has the options and methods of
+    `zeyrek.MorphAnalyzer`."""
+
+    formatter: Formatter | str | None
+    return_all_lemmas: bool
+
+    def __init__(
+        self,
+        formatter: Formatter | str | None = None,
+        return_all_lemmas: bool = False,
+        cache_size: int = 10_000,
+        informal: bool = False,
+        ignore_diacritics: bool = False,
+        resources: str | None = None,
+    ) -> None:
+        """An analyzer with the options of `zeyrek.MorphAnalyzer`. `formatter` is a
+        name from `zeyrek.MorphAnalyzer.formatters` or a `Formatter`, and an unknown
+        name raises `KeyError`. The analyzer reads its data files from the folder
+        `resources`, by default the `resources` folder of the installed zeyrek
+        package. Raises `ValueError` if a file can't be read."""
+
+    def analyze_word(self, word: str) -> list[Parse]: ...
+    def analyze(self, text: str) -> list[list[Parse]]: ...
+    def disambiguate(self, text: str) -> list[Parse]: ...
+    def analyze_sentences(self, text: str) -> list[SentenceAnalysis]: ...
+    def lemmatize(self, text: str) -> list[str] | list[tuple[str, list[str]]]: ...
+    def derived_lemmas(self, word: str) -> list[list[str]]: ...

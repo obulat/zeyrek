@@ -6,9 +6,16 @@
 //!   `zeyrek/disambiguation.py`.
 //! - `Tokenizer` splits a text into tokens and sentences, and `WordAnalyzer` analyzes
 //!   any word or token.
+//! - `MorphAnalyzer` analyzes, disambiguates and lemmatizes text, and returns `Parse`,
+//!   `WordAnalysis` and `SentenceAnalysis` named tuples. `Formatter` writes an
+//!   analysis as a string.
 
-use pyo3::exceptions::PyValueError;
+use std::ffi::CString;
+use std::path::PathBuf;
+
+use pyo3::exceptions::{PyKeyError, PyValueError};
 use pyo3::prelude::*;
+use pyo3::types::{PyList, PyTuple};
 
 /// The row of the path's stem in the lexicon cache, and each state it reaches, as
 /// its index in `state_names`, with the letters it adds.
@@ -372,6 +379,63 @@ fn word_parts(analysis: zeyrek_core::WordAnalysis) -> WordParts {
     )
 }
 
+/// Writes an analysis as a string, in a format of `zeyrek.formatters`.
+#[pyclass(frozen, module = "zeyrek_core")]
+struct Formatter(zeyrek_core::Formatter);
+
+#[pymethods]
+impl Formatter {
+    /// The formatter of a class of `zeyrek.formatters`, named without `Formatter`,
+    /// such as `Oflazer`, with the arguments of that class. Raises `ValueError` for
+    /// an unknown name or style, or a `Sequence` without surfaces and morphemes.
+    #[new]
+    #[pyo3(signature = (
+        kind, add_surface = true, use_root = false, add_morphemes = true, style = "leipzig"
+    ))]
+    fn new(
+        kind: &str,
+        add_surface: bool,
+        use_root: bool,
+        add_morphemes: bool,
+        style: &str,
+    ) -> PyResult<Self> {
+        use zeyrek_core::Formatter as F;
+        let style = match style {
+            "leipzig" => zeyrek_core::Style::Leipzig,
+            "turkish" => zeyrek_core::Style::Turkish,
+            "russian" => zeyrek_core::Style::Russian,
+            _ => return Err(PyValueError::new_err(format!("Unknown style {style:?}"))),
+        };
+        Ok(Formatter(match kind {
+            "Default" => F::Default { add_surface },
+            "Morphemes" => F::Morphemes { add_surface },
+            "Oflazer" => F::Oflazer { use_root },
+            "Sequence" if add_surface || add_morphemes => F::Sequence {
+                add_surface,
+                add_morphemes,
+            },
+            "Sequence" => {
+                return Err(PyValueError::new_err(
+                    "A SequenceFormatter needs surfaces, morphemes or both",
+                ))
+            }
+            "StemEnding" => F::StemEnding,
+            "UD" => F::Ud { add_surface },
+            "Readable" => F::Readable(style),
+            _ => return Err(PyValueError::new_err(format!("Unknown formatter {kind:?}"))),
+        }))
+    }
+
+    /// The formatter of this name in `MorphAnalyzer.formatters`, such as `UD`.
+    /// Raises `ValueError` for an unknown name.
+    #[staticmethod]
+    fn named(name: &str) -> PyResult<Self> {
+        zeyrek_core::Formatter::named(name)
+            .map(Formatter)
+            .ok_or_else(|| PyValueError::new_err(format!("Unknown formatter {name:?}")))
+    }
+}
+
 /// Analyzes any word or token, including those the lexicon doesn't have, such as
 /// proper nouns, numbers and URLs. Python: `MorphAnalyzer._analyze`.
 #[pyclass(frozen, module = "zeyrek_core")]
@@ -408,12 +472,297 @@ impl WordAnalyzer {
             .map_err(value_error)
     }
 
+    /// Each analysis of a word, as a formatter writes it.
+    fn formatted(
+        &self,
+        py: Python<'_>,
+        word: &str,
+        formatter: &Formatter,
+    ) -> PyResult<Vec<String>> {
+        py.detach(|| self.0.analyze(word))
+            .map(|analyses| analyses.iter().map(|a| formatter.0.format(a)).collect())
+            .map_err(value_error)
+    }
+
     /// The analyses of a word, as `WordParts`. Python: `MorphAnalyzer._parse`.
     fn analyze(&self, py: Python<'_>, word: &str) -> PyResult<Vec<WordParts>> {
         py.detach(|| self.0.analyze(word))
             .map(|analyses| analyses.into_iter().map(word_parts).collect())
             .map_err(value_error)
     }
+}
+
+/// The Python source of the named tuples the analyzer returns. They have the fields
+/// of the result types of `zeyrek.morphology`.
+const RESULT_TYPES: &str = r#"
+from typing import NamedTuple
+
+
+class Parse(NamedTuple):
+    """One analysis of a word: the word, its lemma, its part of speech, its
+    morphemes, and the analysis as the formatter writes it."""
+
+    word: str
+    lemma: str
+    pos: str
+    morphemes: list
+    formatted: str
+
+    def __contains__(self, item):
+        return item in self.morphemes
+
+    def __len__(self):
+        return len(self.morphemes)
+
+
+class WordAnalysis(NamedTuple):
+    """A word in a sentence, where it starts and ends, its most likely analysis, and
+    all its analyses."""
+
+    word: str
+    start: int
+    end: int
+    best: Parse
+    analyses: list
+
+
+class SentenceAnalysis(NamedTuple):
+    """A sentence, where it starts and ends, and the analyses of its words."""
+
+    text: str
+    start: int
+    end: int
+    words: list
+"#;
+
+fn formatter_of(value: &Bound<'_, PyAny>) -> PyResult<zeyrek_core::Formatter> {
+    if value.is_none() {
+        return Ok(zeyrek_core::Formatter::Default { add_surface: true });
+    }
+    if let Ok(formatter) = value.cast::<Formatter>() {
+        return Ok(formatter.get().0);
+    }
+    let name: String = value.extract()?;
+    zeyrek_core::Formatter::named(&name).ok_or_else(|| PyKeyError::new_err(name))
+}
+
+/// A morphological analyzer of Turkish. It has the options and methods of
+/// `zeyrek.MorphAnalyzer`.
+#[pyclass(module = "zeyrek_core")]
+struct MorphAnalyzer {
+    inner: zeyrek_core::MorphAnalyzer,
+    parse: Py<PyAny>,
+    word_analysis: Py<PyAny>,
+    sentence_analysis: Py<PyAny>,
+    /// `tuple.__new__`. Called with a named tuple class, it makes an instance without
+    /// running the class's Python `__new__`.
+    tuple_new: Py<PyAny>,
+}
+
+impl MorphAnalyzer {
+    /// An instance of the named tuple class `cls`, equal to `cls(*values)`.
+    fn named<'py>(
+        &self,
+        py: Python<'py>,
+        cls: &Py<PyAny>,
+        values: impl IntoPyObject<'py, Target = PyTuple>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        self.tuple_new.bind(py).call1((cls, values))
+    }
+
+    fn parse<'py>(
+        &self,
+        py: Python<'py>,
+        parse: zeyrek_core::Parse,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let values = (
+            parse.word,
+            parse.lemma,
+            parse.pos,
+            PyList::new(py, parse.morphemes)?,
+            parse.formatted,
+        );
+        self.named(py, &self.parse, values)
+    }
+
+    fn parses<'py>(
+        &self,
+        py: Python<'py>,
+        parses: Vec<zeyrek_core::Parse>,
+    ) -> PyResult<Bound<'py, PyList>> {
+        let items = parses
+            .into_iter()
+            .map(|parse| self.parse(py, parse))
+            .collect::<PyResult<Vec<_>>>()?;
+        PyList::new(py, items)
+    }
+}
+
+#[pymethods]
+impl MorphAnalyzer {
+    /// An analyzer with the options of `zeyrek.MorphAnalyzer`. It reads its data
+    /// files from the folder `resources`, by default the `resources` folder of the
+    /// installed zeyrek package. Raises `KeyError` for an unknown formatter name, and
+    /// `ValueError` if a file can't be read.
+    #[new]
+    #[pyo3(signature = (
+        formatter = None, return_all_lemmas = false, cache_size = 10_000, informal = false,
+        ignore_diacritics = false, resources = None,
+    ))]
+    fn new(
+        py: Python<'_>,
+        formatter: Option<&Bound<'_, PyAny>>,
+        return_all_lemmas: bool,
+        cache_size: usize,
+        informal: bool,
+        ignore_diacritics: bool,
+        resources: Option<std::path::PathBuf>,
+    ) -> PyResult<Self> {
+        let formatter = match formatter {
+            Some(value) => formatter_of(value)?,
+            None => zeyrek_core::Formatter::Default { add_surface: true },
+        };
+        let folder = match resources {
+            Some(folder) => folder,
+            None => zeyrek_resources(py)?,
+        };
+        let options = zeyrek_core::Options {
+            formatter,
+            return_all_lemmas,
+            cache_size,
+            informal,
+            ignore_diacritics,
+        };
+        let inner = py
+            .detach(|| {
+                let resources = zeyrek_core::Resources::from_folder(&folder)?;
+                zeyrek_core::MorphAnalyzer::new(&resources, options)
+            })
+            .map_err(value_error)?;
+        let module = py.import("zeyrek_core")?;
+        Ok(MorphAnalyzer {
+            inner,
+            parse: module.getattr("Parse")?.unbind(),
+            word_analysis: module.getattr("WordAnalysis")?.unbind(),
+            sentence_analysis: module.getattr("SentenceAnalysis")?.unbind(),
+            tuple_new: py.get_type::<PyTuple>().getattr("__new__")?.unbind(),
+        })
+    }
+
+    /// How the `formatted` field of each `Parse` is written. It can be set to a
+    /// formatter's name, a `Formatter`, or `None` for the default.
+    #[getter]
+    fn formatter(&self) -> Formatter {
+        Formatter(self.inner.formatter)
+    }
+
+    #[setter]
+    fn set_formatter(&mut self, value: &Bound<'_, PyAny>) -> PyResult<()> {
+        self.inner.formatter = formatter_of(value)?;
+        Ok(())
+    }
+
+    #[getter]
+    fn return_all_lemmas(&self) -> bool {
+        self.inner.return_all_lemmas
+    }
+
+    #[setter]
+    fn set_return_all_lemmas(&mut self, value: bool) {
+        self.inner.return_all_lemmas = value;
+    }
+
+    /// The analyses of one word, without tokenizing it.
+    fn analyze_word<'py>(&self, py: Python<'py>, word: &str) -> PyResult<Bound<'py, PyList>> {
+        let parses = py
+            .detach(|| self.inner.analyze_word(word))
+            .map_err(value_error)?;
+        self.parses(py, parses)
+    }
+
+    /// The analyses of each word of a text.
+    fn analyze<'py>(&self, py: Python<'py>, text: &str) -> PyResult<Bound<'py, PyList>> {
+        let words = py
+            .detach(|| self.inner.analyze(text))
+            .map_err(value_error)?;
+        let items = words
+            .into_iter()
+            .map(|parses| self.parses(py, parses))
+            .collect::<PyResult<Vec<_>>>()?;
+        PyList::new(py, items)
+    }
+
+    /// The most likely analysis of each word of a text.
+    fn disambiguate<'py>(&self, py: Python<'py>, text: &str) -> PyResult<Bound<'py, PyList>> {
+        let parses = py
+            .detach(|| self.inner.disambiguate(text))
+            .map_err(value_error)?;
+        self.parses(py, parses)
+    }
+
+    /// The sentences of a text, with each word's most likely analysis and all its
+    /// analyses, and where each sentence and word is in the text.
+    fn analyze_sentences<'py>(&self, py: Python<'py>, text: &str) -> PyResult<Bound<'py, PyList>> {
+        let sentences = py
+            .detach(|| self.inner.analyze_sentences(text))
+            .map_err(value_error)?;
+        let mut offsets = CharOffsets {
+            text,
+            byte: 0,
+            char: 0,
+        };
+        let mut items = Vec::with_capacity(sentences.len());
+        for sentence in sentences {
+            let start = offsets.of(sentence.start);
+            let mut words = Vec::with_capacity(sentence.words.len());
+            for word in sentence.words {
+                let (word_start, word_end) = (offsets.of(word.start), offsets.of(word.end));
+                let values = (
+                    word.word,
+                    word_start,
+                    word_end,
+                    self.parse(py, word.best)?,
+                    self.parses(py, word.analyses)?,
+                );
+                words.push(self.named(py, &self.word_analysis, values)?);
+            }
+            let end = offsets.of(sentence.end);
+            let values = (sentence.text, start, end, PyList::new(py, words)?);
+            items.push(self.named(py, &self.sentence_analysis, values)?);
+        }
+        PyList::new(py, items)
+    }
+
+    /// The lemma of each word of a text, or with `return_all_lemmas`, each word and
+    /// every lemma it can have.
+    fn lemmatize<'py>(&self, py: Python<'py>, text: &str) -> PyResult<Bound<'py, PyList>> {
+        match py
+            .detach(|| self.inner.lemmatize(text))
+            .map_err(value_error)?
+        {
+            zeyrek_core::Lemmas::Best(lemmas) => PyList::new(py, lemmas),
+            zeyrek_core::Lemmas::All(words) => PyList::new(py, words),
+        }
+    }
+
+    /// The lemmas of a word for each of its analyses, from the root to the stem
+    /// after the last derivational suffix.
+    fn derived_lemmas(&self, py: Python<'_>, word: &str) -> PyResult<Vec<Vec<String>>> {
+        py.detach(|| self.inner.derived_lemmas(word))
+            .map_err(value_error)
+    }
+}
+
+/// The path of the installed zeyrek package's `resources` folder, which the binding
+/// reads its data files from.
+fn zeyrek_resources(py: Python<'_>) -> PyResult<PathBuf> {
+    Ok(py
+        .import("importlib.resources")?
+        .call_method1("files", ("zeyrek",))?
+        .call_method1("joinpath", ("resources",))?
+        .str()?
+        .extract::<String>()?
+        .into())
 }
 
 #[pymodule]
@@ -423,5 +772,21 @@ fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<Word>()?;
     module.add_class::<Weights>()?;
     module.add_class::<Tokenizer>()?;
-    module.add_class::<WordAnalyzer>()
+    module.add_class::<WordAnalyzer>()?;
+    module.add_class::<Formatter>()?;
+    module.add_class::<MorphAnalyzer>()?;
+    let py = module.py();
+    let code = CString::new(RESULT_TYPES).expect("no NUL");
+    let types = PyModule::from_code(
+        py,
+        &code,
+        &CString::new("zeyrek_core/results.py").expect("no NUL"),
+        &CString::new("zeyrek_core.results").expect("no NUL"),
+    )?;
+    for name in ["Parse", "WordAnalysis", "SentenceAnalysis"] {
+        let class = types.getattr(name)?;
+        class.setattr("__module__", "zeyrek_core")?;
+        module.add(name, class)?;
+    }
+    Ok(())
 }

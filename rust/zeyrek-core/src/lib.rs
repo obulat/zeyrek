@@ -7,7 +7,8 @@
 //! the graph. [`WordAnalyzer`] returns the [`WordAnalysis`] values of any word or
 //! token. It normalizes the word first, and makes items for tokens the lexicon doesn't
 //! have, such as proper nouns and numbers. [`Tokenizer`] splits text into tokens and
-//! sentences.
+//! sentences. [`MorphAnalyzer`] uses all of these and returns [`Parse`] values, and
+//! [`Formatter`] writes an analysis as text.
 //!
 //! [`Weights`] reads Zemberek's disambiguation model, and its
 //! [`best_path`](Weights::best_path) chooses the analyses of a sentence as
@@ -15,11 +16,14 @@
 
 mod data;
 mod disambiguation;
+mod formatters;
 mod graph;
+mod morphology;
 mod phonetics;
 mod rules;
 mod search;
 mod source;
+mod terms;
 mod tokenizer;
 mod turkish;
 mod words;
@@ -31,6 +35,8 @@ pub use data::Error;
 pub use data::Item;
 use data::{Graph, ItemRow, Lexicon, MorphemeId, StateId};
 pub use disambiguation::{Weights, Word};
+pub use formatters::{Formatter, Style};
+pub use morphology::{Lemmas, MorphAnalyzer, Options, Parse, Resources, Sentence, WordInSentence};
 use search::Path;
 pub use search::Temporary;
 use std::collections::hash_map::Entry;
@@ -171,6 +177,15 @@ impl Analyzer {
     /// Whether the lexicon has an item with this id.
     pub fn has_item(&self, id: &str) -> bool {
         self.lexicon.rows_by_id.contains_key(id)
+    }
+
+    /// The name of a secondary part of speech by its value, such as `ProperNoun` for
+    /// `Prop`, or `None` for an item without one.
+    pub fn secondary_pos_name(&self, value: &str) -> Option<&str> {
+        self.lexicon
+            .secondary_pos_names
+            .get(value)
+            .map(String::as_str)
     }
 
     /// The bit of a root attribute, such as `CompoundP3sg`, in [`Item::attributes`],
