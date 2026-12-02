@@ -27,6 +27,17 @@ benchmarks/run.sh zeyrek-0.2.0=zeyrek==0.2.0 \
     zemberek=run:path/to/run-zemberek.sh
 ```
 
+`benchmarks/run_zeyrek_core.py` runs zeyrek in Rust, the `MorphAnalyzer` of the
+`zeyrek_core` module, with the Python of an environment that has it, such as
+`.venv-fast` after `uv sync --extra fast` on a branch that has its
+`_best_analyses`. It times the same work as `run_zeyrek.py`, and writes the same
+output:
+
+```shell
+benchmarks/run.sh zeyrek-checkout-fast=fast \
+    "zeyrek-core=run:.venv-fast/bin/python benchmarks/run_zeyrek_core.py --passes 3"
+```
+
 `DATASETS="trmor2016 ud-boun"` chooses the corpora, and `LIMIT=100` reads only
 the first 100 sentences of each. To see a system's mistakes:
 
