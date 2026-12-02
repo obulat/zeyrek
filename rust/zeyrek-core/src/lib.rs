@@ -3,9 +3,11 @@
 //! It reads the same files as the Python analyzer: `lexicon.cache`, which has the
 //! dictionary items and their stems, and the graph files `morphotactics.txt` and
 //! `morphotactics-informal.txt`, which define the states and the suffixes between
-//! them. [`Analyzer`] analyzes a word as `RuleBasedAnalyzer.analyze` does.
-//! Normalizing the word first, and analyzing words the lexicon doesn't have, stay in
-//! Python for now.
+//! them. [`Analyzer`] returns the analyses of a normalized word from the lexicon and
+//! the graph. [`WordAnalyzer`] returns the [`WordAnalysis`] values of any word or
+//! token. It normalizes the word first, and makes items for tokens the lexicon doesn't
+//! have, such as proper nouns and numbers. [`Tokenizer`] splits text into tokens and
+//! sentences.
 //!
 //! [`Weights`] reads Zemberek's disambiguation model, and its
 //! [`best_path`](Weights::best_path) chooses the analyses of a sentence as
@@ -15,17 +17,25 @@ mod data;
 mod disambiguation;
 mod graph;
 mod phonetics;
+mod rules;
 mod search;
 mod source;
+mod tokenizer;
+mod turkish;
+mod words;
 
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 pub use data::Error;
-use data::{Graph, Item, ItemRow, Lexicon, MorphemeId};
+pub use data::Item;
+use data::{Graph, ItemRow, Lexicon, MorphemeId, StateId};
 pub use disambiguation::{Weights, Word};
 use search::Path;
+pub use search::Temporary;
 use std::collections::hash_map::Entry;
+pub use tokenizer::{Token, TokenType, Tokenizer};
+pub use words::{Morpheme, WordAnalysis, WordAnalyzer};
 
 #[cfg(feature = "bundled")]
 const LEXICON_CACHE: &[u8] = include_bytes!(concat!(
@@ -60,6 +70,8 @@ pub struct Analyzer {
 pub struct Analysis<'a> {
     analyzer: &'a Analyzer,
     path: Path,
+    /// The stem the path starts with, when it isn't in the lexicon.
+    temporary: Option<Arc<Temporary>>,
 }
 
 /// What `_deduplicate` in `zeyrek/rulebasedanalyzer.py` compares: the item's lemma
@@ -121,6 +133,7 @@ impl Analyzer {
             lexicon: &self.lexicon,
             word,
             ascii_index,
+            temporary: None,
         };
         let paths = search.run(search.initial_paths())?;
         Ok(paths
@@ -128,6 +141,73 @@ impl Analyzer {
             .map(|path| Analysis {
                 analyzer: self,
                 path,
+                temporary: None,
+            })
+            .collect())
+    }
+
+    /// Makes a stem for an item that isn't in the lexicon. The stem is written
+    /// `surface` and starts at the graph state named `state`. Its phonetic attributes
+    /// come from the item's pronunciation.
+    ///
+    /// Returns an error if the graph has no state with that name.
+    pub fn temporary_stem(
+        &self,
+        item: Item,
+        surface: &str,
+        state: &str,
+    ) -> Result<Temporary, Error> {
+        let Some(state) = self.graph.states.iter().position(|s| s.name == state) else {
+            return data::error(format!("The graph has no state {state}"));
+        };
+        Ok(Temporary {
+            attributes: phonetics::calculate(&item.pronunciation, 0),
+            item,
+            surface: Arc::from(surface),
+            state: state as StateId,
+        })
+    }
+
+    /// Whether the lexicon has an item with this id.
+    pub fn has_item(&self, id: &str) -> bool {
+        self.lexicon.rows_by_id.contains_key(id)
+    }
+
+    /// The bit of a root attribute, such as `CompoundP3sg`, in [`Item::attributes`],
+    /// or 0 if the lexicon has no such attribute.
+    pub fn root_attribute(&self, name: &str) -> u64 {
+        self.lexicon
+            .root_attributes
+            .iter()
+            .position(|attribute| attribute == name)
+            .map_or(0, |i| 1 << i)
+    }
+
+    /// The analyses of a word that starts with `temporary`, a stem that isn't in the
+    /// lexicon. There are none when the word doesn't start with it.
+    pub fn analyze_with_stem(
+        &self,
+        temporary: Arc<Temporary>,
+        word: &str,
+    ) -> Result<Vec<Analysis<'_>>, Error> {
+        let ascii_index = self.ignore_diacritics.then(|| {
+            self.ascii_index
+                .get_or_init(|| search::ascii_index(&self.lexicon))
+        });
+        let search = search::Search {
+            graph: &self.graph,
+            lexicon: &self.lexicon,
+            word,
+            ascii_index,
+            temporary: Some(&temporary),
+        };
+        let paths = search.run(search.temporary_path().into_iter().collect())?;
+        Ok(paths
+            .into_iter()
+            .map(|path| Analysis {
+                analyzer: self,
+                path,
+                temporary: Some(temporary.clone()),
             })
             .collect())
     }
@@ -145,7 +225,7 @@ impl Analyzer {
             match places.entry(analysis.key()) {
                 Entry::Occupied(place) => {
                     let place = *place.get();
-                    if analysis.item().index < kept[place].item().index {
+                    if analysis.lexicon_item().index < kept[place].lexicon_item().index {
                         kept[place] = analysis;
                     }
                 }
@@ -159,15 +239,28 @@ impl Analyzer {
     }
 }
 
+/// The ids of the morphemes that give an inflectional group its part of speech. Each
+/// id is also the name of that part of speech. Python: the morphemes in
+/// `morphotactics.py` that have a `pos`.
+pub(crate) const POS_MORPHEMES: [&str; 13] = [
+    "Noun", "Adj", "Verb", "Pron", "Adv", "Conj", "Punc", "Ques", "Postp", "Det", "Num", "Dup",
+    "Interj",
+];
+
 impl<'a> Analysis<'a> {
     /// The row of the analysis's dictionary item in the lexicon cache.
     ///
     /// A `Dummy` item, such as "zeytinyağ" for "zeytinyağı", is replaced by the item
     /// it refers to, as in `parse_analysis`.
+    ///
+    /// For a stem that isn't in the lexicon, it's the first row after the lexicon's
+    /// items.
     pub fn item_row(&self) -> ItemRow {
         let lexicon = &self.analyzer.lexicon;
         let stem_item = self.stem_item_row();
-        let item = &lexicon.items[stem_item as usize];
+        let Some(item) = lexicon.items.get(stem_item as usize) else {
+            return stem_item;
+        };
         match item.ref_item {
             Some(ref_item) if item.attributes & lexicon.dummy != 0 => ref_item,
             _ => stem_item,
@@ -177,7 +270,11 @@ impl<'a> Analysis<'a> {
     /// The row of the item whose stem the word starts with, before a `Dummy` item is
     /// replaced by the one it refers to.
     fn stem_item_row(&self) -> ItemRow {
-        self.analyzer.lexicon.stems[self.path.stem as usize].item
+        let lexicon = &self.analyzer.lexicon;
+        match lexicon.stems.get(self.path.stem as usize) {
+            Some(stem) => stem.item,
+            None => lexicon.items.len() as ItemRow,
+        }
     }
 
     /// The row of the stem in the stem columns of the lexicon cache.
@@ -194,22 +291,49 @@ impl<'a> Analysis<'a> {
             .map(|node| (node.state, &*node.surface))
     }
 
-    fn item(&self) -> &'a Item {
+    /// The dictionary item, or the item of a stem that isn't in the lexicon.
+    pub fn item(&self) -> &Item {
+        match (
+            self.analyzer.lexicon.items.get(self.item_row() as usize),
+            &self.temporary,
+        ) {
+            (Some(item), _) => item,
+            (None, Some(temporary)) => &temporary.item,
+            (None, None) => panic!("an analysis without its item"),
+        }
+    }
+
+    /// The lexicon item of an analysis whose stem is in the lexicon.
+    /// [`Analyzer::analyze`] compares these items to drop duplicate analyses.
+    fn lexicon_item(&self) -> &'a Item {
         &self.analyzer.lexicon.items[self.item_row() as usize]
     }
 
     /// The id of the dictionary item, such as `kitap_Noun`.
-    pub fn item_id(&self) -> &'a str {
+    pub fn item_id(&self) -> &str {
         &self.item().id
     }
 
-    pub fn lemma(&self) -> &'a str {
+    pub fn lemma(&self) -> &str {
         &self.item().lemma
     }
 
     /// The id of the stem's item, such as `zeytinyağ_Noun` for "zeytinyağları".
-    pub fn stem_item_id(&self) -> &'a str {
-        &self.analyzer.lexicon.items[self.stem_item_row() as usize].id
+    pub fn stem_item_id(&self) -> &str {
+        match self
+            .analyzer
+            .lexicon
+            .items
+            .get(self.stem_item_row() as usize)
+        {
+            Some(item) => &item.id,
+            None => self.item_id(),
+        }
+    }
+
+    /// The stem as the word has it, such as `kitab` for "kitabımdan".
+    pub fn stem(&self) -> &str {
+        &self.path.nodes[0].surface
     }
 
     /// Each state the path reaches, starting with the root, and the letters it adds.
@@ -240,6 +364,25 @@ impl<'a> Analysis<'a> {
             let skipped = analyzer.graph.skipped_morphemes.contains(&morpheme);
             (!skipped).then_some((morpheme, &node.surface))
         })
+    }
+
+    /// Each morpheme id, with the letters it adds and whether it starts a new
+    /// inflectional group, which it does when its state is derivative. `Nom` and
+    /// `Pnon` are left out.
+    pub fn morpheme_parts(&self) -> Vec<(&'a str, &str, bool)> {
+        let graph = &self.analyzer.graph;
+        self.morpheme_steps()
+            .0
+            .into_iter()
+            .map(|(state, surface)| {
+                let state = &graph.states[state as usize];
+                (
+                    graph.morphemes[state.morpheme as usize].id.as_str(),
+                    surface,
+                    state.derivative,
+                )
+            })
+            .collect()
     }
 
     /// Each morpheme of the analysis as the state that adds it, an index in
@@ -276,6 +419,8 @@ impl<'a> Analysis<'a> {
         let item = self.item();
         let mut groups = vec![String::new()];
         let mut surface = String::new();
+        let mut morphemes = Vec::new();
+        let mut last_group = 0;
         for node in &self.path.nodes {
             let state = &analyzer.graph.states[node.state as usize];
             if analyzer.graph.skipped_morphemes.contains(&state.morpheme) {
@@ -283,11 +428,20 @@ impl<'a> Analysis<'a> {
             }
             if state.derivative {
                 groups.push(String::new());
+                last_group = morphemes.len();
             }
-            let group = groups.last_mut().expect("a group");
-            group.push_str(&analyzer.graph.morphemes[state.morpheme as usize].id);
+            let id = &analyzer.graph.morphemes[state.morpheme as usize].id;
+            groups.last_mut().expect("a group").push_str(id);
+            morphemes.push(id.clone());
             surface.push_str(&node.surface);
         }
+        // The part of speech of the last inflectional group is its first morpheme in
+        // `POS_MORPHEMES`, or `Unknown`.
+        let pos = morphemes[last_group..]
+            .iter()
+            .find(|id| POS_MORPHEMES.contains(&id.as_str()))
+            .map_or("Unknown", String::as_str)
+            .to_owned();
         if let Some(name) = lexicon.secondary_pos_names.get(&item.secondary_pos) {
             groups[0].insert_str(0, name);
         }
@@ -302,11 +456,15 @@ impl<'a> Analysis<'a> {
             ends_sentence: surface == ".",
             upper_proper: proper && first.is_some_and(char::is_uppercase),
             lower_proper: proper && first.is_some_and(char::is_lowercase),
+            item: item.id.clone(),
+            proper_noun: lexicon.secondary_pos.get("ProperNoun") == Some(&item.secondary_pos),
+            pos,
+            morphemes,
         }
     }
 
     fn key(&self) -> Key<'a> {
-        let item = self.item();
+        let item = self.lexicon_item();
         (
             &item.lemma,
             &item.primary_pos,

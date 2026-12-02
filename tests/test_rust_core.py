@@ -15,10 +15,11 @@ import pytest
 
 import zeyrek
 from zeyrek import lexicon_cache, rust_search, tr
+from zeyrek.attributes import SecondaryPos
 from zeyrek.disambiguation import Disambiguator, _word, default_weights
 from zeyrek.morphology import MorphAnalyzer, _normalize
 from zeyrek.morphotactics import SearchPath
-from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer
+from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer, SingleAnalysis
 
 FIRST_10K = Path(zeyrek.__file__).parent / "resources" / "tr" / "first-10K"
 SUFFIXES = (
@@ -109,6 +110,7 @@ def test_rust_search_finds_the_same_paths_and_analyses(options, words):
         assert analyses == python.analyze(word), word
         for analysis in analyses:
             assert features(analysis.core_word) == _word(analysis), word
+            assert rule_parts(analysis.core_word) == python_rule_parts(analysis), word
 
 
 def features(word: "zeyrek_core.Word") -> tuple:
@@ -121,6 +123,69 @@ def features(word: "zeyrek_core.Word") -> tuple:
         word.upper_proper,
         word.lower_proper,
     )
+
+
+def rule_parts(word: "zeyrek_core.Word") -> tuple:
+    return (word.item, word.proper_noun, word.pos, tuple(word.morphemes))
+
+
+def python_rule_parts(analysis: SingleAnalysis) -> tuple:
+    """The item, proper-noun flag, part of speech and morpheme ids of an analysis,
+    which the disambiguation rules use. They are in the order of `rule_parts`."""
+    item = analysis.dict_item
+    return (
+        item.id_,
+        item.secondary_pos == SecondaryPos.ProperNoun,
+        getattr(analysis.pos, "value", analysis.pos),
+        tuple(morpheme.id_ for morpheme, _ in analysis.morphemes),
+    )
+
+
+# Sentences where zeyrek's disambiguation rules change the model's choices.
+RULE_SENTENCES = [
+    "Polis memurumuzun olay yerinde kalbi durdu .",
+    "Vatandaşların yardımı ile olay yerinde kalbi durdu .",
+    "Dolandırıcılık yaptıkları iddia edilen kişiler yakalandı .",
+    "Onun orada olduğu görüldü .",
+    "Piyade er ile Er geldi .",
+    "H.T.'nin evi yandı .",
+    "Hareketinin sonucunu gördü .",
+]
+
+
+def test_rust_rules_choose_the_same_analyses():
+    """zeyrek-core's disambiguator, with the rules applied before and after its
+    search, chooses the same analyses as the Python one. The sentences are
+    `RULE_SENTENCES` and random sentences of common words, some capitalized."""
+    analyzer = MorphAnalyzer()
+    weights = default_weights()
+    python_weights = copy.copy(weights)
+    python_weights.rust = None
+    python = Disambiguator(python_weights)
+
+    words = [line.split()[0] for line in FIRST_10K.read_text("utf8").splitlines()]
+    rng = random.Random(11)
+    sentences = [sentence.split() for sentence in RULE_SENTENCES]
+    for _ in range(3000):
+        sentences.append(
+            [
+                word.capitalize() if rng.random() < 0.1 else word
+                for word in rng.choices(words, k=rng.randint(1, 25))
+            ]
+        )
+    for tokens in sentences:
+        analyses = [list(analyzer._parse(token)) for token in tokens]
+        expected = python.best_analyses(tokens, analyses)
+        core_words = [
+            [zeyrek_core.Word(*_word(a), *python_rule_parts(a)) for a in word]
+            for word in analyses
+        ]
+        indexes = weights.rust.best_analyses(tokens, core_words)
+        chosen = [
+            word[k] if k is not None else None
+            for word, k in zip(analyses, indexes, strict=True)
+        ]
+        assert chosen == expected, tokens
 
 
 def test_rust_disambiguation_chooses_the_same_analyses():
