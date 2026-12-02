@@ -15,7 +15,7 @@ It reads the same files as the Python analyzer, from `src/zeyrek/resources/tr`:
 `Dummy` item's analyses to the item it refers to, and drops the analyses that differ
 only in their dictionary item. `Analyzer::paths` returns the paths before that.
 `.ignoring_diacritics()` analyzes words as `MorphAnalyzer(ignore_diacritics=True)`
-does. Formatting is still only in Python.
+does.
 
 `WordAnalyzer::analyze` analyzes any word or token. It normalizes the word, reads a
 suffix after an apostrophe, as in "Hastanesi'ne", and analyzes Ottoman compounds with an
@@ -26,6 +26,25 @@ token gets a dictionary item that isn't in the lexicon, and
 `Analyzer::analyze_with_stem` searches the graph from its stem. The analyzer also reads
 `turkish-ordinal-numbers.txt` from `src/zeyrek/resources/tr`. Python:
 `MorphAnalyzer._analyze` and `UnknownTokenAnalyzer`.
+
+`Formatter` writes an analysis as a string, with the options of the formatters of
+`zeyrek/formatters.py`. It writes Zemberek's default format, the morphemes, Oflazer's
+format, the morphemes in sequence, the stem and ending, or the Universal Dependencies
+features. `Formatter::Readable` writes the analysis in the terms of the Leipzig Glossing
+Rules, Turkish school grammar or Russian Turkology, from `src/terms.rs`.
+`Formatter::named` returns the formatter of a name in `MorphAnalyzer.formatters`.
+
+`MorphAnalyzer` has the options and methods of `zeyrek.MorphAnalyzer`: `analyze_word`,
+`analyze`, `disambiguate`, `analyze_sentences`, `lemmatize` and `derived_lemmas`, which
+return the same results. `Resources::from_folder` reads its files from a folder laid out
+as `src/zeyrek/resources`. The binding's `zeyrek_core.MorphAnalyzer` returns named
+tuples with the fields of zeyrek's `Parse`, `WordAnalysis` and `SentenceAnalysis`.
+
+`MorphAnalyzer` analyzes the sentences of a text in parallel, with rayon, in
+`disambiguate`, `analyze_sentences` and `lemmatize`. It analyzes the words of a text in
+parallel in `analyze`, and in `lemmatize` with `return_all_lemmas`. `RAYON_NUM_THREADS`
+sets the number of threads. Each search of the disambiguator takes a weight cache of its
+own from a pool, so that searches on other threads don't wait for it.
 
 `Tokenizer::tokenize` splits a text into tokens, and `Tokenizer::sentence_spans` finds
 its sentences. Both give the same tokens, token types and sentences as Python, but their
