@@ -380,20 +380,21 @@ class MorphAnalyzer:
         raw = _normalize(word)
         if not raw:
             return []
+        # The search keeps the circumflexes, to check them against the stems.
         normalized = tr.normalize_circumflex(raw)
-        if "'" in normalized and len(normalized) > 1:
-            analyses = unknown_tokens.analyze_with_apostrophe(self.analyzer, normalized)
+        if "'" in raw and len(raw) > 1:
+            analyses = unknown_tokens.analyze_with_apostrophe(self.analyzer, raw)
         else:
-            analyses = self.analyzer.analyze(normalized)
-        analyses = analyses or self._parse_ottoman_link(normalized)
+            analyses = self.analyzer.analyze(raw)
+        analyses = analyses or self._parse_ottoman_link(raw)
         if token is None and not analyses:
             token = tokenization.tokenize(word)[0]
         if not analyses:
             analyses = self.unknown_tokens.analyze(token)
             # In Ottoman words like "Mün'im", an apostrophe inside the word stands
             # for a letter.
-            if not analyses and 0 < normalized.find("'") < len(normalized) - 1:
-                analyses = self._parse_ottoman_word(normalized.replace("'", ""))
+            if not analyses and 0 < raw.find("'") < len(raw) - 1:
+                analyses = self._parse_ottoman_word(raw.replace("'", ""))
             return analyses
         if (
             normalized.find("'") > 0

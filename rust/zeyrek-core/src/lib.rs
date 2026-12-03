@@ -115,10 +115,18 @@ impl Analyzer {
 
     /// Every path through the graph that a normalized, lowercase word takes, in the
     /// order `RuleBasedAnalyzer.search` finds them.
+    ///
+    /// A word with a circumflex, such as "hâlâ", is searched without it, and keeps
+    /// only the paths whose stem has each of its circumflexes: "hâlâ" is the adverb,
+    /// not "hal" or "hala". Unlike Zemberek, which keeps no path then, it keeps them
+    /// all when none has the circumflexes: the dictionaries write many words without
+    /// them, such as "usul" for "usûl". Ignoring diacritics, every path is kept.
     pub fn paths(&self, word: &str) -> Result<Vec<Analysis<'_>>, Error> {
         if word.is_empty() {
             return Ok(Vec::new());
         }
+        let search_input = turkish::normalize_circumflex(word);
+        let check_circumflex = search_input != word && !self.ignore_diacritics;
         let ascii_index = self.ignore_diacritics.then(|| {
             self.ascii_index
                 .get_or_init(|| search::ascii_index(&self.lexicon))
@@ -126,18 +134,54 @@ impl Analyzer {
         let search = search::Search {
             graph: &self.graph,
             lexicon: &self.lexicon,
-            word,
+            word: &search_input,
             ascii_index,
             temporary: None,
         };
-        let paths = search.run(search.initial_paths())?;
-        Ok(paths
+        let mut initial = search.initial_paths();
+        if check_circumflex {
+            // Stems of compounds such as "rüzgârgül" keep their circumflex. A path
+            // from one goes on in the word without circumflexes, after as many
+            // letters as the stem has.
+            let raw = search::Search {
+                graph: &self.graph,
+                lexicon: &self.lexicon,
+                word,
+                ascii_index: None,
+                temporary: None,
+            };
+            for mut path in raw.initial_paths() {
+                let letters = word[..path.tail].chars().count();
+                path.tail = search_input
+                    .char_indices()
+                    .nth(letters)
+                    .map_or(search_input.len(), |(i, _)| i);
+                initial.push(path);
+            }
+        }
+        let paths = search.run(initial)?;
+        let analyses: Vec<Analysis> = paths
             .into_iter()
             .map(|path| Analysis {
                 analyzer: self,
                 path,
                 temporary: None,
             })
+            .collect();
+        if !check_circumflex {
+            return Ok(analyses);
+        }
+        let matching: Vec<bool> = analyses
+            .iter()
+            .map(|analysis| analysis.matches_circumflex(word))
+            .collect();
+        if !matching.contains(&true) {
+            return Ok(analyses);
+        }
+        Ok(analyses
+            .into_iter()
+            .zip(matching)
+            .filter_map(|(analysis, matches)| matches.then_some(analysis))
             .collect())
     }
 
@@ -323,6 +367,52 @@ impl<'a> Analysis<'a> {
             .nodes
             .iter()
             .map(|node| (node.state, &*node.surface))
+    }
+
+    /// Whether each circumflex of `word` is in the path's stem, at a letter where the
+    /// lemma has the same circumflex. Suffixes have no circumflexes. Python:
+    /// `_matches_circumflex`.
+    fn matches_circumflex(&self, word: &str) -> bool {
+        let stem_length = self.path.nodes[0].surface.chars().count();
+        let mut lemma: Option<Vec<char>> = None;
+        for (i, letter) in word.chars().enumerate() {
+            if !matches!(letter, 'â' | 'î' | 'û' | 'Â' | 'Î' | 'Û') {
+                continue;
+            }
+            if i >= stem_length {
+                return false;
+            }
+            let lemma = lemma.get_or_insert_with(|| self.lemma_with_circumflex());
+            if lemma.get(i) != Some(&letter) {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// The item's lemma as a stem is written: lowercase, without the infinitive
+    /// suffix of a verb, and without dots, hyphens and apostrophes, but with its
+    /// circumflexes. Python: `_lemma_with_circumflex`.
+    fn lemma_with_circumflex(&self) -> Vec<char> {
+        let item = self.item();
+        if item.primary_pos == "Punc" {
+            return item.lemma.chars().collect();
+        }
+        let mut lemma: Vec<char> = item.lemma.chars().collect();
+        if item.primary_pos == "Verb" {
+            lemma.truncate(lemma.len().saturating_sub(3));
+        }
+        let lemma: String = lemma.into_iter().collect();
+        let english = item.attributes & self.analyzer.root_attribute("LocaleEn") != 0;
+        let lemma = if english {
+            lemma.to_lowercase()
+        } else {
+            turkish::lower(&lemma)
+        };
+        words::normalize_apostrophes(&lemma)
+            .chars()
+            .filter(|c| !matches!(c, '.' | '-' | '\''))
+            .collect()
     }
 
     /// The dictionary item, or the item of a stem that isn't in the lexicon.

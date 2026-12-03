@@ -135,7 +135,7 @@ fn item(
 }
 
 /// The text with each apostrophe-like character replaced with a straight apostrophe.
-fn normalize_apostrophes(text: &str) -> String {
+pub(crate) fn normalize_apostrophes(text: &str) -> String {
     text.chars()
         .map(|c| match c {
             '`' | '\u{91}' | '\u{92}' | '´' | '‘' | '’' | '′' => '\'',
@@ -441,14 +441,15 @@ impl WordAnalyzer {
         if raw.is_empty() {
             return Ok(Vec::new());
         }
+        // The search keeps the circumflexes, to check them against the stems.
         let normalized = normalize_circumflex(&raw);
-        let mut analyses = if normalized.contains('\'') && normalized.chars().count() > 1 {
-            self.analyze_with_apostrophe(&normalized)?
+        let mut analyses = if raw.contains('\'') && raw.chars().count() > 1 {
+            self.analyze_with_apostrophe(&raw)?
         } else {
-            self.analyze_normalized(&normalized)?
+            self.analyze_normalized(&raw)?
         };
         if analyses.is_empty() {
-            analyses = self.analyze_ottoman_link(&normalized)?;
+            analyses = self.analyze_ottoman_link(&raw)?;
         }
         let token = match token {
             Some(token) => token,
@@ -458,12 +459,11 @@ impl WordAnalyzer {
             }
             None => (String::new(), TokenType::Unknown),
         };
-        let apostrophe = normalized.find('\'');
         if analyses.is_empty() {
             analyses = self.analyze_unknown(&token.0, token.1)?;
-            if analyses.is_empty() && apostrophe.is_some_and(|i| 0 < i && i + 1 < normalized.len())
-            {
-                let without = normalized.replace('\'', "");
+            let apostrophe = raw.find('\'');
+            if analyses.is_empty() && apostrophe.is_some_and(|i| 0 < i && i + 1 < raw.len()) {
+                let without = raw.replace('\'', "");
                 analyses = self.analyze_normalized(&without)?;
                 if analyses.is_empty() {
                     analyses = self.analyze_ottoman_link(&without)?;
@@ -471,7 +471,7 @@ impl WordAnalyzer {
             }
             return Ok(analyses);
         }
-        if apostrophe.is_some_and(|i| i > 0)
+        if normalized.find('\'').is_some_and(|i| i > 0)
             && word.chars().next().is_some_and(char::is_uppercase)
             && self.should_add_proper_nouns(&normalized, &analyses)
         {

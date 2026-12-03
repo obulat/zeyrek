@@ -37,16 +37,30 @@ class RuleBasedAnalyzer:
         self.ignore_diacritics = ignore_diacritics
 
     def analyze(self, word):
-        # get stem candidates.
-        candidates = self.stem_transitions.prefix_matches(word, self.ignore_diacritics)
+        """The analyses of a normalized word. A word with a circumflex, such as
+        "hâlâ", is searched without it, and keeps only the analyses whose stem has
+        each of its circumflexes: "hâlâ" is the adverb, not "hal" or "hala".
 
-        # generate initial search paths.
-        paths = []
-        for candidate in candidates:
-            length = len(candidate.surface)
-            tail = word[length:]
-            paths.append(SearchPath.initial(candidate, tail))
-        return _deduplicate([parse_analysis(path) for path in self.search(paths)])
+        Unlike Zemberek, which keeps no analysis then, it keeps them all when none
+        has the circumflexes: the dictionaries write many words without them, such as
+        "usul" for "usûl". Ignoring diacritics, every analysis is kept."""
+        search_input = tr.normalize_circumflex(word)
+        check_circumflex = search_input != word and not self.ignore_diacritics
+        candidates = self.stem_transitions.prefix_matches(
+            search_input, self.ignore_diacritics
+        )
+        if check_circumflex:
+            # Stems of compounds such as "rüzgârgül" keep their circumflex.
+            candidates = [*candidates, *self.stem_transitions.prefix_matches(word)]
+
+        paths = [
+            SearchPath.initial(candidate, search_input[len(candidate.surface) :])
+            for candidate in candidates
+        ]
+        found = self.search(paths)
+        if check_circumflex:
+            found = [path for path in found if _matches_circumflex(path, word)] or found
+        return _deduplicate([parse_analysis(path) for path in found])
 
     def analyze_with_stem(self, stem_transition, ending: str):
         """Analyzes the ending of a word whose stem is not in the lexicon."""
@@ -210,6 +224,41 @@ class SingleAnalysis(NamedTuple):
     morphemes: tuple[tuple[Morpheme, str], ...]
     group_boundaries: tuple[int, ...]
     pos: PrimaryPos
+
+
+def _matches_circumflex(path: SearchPath, word: str) -> bool:
+    """Whether each circumflex of `word` is in the path's stem, at a letter where
+    the lemma has the same circumflex. Suffixes have no circumflexes."""
+    stem_length = len(path.transitions[0].surface)
+    lemma = None
+    for i, letter in enumerate(word):
+        if tr.normalize_circumflex(letter) == letter:
+            continue
+        if i >= stem_length:
+            return False
+        if lemma is None:
+            lemma = _lemma_with_circumflex(path.dict_item)
+        if i >= len(lemma) or lemma[i] != letter:
+            return False
+    return True
+
+
+def _lemma_with_circumflex(item: DictionaryItem) -> str:
+    """The item's lemma as a stem is written: lowercase, without the infinitive
+    suffix of a verb, and without dots, hyphens and apostrophes, but with its
+    circumflexes. A `Dummy` item's lemma is that of the item it refers to."""
+    from zeyrek.unknown_tokens import normalize_apostrophes
+
+    if item.has_attribute(RootAttribute.Dummy):
+        item = item.ref_item
+    if item.primary_pos == PrimaryPos.Punctuation:
+        return item.lemma
+    lemma = item.normalized_lemma
+    if item.has_attribute(RootAttribute.LocaleEn):
+        lemma = lemma.lower()
+    else:
+        lemma = tr.lower(lemma)
+    return "".join(c for c in normalize_apostrophes(lemma) if c not in ".-'")
 
 
 def parse_analysis(search_path: SearchPath) -> SingleAnalysis:

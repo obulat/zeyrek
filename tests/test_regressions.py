@@ -617,3 +617,58 @@ def test_only_the_first_vowel_of_a_suffix_is_dropped_after_a_vowel(
     transition = SuffixTransition(morphotactics.noun_S, morphotactics.a3pl_S, "AI")
     attributes = calculate_phonetic_attributes(stem)
     assert generate_surface(transition, attributes) == surface
+
+
+@pytest.mark.parametrize(
+    ("word", "analyses"),
+    [
+        # The circumflex is only in "hâlâ", so "hal" with -a and "hala" don't fit.
+        ("hâlâ", ["[hâlâ:Adv] hala:Adv"]),
+        # Without it, every reading fits.
+        (
+            "hala",
+            [
+                "[hâlâ:Adv] hala:Adv",
+                "[hal:Noun] hal:Noun+A3sg+a:Dat",
+                "[hala:Noun] hala:Noun+A3sg",
+            ],
+        ),
+        # "adet" and "âdet" are two items. Only "âdet" has the circumflex.
+        ("âdet", ["[âdet:Noun] adet:Noun+A3sg"]),
+        # The stem of a compound keeps its circumflex.
+        (
+            "rüzgârgülü",
+            [
+                "[rüzgârgülü:Noun] rüzgargülü:Noun+A3sg",
+                "[rüzgârgülü:Noun] rüzgargülü:Noun+A3sg+P3sg",
+            ],
+        ),
+    ],
+)
+def test_a_circumflex_must_be_in_the_stem(analyzer, word, analyses):
+    """As Zemberek's `matchesCircumflex` checks: each circumflex of the word is in
+    the stem, where the lemma has it."""
+    assert [parse.formatted for parse in analyzer.analyze_word(word)] == analyses
+
+
+def test_words_the_dictionaries_write_without_a_circumflex_are_analyzed(analyzer):
+    """Zemberek gives "Usûl" no analysis, as the dictionary writes "usul". Every
+    analysis is kept when none has the word's circumflexes."""
+    assert [parse.formatted for parse in analyzer.analyze_word("Usûl")] == [
+        "[usul:Adv] usul:Adv",
+        "[usul:Noun] usul:Noun+A3sg",
+    ]
+
+
+def test_a_with_a_circumflex_is_a_back_vowel(analyzer):
+    """ "â" takes the suffixes of "a", as in "Mevlânâ'yı", not "Mevlânâ'yi"."""
+    assert [parse.formatted for parse in analyzer.analyze_word("Mevlânâ'yı")] == [
+        "[Mevlânâ:Noun,Prop] mevlânâ:Noun+A3sg+yı:Acc"
+    ]
+
+
+def test_reciprocal_verbs_of_zemberek_0_21(analyzer):
+    """Zemberek's dictionary has had `ağlaşmak [A:Reciprocal]` since 2019."""
+    assert "[ağlaşmak:Verb] ağlaş:Verb|Recip→Verb+ıyor:Prog1+lar:A3pl" in [
+        parse.formatted for parse in analyzer.analyze_word("ağlaşıyorlar")
+    ]

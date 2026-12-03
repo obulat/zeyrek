@@ -100,7 +100,7 @@ consonants_voiceless_set = {"ş", "k", "h", "ç", "s", "t", "f", "p"}
 consonants_voiceless_stop_set = {"ç", "k", "p", "t"}
 consonants_voiced_stop_set = {"c", "g", "b", "d"}
 
-vowels_back_set = {"a", "ı", "o", "u"}  # TODO: sapkalilar?
+vowels_back_set = {"a", "ı", "o", "u", "â"}
 vowels_rounded_set = {"o", "u", "ö", "ü", "û"}
 
 lower_to_upper = str.maketrans(all_lower, all_upper)
