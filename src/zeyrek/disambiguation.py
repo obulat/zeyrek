@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from zeyrek.attributes import PrimaryPos, SecondaryPos
-from zeyrek.mphf import MultiLevelMphf, java_hash, read_ints, utf16_units
+from zeyrek.binary import Mphf, Reader, utf16_units
 from zeyrek.rulebasedanalyzer import SingleAnalysis
 
 MODEL_PATH = (
@@ -25,6 +25,14 @@ MODEL_PATH = (
 )
 
 _MAGIC = 0xCAFEBEEF
+
+
+def _java_hash(units: tuple[int, ...]) -> int:
+    """`String.hashCode` in Java, as an unsigned 32-bit number."""
+    h = 0
+    for unit in units:
+        h = (31 * h + unit) & 0xFFFFFFFF
+    return h
 
 
 class Weights:
@@ -35,12 +43,11 @@ class Weights:
     """
 
     def __init__(self, path: Path = MODEL_PATH):
-        data = memoryview(Path(path).read_bytes())
-        magic, length = struct.unpack_from(">Ii", data)
-        if magic != _MAGIC:
+        reader = Reader(Path(path).read_bytes(), "model file")
+        if reader.int() & 0xFFFFFFFF != _MAGIC:
             raise ValueError(f"{path} is not a Zemberek model file.")
-        self._data, offset = read_ints(data, 8, length)
-        self._mphf, _ = MultiLevelMphf.read(data, offset)
+        self._data = reader.array("i", reader.count())
+        self._mphf = Mphf(reader)
         self.get = functools.lru_cache(maxsize=1_000_000)(self._get)
 
     def __len__(self):
@@ -48,8 +55,11 @@ class Weights:
 
     def _get(self, feature: str) -> float:
         units = utf16_units(feature)
-        fingerprint = java_hash(units) & 0x7FFFFFF
-        index = self._mphf.index(units) * 2
+        fingerprint = _java_hash(units) & 0x7FFFFFF
+        index = self._mphf.find(units)
+        if index is None:
+            return 0.0
+        index *= 2
         if self._data[index] != fingerprint:
             return 0.0
         return struct.unpack(">f", struct.pack(">i", self._data[index + 1]))[0]

@@ -17,6 +17,7 @@
 //! [`best_path`](Weights::best_path) chooses the analyses of a sentence as
 //! `Disambiguator._search` does.
 
+mod binary;
 #[cfg(feature = "bundled")]
 mod bundled;
 mod cache;

@@ -8,27 +8,20 @@ use std::sync::{Mutex, PoisonError};
 
 use rustc_hash::FxHashMap;
 
+use crate::binary::{Mphf, Reader, MPHF_MULTIPLIER, MPHF_SEED};
 use crate::data::{error, Error};
 use crate::rules;
 
 const MAGIC: u32 = 0xCAFE_BEEF;
-const MPHF_SEED: u32 = 0x811C_9DC5;
-const MPHF_MULTIPLIER: u32 = 16_777_619;
 /// The cache starts over when it has this many weights or strings. Python's cache
 /// keeps as many weights.
 const CACHE_SIZE: usize = 1_000_000;
-
-struct HashLevel {
-    key_count: u32,
-    seeds: Vec<u8>,
-    failed_indexes: Vec<i32>,
-}
 
 /// The feature weights of Zemberek's `LossyIntLookup`, as `Weights` in Python reads
 /// them.
 pub struct Weights {
     data: Vec<i32>,
-    levels: Vec<HashLevel>,
+    mphf: Mphf,
     /// The weights that searches looked up, since the same features come up again.
     /// Each search takes a cache from this list and puts it back when it's done, so
     /// searches on other threads don't wait for each other.
@@ -86,56 +79,7 @@ impl Word {
     }
 }
 
-/// Reads the big-endian values of a model file that Java wrote. `dependency.rs`
-/// adds the methods that read the parser model's floats, strings and matrices.
-pub(crate) struct Reader<'a> {
-    data: &'a [u8],
-    offset: usize,
-}
-
-impl<'a> Reader<'a> {
-    pub(crate) fn new(data: &'a [u8]) -> Reader<'a> {
-        Reader { data, offset: 0 }
-    }
-}
-
-impl Reader<'_> {
-    pub(crate) fn bytes(&mut self, count: usize) -> Result<&[u8], Error> {
-        let end = self
-            .offset
-            .checked_add(count)
-            .filter(|&end| end <= self.data.len());
-        let Some(end) = end else {
-            return error("The model file ends too soon.");
-        };
-        let bytes = &self.data[self.offset..end];
-        self.offset = end;
-        Ok(bytes)
-    }
-
-    pub(crate) fn u32(&mut self) -> Result<u32, Error> {
-        let bytes = self.bytes(4)?;
-        Ok(u32::from_be_bytes(bytes.try_into().expect("4 bytes")))
-    }
-
-    pub(crate) fn count(&mut self) -> Result<usize, Error> {
-        let value = self.u32()? as i32;
-        usize::try_from(value).or_else(|_| error(format!("A count is negative: {value}.")))
-    }
-
-    pub(crate) fn ints(&mut self, count: usize) -> Result<Vec<i32>, Error> {
-        let size = count.checked_mul(4);
-        let Some(size) = size else {
-            return error("A count is too large.");
-        };
-        Ok(self
-            .bytes(size)?
-            .chunks_exact(4)
-            .map(|chunk| i32::from_be_bytes(chunk.try_into().expect("4 bytes")))
-            .collect())
-    }
-}
-
+/// `binary::mphf_hash` of the UTF-16 code units of a feature.
 fn mphf_hash(units: &(impl Units + ?Sized), seed: u32) -> u32 {
     let mut d = if seed > 0 { seed } else { MPHF_SEED };
     units.each(|unit| d = (d ^ u32::from(unit)).wrapping_mul(MPHF_MULTIPLIER));
@@ -158,8 +102,8 @@ impl Units for [u16] {
 impl Weights {
     /// Reads a model file such as `model_15k_v25.bin`.
     pub fn new(model: &[u8]) -> Result<Weights, Error> {
-        let mut reader = Reader::new(model);
-        if reader.u32()? != MAGIC {
+        let mut reader = Reader::new(model, "model file");
+        if reader.int()? as u32 != MAGIC {
             return error("This is not a Zemberek model file.");
         }
         // Zemberek wrote the model in Java. It finds a feature by hashes of the
@@ -168,29 +112,13 @@ impl Weights {
         // `get_units` does.
         let length = reader.count()?;
         let data = reader.ints(length)?;
-        let level_count = reader.count()?;
-        let mut levels = Vec::with_capacity(level_count);
-        for _ in 0..level_count {
-            let key_count = reader.u32()?;
-            let bucket_count = reader.count()?;
-            let seeds = reader.bytes(bucket_count)?.to_vec();
-            let failed_count = reader.count()?;
-            let failed_indexes = reader.ints(failed_count)?;
-            if key_count == 0 || seeds.is_empty() {
-                return error("A hash level of the model is empty.");
-            }
-            levels.push(HashLevel {
-                key_count,
-                seeds,
-                failed_indexes,
-            });
-        }
+        let mphf = Mphf::read(&mut reader)?;
         if data.len() % 2 != 0 {
             return error("The model's data has an odd length.");
         }
         Ok(Weights {
             data,
-            levels,
+            mphf,
             caches: Mutex::default(),
         })
     }
@@ -206,19 +134,7 @@ impl Weights {
 
     /// The index of a feature in the data, from its hash without a seed.
     fn index(&self, units: &(impl Units + ?Sized), initial_hash: u32) -> Option<usize> {
-        for (i, level) in self.levels.iter().enumerate() {
-            let seed = level.seeds[initial_hash as usize % level.seeds.len()];
-            if seed != 0 {
-                let index = (mphf_hash(units, u32::from(seed)) % level.key_count) as usize;
-                return if i == 0 {
-                    Some(index)
-                } else {
-                    let index = *self.levels[i - 1].failed_indexes.get(index)?;
-                    usize::try_from(index).ok()
-                };
-            }
-        }
-        None
+        self.mphf.find(initial_hash, |seed| mphf_hash(units, seed))
     }
 
     /// The weight of a feature, or 0 if the model doesn't have it.

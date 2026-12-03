@@ -2,16 +2,11 @@
 //! feature hashes and sentence scores of `zeyrek/lattice_deasciifier.py`.
 
 use super::candidates::{Candidate, Pos};
-use super::model::{LexiconPriors, WeightTable};
+use super::model::LexiconPriors;
 use super::text::{ends_with, is_apostrophe, Casing, Token};
+use crate::binary::{fnv1a64, mix64, WeightTable};
 
 const GOLDEN_GAMMA: u64 = 0x9E37_79B9_7F4A_7C15;
-
-fn mix64(mut z: u64) -> u64 {
-    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-    z ^ (z >> 31)
-}
 
 pub(super) fn hash1(namespace: u64, a: u64) -> u64 {
     mix64(namespace.wrapping_mul(GOLDEN_GAMMA) ^ mix64(a))
@@ -30,11 +25,7 @@ pub(super) fn hash3(namespace: u64, a: u64, b: u64, c: u64) -> u64 {
 
 /// FNV-1a over the UTF-16 code units of a word, mixed as the other hashes are.
 pub(super) fn hash_string(text: &[u16]) -> u64 {
-    let mut h: u64 = 0xCBF2_9CE4_8422_2325;
-    for &c in text {
-        h = (h ^ u64::from(c)).wrapping_mul(0x0100_0000_01B3);
-    }
-    mix64(h)
+    mix64(fnv1a64(text.iter().copied()))
 }
 
 pub(super) fn hash_prefix(text: &[u16], size: usize) -> u64 {
