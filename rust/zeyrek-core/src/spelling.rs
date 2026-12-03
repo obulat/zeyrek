@@ -26,6 +26,7 @@ use crate::morphology::MorphAnalyzer;
 use crate::python_chars;
 use crate::turkish;
 use crate::words::WordAnalysis;
+use crate::Analyzer;
 
 const EDIT_DISTANCE_WEIGHT: f64 = 2.4;
 const DIACRITIC_DIFF_WEIGHT: f64 = 0.65;
@@ -67,7 +68,7 @@ pub(crate) fn lower(word: &str) -> String {
 
 /// The word in uppercase, with "ı" as "I" and "i" as the dotted "İ".
 /// Python: `_upper`.
-fn upper(word: &str) -> String {
+pub(crate) fn upper(word: &str) -> String {
     let dotted: String = word
         .chars()
         .map(|c| match c {
@@ -79,9 +80,24 @@ fn upper(word: &str) -> String {
     dotted.to_uppercase()
 }
 
+/// The word in lowercase with each character that isn't a letter, "." or "-" as "?":
+/// Zemberek's `TurkishAlphabet.normalize`. Python: `_normalize`.
+pub(crate) fn normalize(word: &str) -> Vec<char> {
+    lower(word)
+        .chars()
+        .map(|c| {
+            if LETTERS.contains(c) || c == '.' || c == '-' {
+                c
+            } else {
+                '?'
+            }
+        })
+        .collect()
+}
+
 /// The word with its first letter in uppercase and the rest in lowercase, as
 /// [`upper`] and [`lower`] write them. Python: `_capitalize`.
-fn capitalize(word: &str) -> String {
+pub(crate) fn capitalize(word: &str) -> String {
     let split = word.chars().next().map_or(0, char::len_utf8);
     upper(&word[..split]) + &lower(&word[split..])
 }
@@ -340,7 +356,7 @@ impl BigramModel {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Case {
+pub(crate) enum Case {
     Default,
     Lower,
     Upper,
@@ -352,7 +368,7 @@ enum Case {
 /// The case a word is written in. Characters that aren't letters don't count.
 /// "Ankara'ya" is in title case, and "ANKARA'ya" has an uppercase root and a lowercase
 /// ending. Python: `_guess_case`.
-fn guess_case(word: &[char]) -> Case {
+pub(crate) fn guess_case(word: &[char]) -> Case {
     let mut first_upper = false;
     let (mut lower, mut upper, mut letters) = (0, 0, 0);
     for (i, &c) in word.iter().enumerate() {
@@ -399,7 +415,7 @@ fn guess_case(word: &[char]) -> Case {
 
 /// The typographic or straight apostrophe that a word has after its first character,
 /// if any. The typographic one is checked first. Python: `_apostrophe_of`.
-fn apostrophe_of(word: &str) -> Option<char> {
+pub(crate) fn apostrophe_of(word: &str) -> Option<char> {
     ['’', '\'']
         .into_iter()
         .find(|&a| find(word, a).is_some_and(|i| i > 0))
@@ -490,9 +506,98 @@ pub struct SpellChecker {
     nodes: Vec<Node>,
     endings_root: u32,
     vulgar: u64,
+    formatter: SurfaceFormatter,
+}
+
+/// Writes the word of an analysis, with the apostrophe and the case it needs.
+/// Zemberek: `WordAnalysisSurfaceFormatter`.
+pub(crate) struct SurfaceFormatter {
     no_quote: u64,
     runtime: u64,
     locale_en: u64,
+}
+
+fn has(item: &Item, attribute: u64) -> bool {
+    item.attributes & attribute != 0
+}
+
+impl SurfaceFormatter {
+    pub(crate) fn new(analyzer: &Analyzer) -> SurfaceFormatter {
+        SurfaceFormatter {
+            no_quote: analyzer.root_attribute("NoQuote"),
+            runtime: analyzer.root_attribute("Runtime"),
+            locale_en: analyzer.root_attribute("LocaleEn"),
+        }
+    }
+
+    /// Whether a suffix after the item's lemma needs an apostrophe. Proper nouns
+    /// without `NoQuote`, runtime numbers and dates need one.
+    /// Python: `_apostrophe_required`.
+    pub(crate) fn apostrophe_required(&self, item: &Item) -> bool {
+        (item.secondary_pos == "Prop" && !has(item, self.no_quote))
+            || (item.primary_pos == "Num" && has(item, self.runtime))
+            || item.secondary_pos == "Date"
+    }
+
+    /// The word of an analysis. It has an apostrophe between the lemma and the suffix
+    /// if the input word had one or the item needs one. Python: `_surface`.
+    pub(crate) fn surface(&self, analysis: &WordAnalysis, apostrophe: Option<char>) -> String {
+        let item = &analysis.item;
+        let lemma = item.normalized_lemma();
+        if apostrophe.is_some() || self.apostrophe_required(item) {
+            if analysis.suffix.is_empty() {
+                return lemma.to_owned();
+            }
+            return format!("{lemma}{}{}", apostrophe.unwrap_or('\''), analysis.suffix);
+        }
+        if has(item, self.no_quote) {
+            return format!("{lemma}{}", analysis.suffix);
+        }
+        format!("{}{}", analysis.stem, analysis.suffix)
+    }
+
+    /// The word of an analysis written in `case`, or an empty string for
+    /// `Case::Mixed`. English items use the Unicode case rules, and the others use the
+    /// Turkish rules for "i". Python: `_surface_in_case`.
+    pub(crate) fn surface_in_case(
+        &self,
+        analysis: &WordAnalysis,
+        case: Case,
+        apostrophe: Option<char>,
+    ) -> String {
+        let english = has(&analysis.item, self.locale_en);
+        let to_lower = |word: &str| {
+            if english {
+                word.to_lowercase()
+            } else {
+                lower(word)
+            }
+        };
+        let to_upper = |word: &str| {
+            if english {
+                word.to_uppercase()
+            } else {
+                upper(word)
+            }
+        };
+        match case {
+            Case::Default => self.surface(analysis, apostrophe),
+            Case::Lower => to_lower(&self.surface(analysis, apostrophe)),
+            Case::Upper => to_upper(&self.surface(analysis, apostrophe)),
+            Case::Title => capitalize(&self.surface(analysis, apostrophe)),
+            Case::UpperRootLowerEnding => {
+                let root = to_upper(analysis.item.normalized_lemma());
+                if analysis.suffix.is_empty() {
+                    root
+                } else if apostrophe.is_some() || self.apostrophe_required(&analysis.item) {
+                    format!("{root}{}{}", apostrophe.unwrap_or('\''), analysis.suffix)
+                } else {
+                    root + &analysis.suffix
+                }
+            }
+            Case::Mixed => String::new(),
+        }
+    }
 }
 
 const ROOT: u32 = 0;
@@ -508,9 +613,7 @@ impl SpellChecker {
             nodes: vec![Node::new(), Node::new()],
             endings_root: 1,
             vulgar: words.root_attribute("Vulgar"),
-            no_quote: words.root_attribute("NoQuote"),
-            runtime: words.root_attribute("Runtime"),
-            locale_en: words.root_attribute("LocaleEn"),
+            formatter: SurfaceFormatter::new(words),
         };
         let mut stem_nodes = Vec::new();
         for stem in &lexicon.stems {
@@ -732,79 +835,6 @@ impl SpellChecker {
         }
     }
 
-    fn has(item: &Item, attribute: u64) -> bool {
-        item.attributes & attribute != 0
-    }
-
-    /// Whether a suffix after the item's lemma needs an apostrophe. Proper nouns
-    /// without `NoQuote`, runtime numbers and dates need one.
-    /// Python: `_apostrophe_required`.
-    fn apostrophe_required(&self, item: &Item) -> bool {
-        (item.secondary_pos == "Prop" && !Self::has(item, self.no_quote))
-            || (item.primary_pos == "Num" && Self::has(item, self.runtime))
-            || item.secondary_pos == "Date"
-    }
-
-    /// The word of an analysis. It has an apostrophe between the lemma and the suffix
-    /// if the input word had one or the item needs one. Python: `_surface`.
-    fn surface(&self, analysis: &WordAnalysis, apostrophe: Option<char>) -> String {
-        let item = &analysis.item;
-        let lemma = item.normalized_lemma();
-        if apostrophe.is_some() || self.apostrophe_required(item) {
-            if analysis.suffix.is_empty() {
-                return lemma.to_owned();
-            }
-            return format!("{lemma}{}{}", apostrophe.unwrap_or('\''), analysis.suffix);
-        }
-        if Self::has(item, self.no_quote) {
-            return format!("{lemma}{}", analysis.suffix);
-        }
-        format!("{}{}", analysis.stem, analysis.suffix)
-    }
-
-    /// The word of an analysis written in `case`, or an empty string for
-    /// `Case::Mixed`. English items use the Unicode case rules, and the others use the
-    /// Turkish rules for "i". Python: `_surface_in_case`.
-    fn surface_in_case(
-        &self,
-        analysis: &WordAnalysis,
-        case: Case,
-        apostrophe: Option<char>,
-    ) -> String {
-        let english = Self::has(&analysis.item, self.locale_en);
-        let to_lower = |word: &str| {
-            if english {
-                word.to_lowercase()
-            } else {
-                lower(word)
-            }
-        };
-        let to_upper = |word: &str| {
-            if english {
-                word.to_uppercase()
-            } else {
-                upper(word)
-            }
-        };
-        match case {
-            Case::Default => self.surface(analysis, apostrophe),
-            Case::Lower => to_lower(&self.surface(analysis, apostrophe)),
-            Case::Upper => to_upper(&self.surface(analysis, apostrophe)),
-            Case::Title => capitalize(&self.surface(analysis, apostrophe)),
-            Case::UpperRootLowerEnding => {
-                let root = to_upper(analysis.item.normalized_lemma());
-                if analysis.suffix.is_empty() {
-                    root
-                } else if apostrophe.is_some() || self.apostrophe_required(&analysis.item) {
-                    format!("{root}{}{}", apostrophe.unwrap_or('\''), analysis.suffix)
-                } else {
-                    root + &analysis.suffix
-                }
-            }
-            Case::Mixed => String::new(),
-        }
-    }
-
     /// Whether the word of an analysis can be written in `case`. Proper nouns and
     /// abbreviations can't be all lowercase, and only they can have an uppercase root
     /// and a lowercase ending. No word is in `Case::Mixed`.
@@ -821,11 +851,11 @@ impl SpellChecker {
     /// Whether an item, or the item it refers to, is vulgar. Python: `_is_vulgar`.
     fn is_vulgar(&self, analyzer: &MorphAnalyzer, item: &Item) -> bool {
         let items = &analyzer.words.analyzer.lexicon.items;
-        Self::has(item, self.vulgar)
+        has(item, self.vulgar)
             || item
                 .ref_item
                 .and_then(|row| items.get(row as usize))
-                .is_some_and(|referenced| Self::has(referenced, self.vulgar))
+                .is_some_and(|referenced| has(referenced, self.vulgar))
     }
 
     /// Whether a word is spelled right. It is if one of its analyses, written in the
@@ -837,7 +867,7 @@ impl SpellChecker {
         Ok(analyzer.parse(word)?.iter().any(|analyzed| {
             let analysis = &analyzed.analysis;
             Self::can_be_written_in(analysis, case)
-                && self.surface_in_case(analysis, case, apostrophe) == word
+                && self.formatter.surface_in_case(analysis, case, apostrophe) == word
         }))
     }
 
@@ -850,16 +880,7 @@ impl SpellChecker {
         word: &str,
     ) -> Result<Vec<(String, f64)>, Error> {
         let stripped = strip_apostrophes(word);
-        let normalized: Vec<char> = straighten_apostrophes(&lower(&stripped))
-            .chars()
-            .map(|c| {
-                if LETTERS.contains(c) || c == '.' || c == '-' {
-                    c
-                } else {
-                    '?'
-                }
-            })
-            .collect();
+        let normalized = normalize(&stripped);
         let case = match guess_case(&word.chars().collect::<Vec<_>>()) {
             Case::Mixed | Case::Lower => Case::Default,
             case => case,
@@ -874,7 +895,7 @@ impl SpellChecker {
                 if self.is_vulgar(analyzer, &analysis.item) {
                     continue;
                 }
-                let surface = self.surface_in_case(analysis, case, apostrophe);
+                let surface = self.formatter.surface_in_case(analysis, case, apostrophe);
                 let differences = diacritic_differences(&stripped, &surface) as f64;
                 let penalty = EDIT_DISTANCE_WEIGHT * (f64::from(edits) - differences).max(0.0)
                     + DIACRITIC_DIFF_WEIGHT * differences;

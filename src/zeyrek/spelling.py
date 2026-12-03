@@ -319,6 +319,12 @@ def _upper(word: str) -> str:
     return word.translate(_DOTTED_UPPER).upper()
 
 
+def _normalize(word: str) -> str:
+    """The word in lowercase with each character that isn't a letter, "." or "-" as
+    "?": Zemberek's `TurkishAlphabet.normalize`."""
+    return "".join(c if c in LETTERS or c in ".-" else "?" for c in _lower(word))
+
+
 def _capitalize(word: str) -> str:
     return _upper(word[:1]) + _lower(word[1:])
 
@@ -684,10 +690,7 @@ class SpellChecker:
     def _candidates(self, word: str) -> dict[str, float]:
         """The words the analyzer accepts near a word, with their edit penalties."""
         stripped = word.translate(_STRIP_APOSTROPHES)
-        normalized = "".join(
-            char if char in LETTERS or char in ".-" else "?"
-            for char in _lower(stripped).translate(_STRAIGHTEN_APOSTROPHES)
-        )
+        normalized = _normalize(stripped)
         case = _guess_case(word)
         if case in (_Case.MIXED, _Case.LOWER):
             case = _Case.DEFAULT
