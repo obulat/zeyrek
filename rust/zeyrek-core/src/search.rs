@@ -68,29 +68,70 @@ impl Path {
     }
 }
 
-/// Stem surfaces by their spelling without diacritics, in sorted order, as
+/// Stem surfaces by their spelling without diacritics, in Zemberek's order, as
 /// `StemTransitionsMapBased.generate_ascii_keys` builds them: "cocuk" gives "çocuk"
 /// and "çoçuk".
 pub fn ascii_index(lexicon: &Lexicon) -> HashMap<String, Vec<Arc<str>>> {
-    let mut surfaces: Vec<&Arc<str>> = lexicon.stems_by_surface.keys().collect();
-    surfaces.sort();
     let mut index: HashMap<String, Vec<Arc<str>>> = HashMap::new();
-    for surface in surfaces {
-        add_ascii_key(&mut index, surface);
+    for surface in lexicon.stems_by_surface.keys() {
+        if surface.chars().any(|c| ascii_counterpart(c).is_some()) {
+            index
+                .entry(to_ascii(surface))
+                .or_default()
+                .push(surface.clone());
+        }
+    }
+    for similar in index.values_mut() {
+        java_hash_set_order(similar, lexicon.items.len());
     }
     index
 }
 
-/// Adds a stem surface to the index under its ASCII form, after the surfaces already
-/// there. A surface without letters that have an ASCII counterpart, or one the index
-/// already has, isn't added.
-pub fn add_ascii_key(index: &mut HashMap<String, Vec<Arc<str>>>, surface: &Arc<str>) {
+/// Adds a stem surface to the index under its ASCII form. A surface without letters
+/// that have an ASCII counterpart, or one the index already has, isn't added.
+pub fn add_ascii_key(
+    index: &mut HashMap<String, Vec<Arc<str>>>,
+    surface: &Arc<str>,
+    lexicon_size: usize,
+) {
     if surface.chars().any(|c| ascii_counterpart(c).is_some()) {
         let similar = index.entry(to_ascii(surface)).or_default();
         if !similar.contains(surface) {
             similar.push(surface.clone());
+            java_hash_set_order(similar, lexicon_size);
         }
     }
+}
+
+/// Java's `String.hashCode` of a word, spread as `HashMap.hash` spreads it.
+fn java_spread_hash(word: &str) -> u32 {
+    let h = word.encode_utf16().fold(0u32, |h, unit| {
+        h.wrapping_mul(31).wrapping_add(u32::from(unit))
+    });
+    h ^ (h >> 16)
+}
+
+/// The table size of a Java `HashMap` made with an initial capacity and then given
+/// a number of entries.
+fn java_table_size(entries: usize, initial: usize) -> u32 {
+    let mut size = initial.max(1).next_power_of_two();
+    while entries > size * 3 / 4 {
+        size *= 2;
+    }
+    size as u32
+}
+
+/// Sorts stem surfaces in the order Zemberek's `StemTransitionsMapBased` gives the
+/// stems with the same ASCII spelling: the order of a `HashSet` made with capacity 2
+/// that they were added to, in the order of the map of all stems, made with capacity
+/// twice the lexicon's items (at least 64). Python: `java_hash_set_order`.
+fn java_hash_set_order(surfaces: &mut [Arc<str>], lexicon_size: usize) {
+    let small = java_table_size(surfaces.len(), 2) - 1;
+    let big = java_table_size(0, (lexicon_size * 2).max(64)) - 1;
+    surfaces.sort_by_cached_key(|surface| {
+        let h = java_spread_hash(surface);
+        (h & small, h & big, surface.clone())
+    });
 }
 
 /// A stem of an item that isn't in the lexicon, such as the proper noun "Ali" in

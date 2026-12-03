@@ -241,7 +241,7 @@ impl Analyzer {
         for (stem, item) in additions.stems {
             let surface: Arc<str> = Arc::from(stem.surface);
             if let Some(index) = self.ascii_index.get_mut() {
-                search::add_ascii_key(index, &surface);
+                search::add_ascii_key(index, &surface, lexicon.items.len());
             }
             let row = lexicon.stems.len() as u32;
             lexicon
@@ -787,9 +787,18 @@ mod tests {
         assert!(analyzer.analyze("cocuklari").unwrap().is_empty());
         let analyzer = analyzer.ignoring_diacritics();
         let analyses = analyzer.analyze("cocuklari").unwrap();
-        assert!(analyses.iter().any(|a| a.item_id() == "çocuk_Noun"));
-        let morphemes: Vec<_> = analyses[0].morphemes().collect();
-        assert_eq!(morphemes[0], ("Noun", "çocuk"));
+        // Zemberek's order of the stems with the same letters without diacritics.
+        let mut items: Vec<_> = analyses.iter().map(Analysis::item_id).collect();
+        items.dedup();
+        assert_eq!(
+            items,
+            [
+                "Çoçuk_Noun_Prop",
+                "çocuk_Noun",
+                "Çocuk_Noun_Prop",
+                "çocuk_Adj"
+            ]
+        );
     }
 
     /// The words of the analyses, as their morphemes' letters joined.
