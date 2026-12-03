@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Tags" href="tags.html">
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Zeyrek and Zemberek" href="zemberek.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>Zeyrek 0.2.0 documentation</title>
@@ -191,6 +191,7 @@
 </form>
 <div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
   <ul>
+<li class="toctree-l1"><a class="reference internal" href="zemberek.html">Zeyrek and Zemberek</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tags.html">Tags</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
 </ul>
@@ -248,6 +249,20 @@ base (non-inflected) forms of words.</p>
 </pre></div>
 </div>
 <p>Zeyrek supports Python 3.11 and later.</p>
+<p>With CPython on Linux and macOS (x86-64 and ARM) and on Windows (x86-64), it also
+installs zeyrek-rs and analyzes in Rust, which is faster. Elsewhere it analyzes in
+Python, with the same results.</p>
+<p>To install it without Rust:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>zeyrek
+</pre></div>
+</div>
+<p>or, in a uv project, add this to <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[tool.uv]</span>
+<span class="n">exclude-dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"zeyrek-rs"</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>With zeyrek-rs installed, <code class="docutils literal notranslate"><span class="pre">MorphAnalyzer(pure_python=True)</span></code> or the environment variable
+<code class="docutils literal notranslate"><span class="pre">ZEYREK_PURE_PYTHON=1</span></code> makes the analyzer run in Python.</p>
 </section>
 <section id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
@@ -675,21 +690,11 @@ and I. V. Shcheka’s «Практическая грамматика турец
 </section>
 <section id="differences-from-zemberek">
 <h2>Differences from Zemberek<a class="headerlink" href="#differences-from-zemberek" title="Link to this heading">¶</a></h2>
-<p>Zeyrek analyzes words as Zemberek 0.20.1 does, with these differences:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">1.000</span></code> is the number “bin”. Turkish separates thousands with dots, and suffixes follow how the
-number is read, as in <code class="docutils literal notranslate"><span class="pre">1.000'den</span></code>. Zemberek reads <code class="docutils literal notranslate"><span class="pre">1.000</span></code> as a real number ending in “sıfır”,
-which doesn’t fit <code class="docutils literal notranslate"><span class="pre">'den</span></code>, so it analyzes the word as an abbreviation.</p></li>
-<li><p>In Ottoman words like <code class="docutils literal notranslate"><span class="pre">Mün'im</span></code>, the apostrophe stands for a letter, not for the start of a suffix.
-When nothing else analyzes such a word, it is analyzed without the apostrophe. A noun joined to
-the next word with the Persian izafet or the Arabic article, as in <code class="docutils literal notranslate"><span class="pre">bakiye-i</span> <span class="pre">ömür</span></code> or
-<code class="docutils literal notranslate"><span class="pre">Şeyh-ül</span> <span class="pre">İslam</span></code>, is analyzed without the hyphenated suffix.</p></li>
-<li><p>Curly apostrophes, as in <code class="docutils literal notranslate"><span class="pre">Ali’nin</span></code>, are read like straight ones.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">disambiguate</span></code> corrects Zemberek’s model with a few rules. The model looks two words back, and
-the rules look further: at a genitive earlier in the clause, a participle before a verb, and a
-lowercase word, which isn’t a proper noun.</p></li>
-<li><p>The dictionaries add a few words, such as the compound <code class="docutils literal notranslate"><span class="pre">içişleri</span></code>.</p></li>
-</ul>
+<p>Zeyrek gives the same analyses as Zemberek 0.21.0 for almost every word. Its
+disambiguator adds a few rules to Zemberek’s model, its dictionaries add a few words,
+and it reads numbers such as <code class="docutils literal notranslate"><span class="pre">1.000</span></code> as cardinals. <a class="reference internal" href="zemberek.html"><span class="std std-doc">Zeyrek and Zemberek</span></a>
+lists every difference, with example sentences, and says which answer the annotated
+corpora support.</p>
 </section>
 <section id="limitations">
 <h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h2>
@@ -725,12 +730,12 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="tags.html">
+          <a class="next-page" href="zemberek.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Tags</div>
+                <div class="title">Zeyrek and Zemberek</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
