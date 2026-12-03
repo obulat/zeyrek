@@ -1,8 +1,8 @@
 # zeyrek-core
 
 zeyrek's morphological analyzer of Turkish in Rust. The Python package zeyrek-rs, in
-`rust/zeyrek-rs`, is built from it, and zeyrek's `MorphAnalyzer` and `SpellChecker`
-run in it when it's installed.
+`rust/zeyrek-rs`, is built from it, and zeyrek's `MorphAnalyzer`, `SpellChecker`,
+`LatticeDeasciifier` and `SentenceNormalizer` run in it when it's installed.
 
 It reads the same files as the Python analyzer, from `src/zeyrek/resources/tr`:
 
@@ -63,6 +63,17 @@ From zeyrek's default dictionaries, it makes the same items and stems as
 the patterns in `src/zeyrek/resources/deasciifier/patterns.tsv`. The binding has it as
 `zeyrek_rs.deasciify`. Python: `zeyrek/deasciifier.py`.
 
+`SentenceNormalizer` rewrites noisy sentences in standard Turkish, as Zemberek's
+`TurkishSentenceNormalizer` does, in `src/normalization`. For each span of tokens, it
+gathers candidates from the analyzers, `LatticeDeasciifier`, a spell checker of stems
+and endings, and the rewrites, splits and merges in Zemberek's
+`normalization/knowledge.bin.gz`. A beam search scores them with the weights in
+`normalization/perceptron.bin.gz` and the bigram model in `tr/lm-bigram.gz`.
+`SentenceNormalizer::from_folder` reads its files from a folder laid out as
+`src/zeyrek/resources`. Arithmetic on 32-bit floats and the hashes of the features
+follow Java's, so that it chooses the same candidates as Zemberek. The binding has it
+as `zeyrek_rs.SentenceNormalizer`. Python: `zeyrek/normalization`.
+
 `MorphAnalyzer` analyzes the sentences of a text in parallel, with rayon, in
 `disambiguate`, `analyze_sentences` and `lemmatize`. It analyzes the words of a text in
 parallel in `analyze`, and in `lemmatize` with `return_all_lemmas`. `RAYON_NUM_THREADS`
@@ -108,14 +119,15 @@ tokenizer's files and the deasciifier's patterns into the crate, for `Analyzer::
 ## In Python
 
 `rust/zeyrek-rs` builds the `zeyrek-rs` package, whose `zeyrek_rs` module has
-`MorphAnalyzer`, `SpellChecker` and `deasciify`, with the arguments and results of
-zeyrek's. It reads its files from the installed zeyrek package.
+`MorphAnalyzer`, `SpellChecker`, `LatticeDeasciifier`, `SentenceNormalizer` and
+`deasciify`, with the arguments and results of zeyrek's. It reads its files from the installed zeyrek package.
 
 `zeyrek.MorphAnalyzer` makes a `zeyrek_rs.MorphAnalyzer` and passes its methods to
 it. It doesn't when it's made with `pure_python=True`, a `lexicon` or a formatter of
 its own class, which only Python can use, or when the environment variable
 `ZEYREK_PURE_PYTHON` is `1`. `zeyrek.SpellChecker` uses `zeyrek_rs.SpellChecker` when
-its analyzer runs in Rust. `Tokenizer`, `WordAnalyzer` and `Formatter` let the tests
+its analyzer runs in Rust. `zeyrek.SentenceNormalizer` uses `zeyrek_rs.SentenceNormalizer`
+unless it's made with `pure_python=True` or `ZEYREK_PURE_PYTHON` is `1`. `Tokenizer`, `WordAnalyzer` and `Formatter` let the tests
 compare parts of the analyzer with zeyrek's. `zeyrek_rs.pyi` has the types.
 
 ## Build and test

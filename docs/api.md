@@ -119,6 +119,13 @@
 .. autofunction:: zeyrek.numbers.roman_to_decimal
 ```
 
+## Normalizing noisy text
+
+```{eval-rst}
+.. autoclass:: zeyrek.SentenceNormalizer
+   :members: normalize, uses_rust
+```
+
 ## Formatters
 
 ```{eval-rst}

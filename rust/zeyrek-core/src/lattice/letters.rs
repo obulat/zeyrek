@@ -3,12 +3,12 @@
 //! model functions of `zeyrek/lattice_deasciifier.py`.
 
 use super::candidates::Candidate;
-use super::model::WeightTable;
 use super::scores::{hash_prefix, hash_suffix, hash1, hash2, hash3};
 use super::text::{
     JString, Token, ascii_lower_char, is_apostrophe, is_digit, is_letter, is_turkish_specific,
     is_whitespace, turkish_lower_char,
 };
+use crate::binary::WeightTable;
 
 const CONTEXT_RADIUS: usize = 6;
 

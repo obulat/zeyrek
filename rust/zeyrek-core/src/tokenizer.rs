@@ -29,9 +29,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 use regex::Regex;
 use rustc_hash::FxHashMap;
 
+use crate::binary::Reader;
 use crate::data::{Error, error};
 use crate::turkish::{
-    LOWER_VOWELS, UPPER_VOWELS, contains_vowel, is_digit, is_python_space, lower as turkish_lower,
+    LOWER_VOWELS, UPPER_VOWELS, contains_vowel, is_digit, is_python_space, is_vowel,
+    lower as turkish_lower,
 };
 
 /// The kind of a token. Each kind is named after a rule of Zemberek's lexer grammar.
@@ -746,14 +748,15 @@ impl Boundary {
 }
 
 /// The abbreviations in the list that end with a dot, such as "Prof.". An abbreviation
-/// without a lowercase vowel is added in lowercase too. Python: `_lexer_abbreviations`.
+/// without a vowel in either case, such as "Dr.", is added in lowercase too. Python:
+/// `_lexer_abbreviations`.
 fn lexer_abbreviations(abbreviations: &str) -> HashSet<String> {
     let mut result = HashSet::new();
     for line in abbreviations.lines() {
         for part in line.split(is_python_space).filter(|part| !part.is_empty()) {
             if part.ends_with('.') {
                 result.insert(part.to_owned());
-                if !contains_vowel(part) {
+                if !part.chars().any(is_vowel) {
                     result.insert(turkish_lower(part));
                 }
             }
@@ -785,70 +788,13 @@ fn segmenter_abbreviations(abbreviations: &str) -> HashSet<String> {
     result
 }
 
-/// Reads the weights of the sentence boundary model. The model is a count, then each
-/// feature's name and weight. The name is written by Java's `DataOutputStream.writeUTF`
-/// and the weight is a 32-bit float. Numbers are big-endian.
+/// Reads the weights of the sentence boundary model: a count, then each feature's name,
+/// written by Java's `DataOutputStream.writeUTF`, and its weight.
 fn boundary_weights(model: &[u8]) -> Result<HashMap<String, f32>, Error> {
-    let too_short = || error("The sentence boundary model ends too soon.");
-    let take = |offset: usize, count: usize| model.get(offset..offset + count);
-    let Some(count) = take(0, 4) else {
-        return too_short();
-    };
-    let count = i32::from_be_bytes(count.try_into().expect("4 bytes"));
-    let mut weights = HashMap::new();
-    let mut offset = 4;
-    for _ in 0..count {
-        let Some(length) = take(offset, 2) else {
-            return too_short();
-        };
-        let length = usize::from(u16::from_be_bytes(length.try_into().expect("2 bytes")));
-        let Some(bytes) = take(offset + 2, length) else {
-            return too_short();
-        };
-        let feature = java_utf(bytes)?;
-        let Some(weight) = take(offset + 2 + length, 4) else {
-            return too_short();
-        };
-        weights.insert(
-            feature,
-            f32::from_be_bytes(weight.try_into().expect("4 bytes")),
-        );
-        offset += 2 + length + 4;
-    }
-    Ok(weights)
-}
-
-/// Decodes a string in Java's modified UTF-8, which encodes each UTF-16 code unit
-/// separately.
-fn java_utf(bytes: &[u8]) -> Result<String, Error> {
-    let mut units = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    let bad = || error("The sentence boundary model has a string that isn't UTF-8.");
-    while i < bytes.len() {
-        let b = u16::from(bytes[i]);
-        let continuation = |k: usize| match bytes.get(i + k) {
-            Some(&c) if c & 0xC0 == 0x80 => Some(u16::from(c & 0x3F)),
-            _ => None,
-        };
-        let (unit, size) = if b < 0x80 {
-            (b, 1)
-        } else if b & 0xE0 == 0xC0 {
-            let Some(c1) = continuation(1) else {
-                return bad();
-            };
-            (((b & 0x1F) << 6) | c1, 2)
-        } else if b & 0xF0 == 0xE0 {
-            let (Some(c1), Some(c2)) = (continuation(1), continuation(2)) else {
-                return bad();
-            };
-            (((b & 0x0F) << 12) | (c1 << 6) | c2, 3)
-        } else {
-            return bad();
-        };
-        units.push(unit);
-        i += size;
-    }
-    String::from_utf16(&units).or_else(|_| bad())
+    let mut reader = Reader::new(model, "sentence boundary model");
+    (0..reader.count()?)
+        .map(|_| Ok((reader.utf()?, reader.float()?)))
+        .collect()
 }
 
 #[cfg(all(test, feature = "bundled"))]

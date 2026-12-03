@@ -13,8 +13,8 @@
 
 use std::collections::HashMap;
 
+use crate::binary::Reader;
 use crate::data::{Error, error};
-use crate::disambiguation::Reader;
 use crate::spelling::{gunzip_bytes, lower};
 
 const MAGIC: u32 = 0x5A44_4550; // "ZDEP"
@@ -270,8 +270,8 @@ impl DependencyModel {
         } else {
             model
         };
-        let mut r = Reader::new(data);
-        if r.u32()? != MAGIC || r.u32()? != 1 {
+        let mut r = Reader::new(data, "dependency model");
+        if r.int()? as u32 != MAGIC || r.int()? != 1 {
             return error("This is not a dependency model of Zemberek 0.21.0.");
         }
         let lemma_dim = r.count()?;

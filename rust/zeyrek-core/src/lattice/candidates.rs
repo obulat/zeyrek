@@ -334,8 +334,6 @@ struct Parsed<'a> {
     item: &'a Item,
     /// The stem as the word has it.
     stem: JString,
-    /// The word the analysis spells, in lowercase.
-    surface: JString,
     ids: Vec<&'a str>,
     group_count: usize,
     last_group_pos: Pos,
@@ -346,16 +344,14 @@ impl<'a> Parsed<'a> {
     fn of(analyzer: &'a Analyzer, analysis: &Analysis<'a>) -> Parsed<'a> {
         let item = &analyzer.lexicon.items[analysis.item_row() as usize];
         let parts = analysis.morpheme_parts();
-        let mut text = String::new();
         let mut ids = Vec::with_capacity(parts.len());
         let mut group_start = 0;
         let mut group_count = 1;
-        for (i, &(id, surface, derivative)) in parts.iter().enumerate() {
+        for (i, &(id, _, derivative)) in parts.iter().enumerate() {
             if derivative {
                 group_count += 1;
                 group_start = i;
             }
-            text.push_str(surface);
             ids.push(id);
         }
         let last_group_pos = ids[group_start..]
@@ -365,7 +361,6 @@ impl<'a> Parsed<'a> {
         Parsed {
             item,
             stem: lower(parts.first().map_or("", |part| part.1)),
-            surface: lower(&text),
             informal: ids.iter().any(|id| id.ends_with("_Informal")),
             ids,
             group_count,
@@ -656,6 +651,28 @@ impl Morphology {
         self.analyzer.analyze_paths(query, true).unwrap_or_default()
     }
 
+    /// The words, in lowercase, that the item of an analysis makes with its
+    /// morphemes. Candidates take their letters from these, as in Zemberek, and not
+    /// from the analysis: "isadamlari" is `işadam:Noun+lar:A3pl+ı:P3sg`, but
+    /// "işadamı" makes no word with these morphemes.
+    fn generated(&self, parsed: &Parsed) -> Vec<JString> {
+        let generated = self
+            .analyzer
+            .generate_from_item(&parsed.item.id, &parsed.ids)
+            .unwrap_or_default();
+        generated
+            .iter()
+            .map(|analysis| {
+                let text: String = analysis
+                    .morpheme_parts()
+                    .iter()
+                    .map(|part| part.1)
+                    .collect();
+                lower(&text)
+            })
+            .collect()
+    }
+
     pub(super) fn generate(&self, token: &Token, priors: &LexiconPriors) -> Vec<Candidate> {
         if token.immutable {
             return vec![Candidate::unknown(
@@ -799,17 +816,19 @@ impl Morphology {
             if self.is_vulgar_item(parsed.item) || parsed.is_false_friend() {
                 continue;
             }
-            let surface = &parsed.surface;
-            if surface.len() != ascii.len() || ascii_lower(surface) != ascii {
-                continue;
-            }
-            if parsed.informal && self.is_vulgar_surface(surface) {
-                continue;
-            }
-            self.collect(&mut collector, surface.clone(), &parsed, false, 0);
-            if let Some(circumflex) = project_circumflex(surface, &parsed.normalized_lemma()) {
-                if ascii_lower(&circumflex) == ascii {
-                    self.collect(&mut collector, circumflex, &parsed, true, 0);
+            for surface in self.generated(&parsed) {
+                if surface.len() != ascii.len() || ascii_lower(&surface) != ascii {
+                    continue;
+                }
+                if parsed.informal && self.is_vulgar_surface(&surface) {
+                    continue;
+                }
+                let circumflex = project_circumflex(&surface, &parsed.normalized_lemma());
+                self.collect(&mut collector, surface, &parsed, false, 0);
+                if let Some(circumflex) = circumflex {
+                    if ascii_lower(&circumflex) == ascii {
+                        self.collect(&mut collector, circumflex, &parsed, true, 0);
+                    }
                 }
             }
         }
@@ -844,13 +863,14 @@ impl Morphology {
                 if ascii_lower(&parsed.stem) != prototype_ascii {
                     continue;
                 }
-                let surface = &parsed.surface;
-                if surface.len() == probe.len() && surface.starts_with(&prototype) {
-                    let mut full = stem.to_vec();
-                    full.push(apostrophe);
-                    full.extend_from_slice(&surface[prototype.len()..]);
-                    if is_compatible(original, &full, pin_dotless_i) {
-                        self.collect(&mut collector, full, &parsed, false, foreign_stem);
+                for surface in self.generated(&parsed) {
+                    if surface.len() == probe.len() && surface.starts_with(&prototype) {
+                        let mut full = stem.to_vec();
+                        full.push(apostrophe);
+                        full.extend_from_slice(&surface[prototype.len()..]);
+                        if is_compatible(original, &full, pin_dotless_i) {
+                            self.collect(&mut collector, full, &parsed, false, foreign_stem);
+                        }
                     }
                 }
             }
@@ -927,18 +947,19 @@ impl Morphology {
             if parsed.is_corrupted_dotless_proper_noun() {
                 continue;
             }
-            let surface = &parsed.surface;
-            if surface.len() != joined.len() {
-                continue;
-            }
-            let full = with_apostrophe(surface);
-            if is_compatible(&token.original, &full, pin) {
-                self.collect(&mut collector, full, &parsed, false, 0);
-            }
-            if let Some(circumflex) = project_circumflex(surface, &parsed.normalized_lemma()) {
-                let full = with_apostrophe(&circumflex);
+            for surface in self.generated(&parsed) {
+                if surface.len() != joined.len() {
+                    continue;
+                }
+                let full = with_apostrophe(&surface);
                 if is_compatible(&token.original, &full, pin) {
-                    self.collect(&mut collector, full, &parsed, true, 0);
+                    self.collect(&mut collector, full, &parsed, false, 0);
+                }
+                if let Some(circumflex) = project_circumflex(&surface, &parsed.normalized_lemma()) {
+                    let full = with_apostrophe(&circumflex);
+                    if is_compatible(&token.original, &full, pin) {
+                        self.collect(&mut collector, full, &parsed, true, 0);
+                    }
                 }
             }
         }

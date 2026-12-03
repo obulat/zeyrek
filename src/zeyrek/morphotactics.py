@@ -11,6 +11,7 @@ from zeyrek.attributes import (
     _cached_phonetic_attributes,
     calculate_phonetic_attributes,
 )
+from zeyrek.binary import java_spread_hash, java_table_size
 from zeyrek.conditions import (
     Condition,
     not_have,
@@ -339,6 +340,21 @@ neces = add_morpheme("Necessity", "Neces", None, False, False)
 # The root of the graph. Stem transitions start here and nothing connects to it,
 # so all analyzers can share it.
 root_S = MorphemeState("root_S", root, False, False, False)
+
+
+def java_hash_set_order(surfaces: list[str], lexicon_size: int) -> list[str]:
+    """Stem surfaces in the order Zemberek's `StemTransitionsMapBased` gives the
+    stems with the same ASCII spelling: the order of a `HashSet` made with capacity
+    2 that they were added to, in the order of the map of all stems, made with
+    capacity twice the lexicon's items (at least 64)."""
+    small = java_table_size(len(surfaces), 2) - 1
+    big = java_table_size(0, max(64, lexicon_size * 2)) - 1
+
+    def key(surface):
+        h = java_spread_hash(surface)
+        return h & small, h & big, surface
+
+    return sorted(surfaces, key=key)
 
 
 class StemTransitionsMapBased:
@@ -689,15 +705,17 @@ class StemTransitionsMapBased:
 
     def generate_ascii_keys(self):
         self.ascii_keys = {}
-        # Sorted, so the stems come in the same order whether they were generated
-        # or read from the lexicon cache.
-        for surface_form in sorted(self.surfaces()):
+        for surface_form in self.surfaces():
             self.add_ascii_key(surface_form)
 
     def add_ascii_key(self, surface_form: str):
         if tr.contains_ascii_related(surface_form):
             ascii_form = tr.to_ascii(surface_form)
-            self.ascii_keys.setdefault(ascii_form, {})[surface_form] = None
+            similar = self.ascii_keys.setdefault(ascii_form, {})
+            if surface_form not in similar:
+                similar[surface_form] = None
+                ordered = java_hash_set_order(list(similar), len(self.lexicon))
+                self.ascii_keys[ascii_form] = dict.fromkeys(ordered)
 
     def remove_stem_node(self, stem_transition: "StemTransition"):
         surface_form = stem_transition.surface
