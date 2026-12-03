@@ -11,5 +11,5 @@ name = "zeyrek_core_py"
 crate-type = ["cdylib"]
 
 [dependencies]
-pyo3 = { version = "0.30", features = ["abi3-py310"] }
+pyo3 = { version = "0.30", features = ["abi3-py311"] }
 zeyrek-core = { path = "../zeyrek-core", default-features = false }

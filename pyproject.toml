@@ -8,7 +8,7 @@ authors = [
 readme = "README.md"
 license = "MIT AND Apache-2.0"
 license-files = ["LICENSE", "LICENSE-zemberek"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = ["turkish", "nlp", "morphology", "lemmatizer", "morphological-analysis", "zemberek"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -18,7 +18,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -58,6 +57,10 @@ build-backend = "uv_build"
 
 [tool.uv]
 default-groups = ["dev", "docs"]
+
+# soupsieve, which furo needs, is fixed only in versions for Python 3.11.5 and later.
+[tool.uv.dependency-groups]
+docs = { requires-python = ">=3.11.5" }
 
 [tool.uv.sources]
 zeyrek-core = { path = "rust/zeyrek-core-py" }

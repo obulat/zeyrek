@@ -66,7 +66,7 @@ If you are proposing a feature:
 
    ```shell
    uv run pytest
-   uv run --python 3.10 pytest
+   uv run --python 3.11 pytest
    uv run ruff format
    uv run ruff check --fix
    ```
