@@ -510,6 +510,18 @@ keeps every analysis then. Of the 40 TrMor2018 words with a circumflex that the 
 analyze differently, zeyrek’s way chooses the right analysis for 27, and Zemberek’s
 for 18.</p>
 </section>
+<section id="spelling-suggestions">
+<h2>Spelling suggestions<a class="headerlink" href="#spelling-suggestions" title="Link to this heading">¶</a></h2>
+<p>The spell checker suggests the same words as Zemberek’s <code class="docutils literal notranslate"><span class="pre">TurkishSpellChecker</span></code>, and
+ranks them the same way: <code class="docutils literal notranslate"><span class="pre">suggest</span></code> as Zemberek’s <code class="docutils literal notranslate"><span class="pre">suggestForWord(word)</span></code>, with its
+unigram model, and <code class="docutils literal notranslate"><span class="pre">suggest_in_context</span></code> as <code class="docutils literal notranslate"><span class="pre">suggestForWord(word,</span> <span class="pre">left,</span> <span class="pre">right,</span> <span class="pre">lm)</span></code>
+with its bigram model, <code class="docutils literal notranslate"><span class="pre">lm.2gram.slm.gz</span></code>. Words with exactly the same score can come
+in another order, since each implementation finds them in its own order.</p>
+<p>Zemberek’s bigram model keeps a 16-bit fingerprint of each word pair instead of the
+pair, so about one pair in 65,000 that the model doesn’t have matches the fingerprint
+of one it has, and gets its probability. Zeyrek’s copy of the model has those pairs
+too, so that it ranks every pair as Zemberek does.</p>
+</section>
 </section>
 
         </article>
@@ -584,6 +596,7 @@ for 18.</p>
 <li><a class="reference internal" href="#apostrophes-inside-words">Apostrophes inside words</a></li>
 <li><a class="reference internal" href="#formats">Formats</a></li>
 <li><a class="reference internal" href="#circumflexes">Circumflexes</a></li>
+<li><a class="reference internal" href="#spelling-suggestions">Spelling suggestions</a></li>
 </ul>
 </li>
 </ul>

@@ -706,7 +706,8 @@ returns them.</p>
 </div>
 <p>Creating a checker builds a letter graph of the analyzer’s stems, which takes
 under a second and about 60 MB of memory. The first <a class="reference internal" href="#zeyrek.SpellChecker.suggest" title="zeyrek.SpellChecker.suggest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">suggest</span></code></a> loads the language
-model, another 45 MB. Create one checker and reuse it.</p>
+model, another 45 MB, and the first <a class="reference internal" href="#zeyrek.SpellChecker.suggest_in_context" title="zeyrek.SpellChecker.suggest_in_context"><code class="xref py py-obj docutils literal notranslate"><span class="pre">suggest_in_context</span></code></a> the bigram model, another
+20 MB, or 35 MB without zeyrek-rs. Create one checker and reuse it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>analyzer</strong> (<a class="reference internal" href="#zeyrek.MorphAnalyzer" title="zeyrek.MorphAnalyzer"><em>MorphAnalyzer</em></a><em> | </em><em>None</em>) – The analyzer whose dictionary the words are checked against.
@@ -756,6 +757,39 @@ word that is spelled right is suggested too.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>word</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The word to correct.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The suggestions, most likely first.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.SpellChecker.suggest_in_context">
+<span class="sig-name descname"><span class="pre">suggest_in_context</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">word</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">left</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">right</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.SpellChecker.suggest_in_context" title="Link to this definition">¶</a></dt>
+<dd><p>Words one edit away from a word, most likely first between <code class="xref py py-obj docutils literal notranslate"><span class="pre">left</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">right</span></code>.</p>
+<p>The suggestions are those of <a class="reference internal" href="#zeyrek.SpellChecker.suggest" title="zeyrek.SpellChecker.suggest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">suggest</span></code></a>, ranked by how often they follow the
+word on the left and precede the word on the right in Zemberek’s corpus,
+and by how far they are from the misspelling. A neighbour with an apostrophe
+is looked up capitalized first, as a proper noun; otherwise its case doesn’t
+matter.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="s2">"kr"</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="go">['ki', 'kar', 'kur']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest_in_context</span><span class="p">(</span><span class="s2">"kr"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"yağıyor"</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="go">['kar', 'ki', 'kur']</span>
+</pre></div>
+</div>
+<p>Before “yağıyor”, is falling, “kar”, snow, comes first.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>word</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The word to correct.</p></li>
+<li><p><strong>left</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – The word before it, or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a> if it starts a sentence.</p></li>
+<li><p><strong>right</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – The word after it, or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a> if it ends a sentence.</p></li>
+</ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The suggestions, most likely first.</p>
@@ -2262,6 +2296,7 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.SpellChecker"><code class="docutils literal notranslate"><span class="pre">SpellChecker</span></code></a><ul>
 <li><a class="reference internal" href="#zeyrek.SpellChecker.check"><code class="docutils literal notranslate"><span class="pre">SpellChecker.check()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.SpellChecker.suggest"><code class="docutils literal notranslate"><span class="pre">SpellChecker.suggest()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.SpellChecker.suggest_in_context"><code class="docutils literal notranslate"><span class="pre">SpellChecker.suggest_in_context()</span></code></a></li>
 </ul>
 </li>
 </ul>
