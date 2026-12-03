@@ -1,5 +1,9 @@
+from collections import Counter, defaultdict
+from pathlib import Path
+
 import pytest
 
+from zeyrek.formatters import ApertiumFormatter, ConlluFormatter, UniMorphFormatter
 from zeyrek.morphology import MorphAnalyzer
 
 
@@ -115,8 +119,75 @@ def test_ud_future_tense_with_evidential(analyzer):
         ("sequence", "kitaba", "kitab:Noun + A3sg + a:Dat"),
         ("stem_ending", "kitabımdaki", "kitab-ımdaki"),
         ("stem_ending", "kitap", "kitap-"),
+        (
+            "conllu",
+            "kitaplarımızdan",
+            (
+                "kitap\tNOUN\t_\t"
+                "Case=Abl|Number=Plur|Number[psor]=Plur|Person=3|Person[psor]=1"
+            ),
+        ),
+        (
+            "conllu",
+            "gidiyor",
+            "git\tVERB\t_\tAspect=Prog|Number=Sing|Person=3|Polarity=Pos|Tense=Pres",
+        ),
+        ("apertium", "kitaplarımızdan", "kitap<n><pl><px1pl><abl>"),
+        ("apertium", "gidiyor", "git<v><prog><p3><sg>"),
+        ("unimorph", "kitaplarımızdan", "kitap\tkitaplarımızdan\tN;ABL;PL;PSS1P"),
+        ("unimorph", "gidiyor", "gitmek\tgidiyor\tV;IND;PRS;PROG;3;SG;POS;DECL"),
     ],
 )
 def test_zemberek_formats(formatter, word, formatted):
     analyzer = MorphAnalyzer(formatter=formatter)
     assert analyzer.analyze_word(word)[0].formatted == formatted
+
+
+# Zemberek 0.21.0's output for every analysis of words that between them have every
+# feature, tag and tag pair that Zemberek writes for the 10,000 most frequent words.
+# Each line is a word, then CoNLL-U for BOUN and for IMST, Apertium and UniMorph.
+ZEMBEREK_FORMATS = Path(__file__).parent / "data" / "formats-zemberek.tsv"
+ZEMBEREK_COLUMNS = {
+    "boun": (1, 5),
+    "imst": (5, 9),
+    "apertium": (9, 10),
+    "unimorph": (10, 13),
+}
+
+
+def zemberek_formats(column: str) -> dict[str, list[str]]:
+    start, end = ZEMBEREK_COLUMNS[column]
+    formats = defaultdict(list)
+    for line in ZEMBEREK_FORMATS.read_text("utf8").splitlines():
+        columns = line.split("\t")
+        formats[columns[0]].append("\t".join(columns[start:end]))
+    return formats
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+@pytest.mark.parametrize(
+    ("column", "formatter"),
+    [
+        ("boun", ConlluFormatter()),
+        ("imst", ConlluFormatter("imst")),
+        ("apertium", ApertiumFormatter()),
+        ("unimorph", UniMorphFormatter()),
+    ],
+)
+def test_formats_write_what_zemberek_does(column, formatter, pure_python):
+    analyzer = MorphAnalyzer(formatter=formatter, pure_python=pure_python)
+    for word, expected in zemberek_formats(column).items():
+        formatted = [parse.formatted for parse in analyzer.analyze_word(word)]
+        # Zeyrek has a few analyses that Zemberek doesn't, such as the demonstrative
+        # "o" in "onunkiler"; see "onsuz" in docs/zemberek.md.
+        assert not Counter(expected) - Counter(formatted), word
+
+
+def test_unimorph_without_lemma_and_surface():
+    analyzer = MorphAnalyzer(formatter=UniMorphFormatter(add_lemma_and_surface=False))
+    assert analyzer.analyze_word("kitaplarımızdan")[0].formatted == "N;ABL;PL;PSS1P"
+
+
+def test_conllu_formatter_rejects_an_unknown_dialect():
+    with pytest.raises(ValueError, match="dialect"):
+        ConlluFormatter("ud")

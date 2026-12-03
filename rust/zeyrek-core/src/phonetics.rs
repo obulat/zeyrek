@@ -57,7 +57,7 @@ fn is_voiceless_stop(c: char) -> bool {
     matches!(c, 'ç' | 'k' | 'p' | 't')
 }
 
-fn is_back(c: char) -> bool {
+pub(crate) fn is_back(c: char) -> bool {
     matches!(c, 'a' | 'ı' | 'o' | 'u' | 'â')
 }
 

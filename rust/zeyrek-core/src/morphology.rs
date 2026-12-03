@@ -166,14 +166,7 @@ fn derived_lemmas(analysis: &WordAnalysis) -> Vec<String> {
         Some(rest) => format!("{rest}k"),
         None => stem,
     };
-    let item = &analysis.item;
-    let normalized_lemma = if item.primary_pos == "Verb" {
-        let length = item.lemma.chars().count();
-        item.lemma.chars().take(length.saturating_sub(3)).collect()
-    } else {
-        item.lemma.clone()
-    };
-    let mut lemmas = vec![normalized_lemma];
+    let mut lemmas = vec![analysis.item.normalized_lemma().to_owned()];
     let surfaces: Vec<&str> = analysis
         .morphemes
         .iter()

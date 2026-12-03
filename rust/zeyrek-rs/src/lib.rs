@@ -151,10 +151,17 @@ struct Formatter(zeyrek_core::Formatter);
 impl Formatter {
     /// The formatter of a class of `zeyrek.formatters`, named without `Formatter`,
     /// such as `Oflazer`, with the arguments of that class. Raises `ValueError` for
-    /// an unknown name or style, or a `Sequence` without surfaces and morphemes.
+    /// an unknown name, style or dialect, or a `Sequence` without surfaces and
+    /// morphemes.
     #[new]
     #[pyo3(signature = (
-        kind, add_surface = true, use_root = false, add_morphemes = true, style = "leipzig"
+        kind,
+        add_surface = true,
+        use_root = false,
+        add_morphemes = true,
+        style = "leipzig",
+        dialect = "boun",
+        add_lemma_and_surface = true,
     ))]
     fn new(
         kind: &str,
@@ -162,6 +169,8 @@ impl Formatter {
         use_root: bool,
         add_morphemes: bool,
         style: &str,
+        dialect: &str,
+        add_lemma_and_surface: bool,
     ) -> PyResult<Self> {
         use zeyrek_core::Formatter as F;
         let style = match style {
@@ -169,6 +178,15 @@ impl Formatter {
             "turkish" => zeyrek_core::Style::Turkish,
             "russian" => zeyrek_core::Style::Russian,
             _ => return Err(PyValueError::new_err(format!("Unknown style {style:?}"))),
+        };
+        let dialect = match dialect {
+            "boun" => zeyrek_core::Dialect::Boun,
+            "imst" => zeyrek_core::Dialect::Imst,
+            _ => {
+                return Err(PyValueError::new_err(format!(
+                    "Unknown dialect {dialect:?}"
+                )))
+            }
         };
         Ok(Formatter(match kind {
             "Default" => F::Default { add_surface },
@@ -186,6 +204,11 @@ impl Formatter {
             "StemEnding" => F::StemEnding,
             "UD" => F::Ud { add_surface },
             "Readable" => F::Readable(style),
+            "Conllu" => F::Conllu(dialect),
+            "Apertium" => F::Apertium,
+            "UniMorph" => F::UniMorph {
+                add_lemma_and_surface,
+            },
             _ => return Err(PyValueError::new_err(format!("Unknown formatter {kind:?}"))),
         }))
     }

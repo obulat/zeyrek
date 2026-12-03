@@ -81,6 +81,12 @@
 .. autoclass:: zeyrek.formatters.UDFormatter
 
 .. autoclass:: zeyrek.formatters.ReadableFormatter
+
+.. autoclass:: zeyrek.formatters.ConlluFormatter
+
+.. autoclass:: zeyrek.formatters.ApertiumFormatter
+
+.. autoclass:: zeyrek.formatters.UniMorphFormatter
 ```
 
 A formatter gets each analysis as a `SingleAnalysis`:

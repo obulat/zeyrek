@@ -60,11 +60,14 @@ class Formatter:
         use_root: bool = False,
         add_morphemes: bool = True,
         style: str = "leipzig",
+        dialect: str = "boun",
+        add_lemma_and_surface: bool = True,
     ) -> None:
         """The formatter of a class of `zeyrek.formatters`, named without
         `Formatter`: `Default`, `Morphemes`, `Oflazer`, `Sequence`, `StemEnding`,
-        `UD` or `Readable`, with the arguments of that class. Raises `ValueError` for
-        another name or style, or a `Sequence` without surfaces and morphemes."""
+        `UD`, `Readable`, `Conllu`, `Apertium` or `UniMorph`, with the arguments of
+        that class. Raises `ValueError` for another name, style or dialect, or a
+        `Sequence` without surfaces and morphemes."""
 
     @staticmethod
     def named(name: str) -> Formatter:

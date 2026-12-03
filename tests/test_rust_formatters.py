@@ -11,6 +11,8 @@ from tests.test_rust_core import INFORMAL_SUFFIXES, first_10k, generated_words
 from tests.test_rust_words import core_analyzer, made_tokens
 from zeyrek import MorphAnalyzer
 from zeyrek.formatters import (
+    ApertiumFormatter,
+    ConlluFormatter,
     DefaultFormatter,
     MorphemesFormatter,
     OflazerFormatter,
@@ -18,6 +20,7 @@ from zeyrek.formatters import (
     SequenceFormatter,
     StemEndingFormatter,
     UDFormatter,
+    UniMorphFormatter,
 )
 
 zeyrek_rs = pytest.importorskip("zeyrek_rs")
@@ -39,6 +42,14 @@ FORMATTERS = [
         (ReadableFormatter(style), ("Readable", True, False, True, style))
         for style in ("leipzig", "turkish", "russian")
     ],
+    (ConlluFormatter(), ("Conllu",)),
+    (ConlluFormatter("imst"), ("Conllu", True, False, True, "leipzig", "imst")),
+    (ApertiumFormatter(), ("Apertium",)),
+    (UniMorphFormatter(), ("UniMorph",)),
+    (
+        UniMorphFormatter(add_lemma_and_surface=False),
+        ("UniMorph", True, False, True, "leipzig", "boun", False),
+    ),
 ]
 
 
