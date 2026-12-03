@@ -134,6 +134,14 @@ also use on its own:
 ["H.T.'nin", '2.', 'kitabı', "10:30'da", 'çıktı', '.']
 ```
 
+`detokenize` joins tokens back into text, spaced as Turkish is written:
+
+```pycon
+>>> from zeyrek.tokenization import detokenize
+>>> detokenize(["(", "2020", ")", "'", "de", "“", "Ali", "”", "dedi", ":", "$", "40", "."])
+"(2020)'de “Ali” dedi: $40."
+```
+
 `SpellChecker` checks the spelling of words and suggests corrections:
 
 ```pycon

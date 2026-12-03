@@ -413,6 +413,15 @@ a type:
 `tokenize(text, keep_spaces=True)` also returns the spaces and line breaks. The token types
 are in `zeyrek.tokenization.TokenType`.
 
+`detokenize` joins tokens back into text, spaced as Turkish is written. Tokens from
+`tokenize(text, keep_spaces=True)` are joined as they are.
+
+```pycon
+>>> from zeyrek.tokenization import detokenize
+>>> detokenize(["«", "Çalıkuşu", "»", "'", "nu", "25", "°", "C'de", "okudum", "."])
+"«Çalıkuşu»'nu 25°C'de okudum."
+```
+
 `sentences` splits a text into sentences with Zemberek's sentence boundary model. A dot after
 an abbreviation or in a time doesn't end a sentence:
 
