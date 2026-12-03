@@ -12,12 +12,12 @@
 //!
 //! Python: `zeyrek.MorphAnalyzer`.
 
-use std::collections::HashMap;
 use std::path::Path;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, PoisonError, RwLock};
 
 use rayon::prelude::*;
 
+use crate::cache::Cache;
 use crate::data::{error, Error};
 use crate::words::WordAnalysis;
 use crate::{Analyzer, Formatter, Tokenizer, Weights, Word, WordAnalyzer};
@@ -151,8 +151,10 @@ pub struct MorphAnalyzer {
     pub formatter: Formatter,
     /// Whether [`MorphAnalyzer::lemmatize`] returns every lemma of each word.
     pub return_all_lemmas: bool,
-    cache_size: usize,
-    cache: Mutex<HashMap<String, Arc<[Analyzed]>>>,
+    /// The analyses of the words analyzed before, as many as the `cache_size` option.
+    /// Words that are already there are read together, by the threads that analyze
+    /// the sentences of a text.
+    cache: RwLock<Cache<Arc<[Analyzed]>>>,
 }
 
 /// The lemma, then the stem up to the end of each derivational suffix, without
@@ -211,8 +213,7 @@ impl MorphAnalyzer {
             weights: Weights::new(&resources.disambiguation_model)?,
             formatter: options.formatter,
             return_all_lemmas: options.return_all_lemmas,
-            cache_size: options.cache_size,
-            cache: Mutex::default(),
+            cache: RwLock::new(Cache::new(options.cache_size)),
         })
     }
 
@@ -221,10 +222,9 @@ impl MorphAnalyzer {
     pub(crate) fn parse(&self, word: &str) -> Result<Arc<[Analyzed]>, Error> {
         let cached = self
             .cache
-            .lock()
+            .read()
             .unwrap_or_else(PoisonError::into_inner)
-            .get(word)
-            .cloned();
+            .get(word);
         if let Some(analyses) = cached {
             return Ok(analyses);
         }
@@ -237,13 +237,10 @@ impl MorphAnalyzer {
                 analysis,
             })
             .collect();
-        if self.cache_size > 0 {
-            let mut cache = self.cache.lock().unwrap_or_else(PoisonError::into_inner);
-            if cache.len() >= self.cache_size {
-                cache.clear();
-            }
-            cache.insert(word.to_owned(), analyses.clone());
-        }
+        self.cache
+            .write()
+            .unwrap_or_else(PoisonError::into_inner)
+            .insert(word.to_owned(), analyses.clone());
         Ok(analyses)
     }
 

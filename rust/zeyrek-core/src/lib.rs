@@ -17,6 +17,7 @@
 
 #[cfg(feature = "bundled")]
 mod bundled;
+mod cache;
 mod data;
 mod deasciifier;
 mod dictionary;
