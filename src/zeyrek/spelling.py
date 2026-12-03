@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple, TypeVar
 
 from zeyrek.attributes import PrimaryPos, RootAttribute, SecondaryPos
+from zeyrek.binary import f32
 from zeyrek.rulebasedanalyzer import SingleAnalysis
 
 if TYPE_CHECKING:
@@ -448,7 +449,12 @@ class _BigramModel:
         self.probabilities = array("d")
         with gzip.open(path, "rt", encoding="utf-8") as f:
             header = f.readline().rstrip("\n").split("\t")
-            self.scale = _log_scale(float(header[1]))
+            base = float(header[1])
+            self.scale = _log_scale(base)
+            # The factor that converts the model's `f32` values to natural logarithms,
+            # as Zemberek's normalizer does when it loads the model with the base
+            # `(float) Math.E`.
+            self.to_natural = f32(math.log(base) / math.log(f32(math.e)))
             self.size = int(header[3])
             for i in range(self.size):
                 word, probability, backoff = f.readline().rstrip("\n").split("\t")
@@ -473,6 +479,25 @@ class _BigramModel:
 
     def index(self, word: str) -> int:
         return _look_up(self.ids, word, self.unknown)
+
+    def contains_word(self, word: str) -> bool:
+        """Whether the model has the word, exactly as it's written."""
+        return word in self.ids
+
+    def natural_log_probability(self, prev: str | None, cur: str | None) -> float:
+        """The natural log probability of `cur` after `prev` in `f32`, as Zemberek's
+        normalizer computes it: each stored value is converted before they're added.
+        `None` is the start or the end of the sentence."""
+        left = self.start if prev is None else self.index(prev)
+        right = self.end if cur is None else self.index(cur)
+        m = self.to_natural
+        pair = left * self.size + right
+        i = bisect.bisect_left(self.pairs, pair)
+        if i < len(self.pairs) and self.pairs[i] == pair:
+            return f32(f32(self.probabilities[i]) * m)
+        return f32(
+            f32(f32(self.backoffs[left]) * m) + f32(f32(self.unigrams[right]) * m)
+        )
 
     def probability(self, left: int, right: int) -> float:
         pair = left * self.size + right

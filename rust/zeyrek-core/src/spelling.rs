@@ -221,6 +221,9 @@ pub struct BigramModel {
     end: u32,
     /// Converts a natural logarithm to the model's base.
     scale: f64,
+    /// The factor that converts the model's `f32` values to natural logarithms, as
+    /// Zemberek's normalizer does when it loads the model with the base `(float) Math.E`.
+    to_natural: f32,
 }
 
 impl BigramModel {
@@ -295,6 +298,7 @@ impl BigramModel {
             pairs,
             probabilities,
             scale: log_scale(base),
+            to_natural: (base.ln() / f64::from(std::f32::consts::E).ln()) as f32,
         })
     }
 
@@ -305,6 +309,26 @@ impl BigramModel {
 
     fn index(&self, word: &str) -> u32 {
         *look_up(&self.ids, word).unwrap_or(&self.unknown)
+    }
+
+    /// Whether the model has the word, exactly as it's written.
+    pub(crate) fn contains_word(&self, word: &str) -> bool {
+        self.ids.contains_key(word)
+    }
+
+    /// The natural log probability of `cur` after `prev` in `f32`, as Zemberek's
+    /// normalizer computes it: each stored value is converted before they're added.
+    /// `None` is the start or the end of the sentence.
+    pub(crate) fn natural_log_probability(&self, prev: Option<&str>, cur: Option<&str>) -> f32 {
+        let left = prev.map_or(self.start, |w| self.index(w));
+        let right = cur.map_or(self.end, |w| self.index(w));
+        let m = self.to_natural;
+        match self.pairs.binary_search(&(left, right)) {
+            Ok(i) => self.probabilities[i] as f32 * m,
+            Err(_) => {
+                self.backoffs[left as usize] as f32 * m + self.unigrams[right as usize] as f32 * m
+            }
+        }
     }
 
     fn probability(&self, left: u32, right: u32) -> f64 {
