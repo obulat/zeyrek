@@ -5,7 +5,9 @@
 //! [`SpellChecker::check`] returns whether a word is spelled right, and
 //! [`SpellChecker::suggest`] returns the words it may be a misspelling of, most likely
 //! first. [`UnigramModel`] has the log probabilities that rank the suggestions.
-//! [`gunzip`] reads the gzip data that the model and the endings come in.
+//! [`SpellChecker::suggest_in_context`] ranks them by the words around the word
+//! instead, with the log probabilities of word pairs in [`BigramModel`]. [`gunzip`]
+//! reads the gzip data that the models and the endings come in.
 //!
 //! A word is spelled right if one of its analyses, written out with the word's case
 //! and apostrophe, is the word itself. To suggest corrections, the checker walks a
@@ -165,7 +167,7 @@ impl UnigramModel {
         Ok(UnigramModel {
             probabilities,
             unknown,
-            scale: if base > 1.0001 { 1.0 / base.ln() } else { 1.0 },
+            scale: log_scale(base),
         })
     }
 
@@ -175,20 +177,141 @@ impl UnigramModel {
     }
 
     /// The log probability of a word, or the one for unknown words if the model
-    /// doesn't have it. A word with an apostrophe after its first letter is a proper
-    /// noun, so it's looked up capitalized first. Otherwise it's looked up in
-    /// lowercase.
+    /// doesn't have it.
     pub fn probability(&self, word: &str) -> f64 {
-        let word = straighten_apostrophes(word);
-        if find(&word, '\'').is_some_and(|i| i > 0) {
-            if let Some(&found) = self.probabilities.get(&capitalize(&word)) {
-                return found;
+        *look_up(&self.probabilities, word).unwrap_or(&self.unknown)
+    }
+}
+
+/// Converts a natural logarithm to the base of a model's logarithms.
+fn log_scale(base: f64) -> f64 {
+    if base > 1.0001 {
+        1.0 / base.ln()
+    } else {
+        1.0
+    }
+}
+
+/// A word's entry in a language model's vocabulary. A word with an apostrophe after
+/// its first letter is a proper noun, so it's looked up capitalized first, then in
+/// lowercase. Other words are looked up in lowercase. Python: `_look_up`.
+fn look_up<'a, T>(table: &'a HashMap<String, T>, word: &str) -> Option<&'a T> {
+    let word = straighten_apostrophes(word);
+    if find(&word, '\'').is_some_and(|i| i > 0) {
+        if let Some(found) = table.get(&capitalize(&word)) {
+            return Some(found);
+        }
+    }
+    table.get(&lower(&word))
+}
+
+/// Zemberek's back-off bigram model: the log probability of a word after another. A
+/// pair the model doesn't have gets the first word's back-off weight plus the second
+/// word's own log probability. Python: `_BigramModel`.
+pub struct BigramModel {
+    ids: HashMap<String, u32>,
+    unigrams: Vec<f64>,
+    backoffs: Vec<f64>,
+    /// The pairs the model has, sorted for a binary search, which takes less memory
+    /// than a hash map. `probabilities` has their log probabilities.
+    pairs: Vec<(u32, u32)>,
+    probabilities: Vec<f64>,
+    unknown: u32,
+    start: u32,
+    end: u32,
+    /// Converts a natural logarithm to the model's base.
+    scale: f64,
+}
+
+impl BigramModel {
+    /// Reads the text of a model, in the format `scripts/build_bigram_lm.py` writes:
+    /// the base of the logarithms and the number of words, a line for each word with
+    /// its log probability and back-off weight, then, for each word that has words
+    /// after it in the model, a line with its id and those words.
+    pub fn new(text: &str) -> Result<BigramModel, Error> {
+        let bad = |line: &str| error(format!("The bigram model has a bad line: {line}"));
+        let mut lines = text.split_terminator('\n');
+        let header: Vec<&str> = lines.next().unwrap_or("").split('\t').collect();
+        let (Some(Ok(base)), Some(Ok(size))) = (
+            header.get(1).map(|base| base.parse::<f64>()),
+            header.get(3).map(|size| size.parse::<u32>()),
+        ) else {
+            return error("The bigram model has no base or size");
+        };
+        let mut ids = HashMap::new();
+        let mut unigrams = Vec::new();
+        let mut backoffs = Vec::new();
+        for id in 0..size {
+            let line = lines.next().unwrap_or("");
+            let fields: Vec<&str> = line.split('\t').collect();
+            let [word, probability, backoff] = fields[..] else {
+                return bad(line);
+            };
+            let (Ok(probability), Ok(backoff)) = (probability.parse(), backoff.parse()) else {
+                return bad(line);
+            };
+            ids.insert(word.to_owned(), id);
+            unigrams.push(probability);
+            backoffs.push(backoff);
+        }
+        let mut pairs = Vec::new();
+        let mut probabilities = Vec::new();
+        for line in lines {
+            let Some((left, following)) = line.split_once('\t') else {
+                return bad(line);
+            };
+            let Ok(left) = left.parse::<u32>() else {
+                return bad(line);
+            };
+            let mut right = 0;
+            for entry in following.split(' ') {
+                let parsed = entry
+                    .split_once(':')
+                    .and_then(|(d, p)| Some((d.parse::<u32>().ok()?, p.parse::<f64>().ok()?)));
+                let Some((difference, probability)) = parsed else {
+                    return bad(line);
+                };
+                right += difference;
+                if pairs.last().is_some_and(|&last| last >= (left, right)) {
+                    return error(format!("The bigram model's pairs aren't sorted: {line}"));
+                }
+                pairs.push((left, right));
+                probabilities.push(probability);
             }
         }
-        *self
-            .probabilities
-            .get(&lower(&word))
-            .unwrap_or(&self.unknown)
+        pairs.shrink_to_fit();
+        probabilities.shrink_to_fit();
+        let id = |token: &str| match ids.get(token) {
+            Some(&id) => Ok(id),
+            None => error(format!("The bigram model has no {token}")),
+        };
+        Ok(BigramModel {
+            unknown: id("<unk>")?,
+            start: id("<s>")?,
+            end: id("</s>")?,
+            ids,
+            unigrams,
+            backoffs,
+            pairs,
+            probabilities,
+            scale: log_scale(base),
+        })
+    }
+
+    /// Reads a model from gzip data.
+    pub fn from_gzip(data: &[u8]) -> Result<BigramModel, Error> {
+        BigramModel::new(&gunzip(data)?)
+    }
+
+    fn index(&self, word: &str) -> u32 {
+        *look_up(&self.ids, word).unwrap_or(&self.unknown)
+    }
+
+    fn probability(&self, left: u32, right: u32) -> f64 {
+        match self.pairs.binary_search(&(left, right)) {
+            Ok(i) => self.probabilities[i],
+            Err(_) => self.backoffs[left as usize] + self.unigrams[right as usize],
+        }
     }
 }
 
@@ -755,7 +878,7 @@ impl SpellChecker {
         model: &UnigramModel,
         word: &str,
     ) -> Result<Vec<String>, Error> {
-        let mut scored: Vec<(String, f64)> = self
+        let scored = self
             .candidates(analyzer, word)?
             .into_iter()
             .map(|(surface, penalty)| {
@@ -763,9 +886,71 @@ impl SpellChecker {
                 (surface, score)
             })
             .collect();
-        // The sort is stable, so words with equal scores stay in the order
-        // `candidates` found them.
-        scored.sort_by(|a, b| b.1.total_cmp(&a.1));
-        Ok(scored.into_iter().map(|(surface, _)| surface).collect())
+        Ok(ranked(scored))
+    }
+
+    /// The suggestions of [`SpellChecker::suggest`], ranked by the words around the
+    /// word instead. A word's score is the log probability in `model` of it after
+    /// `left` plus that of `right` after it, minus its scaled edit penalty. `None`
+    /// is the start or the end of a sentence. Python:
+    /// `SpellChecker.suggest_in_context`.
+    pub fn suggest_in_context(
+        &self,
+        analyzer: &MorphAnalyzer,
+        model: &BigramModel,
+        word: &str,
+        left: Option<&str>,
+        right: Option<&str>,
+    ) -> Result<Vec<String>, Error> {
+        let left = left.map_or(model.start, |left| model.index(left));
+        let right = right.map_or(model.end, |right| model.index(right));
+        let scored = self
+            .candidates(analyzer, word)?
+            .into_iter()
+            .map(|(surface, penalty)| {
+                let id = model.index(&surface);
+                let probability = model.probability(left, id) + model.probability(id, right);
+                (surface, probability - model.scale * penalty)
+            })
+            .collect();
+        Ok(ranked(scored))
+    }
+}
+
+/// The words, highest score first. The sort is stable, so words with equal scores
+/// stay in the order `candidates` found them. Python: `_ranked`.
+fn ranked(mut scored: Vec<(String, f64)>) -> Vec<String> {
+    scored.sort_by(|a, b| b.1.total_cmp(&a.1));
+    scored.into_iter().map(|(surface, _)| surface).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MODEL: &str = "log_base\t10.0\twords\t5\n\
+        <s>\t-99.0\t-1.0\n\
+        </s>\t-1.5\t0.0\n\
+        <unk>\t-6.0\t0.0\n\
+        kar\t-4.0\t-0.5\n\
+        Ankara'da\t-3.0\t-0.25\n\
+        0\t3:-2.0\n\
+        3\t1:-3.5 3:-1.25\n";
+
+    #[test]
+    fn bigram_model_has_its_pairs_and_backs_off_for_others() {
+        let model = BigramModel::new(MODEL).unwrap();
+        let kar = model.index("KAR");
+        assert_eq!(model.probability(model.start, kar), -2.0);
+        assert_eq!(model.probability(kar, model.end), -3.5);
+        assert_eq!(model.probability(kar, model.index("ANKARA’DA")), -1.25);
+        assert_eq!(model.index("kış"), model.unknown);
+        assert_eq!(model.probability(kar, model.unknown), -0.5 - 6.0);
+    }
+
+    #[test]
+    fn bigram_model_without_its_special_words_is_an_error() {
+        assert!(BigramModel::new("log_base\t10.0\twords\t1\nkar\t-4.0\t0.0\n").is_err());
+        assert!(BigramModel::new("log_base\t10.0\n").is_err());
     }
 }

@@ -163,6 +163,16 @@ False
 ['öğretmenlerimizin', 'öğretmenlerimizden', 'öğretmenlerimizde', 'öğretmenlerimizdi']
 ```
 
+`suggest_in_context` ranks the suggestions by the words before and after the misspelling,
+with `None` for the start or end of a sentence:
+
+```pycon
+>>> checker.suggest("adm")[:3]
+['adam', 'adı', 'adım']
+>>> checker.suggest_in_context("adm", "benim", None)[:3]
+['adım', 'adam', 'adı']
+```
+
 `zeyrek.hyphenation` splits words into syllables and finds where to hyphenate them:
 
 ```pycon

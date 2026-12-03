@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from zeyrek import MorphAnalyzer, SpellChecker
@@ -109,3 +111,67 @@ def test_suggests_words_of_added_dictionaries(tmp_path):
 
     assert checker.check("fışfışlarımızda")
     assert "fışfışlarımızda" in checker.suggest("fışfışlarımzda")
+
+
+@pytest.mark.parametrize(
+    ("misspelling", "left", "right", "alone", "in_context"),
+    [
+        # "benim adım", my name, rather than "adam", a man.
+        ("adm", "benim", None, "adam", "adım"),
+        # "kar yağıyor", it's snowing, rather than "ki", that.
+        ("kr", None, "yağıyor", "ki", "kar"),
+        ("okudm", "kitap", None, "okudu", "okudum"),
+    ],
+)
+def test_suggest_in_context_ranks_by_the_words_around(
+    checker, misspelling, left, right, alone, in_context
+):
+    assert checker.suggest(misspelling)[0] == alone
+    assert checker.suggest_in_context(misspelling, left, right)[0] == in_context
+
+
+def test_suggest_in_context_ranks_the_suggestions_of_suggest(checker):
+    for word, left, right in [("kitp", "bir", "okudum"), ("istanbulda", None, None)]:
+        in_context = checker.suggest_in_context(word, left, right)
+        assert sorted(in_context) == sorted(checker.suggest(word))
+
+
+def test_suggest_in_context_looks_up_neighbours_like_suggestions(checker):
+    assert checker.suggest_in_context("kr", None, "YAĞIYOR") == (
+        checker.suggest_in_context("kr", None, "yağıyor")
+    )
+    assert checker.suggest_in_context("adm", "ANKARA’DA", None) == (
+        checker.suggest_in_context("adm", "Ankara'da", None)
+    )
+
+
+def test_suggest_in_context_treats_words_it_does_not_know_alike(checker):
+    assert checker.suggest_in_context("adm", "xqzw", "wqzx") == (
+        checker.suggest_in_context("adm", "zzqx", "qxzz")
+    )
+
+
+def zemberek_context_suggestions():
+    """Zemberek's `suggestForWord(word, left, right, lm)` with its bigram model, for
+    the words of sentences from its spell checker tests, each with a random edit as
+    those tests make. A missing neighbour is the start or end of a sentence. Words
+    with the same score are joined by commas, as their order depends on how each
+    implementation finds them."""
+    path = Path(__file__).parent / "data" / "spelling-context-zemberek.tsv"
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            left, word, right, suggestions = line.rstrip("\n").split("\t")
+            groups = [group.split(",") for group in suggestions.split(" ") if group]
+            yield word, left or None, right or None, groups
+
+
+def test_suggest_in_context_ranks_as_zemberek(checker):
+    for word, left, right, groups in zemberek_context_suggestions():
+        suggestions = checker.suggest_in_context(word, left, right)
+        ranked = []
+        start = 0
+        for group in groups:
+            ranked.append(sorted(suggestions[start : start + len(group)]))
+            start += len(group)
+        expected = [sorted(group) for group in groups]
+        assert (ranked, suggestions[start:]) == (expected, []), (left, word, right)

@@ -21,7 +21,7 @@
 
 ```{eval-rst}
 .. autoclass:: zeyrek.SpellChecker
-   :members: check, suggest
+   :members: check, suggest, suggest_in_context
 ```
 
 ## Dependency parsing

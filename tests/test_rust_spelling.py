@@ -75,6 +75,18 @@ def test_rust_suggests_what_python_does():
         assert rust.suggest(word) == python.suggest(word), repr(word)
 
 
+def test_rust_suggests_in_context_what_python_does():
+    python, rust = checkers()
+    rng = random.Random(31)
+    chosen = words(100, seed=31)
+    neighbours = [None, *chosen]
+    for word in chosen:
+        left, right = rng.choice(neighbours), rng.choice(neighbours)
+        assert rust.suggest_in_context(word, left, right) == (
+            python.suggest_in_context(word, left, right)
+        ), (left, word, right)
+
+
 @pytest.mark.parametrize("options", [{"informal": True}, {"ignore_diacritics": True}])
 def test_rust_spell_checks_with_the_options_of_the_analyzer(options):
     python, rust = checkers(**options)

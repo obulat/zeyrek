@@ -9,24 +9,31 @@ every ending in `resources/tr/endings.gz`, and finds the words one edit away fro
 misspelling: a letter deleted, added, replaced, or swapped with the next one. The
 words the analyzer accepts are ranked by how often they appear in Zemberek's corpus,
 from its unigram language model in `resources/tr/lm-unigram.gz`, and by how far they
-are from the misspelling.
+are from the misspelling. `SpellChecker.suggest_in_context` ranks them instead by how
+often they follow the word before and precede the word after, from Zemberek's bigram
+model in `resources/tr/lm-bigram.gz`.
 """
 
+import bisect
 import functools
 import gzip
 import math
+from array import array
 from enum import Enum, auto
 from pathlib import Path
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, NamedTuple, TypeVar
 
 from zeyrek.attributes import PrimaryPos, RootAttribute, SecondaryPos
 from zeyrek.rulebasedanalyzer import SingleAnalysis
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from zeyrek.morphology import MorphAnalyzer
 
 RESOURCES_DIR = Path(__file__).parent / "resources" / "tr"
 UNIGRAM_PATH = RESOURCES_DIR / "lm-unigram.gz"
+BIGRAM_PATH = RESOURCES_DIR / "lm-bigram.gz"
 ENDINGS_PATH = RESOURCES_DIR / "endings.gz"
 
 EDIT_DISTANCE_WEIGHT = 2.4
@@ -40,6 +47,8 @@ _STRIP_APOSTROPHES = str.maketrans("", "", APOSTROPHES)
 _STRAIGHTEN_APOSTROPHES = str.maketrans(APOSTROPHES, "'" * len(APOSTROPHES))
 _DOTTED_LOWER = str.maketrans("Iİ", "ıi")
 _DOTTED_UPPER = str.maketrans("ıi", "Iİ")
+
+_T = TypeVar("_T")
 
 _EMPTY, _STEM, _ENDING = range(3)
 # Shared by the nodes without children, to save memory. It is never changed.
@@ -388,13 +397,30 @@ def _diacritic_differences(source: str, target: str) -> int:
     return differences
 
 
+def _look_up(table: dict[str, _T], word: str, unknown: _T) -> _T:
+    """A word's entry in a language model's vocabulary. A word with an apostrophe after
+    its first letter is a proper noun, so it is looked up capitalized first, then in
+    lowercase. Other words are looked up in lowercase."""
+    word = word.translate(_STRAIGHTEN_APOSTROPHES)
+    if word.find("'") > 0:
+        found = table.get(_capitalize(word))
+        if found is not None:
+            return found
+    return table.get(_lower(word), unknown)
+
+
+def _log_scale(log_base: float) -> float:
+    """Converts a natural logarithm to a model's base."""
+    return 1 / math.log(log_base) if log_base > 1.0001 else 1.0
+
+
 class _UnigramModel:
     """How often each word appears in Zemberek's corpus, as a log probability."""
 
     def __init__(self, path: Path = UNIGRAM_PATH):
         self.probabilities: dict[str, float] = {}
         with gzip.open(path, "rt", encoding="utf-8") as f:
-            self.log_base = float(f.readline().split("\t")[1])
+            self.scale = _log_scale(float(f.readline().split("\t")[1]))
             for line in f:
                 probability, words = line.rstrip("\n").split("\t")
                 value = float(probability)
@@ -402,24 +428,75 @@ class _UnigramModel:
         self.unknown = self.probabilities["<unk>"]
 
     def probability(self, word: str) -> float:
-        """The log probability of a word. A word with an apostrophe is a proper noun,
-        so it is looked up capitalized first."""
-        word = word.translate(_STRAIGHTEN_APOSTROPHES)
-        if word.find("'") > 0:
-            found = self.probabilities.get(_capitalize(word))
-            if found is not None:
-                return found
-        return self.probabilities.get(_lower(word), self.unknown)
+        return _look_up(self.probabilities, word, self.unknown)
 
-    @property
-    def scale(self) -> float:
-        """Converts a natural logarithm to this model's base."""
-        return 1 / math.log(self.log_base) if self.log_base > 1.0001 else 1.0
+
+class _BigramModel:
+    """Zemberek's back-off bigram model: the log probability of a word after another.
+
+    A pair the model doesn't have gets the first word's back-off weight plus the
+    second word's own log probability. The format is in `scripts/build_bigram_lm.py`.
+    """
+
+    def __init__(self, path: Path = BIGRAM_PATH):
+        self.ids: dict[str, int] = {}
+        self.unigrams = array("d")
+        self.backoffs = array("d")
+        # A pair is `left * size + right`, sorted for a binary search: a dict of the
+        # 800,000 pairs would take several times the memory.
+        self.pairs = array("q")
+        self.probabilities = array("d")
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            header = f.readline().rstrip("\n").split("\t")
+            self.scale = _log_scale(float(header[1]))
+            self.size = int(header[3])
+            for i in range(self.size):
+                word, probability, backoff = f.readline().rstrip("\n").split("\t")
+                self.ids[word] = i
+                self.unigrams.append(float(probability))
+                self.backoffs.append(float(backoff))
+            for line in f:
+                left, following = line.rstrip("\n").split("\t")
+                pair = int(left) * self.size
+                for entry in following.split(" "):
+                    difference, probability = entry.split(":")
+                    pair += int(difference)
+                    if self.pairs and self.pairs[-1] >= pair:
+                        raise ValueError(
+                            f"The bigram model's pairs aren't sorted: {line}"
+                        )
+                    self.pairs.append(pair)
+                    self.probabilities.append(float(probability))
+        self.unknown = self.ids["<unk>"]
+        self.start = self.ids["<s>"]
+        self.end = self.ids["</s>"]
+
+    def index(self, word: str) -> int:
+        return _look_up(self.ids, word, self.unknown)
+
+    def probability(self, left: int, right: int) -> float:
+        pair = left * self.size + right
+        i = bisect.bisect_left(self.pairs, pair)
+        if i < len(self.pairs) and self.pairs[i] == pair:
+            return self.probabilities[i]
+        return self.backoffs[left] + self.unigrams[right]
 
 
 @functools.cache
 def _unigram_model() -> _UnigramModel:
     return _UnigramModel()
+
+
+@functools.cache
+def _bigram_model() -> _BigramModel:
+    return _BigramModel()
+
+
+def _ranked(scored: "Iterable[tuple[str, float]]") -> list[str]:
+    """The words, highest score first. Words with the same score keep their order."""
+    return [
+        surface for surface, _ in sorted(scored, key=lambda item: item[1], reverse=True)
+    ]
 
 
 @functools.cache
@@ -443,7 +520,8 @@ class SpellChecker:
 
     Creating a checker builds a letter graph of the analyzer's stems, which takes
     under a second and about 60 MB of memory. The first `suggest` loads the language
-    model, another 45 MB. Create one checker and reuse it.
+    model, another 45 MB, and the first `suggest_in_context` the bigram model, another
+    20 MB, or 35 MB without zeyrek-rs. Create one checker and reuse it.
 
     Args:
         analyzer: The analyzer whose dictionary the words are checked against.
@@ -534,12 +612,49 @@ class SpellChecker:
         if self._rust is not None:
             return self._rust.suggest(word)
         model = _unigram_model()
-        scored = [
+        return _ranked(
             (surface, model.probability(surface) - model.scale * penalty)
             for surface, penalty in self._candidates(word).items()
-        ]
-        scored.sort(key=lambda item: item[1], reverse=True)
-        return [surface for surface, _ in scored]
+        )
+
+    def suggest_in_context(
+        self, word: str, left: "str | None" = None, right: "str | None" = None
+    ) -> list[str]:
+        """
+        Words one edit away from a word, most likely first between `left` and `right`.
+
+        The suggestions are those of `suggest`, ranked by how often they follow the
+        word on the left and precede the word on the right in Zemberek's corpus,
+        and by how far they are from the misspelling. A neighbour with an apostrophe
+        is looked up capitalized first, as a proper noun; otherwise its case doesn't
+        matter.
+
+        >>> checker.suggest("kr")[:3]
+        ['ki', 'kar', 'kur']
+        >>> checker.suggest_in_context("kr", None, "yağıyor")[:3]
+        ['kar', 'ki', 'kur']
+
+        Before "yağıyor", is falling, "kar", snow, comes first.
+
+        Args:
+            word: The word to correct.
+            left: The word before it, or `None` if it starts a sentence.
+            right: The word after it, or `None` if it ends a sentence.
+
+        Returns:
+            The suggestions, most likely first.
+        """
+        if self._rust is not None:
+            return self._rust.suggest_in_context(word, left, right)
+        model = _bigram_model()
+        left_id = model.start if left is None else model.index(left)
+        right_id = model.end if right is None else model.index(right)
+        scored = []
+        for surface, penalty in self._candidates(word).items():
+            i = model.index(surface)
+            probability = model.probability(left_id, i) + model.probability(i, right_id)
+            scored.append((surface, probability - model.scale * penalty))
+        return _ranked(scored)
 
     def _candidates(self, word: str) -> dict[str, float]:
         """The words the analyzer accepts near a word, with their edit penalties."""
