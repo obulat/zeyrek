@@ -9,6 +9,7 @@
 //!   analysis as a string.
 //! - `deasciify` and `LatticeDeasciifier` restore the Turkish letters of text typed
 //!   without them, and `SpellChecker` checks spelling and suggests corrections.
+//! - `SentenceNormalizer` rewrites noisy sentences in standard Turkish.
 
 use std::ffi::CString;
 use std::path::PathBuf;
@@ -786,6 +787,41 @@ impl LatticeDeasciifier {
     }
 }
 
+static SENTENCE_NORMALIZER: OnceLock<zeyrek_core::SentenceNormalizer> = OnceLock::new();
+
+/// Rewrites noisy Turkish sentences in standard Turkish. Python:
+/// `zeyrek.SentenceNormalizer`. Its files are read the first time it normalizes a
+/// sentence, and every instance shares them.
+#[pyclass(frozen, module = "zeyrek_rs")]
+struct SentenceNormalizer;
+
+impl SentenceNormalizer {
+    fn inner(py: Python<'_>) -> PyResult<&'static zeyrek_core::SentenceNormalizer> {
+        if let Some(normalizer) = SENTENCE_NORMALIZER.get() {
+            return Ok(normalizer);
+        }
+        let folder = zeyrek_resources(py)?;
+        let normalizer = py
+            .detach(|| zeyrek_core::SentenceNormalizer::from_folder(&folder))
+            .map_err(value_error)?;
+        Ok(SENTENCE_NORMALIZER.get_or_init(|| normalizer))
+    }
+}
+
+#[pymethods]
+impl SentenceNormalizer {
+    #[new]
+    fn new() -> Self {
+        SentenceNormalizer
+    }
+
+    /// Returns the sentence in standard Turkish.
+    fn normalize(&self, py: Python<'_>, sentence: &str) -> PyResult<String> {
+        let inner = Self::inner(py)?;
+        Ok(py.detach(|| inner.normalize(sentence)))
+    }
+}
+
 static UNIGRAM_MODEL: OnceLock<zeyrek_core::UnigramModel> = OnceLock::new();
 static BIGRAM_MODEL: OnceLock<zeyrek_core::BigramModel> = OnceLock::new();
 static ENDINGS: OnceLock<String> = OnceLock::new();
@@ -896,6 +932,7 @@ fn zeyrek_rs_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<SpellChecker>()?;
     module.add_class::<DependencyModel>()?;
     module.add_class::<LatticeDeasciifier>()?;
+    module.add_class::<SentenceNormalizer>()?;
     module.add_function(wrap_pyfunction!(deasciify, module)?)?;
     let py = module.py();
     let code = CString::new(RESULT_TYPES).expect("no NUL");

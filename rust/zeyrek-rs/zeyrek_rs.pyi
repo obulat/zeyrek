@@ -1,7 +1,7 @@
-"""zeyrek's analyzer in Rust. `zeyrek.MorphAnalyzer`, `zeyrek.SpellChecker` and
-`zeyrek.LatticeDeasciifier` use its classes of the same names when it's installed, and
-`zeyrek.DependencyParser` its `DependencyModel`. It reads its data files from the
-installed zeyrek package.
+"""zeyrek's analyzer in Rust. `zeyrek.MorphAnalyzer`, `zeyrek.SpellChecker`,
+`zeyrek.LatticeDeasciifier` and `zeyrek.SentenceNormalizer` use its classes of the same
+names when it's installed, and `zeyrek.DependencyParser` its `DependencyModel`. It reads
+its data files from the installed zeyrek package.
 
 `Tokenizer`, `WordAnalyzer`, `Formatter` and `deasciify` do parts of the analyzer's
 work on their own, for the tests that compare them with zeyrek's.
@@ -174,6 +174,15 @@ class LatticeDeasciifier:
     ) -> str:
         """Returns the text with the Turkish letters of the words the dictionaries
         know restored, and the other words as they are."""
+
+class SentenceNormalizer:
+    """Rewrites noisy Turkish sentences in standard Turkish. Python:
+    `zeyrek.SentenceNormalizer`. Its files are read the first time it normalizes a
+    sentence, and every instance shares them."""
+
+    def __init__(self) -> None: ...
+    def normalize(self, sentence: str) -> str:
+        """Returns the sentence in standard Turkish."""
 
 class SpellChecker:
     """Checks the spelling of Turkish words and suggests corrections, from the stems

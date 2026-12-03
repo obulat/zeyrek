@@ -1,5 +1,6 @@
 Zeyrek is a port of part of Zemberek-NLP (https://github.com/ahmetaa/zemberek-nlp).
-Its morphotactics, analyzer and disambiguation code are ported from Zemberek, and
+Its morphotactics, analyzer, disambiguation, deasciifier and sentence normalizer
+code are ported from Zemberek, and
 these files come from Zemberek:
 
 - the dictionaries and data files in src/zeyrek/resources/tr, some of which zeyrek
@@ -12,6 +13,10 @@ these files come from Zemberek:
 - the dependency parser model, which comes with zeyrek[dependency] in the
   zeyrek-dependency-model package, from data-packages/zeyrek-dependency-model.
   Its LICENSE has the model's provenance
+- the normalization models in src/zeyrek/resources/normalization (knowledge.bin.gz
+  and perceptron.bin.gz) and the deasciifier model
+  src/zeyrek/resources/deasciifier/lattice_deasciifier.bin, copied without changes
+  from Zemberek 0.21.0
 - the sentences of tests/data/disambiguation-gold.txt, from Zemberek's
   sentence-boundary test text
 
