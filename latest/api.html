@@ -769,6 +769,360 @@ word that is spelled right is suggested too.</p>
 </dd></dl>
 
 </section>
+<section id="dependency-parsing">
+<h2>Dependency parsing<a class="headerlink" href="#dependency-parsing" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.DependencyParser">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.</span></span><span class="sig-name descname"><span class="pre">DependencyParser</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">analyzer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.DependencyParser" title="Link to this definition">¶</a></dt>
+<dd><p>Finds the dependency tree of a sentence, with the model of Zemberek’s
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">TurkishDependencyParser</span></code>, trained on the UD_Turkish-BOUN treebank.</p>
+<p>The parser splits the sentence into words with <a class="reference internal" href="#module-zeyrek.tokenization" title="zeyrek.tokenization"><code class="xref py py-obj docutils literal notranslate"><span class="pre">zeyrek.tokenization</span></code></a>, and
+chooses the analysis of each word with <a class="reference internal" href="#zeyrek.MorphAnalyzer" title="zeyrek.MorphAnalyzer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MorphAnalyzer</span></code></a>. Each word becomes one
+or two UD words, with their lemma, part of speech and features, as Zemberek’s
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">ConlluFormatter</span></code> makes them. A neural network then finds the head of each
+word, and its relation to it.</p>
+<p>The network runs in Rust if the analyzer does when the parser is made, and in
+Python otherwise. Parsers with the same model file and backend share one copy
+of the model, read when the first of them is made.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>analyzer</strong> (<a class="reference internal" href="#zeyrek.MorphAnalyzer" title="zeyrek.morphology.MorphAnalyzer"><em>MorphAnalyzer</em></a><em> | </em><em>None</em>) – The analyzer that chooses the analysis of each word. Defaults
+to a new <a class="reference internal" href="#zeyrek.MorphAnalyzer" title="zeyrek.MorphAnalyzer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MorphAnalyzer()</span></code></a>.</p></li>
+<li><p><strong>model</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>) – The path of a model file in Zemberek’s format. Defaults to the
+model of Zemberek 0.21.0, which <code class="xref py py-obj docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;zeyrek[dependency]&quot;</span></code>
+installs.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If <code class="xref py py-obj docutils literal notranslate"><span class="pre">model</span></code> isn’t given and the model isn’t installed.</p>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="zeyrek.DependencyParser.uses_rust">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">uses_rust</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#zeyrek.DependencyParser.uses_rust" title="Link to this definition">¶</a></dt>
+<dd><p>Whether the network runs in Rust, with zeyrek-rs.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.DependencyParser.parse">
+<span class="sig-name descname"><span class="pre">parse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sentence</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.DependencyParser.parse" title="Link to this definition">¶</a></dt>
+<dd><p>The dependency tree of a sentence. The text is parsed as one sentence; split
+longer texts with <a class="reference internal" href="#zeyrek.tokenization.sentences" title="zeyrek.tokenization.sentences"><code class="xref py py-obj docutils literal notranslate"><span class="pre">zeyrek.tokenization.sentences</span></code></a> first.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s2">"Evdeki çocuklar İstanbul'daydı."</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">node</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">deprel</span><span class="p">)</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">tree</span><span class="o">.</span><span class="n">children</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">id</span><span class="p">)]</span>
+<span class="go">[('çocuklar', 'nsubj'), ('ydı', 'cop'), ('.', 'punct')]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>sentence</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The sentence to parse.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The tree of the sentence. An empty sentence has no words.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#zeyrek.dependency.DependencyTree" title="zeyrek.dependency.DependencyTree"><em>DependencyTree</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.DependencyParser.parse_conllu">
+<span class="sig-name descname"><span class="pre">parse_conllu</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.DependencyParser.parse_conllu" title="Link to this definition">¶</a></dt>
+<dd><p>Parses sentences already split into UD words, such as Zemberek’s or a
+treebank’s, in CoNLL-U. Each word’s FORM, LEMMA, UPOS, XPOS and FEATS are
+read, and its HEAD and DEPREL are replaced.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">conllu</span> <span class="o">=</span> <span class="s2">"1</span><span class="se">\t</span><span class="s2">Eve</span><span class="se">\t</span><span class="s2">ev</span><span class="se">\t</span><span class="s2">NOUN</span><span class="se">\t</span><span class="s2">_</span><span class="se">\t</span><span class="s2">Case=Dat</span><span class="se">\t</span><span class="s2">_</span><span class="se">\t</span><span class="s2">_</span><span class="se">\t</span><span class="s2">_</span><span class="se">\t</span><span class="s2">_</span><span class="se">\n</span><span class="s2">2</span><span class="se">\t</span><span class="s2">gittim</span><span class="se">\t</span><span class="s2">git</span><span class="se">\t</span><span class="s2">VERB</span><span class="se">\t</span><span class="s2">_</span><span class="se">\t</span><span class="s2">_</span><span class="se">\t</span><span class="s2">_</span><span class="se">\t</span><span class="s2">_</span><span class="se">\t</span><span class="s2">_</span><span class="se">\t</span><span class="s2">_</span><span class="se">\n</span><span class="s2">"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">node</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">head</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">deprel</span><span class="p">)</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_conllu</span><span class="p">(</span><span class="n">conllu</span><span class="p">)[</span><span class="mi">0</span><span class="p">]]</span>
+<span class="go">[('Eve', 2, 'obl'), ('gittim', 0, 'root')]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>text</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Sentences in CoNLL-U, separated by empty lines.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The tree of each sentence.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#zeyrek.dependency.DependencyTree" title="zeyrek.dependency.DependencyTree"><em>DependencyTree</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyTree">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.dependency.</span></span><span class="sig-name descname"><span class="pre">DependencyTree</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">multiword_tokens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.DependencyTree" title="Link to this definition">¶</a></dt>
+<dd><p>The dependency tree of a sentence: its words, each with its head and relation.
+Iterating over it gives its words in order, each a <a class="reference internal" href="#zeyrek.dependency.DependencyNode" title="zeyrek.dependency.DependencyNode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DependencyNode</span></code></a>.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyTree.text">
+<span class="sig-name descname"><span class="pre">text</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyTree.text" title="Link to this definition">¶</a></dt>
+<dd><p>The sentence.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyTree.nodes">
+<span class="sig-name descname"><span class="pre">nodes</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyTree.nodes" title="Link to this definition">¶</a></dt>
+<dd><p>The words of the sentence.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyTree.multiword_tokens">
+<span class="sig-name descname"><span class="pre">multiword_tokens</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyTree.multiword_tokens" title="Link to this definition">¶</a></dt>
+<dd><p>The words of the text that are two or more words of the tree.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyTree.root">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">root</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#zeyrek.dependency.DependencyNode" title="zeyrek.dependency.DependencyNode"><span class="pre">DependencyNode</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#zeyrek.dependency.DependencyTree.root" title="Link to this definition">¶</a></dt>
+<dd><p>The root of the sentence, or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a> if it has no words.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyTree.children">
+<span class="sig-name descname"><span class="pre">children</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.DependencyTree.children" title="Link to this definition">¶</a></dt>
+<dd><p>The words whose head is the word with this id, in order. Id 0 gives the
+root.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyTree.to_conllu">
+<span class="sig-name descname"><span class="pre">to_conllu</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.DependencyTree.to_conllu" title="Link to this definition">¶</a></dt>
+<dd><p>The tree in CoNLL-U, the format of Universal Dependencies treebanks, as
+Zemberek writes it: a <code class="xref py py-obj docutils literal notranslate"><span class="pre">#</span> <span class="pre">text</span> <span class="pre">=</span></code> line if the tree has text, then a line for
+each word, with a multiword token’s line before its first word, each ending
+with a line break.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s2">"Evdeydi."</span><span class="p">)</span><span class="o">.</span><span class="n">to_conllu</span><span class="p">())</span>
+<span class="go"># text = Evdeydi.</span>
+<span class="go">1-2     Evdeydi _       _       _       _       _       _       _       SpaceAfter=No</span>
+<span class="go">1       Evde    ev      NOUN    _       Case=Loc|Number=Sing|Person=3   0       root    _       _</span>
+<span class="go">2       ydi     i       AUX     Zero    Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Polarity=Pos|Tense=Past     1       cop     _       _</span>
+<span class="go">3       .       .       PUNCT   Punc    _       1       punct   _       _</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.dependency.</span></span><span class="sig-name descname"><span class="pre">DependencyNode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">form</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lemma</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upos</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xpos</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feats</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">head</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deprel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">misc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'_'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.DependencyNode" title="Link to this definition">¶</a></dt>
+<dd><p>A word of a dependency tree, with the columns of CoNLL-U.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.id" title="Link to this definition">¶</a></dt>
+<dd><p>The word’s number in the sentence, from 1.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.form">
+<span class="sig-name descname"><span class="pre">form</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.form" title="Link to this definition">¶</a></dt>
+<dd><p>The word as it is written. A word with a copula or “-ki” at its end
+is two words: “İstanbul’daydı” is “İstanbul’da” and “ydı”.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.lemma">
+<span class="sig-name descname"><span class="pre">lemma</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.lemma" title="Link to this definition">¶</a></dt>
+<dd><p>The word’s lemma, such as “kitap” or “koy”.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.upos">
+<span class="sig-name descname"><span class="pre">upos</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.upos" title="Link to this definition">¶</a></dt>
+<dd><p>Its universal part of speech, such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">NOUN</span></code> or <code class="xref py py-obj docutils literal notranslate"><span class="pre">VERB</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.xpos">
+<span class="sig-name descname"><span class="pre">xpos</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.xpos" title="Link to this definition">¶</a></dt>
+<dd><p>Its part of speech in UD_Turkish-BOUN, such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">Ptcp</span></code>, or <code class="xref py py-obj docutils literal notranslate"><span class="pre">_</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.feats">
+<span class="sig-name descname"><span class="pre">feats</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.feats" title="Link to this definition">¶</a></dt>
+<dd><p>Its UD features, such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">Case=Dat|Number=Sing|Person=3</span></code>, or <code class="xref py py-obj docutils literal notranslate"><span class="pre">_</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.head">
+<span class="sig-name descname"><span class="pre">head</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.head" title="Link to this definition">¶</a></dt>
+<dd><p>The id of the word’s head, 0 for the root of the sentence, or -1
+if it has none, as <a class="reference internal" href="#zeyrek.dependency.read_conllu" title="zeyrek.dependency.read_conllu"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_conllu</span></code></a> reads a HEAD of <code class="xref py py-obj docutils literal notranslate"><span class="pre">_</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.deprel">
+<span class="sig-name descname"><span class="pre">deprel</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.deprel" title="Link to this definition">¶</a></dt>
+<dd><p>The word’s UD relation to its head, such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">obj</span></code> or <code class="xref py py-obj docutils literal notranslate"><span class="pre">root</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.misc">
+<span class="sig-name descname"><span class="pre">misc</span></span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.misc" title="Link to this definition">¶</a></dt>
+<dd><p>Other information, such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">SpaceAfter=No</span></code>, or <code class="xref py py-obj docutils literal notranslate"><span class="pre">_</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.to_conllu">
+<span class="sig-name descname"><span class="pre">to_conllu</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.to_conllu" title="Link to this definition">¶</a></dt>
+<dd><p>The word as a line of CoNLL-U, without a line break.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.dependency.MultiwordToken">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.dependency.</span></span><span class="sig-name descname"><span class="pre">MultiwordToken</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">form</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">misc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'_'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.MultiwordToken" title="Link to this definition">¶</a></dt>
+<dd><p>A word of the text that is two or more words of the tree, such as
+“İstanbul’daydı”.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.MultiwordToken.start">
+<span class="sig-name descname"><span class="pre">start</span></span><a class="headerlink" href="#zeyrek.dependency.MultiwordToken.start" title="Link to this definition">¶</a></dt>
+<dd><p>The id of its first word in the tree.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.MultiwordToken.end">
+<span class="sig-name descname"><span class="pre">end</span></span><a class="headerlink" href="#zeyrek.dependency.MultiwordToken.end" title="Link to this definition">¶</a></dt>
+<dd><p>The id of its last word in the tree.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.MultiwordToken.form">
+<span class="sig-name descname"><span class="pre">form</span></span><a class="headerlink" href="#zeyrek.dependency.MultiwordToken.form" title="Link to this definition">¶</a></dt>
+<dd><p>The word as it is written.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.MultiwordToken.misc">
+<span class="sig-name descname"><span class="pre">misc</span></span><a class="headerlink" href="#zeyrek.dependency.MultiwordToken.misc" title="Link to this definition">¶</a></dt>
+<dd><p>Other information, such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">SpaceAfter=No</span></code>, or <code class="xref py py-obj docutils literal notranslate"><span class="pre">_</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.dependency.MultiwordToken.to_conllu">
+<span class="sig-name descname"><span class="pre">to_conllu</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.MultiwordToken.to_conllu" title="Link to this definition">¶</a></dt>
+<dd><p>The token as a line of CoNLL-U, without a line break.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.dependency.read_conllu">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.dependency.</span></span><span class="sig-name descname"><span class="pre">read_conllu</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.read_conllu" title="Link to this definition">¶</a></dt>
+<dd><p>The sentences of a CoNLL-U text. Comments other than <code class="xref py py-obj docutils literal notranslate"><span class="pre">#</span> <span class="pre">text</span> <span class="pre">=</span></code> and the empty
+nodes of enhanced dependencies, such as “5.1”, are left out.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>text</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Sentences in CoNLL-U, separated by empty lines.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A tree for each sentence. A word without a head has the head -1.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#zeyrek.dependency.DependencyTree" title="zeyrek.dependency.DependencyTree"><em>DependencyTree</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.dependency.default_model">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.dependency.</span></span><span class="sig-name descname"><span class="pre">default_model</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.default_model" title="Link to this definition">¶</a></dt>
+<dd><p>The path of Zemberek’s model, which <code class="xref py py-obj docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;zeyrek[dependency]&quot;</span></code> installs
+in the <code class="xref py py-obj docutils literal notranslate"><span class="pre">zeyrek_dependency_model</span></code> package.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If the package isn’t installed.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="module-zeyrek.tokenization">
 <span id="tokenization"></span><h2>Tokenization<a class="headerlink" href="#module-zeyrek.tokenization" title="Link to this heading">¶</a></h2>
 <p>Splitting Turkish text into sentences and tokens.</p>
@@ -1910,6 +2264,47 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.SpellChecker.suggest"><code class="docutils literal notranslate"><span class="pre">SpellChecker.suggest()</span></code></a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li><a class="reference internal" href="#dependency-parsing">Dependency parsing</a><ul>
+<li><a class="reference internal" href="#zeyrek.DependencyParser"><code class="docutils literal notranslate"><span class="pre">DependencyParser</span></code></a><ul>
+<li><a class="reference internal" href="#zeyrek.DependencyParser.uses_rust"><code class="docutils literal notranslate"><span class="pre">DependencyParser.uses_rust</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.DependencyParser.parse"><code class="docutils literal notranslate"><span class="pre">DependencyParser.parse()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.DependencyParser.parse_conllu"><code class="docutils literal notranslate"><span class="pre">DependencyParser.parse_conllu()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyTree"><code class="docutils literal notranslate"><span class="pre">DependencyTree</span></code></a><ul>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyTree.text"><code class="docutils literal notranslate"><span class="pre">DependencyTree.text</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyTree.nodes"><code class="docutils literal notranslate"><span class="pre">DependencyTree.nodes</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyTree.multiword_tokens"><code class="docutils literal notranslate"><span class="pre">DependencyTree.multiword_tokens</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyTree.root"><code class="docutils literal notranslate"><span class="pre">DependencyTree.root</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyTree.children"><code class="docutils literal notranslate"><span class="pre">DependencyTree.children()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyTree.to_conllu"><code class="docutils literal notranslate"><span class="pre">DependencyTree.to_conllu()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode"><code class="docutils literal notranslate"><span class="pre">DependencyNode</span></code></a><ul>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.id"><code class="docutils literal notranslate"><span class="pre">DependencyNode.id</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.form"><code class="docutils literal notranslate"><span class="pre">DependencyNode.form</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.lemma"><code class="docutils literal notranslate"><span class="pre">DependencyNode.lemma</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.upos"><code class="docutils literal notranslate"><span class="pre">DependencyNode.upos</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.xpos"><code class="docutils literal notranslate"><span class="pre">DependencyNode.xpos</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.feats"><code class="docutils literal notranslate"><span class="pre">DependencyNode.feats</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.head"><code class="docutils literal notranslate"><span class="pre">DependencyNode.head</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.deprel"><code class="docutils literal notranslate"><span class="pre">DependencyNode.deprel</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.misc"><code class="docutils literal notranslate"><span class="pre">DependencyNode.misc</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.to_conllu"><code class="docutils literal notranslate"><span class="pre">DependencyNode.to_conllu()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#zeyrek.dependency.MultiwordToken"><code class="docutils literal notranslate"><span class="pre">MultiwordToken</span></code></a><ul>
+<li><a class="reference internal" href="#zeyrek.dependency.MultiwordToken.start"><code class="docutils literal notranslate"><span class="pre">MultiwordToken.start</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.MultiwordToken.end"><code class="docutils literal notranslate"><span class="pre">MultiwordToken.end</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.MultiwordToken.form"><code class="docutils literal notranslate"><span class="pre">MultiwordToken.form</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.MultiwordToken.misc"><code class="docutils literal notranslate"><span class="pre">MultiwordToken.misc</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.MultiwordToken.to_conllu"><code class="docutils literal notranslate"><span class="pre">MultiwordToken.to_conllu()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#zeyrek.dependency.read_conllu"><code class="docutils literal notranslate"><span class="pre">read_conllu()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.default_model"><code class="docutils literal notranslate"><span class="pre">default_model()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-zeyrek.tokenization">Tokenization</a><ul>

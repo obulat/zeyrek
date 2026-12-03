@@ -836,6 +836,59 @@ and I. V. Shcheka’s «Практическая грамматика турец
 </pre></div>
 </div>
 </section>
+<section id="dependency-parsing">
+<h2>Dependency parsing<a class="headerlink" href="#dependency-parsing" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">DependencyParser</span></code> finds the syntactic head of each word of a sentence, and the word’s
+<a class="reference external" href="https://universaldependencies.org/u/dep/index.html">Universal Dependencies relation</a> to it,
+with the model of Zemberek’s dependency parser. It was trained on the
+<a class="reference external" href="https://github.com/UniversalDependencies/UD_Turkish-BOUN">UD_Turkish-BOUN</a> treebank, and Zemberek
+reports 80.5% of heads and 73.3% of heads with relations right on its test set.</p>
+<p>The model, 4.2 MB, comes in a package of its own, which the <code class="docutils literal notranslate"><span class="pre">dependency</span></code> extra installs:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zeyrek[dependency]"</span>
+</pre></div>
+</div>
+<p>Without it, <code class="docutils literal notranslate"><span class="pre">DependencyParser()</span></code> raises <code class="docutils literal notranslate"><span class="pre">ImportError</span></code>, and <code class="docutils literal notranslate"><span class="pre">DependencyParser(model=path)</span></code> reads
+a model file in Zemberek’s format from <code class="docutils literal notranslate"><span class="pre">path</span></code>.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">DependencyParser</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s2">"Küçük sarı kuş yavaşça penceremin kenarına kondu."</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">tree</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">upos</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">head</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">deprel</span><span class="p">)</span>
+<span class="go">1 Küçük ADJ 3 amod</span>
+<span class="go">2 sarı ADJ 1 compound:redup</span>
+<span class="go">3 kuş NOUN 7 nsubj</span>
+<span class="go">4 yavaşça ADV 7 advmod</span>
+<span class="go">5 penceremin NOUN 6 nmod:poss</span>
+<span class="go">6 kenarına NOUN 7 obl</span>
+<span class="go">7 kondu VERB 0 root</span>
+<span class="go">8 . PUNCT 7 punct</span>
+</pre></div>
+</div>
+<p>The parser analyzes the sentence with a <code class="docutils literal notranslate"><span class="pre">MorphAnalyzer</span></code>, which it makes or takes as
+<code class="docutils literal notranslate"><span class="pre">DependencyParser(analyzer)</span></code>, and makes the Universal Dependencies words from the most likely
+analysis of each word, with their lemma, part of speech and features, as Zemberek does. A word
+that ends in a copula or in “-ki” is two of these words, which CoNLL-U writes as a multiword
+token. <code class="docutils literal notranslate"><span class="pre">to_conllu</span></code> writes the tree in CoNLL-U, the format of the treebanks:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s2">"Evdeki çocuklar İstanbul'daydı."</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">to_conllu</span><span class="p">())</span>
+<span class="go"># text = Evdeki çocuklar İstanbul'daydı.</span>
+<span class="go">1-2	Evdeki	_	_	_	_	_	_	_	_</span>
+<span class="go">1	Evde	ev	NOUN	_	Case=Loc|Number=Sing|Person=3	3	nmod	_	_</span>
+<span class="go">2	ki	ki	PART	Attr	_	1	dep:der	_	_</span>
+<span class="go">3	çocuklar	çocuk	NOUN	_	Case=Nom|Number=Plur|Person=3	4	nsubj	_	_</span>
+<span class="go">4-5	İstanbul'daydı	_	_	_	_	_	_	_	SpaceAfter=No</span>
+<span class="go">4	İstanbul'da	İstanbul	PROPN	_	Case=Loc|Number=Sing|Person=3	0	root	_	_</span>
+<span class="go">5	ydı	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Polarity=Pos|Tense=Past	4	cop	_	_</span>
+<span class="go">6	.	.	PUNCT	Punc	_	4	punct	_	_</span>
+
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">parse_conllu</span></code> parses sentences that are already Universal Dependencies words in CoNLL-U, such
+as a treebank’s, from their forms, lemmas, parts of speech and features.</p>
+<p>The first parser created reads the model, and parsers share it. With zeyrek-rs, a
+parser parses about 100 sentences a second. In Python, without zeyrek-rs or with
+<code class="docutils literal notranslate"><span class="pre">MorphAnalyzer(pure_python=True)</span></code>, it gives the same trees on Zemberek’s test sentences, but
+parses only a few sentences a second.</p>
+</section>
 <section id="differences-from-zemberek">
 <h2>Differences from Zemberek<a class="headerlink" href="#differences-from-zemberek" title="Link to this heading">¶</a></h2>
 <p>Zeyrek gives the same analyses as Zemberek 0.21.0 for almost every word. Its
@@ -868,8 +921,9 @@ tokenizer’s functions and the formatter classes, with their arguments.</p>
 <section id="license">
 <h2>License<a class="headerlink" href="#license" title="Link to this heading">¶</a></h2>
 <p>Licensed under MIT License.
-Zemberek, from parts of which Zeyrek was ported, is under Apache License, Version 2.0. Zeyrek’s dictionaries
-and disambiguation model come from Zemberek, and <code class="docutils literal notranslate"><span class="pre">LICENSE-zemberek</span></code> in the repository has Zemberek’s license.</p>
+Zemberek, from parts of which Zeyrek was ported, is under Apache License, Version 2.0. Zeyrek’s dictionaries,
+disambiguation model and dependency parser model come from Zemberek, and <code class="docutils literal notranslate"><span class="pre">LICENSE-zemberek</span></code> in the repository has Zemberek’s license.
+The dependency parser model’s package, zeyrek-dependency-model, has its own license and provenance note.</p>
 </section>
 </section>
 
@@ -941,6 +995,7 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
 <li><a class="reference internal" href="#language-identification">Language identification</a></li>
 <li><a class="reference internal" href="#numbers">Numbers</a></li>
 <li><a class="reference internal" href="#analyses-in-grammar-terms">Analyses in grammar terms</a></li>
+<li><a class="reference internal" href="#dependency-parsing">Dependency parsing</a></li>
 <li><a class="reference internal" href="#differences-from-zemberek">Differences from Zemberek</a></li>
 <li><a class="reference internal" href="#limitations">Limitations</a></li>
 <li><a class="reference internal" href="#api-reference">API reference</a></li>
