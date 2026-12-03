@@ -9,9 +9,12 @@
 //! - `MorphAnalyzer` analyzes, disambiguates and lemmatizes text, and returns `Parse`,
 //!   `WordAnalysis` and `SentenceAnalysis` named tuples. `Formatter` writes an
 //!   analysis as a string.
+//! - `deasciify` restores the Turkish letters of text typed without them, and
+//!   `SpellChecker` checks spelling and suggests corrections.
 
 use std::ffi::CString;
 use std::path::PathBuf;
+use std::sync::OnceLock;
 
 use pyo3::exceptions::{PyKeyError, PyValueError};
 use pyo3::prelude::*;
@@ -791,6 +794,99 @@ fn zeyrek_resources(py: Python<'_>) -> PyResult<PathBuf> {
         .into())
 }
 
+static DEASCIIFIER: OnceLock<zeyrek_core::Deasciifier> = OnceLock::new();
+
+/// Restores the Turkish letters of text typed with ASCII letters only. Whether each
+/// c, g, i, o, s and u gets its Turkish letter depends on up to `context_size`
+/// letters on each side of it. Python: `zeyrek.deasciifier.deasciify`.
+#[pyfunction]
+#[pyo3(signature = (text, context_size = 10))]
+fn deasciify(py: Python<'_>, text: &str, context_size: usize) -> PyResult<String> {
+    let deasciifier = match DEASCIIFIER.get() {
+        Some(deasciifier) => deasciifier,
+        None => {
+            let path = zeyrek_resources(py)?.join("deasciifier/patterns.tsv");
+            let patterns = std::fs::read_to_string(path)?;
+            let deasciifier = zeyrek_core::Deasciifier::new(&patterns).map_err(value_error)?;
+            DEASCIIFIER.get_or_init(|| deasciifier)
+        }
+    };
+    Ok(py.detach(|| deasciifier.deasciify(text, context_size)))
+}
+
+static UNIGRAM_MODEL: OnceLock<zeyrek_core::UnigramModel> = OnceLock::new();
+static ENDINGS: OnceLock<String> = OnceLock::new();
+
+/// Reads the file `name` of the zeyrek package's Turkish resources with `read` the
+/// first time, and keeps the value in `cell`.
+fn read_once<'a, T: Send>(
+    py: Python<'_>,
+    cell: &'a OnceLock<T>,
+    name: &str,
+    read: impl FnOnce(&[u8]) -> Result<T, zeyrek_core::Error> + Send,
+) -> PyResult<&'a T> {
+    if let Some(value) = cell.get() {
+        return Ok(value);
+    }
+    let data = std::fs::read(zeyrek_resources(py)?.join("tr").join(name))?;
+    let value = py.detach(|| read(&data)).map_err(value_error)?;
+    Ok(cell.get_or_init(|| value))
+}
+
+/// Checks the spelling of Turkish words and suggests corrections, from the stems of
+/// a `MorphAnalyzer`. Python: `zeyrek.SpellChecker`.
+#[pyclass(module = "zeyrek_core")]
+struct SpellChecker {
+    inner: zeyrek_core::SpellChecker,
+    #[pyo3(get)]
+    analyzer: Py<MorphAnalyzer>,
+}
+
+#[pymethods]
+impl SpellChecker {
+    /// The checker of an analyzer's stems, by default those of a new `MorphAnalyzer`.
+    #[new]
+    #[pyo3(signature = (analyzer = None))]
+    fn new(py: Python<'_>, analyzer: Option<Py<MorphAnalyzer>>) -> PyResult<Self> {
+        let analyzer = match analyzer {
+            Some(analyzer) => analyzer,
+            None => Py::new(
+                py,
+                MorphAnalyzer::new(py, None, false, 10_000, false, false, None)?,
+            )?,
+        };
+        let endings = read_once(py, &ENDINGS, "endings.gz", zeyrek_core::gunzip)?;
+        let inner = {
+            let borrowed = analyzer.borrow(py);
+            zeyrek_core::SpellChecker::new(&borrowed.inner, endings)
+        };
+        Ok(SpellChecker { inner, analyzer })
+    }
+
+    /// Whether a word is spelled right: whether one of its analyses, written in the
+    /// word's case and with its apostrophe, is the word itself.
+    fn check(&self, py: Python<'_>, word: &str) -> PyResult<bool> {
+        let analyzer = self.analyzer.borrow(py);
+        let analyzer = &analyzer.inner;
+        py.detach(|| self.inner.check(analyzer, word))
+            .map_err(value_error)
+    }
+
+    /// Words one edit away from a word, most likely first.
+    fn suggest(&self, py: Python<'_>, word: &str) -> PyResult<Vec<String>> {
+        let model = read_once(
+            py,
+            &UNIGRAM_MODEL,
+            "lm-unigram.gz",
+            zeyrek_core::UnigramModel::from_gzip,
+        )?;
+        let analyzer = self.analyzer.borrow(py);
+        let analyzer = &analyzer.inner;
+        py.detach(|| self.inner.suggest(analyzer, model, word))
+            .map_err(value_error)
+    }
+}
+
 #[pymodule]
 #[pyo3(name = "zeyrek_core")]
 fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -801,6 +897,8 @@ fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<WordAnalyzer>()?;
     module.add_class::<Formatter>()?;
     module.add_class::<MorphAnalyzer>()?;
+    module.add_class::<SpellChecker>()?;
+    module.add_function(wrap_pyfunction!(deasciify, module)?)?;
     let py = module.py();
     let code = CString::new(RESULT_TYPES).expect("no NUL");
     let types = PyModule::from_code(
