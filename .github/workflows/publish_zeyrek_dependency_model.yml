@@ -1,0 +1,46 @@
+name: Upload zeyrek-dependency-model
+
+# The model of Zemberek's dependency parser, which `zeyrek[dependency]` installs. It
+# changes only when Zemberek releases a new model, so it's published by hand, apart
+# from zeyrek's releases.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v7
+
+    - name: Build
+      working-directory: data-packages/zeyrek-dependency-model
+      run: uv build --out-dir dist
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: zeyrek-dependency-model
+        path: data-packages/zeyrek-dependency-model/dist
+
+  deploy:
+    needs: [build]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/zeyrek-dependency-model/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: zeyrek-dependency-model
+        path: dist
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v7
+
+    - name: Publish to PyPI
+      run: uv publish dist/*

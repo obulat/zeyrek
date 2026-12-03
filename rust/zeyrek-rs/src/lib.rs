@@ -274,6 +274,46 @@ impl WordAnalyzer {
     }
 }
 
+/// The neural network of Zemberek's dependency parser. Python:
+/// `zeyrek.biaffine.BiaffineModel`.
+#[pyclass(frozen, module = "zeyrek_rs")]
+struct DependencyModel(zeyrek_core::DependencyModel);
+
+#[pymethods]
+impl DependencyModel {
+    /// Reads a model file in Zemberek's format, gzipped or not. Raises `OSError` if
+    /// the file can't be read, and `ValueError` if it isn't a model.
+    #[new]
+    fn new(py: Python<'_>, path: PathBuf) -> PyResult<Self> {
+        let bytes = std::fs::read(path)?;
+        py.detach(|| zeyrek_core::DependencyModel::new(&bytes))
+            .map(DependencyModel)
+            .map_err(value_error)
+    }
+
+    /// The head and relation of each UD word, given as its form, lemma, UPOS, XPOS
+    /// and features: the head's id, from 1, or 0 for the root.
+    fn parse(
+        &self,
+        py: Python<'_>,
+        words: Vec<(String, String, String, String, String)>,
+    ) -> Vec<(usize, String)> {
+        let words: Vec<zeyrek_core::UdWord> = words
+            .iter()
+            .map(|(form, lemma, upos, xpos, feats)| {
+                (
+                    form.as_str(),
+                    lemma.as_str(),
+                    upos.as_str(),
+                    xpos.as_str(),
+                    feats.as_str(),
+                )
+            })
+            .collect();
+        py.detach(|| self.0.parse(&words))
+    }
+}
+
 /// The Python source of the named tuples the analyzer returns. They have the fields
 /// of the result types of `zeyrek.morphology`.
 const RESULT_TYPES: &str = r#"
@@ -559,6 +599,24 @@ impl MorphAnalyzer {
             .collect()
     }
 
+    /// The most likely analysis of each word of a sentence that is already split into
+    /// words, as `WordParts`, or `None` for a word without analyses.
+    /// `zeyrek.DependencyParser` reads the morphemes of each.
+    fn _best_word_parts(
+        &self,
+        py: Python<'_>,
+        words: Vec<String>,
+    ) -> PyResult<Vec<Option<WordParts>>> {
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let best = py
+            .detach(|| self.inner.best_analyses(&words))
+            .map_err(value_error)?;
+        Ok(best
+            .into_iter()
+            .map(|analysis| analysis.map(word_parts))
+            .collect())
+    }
+
     /// Adds the words of a dictionary file that the lexicon doesn't have. The file has
     /// a word on each line, in the format of Zemberek's dictionaries, such as
     /// `biyomedikal [P:Adj]`. Raises `OSError` if the file can't be read, and
@@ -690,6 +748,7 @@ fn zeyrek_rs_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<Formatter>()?;
     module.add_class::<MorphAnalyzer>()?;
     module.add_class::<SpellChecker>()?;
+    module.add_class::<DependencyModel>()?;
     module.add_function(wrap_pyfunction!(deasciify, module)?)?;
     let py = module.py();
     let code = CString::new(RESULT_TYPES).expect("no NUL");

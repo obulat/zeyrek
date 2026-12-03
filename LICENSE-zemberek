@@ -9,6 +9,9 @@ these files come from Zemberek:
 - the language identification models of the zeyrek-langid-models package, in
   data-packages/zeyrek-langid-models, copied without changes from Zemberek 0.21.0;
   that package has its own LICENSE
+- the dependency parser model, which comes with zeyrek[dependency] in the
+  zeyrek-dependency-model package, from data-packages/zeyrek-dependency-model.
+  Its LICENSE has the model's provenance
 - the sentences of tests/data/disambiguation-gold.txt, from Zemberek's
   sentence-boundary test text
 

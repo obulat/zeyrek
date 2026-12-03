@@ -1,0 +1,206 @@
+"""`DependencyParser` gives the trees of Zemberek 0.21.0's dependency parser, with the
+network in Python and, when zeyrek-rs is installed, in Rust.
+
+`tests/data/dependency-zemberek.conllu` has Zemberek's trees for its sentences. Each
+backend must give the same CoNLL-U from the sentence, and the same heads and
+relations from Zemberek's own UD words, which tests the network apart from the
+analysis it reads.
+"""
+
+import gzip
+import random
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import zeyrek
+from zeyrek.dependency import DependencyTree, default_model, read_conllu
+
+try:
+    import zeyrek_rs
+except ImportError:
+    zeyrek_rs = None
+
+ZEMBEREK_OUTPUT = Path(__file__).parent / "data" / "dependency-zemberek.conllu"
+ZEMBEREK_TREES = read_conllu(ZEMBEREK_OUTPUT.read_text(encoding="utf-8"))
+
+needs_rust = pytest.mark.skipif(zeyrek_rs is None, reason="zeyrek-rs isn't installed")
+
+
+@pytest.fixture(
+    scope="module",
+    params=[True, pytest.param(False, marks=needs_rust)],
+    ids=["python", "rust"],
+)
+def parser(request, monkeypatch_module):
+    if not request.param:
+        monkeypatch_module.delenv("ZEYREK_PURE_PYTHON", raising=False)
+    parser = zeyrek.DependencyParser(zeyrek.MorphAnalyzer(pure_python=request.param))
+    assert parser.uses_rust is not request.param
+    return parser
+
+
+@pytest.fixture(scope="module")
+def monkeypatch_module():
+    with pytest.MonkeyPatch.context() as patch:
+        yield patch
+
+
+@pytest.mark.parametrize("zemberek", ZEMBEREK_TREES, ids=lambda tree: tree.text)
+def test_parse_gives_zemberek_tree(parser, zemberek):
+    assert parser.parse(zemberek.text).to_conllu() == zemberek.to_conllu()
+
+
+def test_parse_conllu_gives_zemberek_heads_from_its_words(parser):
+    words = [
+        DependencyTree(tree.text, [node._replace(head=-1, deprel="_") for node in tree])
+        for tree in ZEMBEREK_TREES
+    ]
+    trees = parser.parse_conllu("\n".join(tree.to_conllu() for tree in words))
+    assert [[(node.head, node.deprel) for node in tree] for tree in trees] == [
+        [(node.head, node.deprel) for node in tree] for tree in ZEMBEREK_TREES
+    ]
+
+
+@needs_rust
+def test_rust_and_python_networks_agree_on_any_words():
+    """Words the treebank never had: unknown lemmas and tags, long and empty forms,
+    other scripts, and many features."""
+    rng = random.Random(7)
+    lemmas = ["ev", "git", "kitap", "Ankara", "QWERTY", "ﬁ", "", "İSTANBUL"]
+    forms = ["evde", "x" * 50, "", "日本語", "İıI", "123,5", "...", "a'b"]
+    upos = ["NOUN", "VERB", "PROPN", "PUNCT", "NOPE", ""]
+    xpos = ["_", "Ptcp", "Zero", "?"]
+    feats = ["_", "Case=Loc", "Case=Dat|Number=Plur|Person=3|Foo=Bar", "|"]
+    sentences = [
+        [
+            (rng.choice(forms), rng.choice(lemmas), rng.choice(upos), rng.choice(xpos))
+            + (rng.choice(feats),)
+            for _ in range(rng.randint(1, 30))
+        ]
+        for _ in range(40)
+    ]
+    rust = zeyrek_rs.DependencyModel(default_model())
+    python = zeyrek.DependencyParser(zeyrek.MorphAnalyzer(pure_python=True))._model
+    for words in sentences:
+        assert rust.parse(words) == python.parse(words), words
+
+
+def test_conllu_is_read_and_written_back_as_it_was():
+    text = ZEMBEREK_OUTPUT.read_text(encoding="utf-8")
+    sentences = text.split("\n\n")[1:]
+    assert [tree.to_conllu() for tree in ZEMBEREK_TREES] == [
+        f"{sentence.strip()}\n" for sentence in sentences
+    ]
+
+
+@pytest.mark.parametrize("sentence", ["", "   "])
+def test_an_empty_sentence_has_no_words(parser, sentence):
+    tree = parser.parse(sentence)
+    assert len(tree) == 0
+    assert tree.root is None
+
+
+def test_a_word_alone_is_the_root(parser):
+    tree = parser.parse("Geldim")
+    assert [(node.form, node.head, node.deprel) for node in tree] == [
+        ("Geldim", 0, "root")
+    ]
+    assert tree.root == tree[1]
+
+
+def test_a_tree_gives_its_words_by_id():
+    tree = ZEMBEREK_TREES[0]
+    assert [node.id for node in tree] == list(range(1, len(tree) + 1))
+    assert tree[1].form == "Küçük"
+    assert [node.form for node in tree.children(tree.root.id)] == [
+        "kuş",
+        "yavaşça",
+        "kenarına",
+        ".",
+    ]
+    for id_ in (0, len(tree) + 1):
+        with pytest.raises(IndexError):
+            tree[id_]
+
+
+def test_a_word_without_a_head_is_written_without_one():
+    tree = read_conllu("1\tGeldim\tgel\tVERB\t_\t_\t_\t_\t_\t_\n")[0]
+    assert tree[1].head == -1
+    assert tree.to_conllu() == "1\tGeldim\tgel\tVERB\t_\t_\t_\t_\t_\t_\n"
+
+
+@pytest.mark.parametrize(
+    "line", ["1\tGeldim\n", "1\tGeldim\tgel\tVERB\t_\t_\t_\t_\t_\t_\t_\n"]
+)
+def test_a_line_without_ten_columns_is_an_error(line):
+    with pytest.raises(ValueError, match="10 columns"):
+        read_conllu(line)
+
+
+def test_empty_nodes_and_comments_are_left_out():
+    text = (
+        "# sent_id = 1\n# text = Geldim.\n"
+        "1\tGeldim\tgel\tVERB\t_\t_\t0\troot\t_\tSpaceAfter=No\n"
+        "1.1\tgel\tgel\tVERB\t_\t_\t_\t_\t_\t_\n"
+        "2\t.\t.\tPUNCT\tPunc\t_\t1\tpunct\t_\t_\n"
+    )
+    [tree] = read_conllu(text)
+    assert tree.text == "Geldim."
+    assert [node.form for node in tree] == ["Geldim", "."]
+
+
+MODEL = default_model().read_bytes()
+
+
+@pytest.mark.parametrize("pure_python", [True, pytest.param(False, marks=needs_rust)])
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"",
+        b"not a model",
+        gzip.compress(b"ZDEP and more"),
+        MODEL[:-9],
+        gzip.compress(gzip.decompress(MODEL)[:-9]),
+    ],
+    ids=["empty", "text", "gzipped text", "gzip cut short", "model cut short"],
+)
+def test_a_file_that_isnt_a_model_is_an_error(tmp_path, pure_python, content):
+    path = tmp_path / "model.bin.gz"
+    path.write_bytes(content)
+    analyzer = zeyrek.MorphAnalyzer(pure_python=pure_python)
+    with pytest.raises(ValueError):
+        zeyrek.DependencyParser(analyzer, model=path)
+
+
+@pytest.mark.parametrize("pure_python", [True, pytest.param(False, marks=needs_rust)])
+def test_without_the_model_package_only_a_model_path_works(
+    monkeypatch, tmp_path, pure_python
+):
+    path = tmp_path / "model.bin.gz"
+    path.write_bytes(MODEL)
+    # None in sys.modules makes importing the package fail, as if it weren't installed.
+    monkeypatch.setitem(sys.modules, "zeyrek_dependency_model", None)
+    analyzer = zeyrek.MorphAnalyzer(pure_python=pure_python)
+    with pytest.raises(ImportError, match=r"zeyrek\[dependency\]"):
+        zeyrek.DependencyParser(analyzer)
+    parser = zeyrek.DependencyParser(analyzer, model=path)
+    assert [node.deprel for node in parser.parse("Geldim.")] == ["root", "punct"]
+
+
+def test_importing_zeyrek_and_analyzing_dont_load_the_parser():
+    code = (
+        "import sys, zeyrek\n"
+        "zeyrek.MorphAnalyzer().analyze_sentences('Kitapları masaya koydum.')\n"
+        "loaded = {'zeyrek.dependency', 'zeyrek.biaffine', 'zeyrek.ud', "
+        "'zeyrek_dependency_model'} & set(sys.modules)\n"
+        "assert not loaded, loaded\n"
+        "assert zeyrek.DependencyParser.__module__ == 'zeyrek.dependency'\n"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_a_tree_repr_shows_its_sentence():
+    assert repr(DependencyTree("Geldim.", [])) == "DependencyTree('Geldim.')"

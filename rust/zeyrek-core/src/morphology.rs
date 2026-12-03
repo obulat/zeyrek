@@ -5,7 +5,8 @@
 //! [`MorphAnalyzer::analyze`] every parse of each word of a text.
 //! [`MorphAnalyzer::disambiguate`] returns the most likely parse of each word in its
 //! sentence, and [`MorphAnalyzer::best_parses`] does the same for a sentence already
-//! split into words. [`MorphAnalyzer::analyze_sentences`] returns each [`Sentence`]
+//! split into words. [`MorphAnalyzer::best_analyses`] returns those analyses with
+//! their morphemes. [`MorphAnalyzer::analyze_sentences`] returns each [`Sentence`]
 //! of a text with its words. [`MorphAnalyzer::lemmatize`] returns the [`Lemmas`] of
 //! a text, and [`MorphAnalyzer::derived_lemmas`] the lemmas of each analysis of a
 //! word. [`MorphAnalyzer::add_dictionary`] adds words to the lexicon.
@@ -288,7 +289,7 @@ impl MorphAnalyzer {
 
     /// The most likely analysis of each word of a sentence, or `None` for a word
     /// without analyses. Python: `MorphAnalyzer._best_analyses`.
-    fn best_analyses(&self, words: &[&str]) -> Result<Vec<Option<WordAnalysis>>, Error> {
+    pub fn best_analyses(&self, words: &[&str]) -> Result<Vec<Option<WordAnalysis>>, Error> {
         let analyses: Vec<Arc<[Analyzed]>> = words
             .iter()
             .map(|word| self.parse(word))

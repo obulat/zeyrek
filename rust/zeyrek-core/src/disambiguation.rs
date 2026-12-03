@@ -86,13 +86,21 @@ impl Word {
     }
 }
 
-struct Reader<'a> {
+/// Reads the big-endian values of a model file that Java wrote. `dependency.rs`
+/// adds the methods that read the parser model's floats, strings and matrices.
+pub(crate) struct Reader<'a> {
     data: &'a [u8],
     offset: usize,
 }
 
+impl<'a> Reader<'a> {
+    pub(crate) fn new(data: &'a [u8]) -> Reader<'a> {
+        Reader { data, offset: 0 }
+    }
+}
+
 impl Reader<'_> {
-    fn bytes(&mut self, count: usize) -> Result<&[u8], Error> {
+    pub(crate) fn bytes(&mut self, count: usize) -> Result<&[u8], Error> {
         let end = self
             .offset
             .checked_add(count)
@@ -105,17 +113,17 @@ impl Reader<'_> {
         Ok(bytes)
     }
 
-    fn u32(&mut self) -> Result<u32, Error> {
+    pub(crate) fn u32(&mut self) -> Result<u32, Error> {
         let bytes = self.bytes(4)?;
         Ok(u32::from_be_bytes(bytes.try_into().expect("4 bytes")))
     }
 
-    fn count(&mut self) -> Result<usize, Error> {
+    pub(crate) fn count(&mut self) -> Result<usize, Error> {
         let value = self.u32()? as i32;
         usize::try_from(value).or_else(|_| error(format!("A count is negative: {value}.")))
     }
 
-    fn ints(&mut self, count: usize) -> Result<Vec<i32>, Error> {
+    pub(crate) fn ints(&mut self, count: usize) -> Result<Vec<i32>, Error> {
         let size = count.checked_mul(4);
         let Some(size) = size else {
             return error("A count is too large.");
@@ -150,10 +158,7 @@ impl Units for [u16] {
 impl Weights {
     /// Reads a model file such as `model_15k_v25.bin`.
     pub fn new(model: &[u8]) -> Result<Weights, Error> {
-        let mut reader = Reader {
-            data: model,
-            offset: 0,
-        };
+        let mut reader = Reader::new(model);
         if reader.u32()? != MAGIC {
             return error("This is not a Zemberek model file.");
         }
