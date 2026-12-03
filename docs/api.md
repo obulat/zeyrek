@@ -32,6 +32,7 @@
 
 .. autofunction:: zeyrek.tokenization.tokenize
 .. autofunction:: zeyrek.tokenization.tokenize_to_strings
+.. autofunction:: zeyrek.tokenization.detokenize
 .. autofunction:: zeyrek.tokenization.sentences
 .. autofunction:: zeyrek.tokenization.sentence_spans
 .. autofunction:: zeyrek.tokenization.sentences_of_paragraph

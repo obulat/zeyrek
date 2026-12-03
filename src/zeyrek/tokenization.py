@@ -12,6 +12,7 @@ sentence ends there, with a few rules and Zemberek's trained model,
 import functools
 import re
 import struct
+from collections.abc import Iterable
 from enum import Enum
 from importlib import resources
 from typing import NamedTuple
@@ -306,6 +307,128 @@ def tokenize(text: str, keep_spaces: bool = False) -> list[Token]:
 def tokenize_to_strings(text: str) -> list[str]:
     """Splits a text into tokens, as `tokenize` does, and returns their text."""
     return [token.text for token in tokenize(text)]
+
+
+_LINE_BREAKS = frozenset({"\n", "\r", "\r\n"})
+_OPENING_BRACKETS = frozenset("([{“«")
+_CLOSING_BRACKETS = frozenset(")]}”»")
+_ATTACHED_TO_PREVIOUS = frozenset(
+    {",", ".", "!", "?", ":", ";", "...", "…", "°", "®", "™", "℠"}
+)
+_CURRENCIES = frozenset("₺$€£¥")
+
+
+def _starts_with_digit(text: str) -> bool:
+    # isdecimal, not isdigit, which is true for "²" too.
+    return text[0].isdecimal()
+
+
+def _is_temperature_scale(text: str) -> bool:
+    return text in ("C", "F", "C.", "F.") or (
+        len(text) > 1 and text[0] in "CF" and text[1] in _APOSTROPHE
+    )
+
+
+def detokenize(tokens: Iterable[str | Token | None]) -> str:
+    """
+    Joins tokens back into text, spaced as Turkish is written.
+
+    A port of Zemberek's `TurkishDetokenizer`. Tokens are separated by a space, except
+    that punctuation such as ",", "." and "!" attaches to the token before it, brackets
+    and quotes to the tokens inside them, a suffix after an apostrophe to the closing
+    quote or bracket before it, a currency sign to its number, and "/" to both sides.
+    Line breaks are kept, with no space around them. For text spaced the usual way, it
+    undoes `tokenize`:
+
+    >>> tokens = tokenize_to_strings("“Çalıkuşu”'nu 25°C'de, %60 nemde okudum.")
+    >>> tokens
+    ['“', 'Çalıkuşu', '”', "'", 'nu', '25', '°', "C'de", ',', '%60', 'nemde', 'okudum', '.']
+    >>> detokenize(tokens)
+    "“Çalıkuşu”'nu 25°C'de, %60 nemde okudum."
+
+    If the tokens include `SpaceTab` tokens, as `tokenize(text, keep_spaces=True)` gives,
+    their text is joined as it is, giving back the text they came from. A string of
+    spaces is a token like any other.
+
+    Args:
+        tokens: The tokens, as strings or as `Token` objects. Empty strings and `None`
+            are skipped.
+
+    Returns:
+        The text.
+    """
+    tokens = list(tokens)
+    texts = [token.text if isinstance(token, Token) else token for token in tokens]
+    if any(
+        isinstance(token, Token) and token.type == TokenType.SpaceTab
+        for token in tokens
+    ):
+        return "".join(text for text in texts if text is not None)
+    texts = [text for text in texts if text]
+
+    parts = []
+    previous = None
+    in_double_quotes = in_single_quotes = False
+    # What the previous token says about the one after it.
+    attach_next = after_closing = after_suffix_apostrophe = False
+    for i, text in enumerate(texts):
+        following = texts[i + 1] if i + 1 < len(texts) else None
+        if text in _LINE_BREAKS:
+            parts.append(text)
+            previous = text
+            attach_next, after_closing, after_suffix_apostrophe = True, False, False
+            continue
+
+        attach = previous is None or attach_next or after_suffix_apostrophe
+        attach_next = closes = suffix_apostrophe = False
+        if text == '"':
+            if in_double_quotes:
+                attach = closes = True
+            else:
+                attach_next = True
+            in_double_quotes = not in_double_quotes
+        elif (
+            text in _APOSTROPHE
+            and after_closing
+            and following is not None
+            and following[0].isalpha()
+        ):
+            # Before the "'" case, so that the apostrophe of a suffix after a closing
+            # quote or bracket doesn't open a quote: "Soner"'e, (2020)'de.
+            attach = suffix_apostrophe = True
+        elif text == "'":
+            if in_single_quotes:
+                attach = closes = True
+            else:
+                attach_next = True
+            in_single_quotes = not in_single_quotes
+        elif text == "‘" or text in _OPENING_BRACKETS:
+            attach_next = True
+        elif text == "’" or text in _CLOSING_BRACKETS:
+            attach = closes = True
+        elif text in _ATTACHED_TO_PREVIOUS:
+            attach = True
+        elif text == "/":
+            attach = attach_next = True
+        elif text in _CURRENCIES:
+            if previous is not None and (
+                _starts_with_digit(previous)
+                or (previous[0] == "%" and previous[1:2].isdecimal())
+            ):
+                attach = True
+            elif following is not None and _starts_with_digit(following):
+                attach_next = True
+        elif text == "%":
+            attach_next = following is not None and _starts_with_digit(following)
+        elif previous == "°" and _is_temperature_scale(text):
+            attach = True
+
+        if not attach:
+            parts.append(" ")
+        parts.append(text)
+        previous = text
+        after_closing, after_suffix_apostrophe = closes, suffix_apostrophe
+    return "".join(parts)
 
 
 # --------------------------- Sentences ---------------------------
