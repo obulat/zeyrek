@@ -13,11 +13,15 @@ The script uses only what every published version of zeyrek has, so that the
 benchmarks can compare them: versions with `MorphAnalyzer.disambiguate` choose
 with the disambiguator, older ones with the rule `lemmatize` used, the first
 analysis left after preferring proper nouns for capitalized words.
+
+An analyzer that runs in Rust, with zeyrek-rs, is timed on the same work: the
+analyses of each word, with `analyze_word`, and the choice of the disambiguator,
+with zeyrek-rs's `_best_analyses`. `ZEYREK_PURE_PYTHON=1` runs it in Python.
 """
 
 import argparse
-import contextlib
 import gc
+import itertools
 import json
 import sys
 import time
@@ -75,7 +79,51 @@ def token(analysis, candidates) -> dict:
     }
 
 
+def rust_lemmas(parts) -> list[str]:
+    """`lemmas` for an analysis of `zeyrek_rs.WordAnalyzer`: its root, then the stem
+    after each derivational suffix, as `_derived_lemmas` makes them."""
+    root, surfaces = parts[2], [surface for _, surface in parts[9]]
+    boundaries = [*parts[10], len(surfaces)]
+    stems = [root]
+    stem = "".join(surfaces[: boundaries[1]])
+    for start, end in itertools.pairwise(boundaries[1:]):
+        lemma = stem + surfaces[start]
+        stems.append(lemma[:-1] + "k" if lemma.endswith("ğ") else lemma)
+        stem += "".join(surfaces[start:end])
+    return list(dict.fromkeys(stems))
+
+
+def rust_token(chosen, candidates, parts) -> dict:
+    """`token` for the parses of an analyzer in Rust, which are already written in
+    Oflazer's style. `parts` are the same analyses from `zeyrek_rs.WordAnalyzer`,
+    in the same order, which have the root and the stems."""
+    index = candidates.index(chosen) if chosen is not None else None
+    return {
+        "root": parts[index][2] if index is not None else None,
+        "lemmas": rust_lemmas(parts[index]) if index is not None else [],
+        "analysis": chosen.formatted if chosen is not None else None,
+        "candidates": [c.formatted for c in candidates],
+        "candidate_lemmas": sorted({lemma for p in parts for lemma in rust_lemmas(p)}),
+    }
+
+
+def uses_rust(analyzer: MorphAnalyzer) -> bool:
+    return getattr(analyzer, "uses_rust", False)
+
+
+def new_analyzer() -> MorphAnalyzer:
+    analyzer = MorphAnalyzer()
+    if uses_rust(analyzer):
+        from zeyrek.formatters import OflazerFormatter
+
+        analyzer.formatter = OflazerFormatter(use_root=True)
+    return analyzer
+
+
 def choose(analyzer: MorphAnalyzer, words: list[str]):
+    if uses_rust(analyzer):
+        candidates = [analyzer.analyze_word(word) for word in words]
+        return analyzer._rust._best_analyses(words), candidates
     candidates = [list(analyzer._parse(word)) for word in words]
     if hasattr(analyzer, "_best_analyses"):
         chosen = analyzer._best_analyses(words)
@@ -85,6 +133,29 @@ def choose(analyzer: MorphAnalyzer, words: list[str]):
             left = analyzer.filter_proper_nouns(word, analyses)
             chosen.append(left[0] if left else None)
     return chosen, candidates
+
+
+def write(sentences: list[list[str]], path: str):
+    """Writes the output, after the timed passes, so that it isn't timed and the
+    memory of what it keeps isn't counted."""
+    analyzer = new_analyzer()
+    if uses_rust(analyzer):
+        import zeyrek_rs
+
+        parts_of = zeyrek_rs.WordAnalyzer().analyze
+    with open(path, "w", encoding="utf-8") as output:
+        for words in sentences:
+            chosen, candidates = choose(analyzer, words) if words else ([], [])
+            pairs = zip(chosen, candidates, strict=True)
+            if uses_rust(analyzer):
+                tokens = []
+                for word, (best, parses) in zip(words, pairs, strict=True):
+                    parts = parts_of(word)
+                    # A word without analyses has one `Unk` parse.
+                    tokens.append(rust_token(best, parses if parts else [], parts))
+            else:
+                tokens = [token(*pair) for pair in pairs]
+            output.write(json.dumps(tokens, ensure_ascii=False) + "\n")
 
 
 def peak_memory_mb() -> "float | None":
@@ -122,36 +193,26 @@ def main():
         if n > 0:
             clear_caches()
         start = time.perf_counter()
-        analyzer = MorphAnalyzer()
+        analyzer = new_analyzer()
         choose(analyzer, ["ev"])
         if n == 0:
             startup = time.perf_counter() - start
-            # Whether zeyrek[fast] is installed and searches in Rust.
-            searcher = getattr(analyzer, "analyzer", None)
-            rust = getattr(searcher, "rust", None) is not None
-        # Only analyzing and choosing is timed, not writing the results.
+            rust = uses_rust(analyzer)
+        # Only analyzing and choosing is timed.
         seconds = 0.0
-        # Only the first pass writes the results.
-        writing = n == 0
-        with (
-            open(args.output, "w", encoding="utf-8")
-            if writing
-            else contextlib.nullcontext()
-        ) as output:
-            for words in sentences:
-                start = time.perf_counter()
-                chosen, candidates = choose(analyzer, words) if words else ([], [])
-                seconds += time.perf_counter() - start
-                if writing:
-                    pairs = zip(chosen, candidates, strict=True)
-                    tokens = [token(*pair) for pair in pairs]
-                    output.write(json.dumps(tokens, ensure_ascii=False) + "\n")
-        if writing:
+        for words in sentences:
+            start = time.perf_counter()
+            if words:
+                choose(analyzer, words)
+            seconds += time.perf_counter() - start
+        if n == 0:
             # The memory of one analyzer, before the next passes make more.
             memory = peak_memory_mb()
         times.append(seconds)
         del analyzer
         gc.collect()
+    clear_caches()
+    write(sentences, args.output)
     disambiguates = hasattr(MorphAnalyzer, "_best_analyses")
     text_seconds = time_text(MorphAnalyzer, sentences)
     system = f"zeyrek {version('zeyrek')}" + (" (Rust)" if rust else "")

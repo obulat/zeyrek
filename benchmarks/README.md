@@ -14,28 +14,17 @@ benchmarks/run.sh          # writes benchmarks/out/results.md
 ```
 
 By default, `run.sh` compares the latest zeyrek on PyPI and the zeyrek of this
-checkout, in pure Python (`.`) and with `zeyrek[fast]` (`fast`). `fast` builds
-zeyrek's Rust search and disambiguator, so it needs [Rust](https://rustup.rs/).
-It can compare any other versions of zeyrek, such as a branch or a wheel, given
-as `NAME=REQUIREMENT`, and any other analyzer, given as `NAME=run:COMMAND`:
+checkout, analyzing in Python (`python`) and in Rust (`.`). `.` builds zeyrek-rs,
+so it needs [Rust](https://rustup.rs/). It can compare any other versions of
+zeyrek, such as a branch or a wheel, given as `NAME=REQUIREMENT`, and any other
+analyzer, given as `NAME=run:COMMAND`:
 
 ```shell
 benchmarks/run.sh zeyrek-0.2.0=zeyrek==0.2.0 \
     new=git+https://github.com/obulat/zeyrek@some-branch \
     wheel=./dist/zeyrek-0.3.0-py3-none-any.whl \
-    zeyrek-checkout=. zeyrek-checkout-fast=fast \
+    zeyrek-checkout-python=python zeyrek-checkout=. \
     zemberek=run:path/to/run-zemberek.sh
-```
-
-`benchmarks/run_zeyrek_core.py` runs zeyrek in Rust, the `MorphAnalyzer` of the
-`zeyrek_core` module, with the Python of an environment that has it, such as
-`.venv-fast` after `uv sync --extra fast` on a branch that has its
-`_best_analyses`. It times the same work as `run_zeyrek.py`, and writes the same
-output:
-
-```shell
-benchmarks/run.sh zeyrek-checkout-fast=fast \
-    "zeyrek-core=run:.venv-fast/bin/python benchmarks/run_zeyrek_core.py --passes 3"
 ```
 
 `DATASETS="trmor2016 ud-boun"` chooses the corpora, and `LIMIT=100` reads only
@@ -127,9 +116,10 @@ and Akyürek et al.; they compare zeyrek with Zemberek, not with those systems.
 ## How it works
 
 1. `datasets.py` reads a corpus and writes its words, a sentence per line.
-2. `run_zeyrek.py` runs whichever zeyrek is installed on them, and writes, for
-   each word, the chosen analysis and all the others, as JSON lines, with the
-   speed and memory in a `.stats.json` file next to them. Versions of zeyrek
+2. `run_zeyrek.py` runs whichever zeyrek is installed on them, in Rust if it
+   has zeyrek-rs, and writes, for each word, the chosen analysis and all the
+   others, as JSON lines, with the speed and memory in a `.stats.json` file next
+   to them. Versions of zeyrek
    without the disambiguator choose the first analysis left after the rule that
    `lemmatize` uses. A `run:` command, such as a program that runs Zemberek,
    writes the same files.
