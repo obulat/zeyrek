@@ -26,9 +26,9 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Text Processing :: Linguistic",
 ]
-# The analyzer in Rust, released with zeyrek at the same version, on the platforms
-# it has wheels for. MorphAnalyzer and SpellChecker use it when it's installed, and
-# the analyzer in Python everywhere else.
+# The analyzer in Rust, released with zeyrek at the same version. It's installed only
+# on the platforms it has wheels for: MorphAnalyzer and SpellChecker run in it there,
+# and in Python elsewhere.
 dependencies = [
     "zeyrek-rs==0.2.0; platform_python_implementation == 'CPython' and (sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64') or sys_platform == 'darwin' and (platform_machine == 'x86_64' or platform_machine == 'arm64') or sys_platform == 'win32' and platform_machine == 'AMD64')",
 ]

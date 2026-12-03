@@ -1,7 +1,7 @@
-"""Parity tests for `zeyrek_rs.SpellChecker`.
+"""Parity tests for `SpellChecker` in Rust.
 
-It must accept the same words as `zeyrek.SpellChecker` and suggest the same corrections
-in the same order.
+A checker whose analyzer runs in Rust must accept the same words as one whose analyzer
+runs in Python, and suggest the same corrections in the same order.
 
 Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """

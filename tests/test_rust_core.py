@@ -1,6 +1,6 @@
-"""Checks that zeyrek's analyzer in Rust analyzes words as the one in Python does, with the formal and the
-informal graph, and ignoring diacritics, and that it chooses the same analyses in a
-sentence, with the disambiguation rules.
+"""Checks that the analyzer in Rust gives each word the analyses the analyzer in
+Python gives it, with the formal and the informal graph and ignoring diacritics, and
+that both disambiguators, with their rules, choose the same analyses in a sentence.
 
 Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """

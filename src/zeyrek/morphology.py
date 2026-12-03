@@ -203,11 +203,11 @@ class MorphAnalyzer:
     The analyses of the last `cache_size` words are cached, so repeated words are
     analyzed once. Pass `cache_size=0` to turn the cache off.
 
-    zeyrek installs zeyrek-rs, the analyzer in Rust, on the platforms it has wheels
-    for, and the analyzer runs in it there: it gives the same results, faster. It runs
-    in Python elsewhere, with `pure_python=True` or the environment variable
-    `ZEYREK_PURE_PYTHON=1`, or when it's given a `lexicon` or a formatter of its own
-    class, which only the analyzer in Python can use.
+    On the platforms zeyrek-rs has wheels for, zeyrek installs it, and the analyzer
+    runs in Rust. The results are the same, and come faster. The analyzer runs in
+    Python on other platforms, with `pure_python=True` or the environment variable
+    `ZEYREK_PURE_PYTHON=1`, and when it's given a `lexicon` or a formatter of its own
+    class, which only Python can use.
 
     Pass `informal=True` to also analyze informal, spoken Turkish, such as "geliyom"
     for "geliyorum", as Zemberek does with `useInformalAnalysis`.

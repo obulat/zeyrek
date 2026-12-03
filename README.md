@@ -25,11 +25,11 @@ or, in a project managed with [uv](https://docs.astral.sh/uv/):
 uv add zeyrek
 ```
 
-With CPython on Linux, macOS and Windows on x86-64, and on ARM Linux and macOS, it
-installs zeyrek-rs too, and analyzes in Rust, faster. Elsewhere it analyzes in Python,
-with the same results.
+With CPython on Linux and macOS (x86-64 and ARM) and on Windows (x86-64), it also
+installs zeyrek-rs and analyzes in Rust, which is faster. Elsewhere it analyzes in
+Python, with the same results.
 
-To install it without Rust, in Python only:
+To install it without Rust:
 
 ```shell
 pip install --no-deps zeyrek

@@ -1,8 +1,8 @@
-"""Parity tests for `zeyrek_rs.MorphAnalyzer.add_dictionary`.
+"""Parity tests for `MorphAnalyzer.add_dictionary`.
 
-After both analyzers add the same dictionary, `zeyrek_rs.MorphAnalyzer` must analyze,
-disambiguate and lemmatize its words the same as `zeyrek.MorphAnalyzer`. The
-dictionaries have attributes, references, compound roots and pronunciations.
+After the analyzers in Rust and in Python add the same dictionary, they must analyze,
+disambiguate and lemmatize its words the same way. The dictionaries have attributes,
+references, compound roots and pronunciations.
 
 Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """

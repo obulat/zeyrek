@@ -1,5 +1,5 @@
-"""zeyrek and zeyrek-rs are released together, at the same version, and zeyrek asks
-for exactly that version of zeyrek-rs, the one its parity tests ran with."""
+"""zeyrek and zeyrek-rs are released together, at the same version, and zeyrek
+requires exactly that version of zeyrek-rs, the one the parity tests ran against."""
 
 import re
 from importlib.metadata import requires, version

@@ -63,13 +63,13 @@ jobs:
       working-directory: rust
       run: cargo test --locked
 
-    # Every test, with the analyzer in Rust, and the tests that compare it with the
-    # analyzer in Python.
+    # Runs every test with the analyzer in Rust, including the tests that compare it
+    # with the analyzer in Python.
     - name: Test zeyrek with zeyrek-rs
       run: uv run --locked --no-group docs pytest --no-cov
 
-  # Free-threaded Python runs threads in parallel, without the GIL. Every test, with
-  # zeyrek-rs built for it, as zeyrek installs it there.
+  # Runs every test on free-threaded Python, which runs threads in parallel without
+  # the GIL, with zeyrek-rs built for it.
   free-threaded:
     runs-on: ubuntu-latest
     steps:
@@ -81,8 +81,8 @@ jobs:
     - name: Test zeyrek with zeyrek-rs on free-threaded Python
       run: uv run --python 3.14t --locked --no-group docs pytest --no-cov
 
-  # zeyrek-core is plain Rust, so it can also run in a browser, through WebAssembly.
-  # This keeps it compiling for that target, with and without the bundled files.
+  # zeyrek-core is plain Rust, so it can run in a browser through WebAssembly. This
+  # checks that it still compiles for it, with and without the bundled files.
   wasm:
     runs-on: ubuntu-latest
     steps:
@@ -111,7 +111,7 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
 
-    # Without zeyrek-rs, as zeyrek runs where it has no wheel: every test runs with
+    # Without zeyrek-rs, as on a platform it has no wheel for: every test runs with
     # the analyzer in Python, and the tests of zeyrek-rs are skipped.
     - name: Install dependencies
       run: uv sync --locked --no-group docs --no-install-package zeyrek-rs

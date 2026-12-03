@@ -1,5 +1,6 @@
-"""Tests that each method of `zeyrek.MorphAnalyzer` returns the same in Rust, with
-zeyrek-rs, as in Python, with each option, and when the analyzer runs in each.
+"""Tests that each method of `zeyrek.MorphAnalyzer` returns the same in Rust as in
+Python, with each option, and that the analyzer runs in Python when only Python can
+do what it's asked.
 
 Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """

@@ -97,12 +97,14 @@ tokenizer's files and the deasciifier's patterns into the crate, for `Analyzer::
 
 `rust/zeyrek-rs` builds the `zeyrek-rs` package, whose `zeyrek_rs` module has
 `MorphAnalyzer`, `SpellChecker` and `deasciify`, with the arguments and results of
-zeyrek's. It reads its files from the installed zeyrek package. `zeyrek.MorphAnalyzer`
-makes a `zeyrek_rs.MorphAnalyzer` and passes its methods to it, unless it's made with
-`pure_python=True`, a `lexicon` or a formatter of its own class, which only Python
-can use, or the environment variable `ZEYREK_PURE_PYTHON` is `1`. `zeyrek.SpellChecker` uses `zeyrek_rs.SpellChecker` when its analyzer runs in
-Rust. `Tokenizer`, `WordAnalyzer` and `Formatter` give the tests parts of the analyzer
-to compare with zeyrek's. `zeyrek_rs.pyi` has the types.
+zeyrek's. It reads its files from the installed zeyrek package.
+
+`zeyrek.MorphAnalyzer` makes a `zeyrek_rs.MorphAnalyzer` and passes its methods to
+it. It doesn't when it's made with `pure_python=True`, a `lexicon` or a formatter of
+its own class, which only Python can use, or when the environment variable
+`ZEYREK_PURE_PYTHON` is `1`. `zeyrek.SpellChecker` uses `zeyrek_rs.SpellChecker` when
+its analyzer runs in Rust. `Tokenizer`, `WordAnalyzer` and `Formatter` let the tests
+compare parts of the analyzer with zeyrek's. `zeyrek_rs.pyi` has the types.
 
 ## Build and test
 
@@ -139,10 +141,11 @@ uv run --no-sync pytest
 ## Release
 
 zeyrek-rs is released with zeyrek, at the same version, by the workflow that publishes
-zeyrek (`.github/workflows/publish_to_pypi.yml`). zeyrek depends on exactly that
-version, on the platforms that have its wheels: Linux, with glibc or musl, and macOS on
-x86-64 and ARM, and Windows on x86-64, with CPython. Elsewhere, zeyrek analyzes in
-Python. zeyrek-rs has wheels only, so that pip never builds it from source. Each
-platform has an abi3 wheel, for every Python version, and a wheel for each
-free-threaded version, which can't load abi3 wheels. PyO3 builds the module for
-free-threaded Python without the GIL, and CI runs the tests on Python 3.14t.
+zeyrek (`.github/workflows/publish_to_pypi.yml`). zeyrek requires exactly that version
+on the platforms zeyrek-rs has wheels for: CPython on Linux (glibc or musl) and macOS,
+on x86-64 and ARM, and on Windows x86-64. Elsewhere, zeyrek analyzes in Python.
+zeyrek-rs has wheels only, so pip never builds it from source.
+
+Each platform gets an abi3 wheel, which works on every Python version, and a wheel for
+each free-threaded version, because free-threaded Python can't load abi3 wheels. PyO3
+builds the module to run without the GIL, and CI runs the tests on Python 3.14t.
