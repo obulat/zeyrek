@@ -3,6 +3,7 @@ for its `tr_group` models."""
 
 import json
 import shutil
+import sys
 from importlib import resources
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 from zeyrek.langid import LanguageIdentifier, preprocess
 
 ZEMBEREK_OUTPUT = Path(__file__).parent / "data" / "langid-zemberek.jsonl"
-TR_GROUP = resources.files("zeyrek") / "resources" / "langid" / "tr_group"
+TR_GROUP = resources.files("zeyrek_langid_models") / "tr_group"
 ZEMBEREK_RESULTS = [
     json.loads(line)
     for line in ZEMBEREK_OUTPUT.read_text(encoding="utf-8").splitlines()
@@ -128,6 +129,15 @@ def test_models_dir(tmp_path):
     assert identifier.languages == ["az", "de", "en", "ku", "ky", "tr", "uz"]
     for result in ZEMBEREK_RESULTS[:20]:
         assert identifier.identify(result["text"]) == result["identify"]
+
+
+def test_without_the_models_package(tmp_path, monkeypatch):
+    shutil.copy(TR_GROUP / "tr.clm", tmp_path)
+    shutil.copy(TR_GROUP / "en.clm", tmp_path)
+    monkeypatch.setitem(sys.modules, "zeyrek_langid_models", None)
+    with pytest.raises(ImportError, match=r"zeyrek\[langid\]"):
+        LanguageIdentifier()
+    assert LanguageIdentifier(tmp_path).languages == ["en", "tr"]
 
 
 def test_models_dir_without_models(tmp_path):

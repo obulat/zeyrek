@@ -1270,11 +1270,17 @@ dependencies = [
     { name = "zeyrek-rs", marker = "(platform_machine == 'arm64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32')" },
 ]
 
+[package.optional-dependencies]
+langid = [
+    { name = "zeyrek-langid-models" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "zeyrek-langid-models" },
 ]
 docs = [
     { name = "furo", marker = "python_full_version >= '3.11.5'" },
@@ -1283,26 +1289,38 @@ docs = [
     { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
     { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
     { name = "sphinx-autobuild", marker = "python_full_version >= '3.11.5'" },
+    { name = "zeyrek-langid-models", marker = "python_full_version >= '3.11.5'" },
 ]
 
 [package.group-requires-python]
 docs = ">=3.11.5"
 
 [package.metadata]
-requires-dist = [{ name = "zeyrek-rs", marker = "(platform_machine == 'arm64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32')", directory = "rust/zeyrek-rs" }]
+requires-dist = [
+    { name = "zeyrek-langid-models", marker = "extra == 'langid'", directory = "data-packages/zeyrek-langid-models" },
+    { name = "zeyrek-rs", marker = "(platform_machine == 'arm64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32')", directory = "rust/zeyrek-rs" },
+]
+provides-extras = ["langid"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "pytest", specifier = ">=8.2.2" },
     { name = "pytest-cov", specifier = ">=7" },
     { name = "ruff", specifier = ">=0.17.6" },
+    { name = "zeyrek-langid-models", directory = "data-packages/zeyrek-langid-models" },
 ]
 docs = [
     { name = "furo", marker = "python_full_version >= '3.11.5'", specifier = ">=2024.5.6" },
     { name = "myst-parser", marker = "python_full_version >= '3.11.5'", specifier = ">=3.0.1" },
     { name = "sphinx", marker = "python_full_version >= '3.11.5'", specifier = ">=7.3.7" },
     { name = "sphinx-autobuild", marker = "python_full_version >= '3.11.5'", specifier = ">=2024.4.16" },
+    { name = "zeyrek-langid-models", marker = "python_full_version >= '3.11.5'", directory = "data-packages/zeyrek-langid-models" },
 ]
+
+[[package]]
+name = "zeyrek-langid-models"
+version = "0.21.0"
+source = { directory = "data-packages/zeyrek-langid-models" }
 
 [[package]]
 name = "zeyrek-rs"

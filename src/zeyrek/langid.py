@@ -8,24 +8,24 @@ of a trigram, a 16-bit fingerprint tells whether the model has it, and a model w
 it backs off to the trigram's first two characters, then its first one, then a fixed
 penalty.
 
-Zeyrek comes with Zemberek's `tr_group` models, in `resources/langid/tr_group`: Turkish,
-Azerbaijani, German, English, Kurdish, Kyrgyz and Uzbek, and `unk`, a model of the other
-languages together. The models of all of Zemberek's 61 languages are in
-`lang-id/src/main/resources/models/compressed` in Zemberek's repository, and
-`LanguageIdentifier(models_dir)` reads them, or any other folder of `.clm` models.
+`pip install "zeyrek[langid]"` installs Zemberek's `tr_group` models, in the
+`zeyrek-langid-models` package: Turkish, Azerbaijani, German, English, Kurdish, Kyrgyz
+and Uzbek, and `unk`, a model of the other languages together. The models of all of
+Zemberek's 61 languages are in `lang-id/src/main/resources/models/compressed` in
+Zemberek's repository, and `LanguageIdentifier(models_dir)` reads them, or any other
+folder of `.clm` models.
 """
 
 import functools
 import re
 import struct
 from importlib import resources
+from importlib.resources.abc import Traversable
 from pathlib import Path
 
 from zeyrek.mphf import MultiLevelMphf, java_hash, mphf_hash, utf16_units
 
 UNKNOWN = "unk"
-
-_TR_GROUP = resources.files("zeyrek") / "resources" / "langid" / "tr_group"
 
 _REMOVED_CHARS = re.compile(r"[0-9\"#$%^&*()_+\-=/|\\<>{}\[\];:,]")
 # Java's \s, without Unicode spaces.
@@ -103,17 +103,29 @@ def _java_hash_map_order(keys: list[str]) -> list[str]:
     return sorted(keys, key=bucket)
 
 
+def _tr_group() -> Traversable:
+    try:
+        return resources.files("zeyrek_langid_models") / "tr_group"
+    except ModuleNotFoundError as error:
+        raise ImportError(
+            "The language identification models aren't installed. Install them with "
+            '`pip install "zeyrek[langid]"`, or pass a folder of .clm models to '
+            "LanguageIdentifier."
+        ) from error
+
+
 _Scores = list[tuple[str, float]]
 
 
 class LanguageIdentifier:
     """Identifies the language of a text with Zemberek's character n-gram models.
 
-    Without `models_dir`, it loads the `tr_group` models that come with zeyrek. With it,
-    it loads every `.clm` file in that folder, such as the 61 languages in
-    `lang-id/src/main/resources/models/compressed` in Zemberek's repository. `languages`
-    are the file names up to the first dot, and the results are the language each model
-    names inside, which is the same for Zemberek's models.
+    Without `models_dir`, it loads the `tr_group` models of the `langid` extra, and raises
+    `ImportError` when they aren't installed. With it, it loads every `.clm` file in that
+    folder, such as the 61 languages in `lang-id/src/main/resources/models/compressed` in
+    Zemberek's repository. `languages` are the file names up to the first dot, and the
+    results are the language each model names inside, which is the same for Zemberek's
+    models.
 
     `max_sample_count` limits the trigrams that `identify`, `identify_fast`, `scores` and
     `scores_fast` score, spread over the text, which makes long texts faster. 0 or less
@@ -129,10 +141,11 @@ class LanguageIdentifier:
 
     def __init__(self, models_dir: str | Path | None = None):
         if models_dir is None:
-            names = (_TR_GROUP / "langs.txt").read_text(encoding="utf-8").split(",")
+            tr_group = _tr_group()
+            names = (tr_group / "langs.txt").read_text(encoding="utf-8").split(",")
             languages = [name.strip() for name in names if name.strip()]
             files = [
-                (name, (_TR_GROUP / f"{name}.clm").read_bytes()) for name in languages
+                (name, (tr_group / f"{name}.clm").read_bytes()) for name in languages
             ]
         else:
             paths = sorted(Path(models_dir).glob("*.clm"))

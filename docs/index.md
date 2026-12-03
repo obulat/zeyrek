@@ -546,8 +546,13 @@ either:
 
 `LanguageIdentifier` is a port of Zemberek's language identifier. Each language has a model of
 its three-letter sequences, and the language whose model gives the text's sequences the highest
-probability wins. Zeyrek comes with Zemberek's `tr_group` models: Turkish, Azerbaijani, German,
-English, Kurdish, Kyrgyz, Uzbek, and `unk` for the other languages together:
+probability wins. Its models are Zemberek's `tr_group` models: Turkish, Azerbaijani, German,
+English, Kurdish, Kyrgyz, Uzbek, and `unk` for the other languages together. They don't come
+with zeyrek, to keep it small; install them with the `langid` extra:
+
+```shell
+pip install "zeyrek[langid]"
+```
 
 ```pycon
 >>> from zeyrek.langid import LanguageIdentifier
@@ -568,8 +573,8 @@ text, and `identify_fast` drops the lower-scoring models every 20 sequences.
 True
 ```
 
-Zemberek has models of 61 languages, 5.6 MB together, which don't come with zeyrek. To use them,
-download the `lang-id/src/main/resources/models/compressed` folder of
+Zemberek also has models of 61 languages, 5.6 MB together, which the extra doesn't install. To
+use them, download the `lang-id/src/main/resources/models/compressed` folder of
 [Zemberek](https://github.com/ahmetaa/zemberek-nlp/tree/0.21.0/lang-id/src/main/resources/models/compressed)
 and pass its path: `LanguageIdentifier("path/to/compressed")`. These models have no `unk` model,
 so `unk` only comes back for a text too short to identify.
