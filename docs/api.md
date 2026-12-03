@@ -43,6 +43,7 @@
    :exclude-members: start, end, form, misc
 
 .. autofunction:: zeyrek.dependency.read_conllu
+.. autofunction:: zeyrek.dependency.default_model
 ```
 
 ## Tokenization

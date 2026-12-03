@@ -1271,6 +1271,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+dependency = [
+    { name = "zeyrek-dependency-model" },
+]
 langid = [
     { name = "zeyrek-langid-models" },
 ]
@@ -1280,6 +1283,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "zeyrek-dependency-model" },
     { name = "zeyrek-langid-models" },
 ]
 docs = [
@@ -1297,16 +1301,18 @@ docs = ">=3.11.5"
 
 [package.metadata]
 requires-dist = [
+    { name = "zeyrek-dependency-model", marker = "extra == 'dependency'", directory = "data-packages/zeyrek-dependency-model" },
     { name = "zeyrek-langid-models", marker = "extra == 'langid'", directory = "data-packages/zeyrek-langid-models" },
     { name = "zeyrek-rs", marker = "(platform_machine == 'arm64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32')", directory = "rust/zeyrek-rs" },
 ]
-provides-extras = ["langid"]
+provides-extras = ["langid", "dependency"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "pytest", specifier = ">=8.2.2" },
     { name = "pytest-cov", specifier = ">=7" },
     { name = "ruff", specifier = ">=0.17.6" },
+    { name = "zeyrek-dependency-model", directory = "data-packages/zeyrek-dependency-model" },
     { name = "zeyrek-langid-models", directory = "data-packages/zeyrek-langid-models" },
 ]
 docs = [
@@ -1316,6 +1322,11 @@ docs = [
     { name = "sphinx-autobuild", marker = "python_full_version >= '3.11.5'", specifier = ">=2024.4.16" },
     { name = "zeyrek-langid-models", marker = "python_full_version >= '3.11.5'", directory = "data-packages/zeyrek-langid-models" },
 ]
+
+[[package]]
+name = "zeyrek-dependency-model"
+version = "0.21.0"
+source = { directory = "data-packages/zeyrek-dependency-model" }
 
 [[package]]
 name = "zeyrek-langid-models"

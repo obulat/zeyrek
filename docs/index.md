@@ -629,6 +629,15 @@ with the model of Zemberek's dependency parser. It was trained on the
 [UD_Turkish-BOUN](https://github.com/UniversalDependencies/UD_Turkish-BOUN) treebank, and Zemberek
 reports 80.5% of heads and 73.3% of heads with relations right on its test set.
 
+The model, 4.2 MB, comes in a package of its own, which the `dependency` extra installs:
+
+```shell
+pip install "zeyrek[dependency]"
+```
+
+Without it, `DependencyParser()` raises `ImportError`, and `DependencyParser(model=path)` reads
+a model file in Zemberek's format from `path`.
+
 ```pycon
 >>> parser = zeyrek.DependencyParser()
 >>> tree = parser.parse("Küçük sarı kuş yavaşça penceremin kenarına kondu.")
@@ -668,7 +677,7 @@ token. `to_conllu` writes the tree in CoNLL-U, the format of the treebanks:
 `parse_conllu` parses sentences that are already Universal Dependencies words in CoNLL-U, such
 as a treebank's, from their forms, lemmas, parts of speech and features.
 
-The first parser created reads the model, 4.2 MB, and parsers share it. With zeyrek-rs, a
+The first parser created reads the model, and parsers share it. With zeyrek-rs, a
 parser parses about 100 sentences a second. In Python, without zeyrek-rs or with
 `MorphAnalyzer(pure_python=True)`, it gives the same trees on Zemberek's test sentences, but
 parses only a few sentences a second.
@@ -712,3 +721,4 @@ The changes in each version are in the [GitHub releases](https://github.com/obul
 Licensed under MIT License.
 Zemberek, from parts of which Zeyrek was ported, is under Apache License, Version 2.0. Zeyrek's dictionaries,
 disambiguation model and dependency parser model come from Zemberek, and `LICENSE-zemberek` in the repository has Zemberek's license.
+The dependency parser model's package, zeyrek-dependency-model, has its own license and provenance note.

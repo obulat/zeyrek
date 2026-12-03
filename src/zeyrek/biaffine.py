@@ -1,6 +1,6 @@
 """
 The neural network of Zemberek's dependency parser, which reads its model file,
-`resources/tr/dependency/dep_boun_medium_int8.bin.gz`. Java:
+`dep_boun_medium_int8.bin.gz` of the zeyrek-dependency-model package. Java:
 `BiaffineDependencyModel` and `ChuLiuEdmonds` of Zemberek's `zemberek-dependency`.
 Rust: `zeyrek-core/src/dependency.rs`.
 

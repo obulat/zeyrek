@@ -15,6 +15,7 @@ them.
 """
 
 import functools
+import importlib.resources
 import os
 from collections.abc import Iterator
 from pathlib import Path
@@ -29,13 +30,26 @@ try:
 except ImportError:
     zeyrek_rs = None
 
-MODEL_PATH = (
-    Path(__file__).parent
-    / "resources"
-    / "tr"
-    / "dependency"
-    / "dep_boun_medium_int8.bin.gz"
-)
+MODEL_FILE = "dep_boun_medium_int8.bin.gz"
+
+
+def default_model() -> Path:
+    """
+    The path of Zemberek's model, which `pip install "zeyrek[dependency]"` installs
+    in the `zeyrek_dependency_model` package.
+
+    Raises:
+        ImportError: If the package isn't installed.
+    """
+    try:
+        files = importlib.resources.files("zeyrek_dependency_model")
+    except ModuleNotFoundError as error:
+        raise ImportError(
+            "DependencyParser needs the model of Zemberek's dependency parser: "
+            'install it with `pip install "zeyrek[dependency]"`, or pass the path of '
+            "a model file as DependencyParser(model=...)"
+        ) from error
+    return Path(str(files / MODEL_FILE))
 
 
 class DependencyNode(NamedTuple):
@@ -258,7 +272,11 @@ class DependencyParser:
         analyzer: The analyzer that chooses the analysis of each word. Defaults
             to a new `MorphAnalyzer()`.
         model: The path of a model file in Zemberek's format. Defaults to the
-            model of Zemberek 0.21.0, which comes with zeyrek.
+            model of Zemberek 0.21.0, which `pip install "zeyrek[dependency]"`
+            installs.
+
+    Raises:
+        ImportError: If `model` isn't given and the model isn't installed.
     """
 
     def __init__(
@@ -267,7 +285,7 @@ class DependencyParser:
         model: "str | os.PathLike[str] | None" = None,
     ):
         self.analyzer = analyzer if analyzer is not None else MorphAnalyzer()
-        path = Path(model) if model is not None else MODEL_PATH
+        path = Path(model) if model is not None else default_model()
         self._model = _load_model(path, self.analyzer.uses_rust)
 
     @property

@@ -1,0 +1,30 @@
+[project]
+name = "zeyrek-dependency-model"
+# The Zemberek release the model comes from. It changes only when Zemberek releases a
+# new model, not with zeyrek's releases.
+version = "0.21.0"
+description = "Zemberek's Turkish dependency parser model, for zeyrek's DependencyParser"
+authors = [
+    {name = "Olga Bulat", email = "obulat@gmail.com"},
+]
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+keywords = ["turkish", "nlp", "dependency-parsing", "zemberek", "zeyrek"]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Turkish",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+[project.urls]
+Homepage = "https://github.com/obulat/zeyrek"
+Documentation = "https://obulat.github.io/zeyrek/latest/#dependency-parsing"
+Source = "https://github.com/obulat/zeyrek/tree/main/data-packages/zeyrek-dependency-model"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14"]
+build-backend = "uv_build"

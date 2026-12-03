@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 import zeyrek
-from zeyrek.dependency import MODEL_PATH, DependencyTree, read_conllu
+from zeyrek.dependency import DependencyTree, default_model, read_conllu
 
 try:
     import zeyrek_rs
@@ -82,7 +82,7 @@ def test_rust_and_python_networks_agree_on_any_words():
         ]
         for _ in range(40)
     ]
-    rust = zeyrek_rs.DependencyModel(MODEL_PATH)
+    rust = zeyrek_rs.DependencyModel(default_model())
     python = zeyrek.DependencyParser(zeyrek.MorphAnalyzer(pure_python=True))._model
     for words in sentences:
         assert rust.parse(words) == python.parse(words), words
@@ -152,7 +152,7 @@ def test_empty_nodes_and_comments_are_left_out():
     assert [node.form for node in tree] == ["Geldim", "."]
 
 
-MODEL = MODEL_PATH.read_bytes()
+MODEL = default_model().read_bytes()
 
 
 @pytest.mark.parametrize("pure_python", [True, pytest.param(False, marks=needs_rust)])
@@ -175,11 +175,28 @@ def test_a_file_that_isnt_a_model_is_an_error(tmp_path, pure_python, content):
         zeyrek.DependencyParser(analyzer, model=path)
 
 
+@pytest.mark.parametrize("pure_python", [True, pytest.param(False, marks=needs_rust)])
+def test_without_the_model_package_only_a_model_path_works(
+    monkeypatch, tmp_path, pure_python
+):
+    path = tmp_path / "model.bin.gz"
+    path.write_bytes(MODEL)
+    # None in sys.modules makes importing the package fail, as if it weren't installed.
+    monkeypatch.setitem(sys.modules, "zeyrek_dependency_model", None)
+    analyzer = zeyrek.MorphAnalyzer(pure_python=pure_python)
+    with pytest.raises(ImportError, match=r"zeyrek\[dependency\]"):
+        zeyrek.DependencyParser(analyzer)
+    parser = zeyrek.DependencyParser(analyzer, model=path)
+    assert [node.deprel for node in parser.parse("Geldim.")] == ["root", "punct"]
+
+
 def test_importing_zeyrek_and_analyzing_dont_load_the_parser():
     code = (
         "import sys, zeyrek\n"
         "zeyrek.MorphAnalyzer().analyze_sentences('Kitapları masaya koydum.')\n"
-        "assert not {'zeyrek.dependency', 'zeyrek.biaffine', 'zeyrek.ud'} & set(sys.modules)\n"
+        "loaded = {'zeyrek.dependency', 'zeyrek.biaffine', 'zeyrek.ud', "
+        "'zeyrek_dependency_model'} & set(sys.modules)\n"
+        "assert not loaded, loaded\n"
         "assert zeyrek.DependencyParser.__module__ == 'zeyrek.dependency'\n"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
