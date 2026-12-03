@@ -71,6 +71,12 @@
 
 ```{eval-rst}
 .. autofunction:: zeyrek.deasciifier.deasciify
+
+.. autoclass:: zeyrek.LatticeDeasciifier
+   :members: deasciify, deasciify_known_words, uses_rust
+
+.. autoclass:: zeyrek.CircumflexMode
+   :members:
 ```
 
 ## Syllables and hyphenation

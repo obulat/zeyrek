@@ -1,5 +1,5 @@
-"""zeyrek's analyzer in Rust. `zeyrek.MorphAnalyzer` and `zeyrek.SpellChecker` use
-its `MorphAnalyzer` and `SpellChecker` when it's installed, and
+"""zeyrek's analyzer in Rust. `zeyrek.MorphAnalyzer`, `zeyrek.SpellChecker` and
+`zeyrek.LatticeDeasciifier` use its classes of the same names when it's installed, and
 `zeyrek.DependencyParser` its `DependencyModel`. It reads its data files from the
 installed zeyrek package.
 
@@ -159,6 +159,21 @@ def deasciify(text: str, context_size: int = 10) -> str:
     """Restores the Turkish letters of text typed with ASCII letters only. Whether
     each c, g, i, o, s and u gets its Turkish letter depends on up to `context_size`
     letters on each side of it. Python: `zeyrek.deasciifier.deasciify`."""
+
+class LatticeDeasciifier:
+    """Restores the Turkish letters of text word by word, with the analyses of each
+    word and the words around it. Python: `zeyrek.LatticeDeasciifier`. Its files are
+    read the first time it restores a text, and every instance shares them."""
+
+    def __init__(self) -> None: ...
+    def deasciify(self, text: str, circumflex: str = "disambiguation_only") -> str:
+        """Returns the text with its Turkish letters restored. `circumflex` is the
+        value of a `zeyrek.lattice_deasciifier.CircumflexMode`."""
+    def deasciify_known_words(
+        self, text: str, circumflex: str = "disambiguation_only"
+    ) -> str:
+        """Returns the text with the Turkish letters of the words the dictionaries
+        know restored, and the other words as they are."""
 
 class SpellChecker:
     """Checks the spelling of Turkish words and suggests corrections, from the stems

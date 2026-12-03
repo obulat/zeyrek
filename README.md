@@ -207,9 +207,17 @@ analysis of an informal word to the formal word:
 ['yapmayacağım']
 ```
 
+`LatticeDeasciifier` restores the Turkish letters of text typed without them, choosing each
+word's spelling by the words around it:
+
+```pycon
+>>> zeyrek.LatticeDeasciifier().deasciify("Isik sondu, hala gelmedi.")
+'Işık söndü, hâlâ gelmedi.'
+```
+
 ## Credits
 
 This package is a Python port of part of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)
-and Mehmet D. Akın. Its dictionaries, disambiguation model and dependency parser model come from Zemberek, which is under the Apache License 2.0.
+and Mehmet D. Akın. Its dictionaries, disambiguation model, deasciifier models and dependency parser model come from Zemberek, which is under the Apache License 2.0.
 See [LICENSE-zemberek](LICENSE-zemberek), and for the dependency parser model,
 [its package's license](data-packages/zeyrek-dependency-model/LICENSE).
