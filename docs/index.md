@@ -230,6 +230,25 @@ The shortened suffixes get their own morphemes, such as `Prog1_Informal` for `Pr
 listed in [Tags](tags.md#informal-morphemes). The UD formatter writes them with the features of
 the formal morphemes.
 
+`to_formal` converts each analysis of an informal word to the formal word, as Zemberek's
+`InformalAnalysisConverter` does. Each informal morpheme is replaced by the formal one it stands
+for, and the analysis's dictionary item [generates](#generating-words) the word from them. It
+returns one item for each analysis that `analyze_word` returns, in the same order:
+
+```pycon
+>>> for parse in informal_analyzer.to_formal("gidicem"):
+...     print(parse.word, parse.formatted)
+gideceğim [gitmek:Verb] gid:Verb+eceğ:Fut+im:A1sg
+gidicem [gidi:Adj] gidi:Adj|ce:AsIf→Adj|Zero→Noun+A3sg+m:P1sg
+```
+
+An analysis without informal morphemes, like the second one, keeps its parse, with the word as
+it was written. An analysis whose formal morphemes make no word is `None`, where Zemberek's
+converter returns null. The formal morphemes of `gidiceğim` read as "I am the one who will go",
+`Verb|FutPart→Noun+A3sg|Zero→Verb+Pres+A1sg`, make no word, so that analysis is `None`. An
+analyzer made without `informal=True` gives no word informal morphemes, so its `to_formal`
+returns the analyses of `analyze_word` unchanged.
+
 Some formal words get informal analyses too: `ancak`, "but", can also be `an-cak`, "will
 remember". Use `informal=True` for texts that need it, so that formal texts don't get the
 extra analyses.
@@ -785,8 +804,9 @@ corpora support.
 ## Limitations
 
 Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
-disambiguation, tokenization, spell checking and word generation, but not yet the
-normalization of noisy text, such as restoring Turkish letters.
+disambiguation, tokenization, spell checking, word generation and the conversion of informal
+words to formal ones, but not yet the normalization of noisy text, such as restoring Turkish
+letters.
 
 ## API reference
 

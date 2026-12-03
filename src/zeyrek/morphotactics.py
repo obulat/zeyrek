@@ -42,6 +42,12 @@ class Morpheme(NamedTuple):
     def __eq__(self, other):
         return self.id_ == other.id_
 
+    @property
+    def formal(self) -> "Morpheme":
+        """The formal morpheme that an informal morpheme stands for, such as `Prog1`
+        for `Prog1_Informal`, or the morpheme itself."""
+        return self.mapped_morpheme or self
+
 
 class MorphemeState:
     def __init__(

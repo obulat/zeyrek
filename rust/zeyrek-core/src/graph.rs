@@ -10,6 +10,29 @@ use crate::data::{
 use crate::phonetics;
 use crate::source::{self, Argument, Expression, Statement, TransitionDefinition};
 
+/// Each informal morpheme id and the formal morpheme id it stands for. Both morphemes
+/// of a pair have the same `derivational` flag. Python: `Morpheme.mapped_morpheme`.
+const INFORMAL: [(&str, &str); 9] = [
+    ("A1pl_Informal", "A1pl"),
+    ("A1sg_Informal", "A1sg"),
+    ("Prog1_Informal", "Prog1"),
+    ("Fut_Informal", "Fut"),
+    ("QuesSuffix_Informal", "Ques"),
+    ("Neg_Informal", "Neg"),
+    ("Unable_Informal", "Unable"),
+    ("Opt_Informal", "Opt"),
+    ("FutPart_Informal", "FutPart"),
+];
+
+/// The formal morpheme id that the informal morpheme `id` stands for, such as `Prog1`
+/// for `Prog1_Informal`, or `None` for a formal morpheme. Python: `Morpheme.formal`.
+pub(crate) fn formal_morpheme(id: &str) -> Option<&'static str> {
+    INFORMAL
+        .iter()
+        .find(|(informal, _)| *informal == id)
+        .map(|&(_, formal)| formal)
+}
+
 /// Splits a suffix template as `SuffixTemplateTokenizer` in `zeyrek/morphotactics.py` does.
 pub fn tokenize(template: &str) -> Result<Vec<Token>, String> {
     let mut chars = template.chars();

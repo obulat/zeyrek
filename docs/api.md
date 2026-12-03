@@ -4,7 +4,7 @@
 
 ```{eval-rst}
 .. autoclass:: zeyrek.MorphAnalyzer
-   :members: analyze, analyze_word, disambiguate, analyze_sentences, lemmatize, derived_lemmas, generate, generate_from_item, add_dictionary
+   :members: analyze, analyze_word, disambiguate, analyze_sentences, lemmatize, derived_lemmas, generate, generate_from_item, to_formal, add_dictionary
 
 .. autoclass:: zeyrek.Parse
    :exclude-members: word, lemma, pos, morphemes, formatted

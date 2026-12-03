@@ -51,7 +51,25 @@ class WordGenerator:
     ) -> list[SingleAnalysis]:
         """The analyses of the words that the stems of a dictionary item make with
         the morphemes."""
-        morphemes = self._morphemes_of(morpheme_ids)
+        return self._generate_from_item(item, self._morphemes_of(morpheme_ids))
+
+    def to_formal(self, analysis: SingleAnalysis) -> SingleAnalysis | None:
+        """The formal word of an analysis with informal morphemes, as Zemberek's
+        `InformalAnalysisConverter.convert` finds it: the first word that the
+        analysis's dictionary item makes with the formal morpheme in place of each
+        informal one. "yapıcam", `yap:Verb+ıca:Fut_Informal+m:A1sg`, is "yapacağım".
+
+        Returns the analysis itself when it has no informal morphemes, and `None`
+        when the formal morphemes make no word or the item isn't in the lexicon."""
+        if not any(morpheme.informal for morpheme, _ in analysis.morphemes):
+            return analysis
+        morphemes = tuple(morpheme.formal for morpheme, _ in analysis.morphemes)
+        generated = self._generate_from_item(analysis.dict_item, morphemes)
+        return generated[0] if generated else None
+
+    def _generate_from_item(
+        self, item: DictionaryItem, morphemes: tuple[Morpheme, ...]
+    ) -> list[SingleAnalysis]:
         candidates = self.morphotactics.stem_transitions.transitions_from_item(item)
         return self._generate(candidates, morphemes)
 

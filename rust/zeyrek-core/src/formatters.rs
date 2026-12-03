@@ -10,6 +10,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
+use crate::graph::formal_morpheme;
 use crate::phonetics::{is_back, is_vowel};
 use crate::terms::{
     self, COPULA, COPULA_AFTER_NOUN, COPULA_AFTER_TENSE, NUMBER_TERMS, PROPER_NOUN, TERMS, Term,
@@ -28,19 +29,6 @@ const COPULA_MARKERS: [&str; 4] = ["Past", "Narr", "Cond", "Cop"];
 /// The morphemes after which Russian Turkology calls the person suffix a personal
 /// affix. After other tenses and after nouns, it calls it a predicative affix.
 const PERSONAL_AFFIX_AFTER: [&str; 5] = ["Past", "Cond", "Desr", "Imp", "Opt"];
-/// Each informal morpheme id and the formal morpheme id it stands for. Both morphemes
-/// of a pair have the same `derivational` flag. Python: `Morpheme.mapped_morpheme`.
-const INFORMAL: [(&str, &str); 9] = [
-    ("A1pl_Informal", "A1pl"),
-    ("A1sg_Informal", "A1sg"),
-    ("Prog1_Informal", "Prog1"),
-    ("Fut_Informal", "Fut"),
-    ("QuesSuffix_Informal", "Ques"),
-    ("Neg_Informal", "Neg"),
-    ("Unable_Informal", "Unable"),
-    ("Opt_Informal", "Opt"),
-    ("FutPart_Informal", "FutPart"),
-];
 
 /// The grammar tradition of the readable formatter.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -170,15 +158,13 @@ fn formal_analysis(analysis: &WordAnalysis) -> WordAnalysis {
 fn formal(morphemes: &[Morpheme]) -> Vec<Morpheme> {
     morphemes
         .iter()
-        .map(
-            |morpheme| match INFORMAL.iter().find(|(id, _)| *id == morpheme.id) {
-                Some(&(_, formal)) => Morpheme {
-                    id: formal.to_owned(),
-                    ..morpheme.clone()
-                },
-                None => morpheme.clone(),
+        .map(|morpheme| match formal_morpheme(&morpheme.id) {
+            Some(formal) => Morpheme {
+                id: formal.to_owned(),
+                ..morpheme.clone()
             },
-        )
+            None => morpheme.clone(),
+        })
         .collect()
 }
 

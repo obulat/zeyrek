@@ -208,6 +208,15 @@ Zemberek's word generator does:
 ['kitaplarımdan']
 ```
 
+With `informal=True`, the analyzer also reads spoken Turkish, and `to_formal` converts each
+analysis of an informal word to the formal word:
+
+```pycon
+>>> informal_analyzer = zeyrek.MorphAnalyzer(informal=True)
+>>> [parse.word for parse in informal_analyzer.to_formal("yapmıycam")]
+['yapmayacağım']
+```
+
 `LatticeDeasciifier` restores the Turkish letters of text typed without them, choosing each
 word's spelling by the words around it:
 
