@@ -11,6 +11,7 @@ from zeyrek.attributes import (
     secondary_pos_set,
 )
 from zeyrek.hyphenation import syllables
+from zeyrek.numbers import digits_to_words
 
 RESOURCES_DIR = Path(__file__).parent / "resources"
 
@@ -57,7 +58,7 @@ def to_turkish_letter_pronunciation_with_digit(word):
     i = 0
     for piece in pieces:
         if bool(re.search(r"\d", piece)):
-            result.append(turkish_numbers_to_string(piece))
+            result.append(digits_to_words(piece))
             i += 1
             continue
         if i < len(pieces) - 1:
@@ -67,108 +68,6 @@ def to_turkish_letter_pronunciation_with_digit(word):
         i += 1
 
     return "".join(result)  # replace('[ ]+', '')
-
-
-singleDigitNumbers = [
-    "",
-    "bir",
-    "iki",
-    "üç",
-    "dört",
-    "beş",
-    "altı",
-    "yedi",
-    "sekiz",
-    "dokuz",
-]
-tenToNinety = [
-    "",
-    "on",
-    "yirmi",
-    "otuz",
-    "kırk",
-    "elli",
-    "altmış",
-    "yetmiş",
-    "seksen",
-    "doksan",
-]
-thousands = ["", "bin", "milyon", "milyar", "trilyon", "katrilyon"]
-
-
-def convert_three_digit(threeDigitNumber):
-    """
-    converts a given three digit number.
-    :param threeDigitNumber: a three digit number to convert to words.
-    :return: turkish string representation of the input number.
-    """
-    result = ""
-
-    hundreds = threeDigitNumber // 100
-    tens = threeDigitNumber // 10 % 10
-    single_digit = threeDigitNumber % 10
-
-    if hundreds != 0:
-        result = "yüz"
-
-    if hundreds > 1:
-        result = singleDigitNumbers[hundreds] + " " + result
-
-    result = result + " " + tenToNinety[tens] + " " + singleDigitNumbers[single_digit]
-    return result.strip()
-
-
-def convert_to_string(number):
-    """
-    returns the Turkish representation of the input. if negative "eksi" string is prepended.
-    @param input: input. must be between (including both) -999999999999999999L to
-       * 999999999999999999L
-       * @return Turkish representation of the input. if negative "eksi" string is prepended.
-       * @throws IllegalArgumentException if input value is too low or high.
-    """
-    MIN_NUMBER = -999999999999999999
-    MAX_NUMBER = 999999999999999999
-    if number == 0:
-        return "sıfır"
-    if number < MIN_NUMBER or number > MAX_NUMBER:
-        raise ValueError(f"Number is out of bounds: {number}")
-    result = ""
-    current_pos = abs(number)
-    counter = 0
-    while current_pos >= 1:
-        group_of_three = int(current_pos % 1000)
-        if group_of_three != 0:
-            if group_of_three == 1 and counter == 1:
-                result = thousands[counter] + " " + result
-            else:
-                result = (
-                    convert_three_digit(group_of_three)
-                    + " "
-                    + thousands[counter]
-                    + " "
-                    + result
-                )
-        counter += 1
-        current_pos //= 1000
-
-    result = " ".join(result.split())
-    return "eksi " + result if number < 0 else result
-
-
-def turkish_numbers_to_string(word):
-    """Methods converts a String containing an integer to a Strings."""
-    word = word.removeprefix("+")
-    result = []
-    i = 0
-    for c in word[:-1]:
-        if c != "0":
-            break
-        result.append("sıfır")
-        i += 1
-    rest = word[i:]
-    if len(rest) > 0:
-        result.append(convert_to_string(int(rest)))
-    return " ".join(result)
 
 
 def replace_english_specific_chars(word):

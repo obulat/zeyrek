@@ -71,6 +71,26 @@
 .. autofunction:: zeyrek.langid.preprocess
 ```
 
+## Numbers
+
+```{eval-rst}
+.. automodule:: zeyrek.numbers
+   :no-members:
+
+.. autofunction:: zeyrek.numbers.to_words
+.. autofunction:: zeyrek.numbers.digits_to_words
+.. autofunction:: zeyrek.numbers.ordinal_to_words
+.. autofunction:: zeyrek.numbers.ordinal
+.. autofunction:: zeyrek.numbers.to_number
+.. autofunction:: zeyrek.numbers.number_word_value
+.. autofunction:: zeyrek.numbers.replace_number_words
+.. autofunction:: zeyrek.numbers.separate_connected_numbers
+.. autofunction:: zeyrek.numbers.separate_numbers
+.. autofunction:: zeyrek.numbers.has_number
+.. autofunction:: zeyrek.numbers.has_only_number
+.. autofunction:: zeyrek.numbers.roman_to_decimal
+```
+
 ## Formatters
 
 ```{eval-rst}
