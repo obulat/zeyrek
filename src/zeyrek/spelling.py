@@ -456,7 +456,14 @@ class SpellChecker:
 
             analyzer = MorphAnalyzer()
         self.analyzer = analyzer
-        self._decoder = _Decoder(self._stem_ending_graph())
+        # The checker of zeyrek-rs, when the analyzer runs in Rust.
+        self._rust = None
+        if analyzer.uses_rust:
+            import zeyrek_rs
+
+            self._rust = zeyrek_rs.SpellChecker(analyzer._rust)
+        else:
+            self._decoder = _Decoder(self._stem_ending_graph())
 
     def _stem_ending_graph(self) -> _Node:
         stems = _Node("")
@@ -493,6 +500,8 @@ class SpellChecker:
         Returns:
             Whether the word is spelled right.
         """
+        if self._rust is not None:
+            return self._rust.check(word)
         case = _guess_case(word)
         apostrophe = _apostrophe_of(word)
         return any(
@@ -522,6 +531,8 @@ class SpellChecker:
         Returns:
             The suggestions, most likely first.
         """
+        if self._rust is not None:
+            return self._rust.suggest(word)
         model = _unigram_model()
         scored = [
             (surface, model.probability(surface) - model.scale * penalty)

@@ -35,8 +35,11 @@ jobs:
     - name: Set up uv
       uses: astral-sh/setup-uv@v7
 
+    - name: Install dependencies
+      run: uv sync --locked --no-dev --group docs --no-install-package zeyrek-rs
+
     - name: Build the docs
-      run: uv run --no-dev --group docs sphinx-build -W -b html docs docs/_build/html
+      run: uv run --no-sync sphinx-build -W -b html docs docs/_build/html
 
   rust:
     runs-on: ubuntu-latest
@@ -60,10 +63,39 @@ jobs:
       working-directory: rust
       run: cargo test --locked
 
-    # Every test, with the search in Rust, and test_rust_core.py comparing it with
-    # the search in Python.
-    - name: Test zeyrek with zeyrek-core
-      run: uv run --extra fast --no-group docs pytest --no-cov
+    # Runs every test with the analyzer in Rust, including the tests that compare it
+    # with the analyzer in Python.
+    - name: Test zeyrek with zeyrek-rs
+      run: uv run --locked --no-group docs pytest --no-cov
+
+  # Runs every test on free-threaded Python, which runs threads in parallel without
+  # the GIL, with zeyrek-rs built for it.
+  free-threaded:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v7
+
+    - name: Test zeyrek with zeyrek-rs on free-threaded Python
+      run: uv run --python 3.14t --locked --no-group docs pytest --no-cov
+
+  # zeyrek-core is plain Rust, so it can run in a browser through WebAssembly. This
+  # checks that it still compiles for it, with and without the bundled files.
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Add the WebAssembly target
+      run: rustup target add wasm32-unknown-unknown
+
+    - name: Build zeyrek-core for WebAssembly
+      working-directory: rust
+      run: |
+        cargo build --locked -p zeyrek-core --lib --target wasm32-unknown-unknown
+        cargo build --locked -p zeyrek-core --lib --no-default-features --target wasm32-unknown-unknown
 
   build:
     runs-on: ubuntu-latest
@@ -79,11 +111,13 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
 
+    # Without zeyrek-rs, as on a platform it has no wheel for: every test runs with
+    # the analyzer in Python, and the tests of zeyrek-rs are skipped.
     - name: Install dependencies
-      run: uv sync --locked --no-group docs
+      run: uv sync --locked --no-group docs --no-install-package zeyrek-rs
 
     - name: Test with pytest
-      run: uv run pytest
+      run: uv run --no-sync pytest
 
     - name: Upload coverage to Codecov
       if: matrix.python-version == '3.13'

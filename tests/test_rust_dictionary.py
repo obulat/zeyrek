@@ -1,10 +1,10 @@
-"""Parity tests for `zeyrek_core.MorphAnalyzer.add_dictionary`.
+"""Parity tests for `MorphAnalyzer.add_dictionary`.
 
-After both analyzers add the same dictionary, `zeyrek_core.MorphAnalyzer` must analyze,
-disambiguate and lemmatize its words the same as `zeyrek.MorphAnalyzer`. The
-dictionaries have attributes, references, compound roots and pronunciations.
+After the analyzers in Rust and in Python add the same dictionary, they must analyze,
+disambiguate and lemmatize its words the same way. The dictionaries have attributes,
+references, compound roots and pronunciations.
 
-Runs when zeyrek-core is installed, with `uv sync --extra fast`.
+Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
 import random
@@ -15,7 +15,7 @@ import pytest
 import zeyrek
 from tests.test_rust_api import made_sentences
 
-zeyrek_core = pytest.importorskip("zeyrek_core")
+zeyrek_rs = pytest.importorskip("zeyrek_rs")
 
 TR = resources.files("zeyrek") / "resources" / "tr"
 
@@ -83,8 +83,8 @@ def added(tmp_path, text: str, options: dict, before: list[str] = ()):
     `text`. Both analyze the words of `before` first and must agree on them."""
     path = tmp_path / "words.dict"
     path.write_text(text, encoding="utf8")
-    python = zeyrek.MorphAnalyzer(**options)
-    rust = zeyrek_core.MorphAnalyzer(**options)
+    python = zeyrek.MorphAnalyzer(pure_python=True, **options)
+    rust = zeyrek.MorphAnalyzer(**options)
     for word in before:
         assert rust.analyze_word(word) == python.analyze_word(word)
     python.add_dictionary(str(path))
@@ -153,6 +153,6 @@ def test_rust_rejects_malformed_lines_as_python(tmp_path, line):
     path = tmp_path / "bad.dict"
     path.write_text(f"pırtıbık\n{line}\n", encoding="utf8")
     with pytest.raises(ValueError):
-        zeyrek.MorphAnalyzer().add_dictionary(str(path))
+        zeyrek.MorphAnalyzer(pure_python=True).add_dictionary(str(path))
     with pytest.raises(ValueError):
-        zeyrek_core.MorphAnalyzer().add_dictionary(path)
+        zeyrek.MorphAnalyzer().add_dictionary(str(path))

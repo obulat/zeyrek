@@ -27,7 +27,7 @@ pub struct Path {
     pub stem: u32,
     pub nodes: Vec<Node>,
     /// The byte offset in the word of the letters that are left.
-    tail: usize,
+    pub(crate) tail: usize,
     attributes: u64,
     terminal: bool,
     has_suffix_surface: bool,

@@ -1,9 +1,9 @@
-"""Parity tests for `zeyrek_core.deasciify`.
+"""Parity tests for `zeyrek_rs.deasciify`.
 
 It must restore the same letters as `zeyrek.deasciifier.deasciify` at each context size
 tested.
 
-Runs when zeyrek-core is installed, with `uv sync --extra fast`.
+Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
 import random
@@ -15,7 +15,7 @@ from tests.test_rust_core import first_10k
 from tests.test_rust_tokenization import gold_sentences, made_texts
 from zeyrek.deasciifier import deasciify
 
-zeyrek_core = pytest.importorskip("zeyrek_core")
+zeyrek_rs = pytest.importorskip("zeyrek_rs")
 
 ZEMBEREK_OUTPUT = Path(__file__).parent / "data" / "deasciifier-zemberek.tsv"
 ASCII = str.maketrans("çÇğĞöÖıİşŞüÜ", "cCgGoOiIsSuU")
@@ -50,9 +50,9 @@ def texts(seed: int) -> list[str]:
 def test_rust_deasciifies_as_python(context_size):
     for text in texts(seed=26):
         expected = deasciify(text, context_size)
-        assert zeyrek_core.deasciify(text, context_size) == expected, repr(text)
+        assert zeyrek_rs.deasciify(text, context_size) == expected, repr(text)
 
 
 def test_rust_deasciifies_with_python_defaults():
     text = "Kitabimizdaymis, ogretmenimiz soyledi."
-    assert zeyrek_core.deasciify(text) == deasciify(text)
+    assert zeyrek_rs.deasciify(text) == deasciify(text)

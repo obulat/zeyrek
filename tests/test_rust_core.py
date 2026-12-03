@@ -1,25 +1,18 @@
-"""Checks that zeyrek-core, the Rust search of `zeyrek[fast]`, finds the same paths
-and analyses as the search in Python: with the formal and the informal graph, and
-ignoring diacritics. The parts of the disambiguation features it makes for its
-analyses have to be the ones Python makes, and its disambiguation has to choose the
-same analyses too.
+"""Checks that the analyzer in Rust gives each word the analyses the analyzer in
+Python gives it, with the formal and the informal graph and ignoring diacritics, and
+that both disambiguators, with their rules, choose the same analyses in a sentence.
 
-Runs when zeyrek-core is installed, with `uv sync --extra fast`.
+Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
-import copy
 import random
 from pathlib import Path
 
 import pytest
 
 import zeyrek
-from zeyrek import lexicon_cache, rust_search, tr
-from zeyrek.attributes import SecondaryPos
-from zeyrek.disambiguation import Disambiguator, _word, default_weights
-from zeyrek.morphology import MorphAnalyzer, _normalize
-from zeyrek.morphotactics import SearchPath
-from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer, SingleAnalysis
+from zeyrek import lexicon_cache, tr
+from zeyrek.morphology import _normalize
 
 FIRST_10K = Path(zeyrek.__file__).parent / "resources" / "tr" / "first-10K"
 SUFFIXES = (
@@ -32,7 +25,7 @@ INFORMAL_SUFFIXES = (
     "ecem mıcam micem mıycak ıyim yim ak ek cak cek ıcak icek cağını ceğini ıcaz"
 )
 
-zeyrek_core = pytest.importorskip("zeyrek_core")
+zeyrek_rs = pytest.importorskip("zeyrek_rs")
 
 
 def generated_words(
@@ -64,17 +57,6 @@ def first_10k() -> list[str]:
     return [w for w in (tr.normalize_circumflex(_normalize(w)) for w in words) if w]
 
 
-def python_paths(analyzer: RuleBasedAnalyzer, word: str) -> list:
-    stems = analyzer.stem_transitions.prefix_matches(word, analyzer.ignore_diacritics)
-    paths = analyzer.search(
-        [SearchPath.initial(s, word[len(s.surface) :]) for s in stems]
-    )
-    return [
-        (path.dict_item, [(t.state, t.surface) for t in path.transitions])
-        for path in paths
-    ]
-
-
 def without_diacritics() -> list[str]:
     """Words as they're written without Turkish letters, with some letters left."""
     words = first_10k() + generated_words(10_000, SUFFIXES, seed=9)
@@ -97,48 +79,12 @@ def without_diacritics() -> list[str]:
     ],
     ids=["formal", "informal", "ignore_diacritics"],
 )
-def test_rust_search_finds_the_same_paths_and_analyses(options, words):
-    words = words()
-    rust = MorphAnalyzer(**options).analyzer
-    assert rust.rust is not None
-    python = RuleBasedAnalyzer(rust.morphotactics, rust.ignore_diacritics)
-    python.rust = None
-
-    for word in words:
-        assert rust.rust.paths(word) == python_paths(python, word), word
-        analyses = rust.analyze(word)
-        assert analyses == python.analyze(word), word
-        for analysis in analyses:
-            assert features(analysis.core_word) == _word(analysis), word
-            assert rule_parts(analysis.core_word) == python_rule_parts(analysis), word
-
-
-def features(word: "zeyrek_core.Word") -> tuple:
-    return (
-        word.lemma,
-        tuple(word.groups),
-        word.lemma_and_groups,
-        word.is_verb,
-        word.ends_sentence,
-        word.upper_proper,
-        word.lower_proper,
-    )
-
-
-def rule_parts(word: "zeyrek_core.Word") -> tuple:
-    return (word.item, word.proper_noun, word.pos, tuple(word.morphemes))
-
-
-def python_rule_parts(analysis: SingleAnalysis) -> tuple:
-    """The item, proper-noun flag, part of speech and morpheme ids of an analysis,
-    which the disambiguation rules use. They are in the order of `rule_parts`."""
-    item = analysis.dict_item
-    return (
-        item.id_,
-        item.secondary_pos == SecondaryPos.ProperNoun,
-        getattr(analysis.pos, "value", analysis.pos),
-        tuple(morpheme.id_ for morpheme, _ in analysis.morphemes),
-    )
+def test_rust_finds_the_same_analyses(options, words):
+    python = zeyrek.MorphAnalyzer(cache_size=0, pure_python=True, **options)
+    rust = zeyrek.MorphAnalyzer(cache_size=0, **options)
+    assert rust.uses_rust
+    for word in words():
+        assert rust.analyze_word(word) == python.analyze_word(word), word
 
 
 # Sentences where zeyrek's disambiguation rules change the model's choices.
@@ -150,19 +96,22 @@ RULE_SENTENCES = [
     "Piyade er ile Er geldi .",
     "H.T.'nin evi yandı .",
     "Hareketinin sonucunu gördü .",
+    "Öğrencilerin bu kitabı okumaları gerekiyor .",
+    "Sezon sonunda futbolcunun sözleşmesinin bitecek olması yönetimi düşündürdü .",
+    "Bu yana Filistin'i tanıyan devletlerin sayısı arttı .",
+    "Kopyalamak üzere seçtiğiniz alan gizlenmiş hücreler içeriyor .",
+    "Sirkin esas numaraları yine kirli olacak .",
+    "Hükümet de bankacıların da önerisiyle dövize talebi önledi .",
+    "Kullanmak istediğiniz varolan konsolu açın .",
 ]
 
 
 def test_rust_rules_choose_the_same_analyses():
-    """zeyrek-core's disambiguator, with the rules applied before and after its
-    search, chooses the same analyses as the Python one. The sentences are
+    """The disambiguator in Rust, with the rules applied before and after its
+    search, chooses the same analyses as the one in Python. The sentences are
     `RULE_SENTENCES` and random sentences of common words, some capitalized."""
-    analyzer = MorphAnalyzer()
-    weights = default_weights()
-    python_weights = copy.copy(weights)
-    python_weights.rust = None
-    python = Disambiguator(python_weights)
-
+    python = zeyrek.MorphAnalyzer(pure_python=True)
+    rust = zeyrek_rs.MorphAnalyzer()
     words = [line.split()[0] for line in FIRST_10K.read_text("utf8").splitlines()]
     rng = random.Random(11)
     sentences = [sentence.split() for sentence in RULE_SENTENCES]
@@ -173,61 +122,9 @@ def test_rust_rules_choose_the_same_analyses():
                 for word in rng.choices(words, k=rng.randint(1, 25))
             ]
         )
-    for tokens in sentences:
-        analyses = [list(analyzer._parse(token)) for token in tokens]
-        expected = python.best_analyses(tokens, analyses)
-        core_words = [
-            [zeyrek_core.Word(*_word(a), *python_rule_parts(a)) for a in word]
-            for word in analyses
+    for words in sentences:
+        expected = [
+            python._to_parse(word, analysis) if analysis else None
+            for word, analysis in zip(words, python._best_analyses(words), strict=True)
         ]
-        indexes = weights.rust.best_analyses(tokens, core_words)
-        chosen = [
-            word[k] if k is not None else None
-            for word, k in zip(analyses, indexes, strict=True)
-        ]
-        assert chosen == expected, tokens
-
-
-def test_rust_disambiguation_chooses_the_same_analyses():
-    analyzer = MorphAnalyzer()
-    weights = default_weights()
-    assert weights.rust is not None
-    python_weights = copy.copy(weights)
-    python_weights.rust = None
-    rust, python = Disambiguator(weights), Disambiguator(python_weights)
-
-    words = [line.split()[0] for line in FIRST_10K.read_text("utf8").splitlines()]
-    rng = random.Random(10)
-    for _ in range(3000):
-        tokens = [
-            word.capitalize() if rng.random() < 0.1 else word
-            for word in rng.choices(words, k=rng.randint(1, 25))
-        ]
-        analyses = [list(analyzer._parse(token)) for token in tokens]
-        expected = python.best_analyses(tokens, analyses)
-        assert rust.best_analyses(tokens, analyses) == expected, tokens
-
-
-def python_analyzer(monkeypatch) -> MorphAnalyzer:
-    with monkeypatch.context() as patch:
-        patch.setattr(rust_search, "zeyrek_core", None)
-        return MorphAnalyzer()
-
-
-def test_analyzer_searches_in_python_when_zeyrek_core_cant_read_its_files(
-    monkeypatch,
-):
-    expected = python_analyzer(monkeypatch).analyze_word("kitabımdan")
-
-    def unreadable(*args):
-        raise ValueError("Unknown statement in the graph files")
-
-    monkeypatch.setattr(zeyrek_core, "Analyzer", unreadable)
-
-    assert MorphAnalyzer().analyze_word("kitabımdan") == expected
-
-
-def test_words_with_a_lone_surrogate_are_searched_in_python(monkeypatch):
-    word = "kitap\ud800"
-    expected = python_analyzer(monkeypatch).analyze_word(word)
-    assert MorphAnalyzer().analyze_word(word) == expected
+        assert rust._best_analyses(words) == expected, words

@@ -44,14 +44,18 @@ If you are proposing a feature:
    git clone git@github.com:your_name_here/zeyrek.git
    ```
 
-2. Install [uv](https://docs.astral.sh/uv/), then create the virtualenv with the
-   package and its dev and docs dependencies:
+2. Install [uv](https://docs.astral.sh/uv/) and [Rust](https://rustup.rs/), then
+   create the virtualenv with the package, zeyrek-rs, and the dev and docs
+   dependencies. `uv sync` builds zeyrek-rs from `rust/zeyrek-rs`:
 
    ```shell
    cd zeyrek/
    uv sync
    uvx pre-commit install
    ```
+
+   Without Rust, `uv sync --no-install-package zeyrek-rs` installs the rest, and
+   the analyzer runs in Python.
 
    The pre-commit hooks format and lint the code with Ruff on every commit.
 
@@ -111,11 +115,11 @@ If you are proposing a feature:
    uv run scripts/build_lexicon_cache.py
    ```
 
-   `rust/zeyrek-core` is the same search in Rust, which reads the same graph files
-   and cache, and which zeyrek uses when it's installed with `uv sync --extra fast`.
-   A change to the search, or to which analyses it keeps, has to be made there too,
-   and so does a change to the features or the search of the disambiguator.
-   Its README says how to check that both find the same analyses.
+   `rust/zeyrek-core` is the same analyzer in Rust, which the zeyrek-rs package is
+   built from, and which `MorphAnalyzer` runs in when zeyrek-rs is installed. It
+   reads the same graph files, cache and models. A change to the search, to which
+   analyses it keeps, or to the disambiguator has to be made there too. Its README
+   says how to check that both give the same results.
 
    The spell checker ranks its suggestions with Zemberek's unigram language model,
    `src/zeyrek/resources/tr/lm-unigram.gz`, and builds words from the endings in

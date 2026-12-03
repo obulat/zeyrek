@@ -18,7 +18,6 @@ from zeyrek.morphotactics import (
     nom,
     pnon,
 )
-from zeyrek.rust_search import RustSearch, Steps
 
 logger = logging.getLogger(__name__)
 
@@ -36,29 +35,32 @@ class RuleBasedAnalyzer:
         self.morphotactics = morphotactics
         self.stem_transitions = morphotactics.stem_transitions
         self.ignore_diacritics = ignore_diacritics
-        self.rust = RustSearch.load(morphotactics, ignore_diacritics)
 
     def analyze(self, word):
-        if (
-            self.rust is not None
-            and self.rust.has_every_stem
-            and self.rust.can_search(word)
-        ):
-            return [
-                _RustAnalysis.of(fields, features)
-                for fields, features in self.rust.analyze(word)
-            ]
+        """The analyses of a normalized word. A word with a circumflex, such as
+        "hâlâ", is searched without it, and keeps only the analyses whose stem has
+        each of its circumflexes: "hâlâ" is the adverb, not "hal" or "hala".
 
-        # get stem candidates.
-        candidates = self.stem_transitions.prefix_matches(word, self.ignore_diacritics)
+        Unlike Zemberek, which keeps no analysis then, it keeps them all when none
+        has the circumflexes: the dictionaries write many words without them, such as
+        "usul" for "usûl". Ignoring diacritics, every analysis is kept."""
+        search_input = tr.normalize_circumflex(word)
+        check_circumflex = search_input != word and not self.ignore_diacritics
+        candidates = self.stem_transitions.prefix_matches(
+            search_input, self.ignore_diacritics
+        )
+        if check_circumflex:
+            # Stems of compounds such as "rüzgârgül" keep their circumflex.
+            candidates = [*candidates, *self.stem_transitions.prefix_matches(word)]
 
-        # generate initial search paths.
-        paths = []
-        for candidate in candidates:
-            length = len(candidate.surface)
-            tail = word[length:]
-            paths.append(SearchPath.initial(candidate, tail))
-        return _deduplicate([parse_analysis(path) for path in self.search(paths)])
+        paths = [
+            SearchPath.initial(candidate, search_input[len(candidate.surface) :])
+            for candidate in candidates
+        ]
+        found = self.search(paths)
+        if check_circumflex:
+            found = [path for path in found if _matches_circumflex(path, word)] or found
+        return _deduplicate([parse_analysis(path) for path in found])
 
     def analyze_with_stem(self, stem_transition, ending: str):
         """Analyzes the ending of a word whose stem is not in the lexicon."""
@@ -224,43 +226,52 @@ class SingleAnalysis(NamedTuple):
     pos: PrimaryPos
 
 
-class _RustAnalysis(SingleAnalysis):
-    """A `SingleAnalysis` that zeyrek-core found, with `core_word`, the parts of its
-    disambiguation features that zeyrek-core made from its path, so the
-    disambiguator doesn't make them again in Python.
+def _matches_circumflex(path: SearchPath, word: str) -> bool:
+    """Whether each circumflex of `word` is in the path's stem, at a letter where
+    the lemma has the same circumflex. Suffixes have no circumflexes."""
+    stem_length = len(path.transitions[0].surface)
+    lemma = None
+    for i, letter in enumerate(word):
+        if tr.normalize_circumflex(letter) == letter:
+            continue
+        if i >= stem_length:
+            return False
+        if lemma is None:
+            lemma = _lemma_with_circumflex(path.dict_item)
+        if i >= len(lemma) or lemma[i] != letter:
+            return False
+    return True
 
-    It equals and hashes as the same `SingleAnalysis` would. A copy made with
-    `_replace` doesn't have `core_word`, since its morphemes may differ."""
 
-    @classmethod
-    def of(cls, fields: tuple, core_word) -> "_RustAnalysis":
-        made = cls._make(fields)
-        made.core_word = core_word
-        return made
+def _lemma_with_circumflex(item: DictionaryItem) -> str:
+    """The item's lemma as a stem is written: lowercase, without the infinitive
+    suffix of a verb, and without dots, hyphens and apostrophes, but with its
+    circumflexes. A `Dummy` item's lemma is that of the item it refers to."""
+    from zeyrek.unknown_tokens import normalize_apostrophes
 
-    def __repr__(self) -> str:
-        return "SingleAnalysis" + super().__repr__().removeprefix(type(self).__name__)
-
-    def __reduce__(self):
-        # zeyrek-core's words can't be pickled, and aren't needed to unpickle.
-        return SingleAnalysis, tuple(self)
+    if item.has_attribute(RootAttribute.Dummy):
+        item = item.ref_item
+    if item.primary_pos == PrimaryPos.Punctuation:
+        return item.lemma
+    lemma = item.normalized_lemma
+    if item.has_attribute(RootAttribute.LocaleEn):
+        lemma = lemma.lower()
+    else:
+        lemma = tr.lower(lemma)
+    return "".join(c for c in normalize_apostrophes(lemma) if c not in ".-'")
 
 
 def parse_analysis(search_path: SearchPath) -> SingleAnalysis:
-    """The analysis of a path that the search found."""
-    steps = [(t.state, t.surface) for t in search_path.transitions]
-    return analysis_of(search_path.dict_item, steps)
-
-
-def analysis_of(dict_item: DictionaryItem, steps: Steps) -> SingleAnalysis:
-    """The analysis of a path through the graph, from the item of its stem and each
-    state it reaches with the letters it adds: for "kedilere", the morphemes
+    """The analysis of a path that the search found, from the item of its stem and
+    each state it reaches with the letters it adds: for "kedilere", the morphemes
     "kedi:Noun", "ler:A3pl" and "e:Dat".
     """
+    dict_item = search_path.dict_item
     morphemes: list[tuple[Morpheme, str]] = []
     derivation_count = 0
 
-    for state, surface in steps:
+    for transition in search_path.transitions:
+        state, surface = transition.state, transition.surface
         if state.derivative:
             derivation_count += 1
         # we skip these two morphemes as they create visual noise and does not carry much information.

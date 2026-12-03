@@ -1266,10 +1266,8 @@ name = "zeyrek"
 version = "0.2.0"
 source = { editable = "." }
 default-groups = ["dev", "docs"]
-
-[package.optional-dependencies]
-fast = [
-    { name = "zeyrek-core" },
+dependencies = [
+    { name = "zeyrek-rs", marker = "(platform_machine == 'arm64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32')" },
 ]
 
 [package.dev-dependencies]
@@ -1291,8 +1289,7 @@ docs = [
 docs = ">=3.11.5"
 
 [package.metadata]
-requires-dist = [{ name = "zeyrek-core", marker = "extra == 'fast'", directory = "rust/zeyrek-core-py" }]
-provides-extras = ["fast"]
+requires-dist = [{ name = "zeyrek-rs", marker = "(platform_machine == 'arm64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and sys_platform == 'linux') or (platform_machine == 'AMD64' and platform_python_implementation == 'CPython' and sys_platform == 'win32')", directory = "rust/zeyrek-rs" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1308,6 +1305,6 @@ docs = [
 ]
 
 [[package]]
-name = "zeyrek-core"
-version = "0.1.0"
-source = { directory = "rust/zeyrek-core-py" }
+name = "zeyrek-rs"
+version = "0.2.0"
+source = { directory = "rust/zeyrek-rs" }

@@ -25,6 +25,26 @@ or, in a project managed with [uv](https://docs.astral.sh/uv/):
 uv add zeyrek
 ```
 
+With CPython on Linux and macOS (x86-64 and ARM) and on Windows (x86-64), it also
+installs zeyrek-rs and analyzes in Rust, which is faster. Elsewhere it analyzes in
+Python, with the same results.
+
+To install it without Rust:
+
+```shell
+pip install --no-deps zeyrek
+```
+
+or, in a uv project, add this to `pyproject.toml`:
+
+```toml
+[tool.uv]
+exclude-dependencies = ["zeyrek-rs"]
+```
+
+With zeyrek-rs installed, `MorphAnalyzer(pure_python=True)` or the environment variable
+`ZEYREK_PURE_PYTHON=1` makes the analyzer run in Python.
+
 To use Zeyrek, first create an instance of `MorphAnalyzer` class:
 
 ```pycon

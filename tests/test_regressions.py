@@ -260,6 +260,20 @@ def test_ottoman_compounds(analyzer, word, lemma):
     assert lemma in {parse.lemma for parse in analyzer.analyze_word(word)}
 
 
+@pytest.mark.parametrize(
+    ("word", "lemma"),
+    [("te'lif", "telif"), ("i'lan", "ilân"), ("san'at", "sanat"), ("Mes'ud", "Mesud")],
+)
+def test_ottoman_apostrophes_stand_for_a_letter(analyzer, word, lemma):
+    assert lemma in {parse.lemma for parse in analyzer.analyze_word(word)}
+
+
+@pytest.mark.parametrize("word", ["Matt'in", "Levi's", "McDonald's", "Erdoğan'n"])
+def test_foreign_apostrophes_arent_ottoman(analyzer, word):
+    """Without the apostrophe, these would be "Matti" with -n, "Levis" and so on."""
+    assert [parse.lemma for parse in analyzer.analyze_word(word)] == ["Unk"]
+
+
 def test_hyphen_without_an_izafet_is_still_unknown(analyzer):
     assert [parse.lemma for parse in analyzer.analyze_word("ev-ler")] == ["Unk"]
 
@@ -435,6 +449,58 @@ def _choice(analyzer, text, word):
             "Yaptıkları",
             "[yapmak:Verb] yap:Verb|tık:PastPart→Adj+ları:P3pl",
         ),
+        # "Öğrencilerin" is the subject of "okumaları", and "kitabı" its object.
+        (
+            "Öğrencilerin bu sergiden sonra bu kitabı okumaları gerekiyor.",
+            "kitabı",
+            "[kitap:Noun] kitab:Noun+A3sg+ı:Acc",
+        ),
+        # "sözleşmesinin" takes "futbolcunun", and "olması" takes it in turn.
+        (
+            (
+                "Sezon sonunda 8 futbolcunun sözleşmesinin bitecek olması yönetimi "
+                "şimdiden düşündürmeye başladı."
+            ),
+            "yönetimi",
+            "[yönetim:Noun] yönetim:Noun+A3sg+i:Acc",
+        ),
+        # "önerisiyle" takes "bankacıların", with "da" between them.
+        (
+            (
+                "Dış borçlanma yapamayan hükümet de bankacıların da önerisiyle faiz "
+                "kazançlarını beyan dışında tutarak dövize talebi önledi."
+            ),
+            "talebi",
+            "[talep:Noun] taleb:Noun+A3sg+i:Acc",
+        ),
+        # A name with -I after an apostrophe is an accusative.
+        (
+            (
+                "FKÖ'nün 15 Kasım 1988'de Cezayir'deki simgesel bağımsızlık ilanından bu "
+                "yana Filistin'i tanıyan devletlerin sayısı arttı."
+            ),
+            "Filistin'i",
+            "[Filistin:Noun,Prop] filistin:Noun+A3sg+i:Acc",
+        ),
+        # "alan" is also a noun, field, so it isn't the verb that follows.
+        (
+            "Kopyalamak üzere seçtiğiniz alan gizlenmiş hücreler içeriyor.",
+            "seçtiğiniz",
+            "[seçmek:Verb] seç:Verb|tiğ:PastPart→Adj+iniz:P2pl",
+        ),
+        # "varolan" isn't a verb that follows: both participles modify "konsolu".
+        (
+            "Yeni konsol için temel olarak kullanmak istediğiniz varolan konsolu açın.",
+            "istediğiniz",
+            "[istemek:Verb] iste:Verb|diğ:PastPart→Adj+iniz:P2pl",
+        ),
+        # Making "numaraları" possessive doesn't change the words around it.
+        (
+            "Sirkin esas numaraları yine kirli olacak.",
+            "numaraları",
+            "[numara:Noun] numara:Noun+lar:A3pl+ı:P3sg",
+        ),
+        ("Sirkin esas numaraları yine kirli olacak.", "esas", "[esas:Adj] esas:Adj"),
     ],
 )
 def test_disambiguation_rules(analyzer, text, word, formatted):
@@ -586,12 +652,10 @@ def item_analyses(analyzer, word):
         ("onsuz", "o_Pron_Demons_1", "Pron+A3sg+Without+Adj"),
         ("onlu", "o_Pron_Demons_1", "Pron+A3sg+With+Adj"),
         ("onunki", "o_Pron_Demons_1", "Pron+A3sg+Gen+Rel+Pron+A3sg"),
-        # "umum" and "topu" were pronouns without "Quant", which the graph expects,
-        # so they had no pronoun analyses. They're now like "herkes" and "tümü".
+        # "umum" was a pronoun without "Quant", which the graph expects, so it had
+        # no pronoun analyses. It's now like "herkes" and "tümü".
         ("umum", "umum_Pron_Quant", "Pron+A3pl"),
         ("umumu", "umum_Pron_Quant", "Pron+A3pl+Acc"),
-        ("topu", "topu_Pron_Quant", "Pron+A3pl+P3pl"),
-        ("topumuz", "topu_Pron_Quant", "Pron+A1pl+P1pl"),
         # The graph and the stems have rules for "öbürü", which no dictionary had.
         ("öbürü", "öbürü_Pron_Quant", "Pron+A3sg+P3sg"),
         ("öbürüne", "öbürü_Pron_Quant", "Pron+A3sg+P3sg+Dat"),
@@ -617,3 +681,58 @@ def test_only_the_first_vowel_of_a_suffix_is_dropped_after_a_vowel(
     transition = SuffixTransition(morphotactics.noun_S, morphotactics.a3pl_S, "AI")
     attributes = calculate_phonetic_attributes(stem)
     assert generate_surface(transition, attributes) == surface
+
+
+@pytest.mark.parametrize(
+    ("word", "analyses"),
+    [
+        # The circumflex is only in "hâlâ", so "hal" with -a and "hala" don't fit.
+        ("hâlâ", ["[hâlâ:Adv] hala:Adv"]),
+        # Without it, every reading fits.
+        (
+            "hala",
+            [
+                "[hâlâ:Adv] hala:Adv",
+                "[hal:Noun] hal:Noun+A3sg+a:Dat",
+                "[hala:Noun] hala:Noun+A3sg",
+            ],
+        ),
+        # "adet" and "âdet" are two items. Only "âdet" has the circumflex.
+        ("âdet", ["[âdet:Noun] adet:Noun+A3sg"]),
+        # The stem of a compound keeps its circumflex.
+        (
+            "rüzgârgülü",
+            [
+                "[rüzgârgülü:Noun] rüzgargülü:Noun+A3sg",
+                "[rüzgârgülü:Noun] rüzgargülü:Noun+A3sg+P3sg",
+            ],
+        ),
+    ],
+)
+def test_a_circumflex_must_be_in_the_stem(analyzer, word, analyses):
+    """As Zemberek's `matchesCircumflex` checks: each circumflex of the word is in
+    the stem, where the lemma has it."""
+    assert [parse.formatted for parse in analyzer.analyze_word(word)] == analyses
+
+
+def test_words_the_dictionaries_write_without_a_circumflex_are_analyzed(analyzer):
+    """Zemberek gives "Usûl" no analysis, as the dictionary writes "usul". Every
+    analysis is kept when none has the word's circumflexes."""
+    assert [parse.formatted for parse in analyzer.analyze_word("Usûl")] == [
+        "[usul:Adv] usul:Adv",
+        "[usul:Noun] usul:Noun+A3sg",
+    ]
+
+
+def test_a_with_a_circumflex_is_a_back_vowel(analyzer):
+    """ "â" takes the suffixes of "a", as in "Mevlânâ'yı", not "Mevlânâ'yi"."""
+    assert [parse.formatted for parse in analyzer.analyze_word("Mevlânâ'yı")] == [
+        "[Mevlânâ:Noun,Prop] mevlânâ:Noun+A3sg+yı:Acc"
+    ]
+
+
+def test_reciprocal_verbs_of_zemberek_0_21(analyzer):
+    """Zemberek's dictionary has had `ağlaşmak [A:Reciprocal]` since 2019."""
+    assert "[ağlaşmak:Verb] ağlaş:Verb|Recip→Verb+ıyor:Prog1+lar:A3pl" in [
+        parse.formatted for parse in analyzer.analyze_word("ağlaşıyorlar")
+    ]

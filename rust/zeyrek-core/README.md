@@ -1,7 +1,8 @@
 # zeyrek-core
 
-zeyrek's rule-based analysis of Turkish words in Rust, to make the Python package
-faster and to run zeyrek in the browser through WebAssembly.
+zeyrek's morphological analyzer of Turkish in Rust. The Python package zeyrek-rs, in
+`rust/zeyrek-rs`, is built from it, and zeyrek's `MorphAnalyzer` and `SpellChecker`
+run in it when it's installed.
 
 It reads the same files as the Python analyzer, from `src/zeyrek/resources/tr`:
 
@@ -37,7 +38,7 @@ Rules, Turkish school grammar or Russian Turkology, from `src/terms.rs`.
 `MorphAnalyzer` has the options and methods of `zeyrek.MorphAnalyzer`: `analyze_word`,
 `analyze`, `disambiguate`, `analyze_sentences`, `lemmatize` and `derived_lemmas`, which
 return the same results. `Resources::from_folder` reads its files from a folder laid out
-as `src/zeyrek/resources`. The binding's `zeyrek_core.MorphAnalyzer` returns named
+as `src/zeyrek/resources`. The binding's `zeyrek_rs.MorphAnalyzer` returns named
 tuples with the fields of zeyrek's `Parse`, `WordAnalysis` and `SentenceAnalysis`.
 
 `MorphAnalyzer::add_dictionary` adds the words of a dictionary in Zemberek's text format
@@ -49,7 +50,7 @@ From zeyrek's default dictionaries, it makes the same items and stems as
 
 `Deasciifier` restores the Turkish letters of text typed with ASCII letters only, from
 the patterns in `src/zeyrek/resources/deasciifier/patterns.tsv`. The binding has it as
-`zeyrek_core.deasciify`. Python: `zeyrek/deasciifier.py`.
+`zeyrek_rs.deasciify`. Python: `zeyrek/deasciifier.py`.
 
 `MorphAnalyzer` analyzes the sentences of a text in parallel, with rayon, in
 `disambiguate`, `analyze_sentences` and `lemmatize`. It analyzes the words of a text in
@@ -63,7 +64,7 @@ away, and ranks them by the unigram model in `lm-unigram.gz`, which `UnigramMode
 reads. It suggests the same words as Python. Python's `str.isalpha`, `str.isupper` and
 `str.islower` tell the case of a word there, and they're true for other characters than
 Rust's `char` methods. So `src/python_chars.rs` lists the characters they're true for in
-Python 3.13. The binding has it as `zeyrek_core.SpellChecker`. Python:
+Python 3.13. The binding has it as `zeyrek_rs.SpellChecker`. Python:
 `zeyrek/spelling.py`.
 
 `Tokenizer::tokenize` splits a text into tokens, and `Tokenizer::sentence_spans` finds
@@ -84,24 +85,26 @@ sentence has capital letters. After it, the agreement rules can correct a choice
 second search. Python: `Disambiguator.best_analyses`. `Analysis::word` makes the parts
 of an analysis that the features and the rules use, from its path, like `_word` in
 Python. `Analysis::morpheme_steps` gives its morphemes and inflectional groups, as
-`analysis_of` makes them.
+`parse_analysis` makes them.
 
-`Analyzer::bundled(true)` is the analyzer of `MorphAnalyzer(informal=True)`, with the
-files built into the crate. It's in the default `bundled` feature, which
-`zeyrek-analyze` needs too. `Analyzer::new` reads the files it's given instead.
+The default `bundled` feature builds the graph files, the lexicon cache, the
+tokenizer's files and the deasciifier's patterns into the crate, for `Analyzer::bundled`,
+`WordAnalyzer::bundled`, `Tokenizer::bundled`, `Deasciifier::bundled`, the tests and
+`zeyrek-analyze`. zeyrek-rs builds the crate without it: `Resources::from_folder` and the
+`new` functions read the files they're given.
 
 ## In Python
 
-`rust/zeyrek-core-py` builds the `zeyrek-core` package, whose `zeyrek_core` module
-`RuleBasedAnalyzer` searches with when it's installed (`pip install zeyrek[fast]`).
-`zeyrek/rust_search.py` passes it the lexicon cache and graph files of the analyzer,
-without the `bundled` feature, and makes a `SingleAnalysis` from the parts of each
-analysis it finds. It
-leaves the search to Python when items have been added to zeyrek's analyzer with
-`add_dictionary`, because the lexicon cache it passes doesn't have them. The analyses
-it finds have the `Word` that `Analysis::word` made for them. `zeyrek/disambiguation.py` passes the
-model to `Weights` and the `Word` of each analysis to `best_path`, and makes the
-`Word` in Python only for the analyses that zeyrek-core didn't find.
+`rust/zeyrek-rs` builds the `zeyrek-rs` package, whose `zeyrek_rs` module has
+`MorphAnalyzer`, `SpellChecker` and `deasciify`, with the arguments and results of
+zeyrek's. It reads its files from the installed zeyrek package.
+
+`zeyrek.MorphAnalyzer` makes a `zeyrek_rs.MorphAnalyzer` and passes its methods to
+it. It doesn't when it's made with `pure_python=True`, a `lexicon` or a formatter of
+its own class, which only Python can use, or when the environment variable
+`ZEYREK_PURE_PYTHON` is `1`. `zeyrek.SpellChecker` uses `zeyrek_rs.SpellChecker` when
+its analyzer runs in Rust. `Tokenizer`, `WordAnalyzer` and `Formatter` let the tests
+compare parts of the analyzer with zeyrek's. `zeyrek_rs.pyi` has the types.
 
 ## Build and test
 
@@ -114,27 +117,35 @@ echo geliyom | target/release/zeyrek-analyze --informal
 echo cocuklari | target/release/zeyrek-analyze --ignore-diacritics
 ```
 
-`uv sync --extra fast` builds `zeyrek-core` into the virtual environment, and then
-every test of zeyrek runs with the searches in Rust. `tests/test_rust_core.py` compares
-the paths and analyses of the two searches, on 30,000 words with the formal graph,
-10,000 with the informal one, and 20,000 written without some of their diacritics. It
-also compares the analyses the two disambiguators choose, in 3,000 sentences of random
-frequent words:
+`uv sync` builds zeyrek-rs into the virtual environment, which needs
+[Rust](https://rustup.rs/), and every test of zeyrek runs with the analyzer in Rust. The
+`tests/test_rust_*.py` files compare each part of it with the analyzer in Python.
+`tests/test_rust_core.py` compares the analyses of 30,000 words with the formal graph,
+10,000 with the informal one, and 20,000 written without some of their diacritics, and
+the analyses the two disambiguators choose in 3,000 sentences of random frequent words:
 
 ```shell
-uv sync --extra fast
-uv run pytest tests/test_rust_core.py
+uv sync
+uv run pytest tests/test_rust_*.py
 ```
 
-After changing the Rust code, run `uv sync --extra fast --reinstall-package zeyrek-core`
-to build it again. A change to the graph files or the dictionaries needs no rebuild of
-the Python package, which reads them from zeyrek; `zeyrek-analyze` has them built in.
-After changing a dictionary, rebuild the cache first with
-`uv run scripts/build_lexicon_cache.py`.
+After changing the Rust code, run `uv sync --reinstall-package zeyrek-rs` to build it
+again. After changing a dictionary, rebuild the cache first with
+`uv run scripts/build_lexicon_cache.py`. To run the tests in Python only, without Rust:
+
+```shell
+uv sync --no-install-package zeyrek-rs
+uv run --no-sync pytest
+```
 
 ## Release
 
-`zeyrek-core` is released to PyPI on its own, by pushing a tag such as
-`zeyrek-core-v0.1.0` (`.github/workflows/publish_zeyrek_core.yml`). zeyrek's `fast`
-extra asks for `zeyrek-core>=0.1,<0.2`, so a release that changes what the search
-returns gets a new minor version, and zeyrek a release that asks for it.
+zeyrek-rs is released with zeyrek, at the same version, by the workflow that publishes
+zeyrek (`.github/workflows/publish_to_pypi.yml`). zeyrek requires exactly that version
+on the platforms zeyrek-rs has wheels for: CPython on Linux (glibc or musl) and macOS,
+on x86-64 and ARM, and on Windows x86-64. Elsewhere, zeyrek analyzes in Python.
+zeyrek-rs has wheels only, so pip never builds it from source.
+
+Each platform gets an abi3 wheel, which works on every Python version, and a wheel for
+each free-threaded version, because free-threaded Python can't load abi3 wheels. PyO3
+builds the module to run without the GIL, and CI runs the tests on Python 3.14t.

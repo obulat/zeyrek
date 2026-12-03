@@ -1,9 +1,9 @@
-"""Parity tests for `zeyrek_core.SpellChecker`.
+"""Parity tests for `SpellChecker` in Rust.
 
-It must accept the same words as `zeyrek.SpellChecker` and suggest the same corrections
-in the same order.
+A checker whose analyzer runs in Rust must accept the same words as one whose analyzer
+runs in Python, and suggest the same corrections in the same order.
 
-Runs when zeyrek-core is installed, with `uv sync --extra fast`.
+Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
 import random
@@ -15,7 +15,7 @@ from tests.test_rust_core import first_10k
 from tests.test_rust_dictionary import MADE_UP
 from tests.test_rust_words import made_tokens
 
-zeyrek_core = pytest.importorskip("zeyrek_core")
+zeyrek_rs = pytest.importorskip("zeyrek_rs")
 
 TURKISH = "abcçdefgğhıijklmnoöprsştuüvyz"
 
@@ -57,8 +57,9 @@ def words(count: int, seed: int) -> list[str]:
 
 
 def checkers(**options):
-    python = zeyrek.SpellChecker(zeyrek.MorphAnalyzer(**options))
-    rust = zeyrek_core.SpellChecker(zeyrek_core.MorphAnalyzer(**options))
+    python = zeyrek.SpellChecker(zeyrek.MorphAnalyzer(pure_python=True, **options))
+    rust = zeyrek.SpellChecker(zeyrek.MorphAnalyzer(**options))
+    assert rust.analyzer.uses_rust
     return python, rust
 
 
@@ -85,11 +86,12 @@ def test_rust_spell_checks_with_the_options_of_the_analyzer(options):
 def test_rust_spell_checks_the_words_of_added_dictionaries(tmp_path):
     path = tmp_path / "words.dict"
     path.write_text(MADE_UP, encoding="utf8")
-    python_analyzer, rust_analyzer = zeyrek.MorphAnalyzer(), zeyrek_core.MorphAnalyzer()
+    python_analyzer = zeyrek.MorphAnalyzer(pure_python=True)
+    rust_analyzer = zeyrek.MorphAnalyzer()
     python_analyzer.add_dictionary(str(path))
     rust_analyzer.add_dictionary(path)
     python = zeyrek.SpellChecker(python_analyzer)
-    rust = zeyrek_core.SpellChecker(rust_analyzer)
+    rust = zeyrek.SpellChecker(rust_analyzer)
     assert rust.analyzer is rust_analyzer
     rng = random.Random(30)
     entries = [line.split(" ")[0] for line in MADE_UP.split("\n") if line.strip()]
@@ -99,4 +101,4 @@ def test_rust_spell_checks_the_words_of_added_dictionaries(tmp_path):
 
 
 def test_rust_spell_checker_has_a_default_analyzer():
-    assert zeyrek_core.SpellChecker().suggest("gelmiyrum") == ["gelmiyorum"]
+    assert zeyrek.SpellChecker().suggest("gelmiyrum") == ["gelmiyorum"]

@@ -20,6 +20,26 @@ uv add zeyrek
 
 Zeyrek supports Python 3.11 and later.
 
+With CPython on Linux and macOS (x86-64 and ARM) and on Windows (x86-64), it also
+installs zeyrek-rs and analyzes in Rust, which is faster. Elsewhere it analyzes in
+Python, with the same results.
+
+To install it without Rust:
+
+```shell
+pip install --no-deps zeyrek
+```
+
+or, in a uv project, add this to `pyproject.toml`:
+
+```toml
+[tool.uv]
+exclude-dependencies = ["zeyrek-rs"]
+```
+
+With zeyrek-rs installed, `MorphAnalyzer(pure_python=True)` or the environment variable
+`ZEYREK_PURE_PYTHON=1` makes the analyzer run in Python.
+
 ## Usage
 
 To use Zeyrek, first create an instance of MorphAnalyzer class:
@@ -476,20 +496,11 @@ To change the style of an analyzer you have, set its formatter:
 
 ## Differences from Zemberek
 
-Zeyrek analyzes words as Zemberek 0.20.1 does, with these differences:
-
-- `1.000` is the number "bin". Turkish separates thousands with dots, and suffixes follow how the
-  number is read, as in `1.000'den`. Zemberek reads `1.000` as a real number ending in "sıfır",
-  which doesn't fit `'den`, so it analyzes the word as an abbreviation.
-- In Ottoman words like `Mün'im`, the apostrophe stands for a letter, not for the start of a suffix.
-  When nothing else analyzes such a word, it is analyzed without the apostrophe. A noun joined to
-  the next word with the Persian izafet or the Arabic article, as in `bakiye-i ömür` or
-  `Şeyh-ül İslam`, is analyzed without the hyphenated suffix.
-- Curly apostrophes, as in `Ali’nin`, are read like straight ones.
-- `disambiguate` corrects Zemberek's model with a few rules. The model looks two words back, and
-  the rules look further: at a genitive earlier in the clause, a participle before a verb, and a
-  lowercase word, which isn't a proper noun.
-- The dictionaries add a few words, such as the compound `içişleri`.
+Zeyrek gives the same analyses as Zemberek 0.21.0 for almost every word. Its
+disambiguator adds a few rules to Zemberek's model, its dictionaries add a few words,
+and it reads numbers such as `1.000` as cardinals. [Zeyrek and Zemberek](zemberek.md)
+lists every difference, with example sentences, and says which answer the annotated
+corpora support.
 
 ## Limitations
 
@@ -508,6 +519,7 @@ tokenizer's functions and the formatter classes, with their arguments.
 ```{toctree}
 :hidden:
 
+zemberek
 tags
 api
 ```

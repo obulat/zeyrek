@@ -380,14 +380,8 @@ impl Tokenizer {
     #[cfg(feature = "bundled")]
     pub fn bundled() -> Result<Tokenizer, Error> {
         Tokenizer::new(
-            include_str!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../src/zeyrek/resources/tokenization/abbreviations.txt"
-            )),
-            include_bytes!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../src/zeyrek/resources/tokenization/sentence-boundary-model.bin"
-            )),
+            crate::bundled::ABBREVIATIONS,
+            crate::bundled::SENTENCE_BOUNDARY_MODEL,
         )
     }
 

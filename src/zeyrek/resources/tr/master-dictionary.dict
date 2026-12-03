@@ -370,6 +370,7 @@ ağızotu
 ağızsıl [P:Adj]
 ağlak [P:Adj]
 ağlamak
+ağlaşmak [A:Reciprocal]
 ağlamaklı [P:Adj]
 ağlantı
 ağlatı
@@ -12020,7 +12021,7 @@ kalorimetri
 kalotip
 kalp [A:Voicing, InverseHarmony]
 kalp [A:Voicing; Index:1]
-kalp [P:Adj]
+kalp [P:Adj; A:NoVoicing]
 kalpak
 kalpazan
 kalseduan
@@ -24556,7 +24557,7 @@ toprakçıl
 topraklamak
 toptan [P:Adj]
 toptan [P:Adv]
-topu [P:Pron,Quant]
+topu [P:Pron]
 topuk
 topukdöven
 topuklamak

@@ -58,7 +58,7 @@ fn is_voiceless_stop(c: char) -> bool {
 }
 
 fn is_back(c: char) -> bool {
-    matches!(c, 'a' | 'ı' | 'o' | 'u')
+    matches!(c, 'a' | 'ı' | 'o' | 'u' | 'â')
 }
 
 fn is_rounded(c: char) -> bool {

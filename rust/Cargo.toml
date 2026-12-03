@@ -1,5 +1,5 @@
 [workspace]
-members = ["zeyrek-core", "zeyrek-core-py"]
+members = ["zeyrek-core", "zeyrek-rs"]
 resolver = "2"
 
 [profile.release]

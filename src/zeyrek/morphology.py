@@ -2,6 +2,7 @@
 
 import functools
 import itertools
+import os
 import re
 from collections.abc import Callable, Iterator, Sequence
 from functools import partial
@@ -26,6 +27,11 @@ from zeyrek.lexicon_cache import CachedLexicon
 from zeyrek.morphotactics import TurkishMorphotactics
 from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer, SingleAnalysis
 from zeyrek.tokenization import Token, TokenType
+
+try:
+    import zeyrek_rs
+except ImportError:
+    zeyrek_rs = None
 
 APOSTROPHE_ROOTS = (SecondaryPos.ProperNoun, SecondaryPos.Abbreviation)
 # Ottoman Turkish joins nouns with the Persian izafet, "bakiye-i ömür", and the
@@ -151,6 +157,31 @@ def _derived_lemmas(analysis: SingleAnalysis) -> list[str]:
     return lemmas
 
 
+def _rust_formatter(formatter: Formatter) -> "zeyrek_rs.Formatter | None":
+    """The formatter of zeyrek-rs that writes what `formatter` writes, or `None` for
+    a formatter of another class, which only Python can use."""
+    kind = type(formatter)
+    if kind is DefaultFormatter:
+        return zeyrek_rs.Formatter("Default", add_surface=formatter.add_surface)
+    if kind is MorphemesFormatter:
+        return zeyrek_rs.Formatter("Morphemes", add_surface=formatter.add_surface)
+    if kind is OflazerFormatter:
+        return zeyrek_rs.Formatter("Oflazer", use_root=formatter.use_root)
+    if kind is SequenceFormatter:
+        return zeyrek_rs.Formatter(
+            "Sequence",
+            add_surface=formatter.add_surface,
+            add_morphemes=formatter.add_morphemes,
+        )
+    if kind is StemEndingFormatter:
+        return zeyrek_rs.Formatter("StemEnding")
+    if kind is UDFormatter:
+        return zeyrek_rs.Formatter("UD", add_surface=formatter.add_surface)
+    if kind is ReadableFormatter:
+        return zeyrek_rs.Formatter("Readable", style=formatter.style)
+    return None
+
+
 class MorphAnalyzer:
     """
     A morphological analyzer for Turkish. It finds every possible analysis of a word.
@@ -171,6 +202,12 @@ class MorphAnalyzer:
 
     The analyses of the last `cache_size` words are cached, so repeated words are
     analyzed once. Pass `cache_size=0` to turn the cache off.
+
+    On the platforms zeyrek-rs has wheels for, zeyrek installs it, and the analyzer
+    runs in Rust. The results are the same, and come faster. The analyzer runs in
+    Python on other platforms, with `pure_python=True` or the environment variable
+    `ZEYREK_PURE_PYTHON=1`, and when it's given a `lexicon` or a formatter of its own
+    class, which only Python can use.
 
     Pass `informal=True` to also analyze informal, spoken Turkish, such as "geliyom"
     for "geliyorum", as Zemberek does with `useInformalAnalysis`.
@@ -200,6 +237,9 @@ class MorphAnalyzer:
             "geliyom" for "geliyorum".
         ignore_diacritics: Whether to also analyze words as if they had the marks
             of Turkish letters, so that "cocuk" is also "çocuk".
+        pure_python: Whether to analyze in Python even when zeyrek-rs is installed.
+            Setting the environment variable `ZEYREK_PURE_PYTHON=1` does the same
+            for every analyzer.
 
     Attributes:
         formatter: The `Formatter` that writes the `formatted` field of each
@@ -228,28 +268,97 @@ class MorphAnalyzer:
         cache_size: int = 10_000,
         informal: bool = False,
         ignore_diacritics: bool = False,
+        pure_python: bool = False,
     ):
-        self.lexicon = lexicon or CachedLexicon()
-
-        morphotactics = (
-            InformalTurkishMorphotactics if informal else TurkishMorphotactics
-        )
-        self.morphotactics = morphotactics(self.lexicon)
-        self.analyzer = RuleBasedAnalyzer(self.morphotactics, ignore_diacritics)
-        self.unknown_tokens = unknown_tokens.UnknownTokenAnalyzer(
-            self.analyzer, self.morphotactics, self.lexicon
-        )
+        self._lexicon = lexicon
+        self._informal = informal
+        self._ignore_diacritics = ignore_diacritics
+        # The dictionaries added with `add_dictionary`, for the analyzer in Python
+        # to add if it's made after them.
+        self._dictionaries: list[str] = []
         if formatter is None:
-            self.formatter = DefaultFormatter(True)
+            self._formatter: Formatter = DefaultFormatter(True)
         elif isinstance(formatter, Formatter):
-            self.formatter = formatter
+            self._formatter = formatter
         else:
-            self.formatter = MorphAnalyzer.formatters[formatter]()
-        self.return_all_lemmas = return_all_lemmas
+            self._formatter = MorphAnalyzer.formatters[formatter]()
+        self._return_all_lemmas = return_all_lemmas
+        self._rust = None
+        pure_python = pure_python or os.environ.get("ZEYREK_PURE_PYTHON") == "1"
+        if zeyrek_rs is not None and not pure_python and lexicon is None:
+            rust_formatter = _rust_formatter(self._formatter)
+            if rust_formatter is not None:
+                self._rust = zeyrek_rs.MorphAnalyzer(
+                    rust_formatter,
+                    return_all_lemmas,
+                    cache_size,
+                    informal,
+                    ignore_diacritics,
+                    (Parse, WordAnalysis, SentenceAnalysis),
+                )
         self._cached_analyses = functools.lru_cache(maxsize=cache_size)(
             lambda word: tuple(self._analyze(word))
         )
         self._disambiguator: Disambiguator | None = None
+        if self._rust is None:
+            self._make_python_analyzer()
+
+    def _make_python_analyzer(self):
+        """Makes the analyzer in Python: its lexicon, morphotactics, search and
+        analyzer of unknown tokens. With zeyrek-rs, they're made only when something
+        uses them, such as `_parse` or `SpellChecker`."""
+        self.lexicon = self._lexicon or CachedLexicon()
+        morphotactics = (
+            InformalTurkishMorphotactics if self._informal else TurkishMorphotactics
+        )
+        self.morphotactics = morphotactics(self.lexicon)
+        self.analyzer = RuleBasedAnalyzer(self.morphotactics, self._ignore_diacritics)
+        self.unknown_tokens = unknown_tokens.UnknownTokenAnalyzer(
+            self.analyzer, self.morphotactics, self.lexicon
+        )
+        for path in self._dictionaries:
+            self._add_dictionary(path)
+
+    def __getattr__(self, name: str):
+        # Called only for an attribute the analyzer doesn't have yet.
+        if name in ("lexicon", "morphotactics", "analyzer", "unknown_tokens"):
+            self._make_python_analyzer()
+            return getattr(self, name)
+        raise AttributeError(
+            f"{type(self).__name__!r} object has no attribute {name!r}"
+        )
+
+    @property
+    def uses_rust(self) -> bool:
+        """Whether the analyzer runs in Rust, with zeyrek-rs."""
+        return self._rust is not None
+
+    @property
+    def formatter(self) -> Formatter:
+        return self._formatter
+
+    @formatter.setter
+    def formatter(self, formatter: Formatter):
+        self._formatter = formatter
+        if self._rust is not None:
+            rust_formatter = _rust_formatter(formatter)
+            if rust_formatter is None:
+                # Only the Python analyzer can use this formatter.
+                self._rust = None
+                if "analyzer" not in vars(self):
+                    self._make_python_analyzer()
+            else:
+                self._rust.formatter = rust_formatter
+
+    @property
+    def return_all_lemmas(self) -> bool:
+        return self._return_all_lemmas
+
+    @return_all_lemmas.setter
+    def return_all_lemmas(self, value: bool):
+        self._return_all_lemmas = value
+        if self._rust is not None:
+            self._rust.return_all_lemmas = value
 
     def _parse(self, word: str) -> tuple[SingleAnalysis, ...]:
         """Parses a word and returns SingleAnalysis result."""
@@ -271,20 +380,19 @@ class MorphAnalyzer:
         raw = _normalize(word)
         if not raw:
             return []
+        # The search keeps the circumflexes, to check them against the stems.
         normalized = tr.normalize_circumflex(raw)
-        if "'" in normalized and len(normalized) > 1:
-            analyses = unknown_tokens.analyze_with_apostrophe(self.analyzer, normalized)
+        if "'" in raw and len(raw) > 1:
+            analyses = unknown_tokens.analyze_with_apostrophe(self.analyzer, raw)
         else:
-            analyses = self.analyzer.analyze(normalized)
-        analyses = analyses or self._parse_ottoman_link(normalized)
+            analyses = self.analyzer.analyze(raw)
+        analyses = analyses or self._parse_ottoman_link(raw)
         if token is None and not analyses:
             token = tokenization.tokenize(word)[0]
         if not analyses:
             analyses = self.unknown_tokens.analyze(token)
-            # In Ottoman words like "Mün'im", an apostrophe inside the word stands
-            # for a letter.
-            if not analyses and 0 < normalized.find("'") < len(normalized) - 1:
-                analyses = self._parse_ottoman_word(normalized.replace("'", ""))
+            if not analyses and 0 < raw.find("'") < len(raw) - 1:
+                analyses = self._parse_ottoman_word(raw)
             return analyses
         if (
             normalized.find("'") > 0
@@ -297,7 +405,18 @@ class MorphAnalyzer:
         return analyses
 
     def _parse_ottoman_word(self, word: str) -> list[SingleAnalysis]:
-        return self.analyzer.analyze(word) or self._parse_ottoman_link(word)
+        """
+        Analyzes an Ottoman word such as "Mün'im" or "te'lif" without its
+        apostrophe, which stands for a letter. The stem has to go on for two letters
+        after the apostrophe, so "Matt'in" isn't "Matti" with -n, and "Levi's"
+        isn't "Levis".
+        """
+        index = word.find("'")
+        if word.count("'") > 1:
+            return []
+        without = word.replace("'", "")
+        analyses = self.analyzer.analyze(without) or self._parse_ottoman_link(without)
+        return [a for a in analyses if len(a.stem) >= index + 2]
 
     def _parse_ottoman_link(self, word: str) -> list[SingleAnalysis]:
         """Analyzes the noun of "bakiye-i", without the izafet after the hyphen."""
@@ -330,6 +449,8 @@ class MorphAnalyzer:
         Returns:
             The analyses of the word, or a single `Unk` parse if it has none.
         """
+        if self._rust is not None:
+            return self._rust.analyze_word(word)
         return [self._to_parse(word, a) for a in self._parse(word) or [None]]
 
     def analyze(self, text: str) -> list[list[Parse]]:
@@ -346,6 +467,8 @@ class MorphAnalyzer:
         Returns:
             A list of analyses for each word.
         """
+        if self._rust is not None:
+            return self._rust.analyze(text)
         return [self.analyze_word(word) for word in _tokenize_text(text)]
 
     def _best_analyses(self, words: list[str]) -> "list[SingleAnalysis | None]":
@@ -379,6 +502,8 @@ class MorphAnalyzer:
         Returns:
             One Parse for each word; an 'Unk' Parse if the word is unknown
         """
+        if self._rust is not None:
+            return self._rust.disambiguate(text)
         return [
             self._to_parse(token.text, analysis)
             for _, _, tokens, best in self._sentences(text)
@@ -411,6 +536,8 @@ class MorphAnalyzer:
         Returns:
             The sentences of the text, in order.
         """
+        if self._rust is not None:
+            return self._rust.analyze_sentences(text)
         return [
             SentenceAnalysis(
                 text[start:end],
@@ -446,6 +573,8 @@ class MorphAnalyzer:
             A list of lemmas, or a list of tuples of each word and its lemmas.
             A word without analyses is its own lemma.
         """
+        if self._rust is not None:
+            return self._rust.lemmatize(text)
         if not self.return_all_lemmas:
             return [
                 analysis.dict_item.lemma if analysis else token.text
@@ -474,6 +603,8 @@ class MorphAnalyzer:
         Returns:
             A list of lemmas for each analysis, empty if the word is unknown.
         """
+        if self._rust is not None:
+            return self._rust.derived_lemmas(word)
         result = []
         for analysis in self._parse(word):
             lemmas = _derived_lemmas(analysis)
@@ -512,6 +643,15 @@ class MorphAnalyzer:
         Args:
             path_to_dictionary: The path to the dictionary file.
         """
+        if self._rust is not None:
+            self._rust.add_dictionary(path_to_dictionary)
+            self._dictionaries.append(path_to_dictionary)
+            if "analyzer" not in vars(self):
+                # The Python analyzer adds the dictionary when it's made.
+                return
+        self._add_dictionary(path_to_dictionary)
+
+    def _add_dictionary(self, path_to_dictionary: str):
         lexicon_from_path = self.lexicon.add_dictionary_from_path(path_to_dictionary)
         added = [
             item

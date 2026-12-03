@@ -1,10 +1,10 @@
-"""Checks that zeyrek-core's `WordAnalyzer` returns the analyses that
+"""Checks that zeyrek-rs's `WordAnalyzer` returns the analyses that
 `MorphAnalyzer._analyze` returns. The words include words of the lexicon in any case,
 words with suffixes after an apostrophe, Ottoman words such as "bakiye-i", and tokens
 the lexicon doesn't have. Those include proper nouns, abbreviations, numbers, dates,
 clock times, Roman numerals, URLs and emoticons.
 
-Runs when zeyrek-core is installed, with `uv sync --extra fast`.
+Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
 import random
@@ -14,10 +14,10 @@ import pytest
 
 from tests.test_rust_core import first_10k
 from tests.test_rust_tokenization import made_texts
-from zeyrek import MorphAnalyzer, lexicon_cache, tokenization
+from zeyrek import MorphAnalyzer
 from zeyrek.rulebasedanalyzer import SingleAnalysis
 
-zeyrek_core = pytest.importorskip("zeyrek_core")
+zeyrek_rs = pytest.importorskip("zeyrek_rs")
 
 RESOURCES = resources.files("zeyrek") / "resources"
 
@@ -36,20 +36,8 @@ ENDINGS = [
 ]  # fmt: skip
 
 
-def core_analyzer(**options) -> "zeyrek_core.WordAnalyzer":
-    tr = RESOURCES / "tr"
-    graphs = [("morphotactics.txt", (tr / "morphotactics.txt").read_text("utf8"))]
-    if options.get("informal"):
-        name = "morphotactics-informal.txt"
-        graphs.append((name, (tr / name).read_text("utf8")))
-    return zeyrek_core.WordAnalyzer(
-        bytes(lexicon_cache.bundled_cache().data),
-        graphs,
-        (tokenization._RESOURCES / "abbreviations.txt").read_text("utf8"),
-        (tokenization._RESOURCES / "sentence-boundary-model.bin").read_bytes(),
-        (tr / "turkish-ordinal-numbers.txt").read_text("utf8"),
-        options.get("ignore_diacritics", False),
-    )
+def core_analyzer(**options) -> "zeyrek_rs.WordAnalyzer":
+    return zeyrek_rs.WordAnalyzer(**options)
 
 
 def parts(analysis: SingleAnalysis) -> tuple:
@@ -93,7 +81,7 @@ def check(analyzer: MorphAnalyzer, core, words: list[str]):
 
 def test_rust_analyzes_words_and_tokens_as_python():
     words = first_10k() + made_tokens(seed=15)
-    check(MorphAnalyzer(), core_analyzer(), words)
+    check(MorphAnalyzer(pure_python=True), core_analyzer(), words)
 
 
 @pytest.mark.parametrize(
@@ -101,4 +89,4 @@ def test_rust_analyzes_words_and_tokens_as_python():
 )
 def test_rust_analyzes_with_the_options_as_python(options):
     words = made_tokens(seed=16)
-    check(MorphAnalyzer(**options), core_analyzer(**options), words)
+    check(MorphAnalyzer(pure_python=True, **options), core_analyzer(**options), words)
