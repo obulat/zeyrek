@@ -134,6 +134,15 @@ If you are proposing a feature:
    uv run scripts/build_unigram_lm.py unigram.tsv
    ```
 
+   `suggest_in_context` ranks them with Zemberek's bigram model,
+   `src/zeyrek/resources/tr/lm-bigram.gz`, written out the same way from Zemberek's
+   `normalization/lm.2gram.slm.gz`:
+
+   ```shell
+   java -cp <zemberek classpath> scripts/DumpBigram.java bigram.tsv
+   uv run scripts/build_bigram_lm.py bigram.tsv
+   ```
+
 5. Commit your changes, push your branch to GitHub, and open a pull request.
 
 ## Pull request guidelines

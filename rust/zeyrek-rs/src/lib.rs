@@ -787,6 +787,7 @@ impl LatticeDeasciifier {
 }
 
 static UNIGRAM_MODEL: OnceLock<zeyrek_core::UnigramModel> = OnceLock::new();
+static BIGRAM_MODEL: OnceLock<zeyrek_core::BigramModel> = OnceLock::new();
 static ENDINGS: OnceLock<String> = OnceLock::new();
 
 /// Reads the file `name` of the zeyrek package's Turkish resources with `read` the
@@ -857,6 +858,31 @@ impl SpellChecker {
         let analyzer = &analyzer.inner;
         py.detach(|| self.inner.suggest(analyzer, model, word))
             .map_err(value_error)
+    }
+
+    /// Words one edit away from a word, most likely first between `left` and `right`.
+    /// `None` is the start or the end of a sentence.
+    #[pyo3(signature = (word, left = None, right = None))]
+    fn suggest_in_context(
+        &self,
+        py: Python<'_>,
+        word: &str,
+        left: Option<&str>,
+        right: Option<&str>,
+    ) -> PyResult<Vec<String>> {
+        let model = read_once(
+            py,
+            &BIGRAM_MODEL,
+            "lm-bigram.gz",
+            zeyrek_core::BigramModel::from_gzip,
+        )?;
+        let analyzer = self.analyzer.borrow(py);
+        let analyzer = &analyzer.inner;
+        py.detach(|| {
+            self.inner
+                .suggest_in_context(analyzer, model, word, left, right)
+        })
+        .map_err(value_error)
     }
 }
 

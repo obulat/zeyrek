@@ -54,7 +54,7 @@ pub use lattice::{CircumflexMode, LatticeDeasciifier};
 pub use morphology::{Lemmas, MorphAnalyzer, Options, Parse, Resources, Sentence, WordInSentence};
 use search::Path;
 pub use search::Temporary;
-pub use spelling::{gunzip, SpellChecker, UnigramModel};
+pub use spelling::{gunzip, BigramModel, SpellChecker, UnigramModel};
 use std::collections::hash_map::Entry;
 pub use tokenizer::{Token, TokenType, Tokenizer};
 pub use words::{Morpheme, WordAnalysis, WordAnalyzer};
