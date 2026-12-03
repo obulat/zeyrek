@@ -540,8 +540,13 @@ class StemTransitionsMapBased:
 
         if original == modified:
             return [original]
-        else:
-            return [original, modified]
+        # The variant "avuç [Index:1; Ref:avuç_Noun]" keeps only its voiced stem
+        # "avuc": "avuç" is already a stem of avuç_Noun.
+        if self.is_unmodified_last_vowel_drop_variant(
+            dict_item
+        ) and dict_item.has_attribute(RootAttribute.Voicing):
+            return [modified]
+        return [original, modified]
 
     def handle_special_roots(self, dict_item: DictionaryItem) -> list["StemTransition"]:
         special_item_dict = {
@@ -854,6 +859,10 @@ class TurkishMorphotactics:
         if not isinstance(state, MorphemeState):
             raise graph_source.SourceError(f"unknown state {name!r}")
         return state
+
+    def states(self) -> list["MorphemeState"]:
+        """Every state of the graph."""
+        return [s for s in vars(self).values() if isinstance(s, MorphemeState)]
 
     @staticmethod
     def morpheme(id_: str) -> Morpheme:
@@ -1291,7 +1300,10 @@ class SearchPath:
         self,
         surface_node: SurfaceTransition,
         pa: "set[PhoneticAttribute] | None" = None,
+        consume_tail: bool = True,
     ) -> "SearchPath":
+        """The path after one more suffix. Unless `consume_tail` is false, as when
+        generating a word, the suffix's letters are taken off the tail."""
         phonetic_attributes = (
             calculate_phonetic_attributes(
                 surface_node.surface, tuple(self.phonetic_attributes)
@@ -1302,7 +1314,7 @@ class SearchPath:
         is_terminal = surface_node.state.terminal
         hist = self.transitions[:]
         hist.append(surface_node)
-        new_tail = self.tail[len(surface_node.surface) :]
+        new_tail = self.tail[len(surface_node.surface) :] if consume_tail else self.tail
         path = SearchPath(
             new_tail, surface_node.state, hist, phonetic_attributes.copy(), is_terminal
         )

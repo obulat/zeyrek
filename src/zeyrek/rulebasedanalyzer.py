@@ -158,19 +158,7 @@ class RuleBasedAnalyzer:
                     surface, tuple(path.phonetic_attributes)
                 )
             )
-
-            # This is required for suffixes like `cik` and `ciğ`
-            # an extra attribute is added if "cik" or "ciğ" is generated and matches the tail.
-            # if "cik" is generated, ExpectsConsonant attribute is added, so only a consonant starting
-            # suffix can follow. Likewise, if "ciğ" is produced, a vowel starting suffix is allowed.
-            if PhoneticAttribute.CannotTerminate in attributes:
-                attributes.discard(PhoneticAttribute.CannotTerminate)
-            last_token = transition.last_template_token
-            if last_token.type_ == "LAST_VOICED":
-                attributes.add(PhoneticAttribute.ExpectsConsonant)
-            elif last_token.type_ == "LAST_NOT_VOICED":
-                attributes.add(PhoneticAttribute.ExpectsVowel)
-                attributes.add(PhoneticAttribute.CannotTerminate)
+            mark_suffix_end(transition, attributes)
             p = path.copy(surface_transition, attributes)
             logger.debug("P path: %s", p)
             new_paths.append(p)
@@ -197,6 +185,25 @@ class RuleBasedAnalyzer:
             if not remove:
                 result.append(token)
         return result
+
+
+def mark_suffix_end(
+    transition: SuffixTransition, attributes: set[PhoneticAttribute]
+) -> None:
+    """Updates the phonetic attributes of a path after a suffix with letters.
+
+    This is required for suffixes like `cik` and `ciğ`: if "cik" is generated,
+    `ExpectsConsonant` is added, so only a suffix that starts with a consonant can
+    follow. Likewise, if "ciğ" is generated, a suffix that starts with a vowel has
+    to follow.
+    """
+    attributes.discard(PhoneticAttribute.CannotTerminate)
+    last_token = transition.last_template_token
+    if last_token.type_ == "LAST_VOICED":
+        attributes.add(PhoneticAttribute.ExpectsConsonant)
+    elif last_token.type_ == "LAST_NOT_VOICED":
+        attributes.add(PhoneticAttribute.ExpectsVowel)
+        attributes.add(PhoneticAttribute.CannotTerminate)
 
 
 # Single Analysis contains more information about the word analysis that is not necessary for API:

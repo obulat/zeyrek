@@ -132,6 +132,8 @@ pub enum Condition {
 
 pub struct Graph {
     pub morphemes: Vec<Morpheme>,
+    /// The index of each morpheme in `morphemes` by its id.
+    pub morpheme_ids: HashMap<String, MorphemeId>,
     pub states: Vec<State>,
     /// The state of each stem, by its row in the lexicon.
     pub stem_states: Vec<StateId>,

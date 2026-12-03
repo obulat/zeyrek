@@ -18,6 +18,11 @@ only in their dictionary item. `Analyzer::paths` returns the paths before that.
 `.ignoring_diacritics()` analyzes words as `MorphAnalyzer(ignore_diacritics=True)`
 does.
 
+`Analyzer::generate` and `Analyzer::generate_from_item` walk the same graph the other
+way, as Zemberek's `WordGenerator` does: from a stem or a dictionary item and a list of
+morphemes, they return the paths that add those morphemes. Python:
+`zeyrek/generator.py`.
+
 `WordAnalyzer::analyze` analyzes any word or token. It normalizes the word, reads a
 suffix after an apostrophe, as in "Hastanesi'ne", and analyzes Ottoman compounds with an
 izafet after a hyphen, such as "bakiye-i". It also analyzes tokens the lexicon doesn't
@@ -36,10 +41,11 @@ Rules, Turkish school grammar or Russian Turkology, from `src/terms.rs`.
 `Formatter::named` returns the formatter of a name in `MorphAnalyzer.formatters`.
 
 `MorphAnalyzer` has the options and methods of `zeyrek.MorphAnalyzer`: `analyze_word`,
-`analyze`, `disambiguate`, `analyze_sentences`, `lemmatize` and `derived_lemmas`, which
-return the same results. `Resources::from_folder` reads its files from a folder laid out
-as `src/zeyrek/resources`. The binding's `zeyrek_rs.MorphAnalyzer` returns named
-tuples with the fields of zeyrek's `Parse`, `WordAnalysis` and `SentenceAnalysis`.
+`analyze`, `disambiguate`, `analyze_sentences`, `lemmatize`, `derived_lemmas`,
+`generate` and `generate_from_item`, which return the same results.
+`Resources::from_folder` reads its files from a folder laid out as
+`src/zeyrek/resources`. The binding's `zeyrek_rs.MorphAnalyzer` returns named tuples
+with the fields of zeyrek's `Parse`, `WordAnalysis` and `SentenceAnalysis`.
 
 `MorphAnalyzer::add_dictionary` adds the words of a dictionary in Zemberek's text format
 that the lexicon doesn't have. `src/dictionary.rs` reads each line into a dictionary

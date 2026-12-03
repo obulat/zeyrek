@@ -131,6 +131,15 @@ class MorphAnalyzer:
     def analyze_sentences(self, text: str) -> list[SentenceAnalysis]: ...
     def lemmatize(self, text: str) -> list[str] | list[tuple[str, list[str]]]: ...
     def derived_lemmas(self, word: str) -> list[list[str]]: ...
+    def generate(self, stem: str, morphemes: list[str]) -> list[Parse]:
+        """The words that the morphemes make with each stem that `stem` starts with,
+        as parses whose `word` is the generated word. Raises `ValueError` for a
+        morpheme the graph doesn't have. Python: `zeyrek.MorphAnalyzer.generate`."""
+    def generate_from_item(self, item_id: str, morphemes: list[str]) -> list[Parse]:
+        """The words that the stems of a dictionary item make with the morphemes,
+        as parses whose `word` is the generated word. Raises `ValueError` for an
+        unknown item id, or a morpheme the graph doesn't have. Python:
+        `zeyrek.MorphAnalyzer.generate_from_item`."""
     def add_dictionary(self, path_to_dictionary: str | os.PathLike[str]) -> None: ...
     def _best_analyses(self, words: list[str]) -> list[Parse | None]:
         """The most likely analysis of each word of a sentence that is already split

@@ -602,6 +602,40 @@ as Zemberek does. `digits_to_words` reads each leading zero, as in a phone numbe
 `"007"` is `'sıfır sıfır yedi'`. `ordinal_to_words` raises `ValueError` for a number that
 ends in "milyon", since Zemberek's table has no ordinal for it.
 
+## Generating words
+
+`generate_from_item` goes the other way from analysis: it builds a word from a dictionary item
+and a list of morphemes, as Zemberek's `WordGenerator` does. The item is named by its id, as in
+Zemberek, such as `kitap_Noun` or `avuç_Noun_1`, and the morphemes by their names in
+`Parse.morphemes`. Morphemes without letters, such as `A3sg`, `Pnon` and `Nom`, can be left
+out. Each result is a `Parse` whose `word` is the generated word:
+
+```pycon
+>>> analyzer = zeyrek.MorphAnalyzer()
+>>> analyzer.generate_from_item("kitap_Noun", ["A3pl", "P1sg", "Abl"])[0]
+Parse(word='kitaplarımdan', lemma='kitap', pos='Noun', morphemes=['Noun', 'A3pl', 'P1sg', 'Abl'], formatted='[kitap:Noun] kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl')
+>>> [
+...     parse.word
+...     for parse in analyzer.generate_from_item("okumak_Verb", ["Neg", "Prog1", "A1pl"])
+... ]
+['okumuyoruz']
+>>> [parse.word for parse in analyzer.generate_from_item("çocuk_Noun", ["Dim", "P1sg"])]
+['çocukçuğum', 'çocukcağızım']
+```
+
+`generate` starts from a stem instead, and tries every stem the string starts with, so `elma`
+also gives the words of `el`:
+
+```pycon
+>>> [parse.word for parse in analyzer.generate("elma", ["A3pl", "P1pl"])]
+['ellerimiz', 'elmalarımız']
+```
+
+A suffix with letters is only added when the list names its morpheme, so `ev` with `["Rel"]`
+makes nothing: "evdeki" needs `["Loc", "Rel"]`. A morpheme the analyzer doesn't know, or an
+item id the lexicon doesn't have, raises `ValueError`.
+The suffixes of informal Turkish, such as `Prog1_Informal`, need `informal=True`.
+
 ## Analyses in grammar terms
 
 `formatter="leipzig"`, `"turkish"` or `"russian"` writes each analysis in the terms of a grammar
@@ -716,11 +750,9 @@ corpora support.
 ## Limitations
 
 Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
-disambiguation, tokenization and spell checking, but not yet:
-
-- normalization of noisy text, such as restoring Turkish letters and ranking spelling
-  suggestions by the words around them;
-- generating words from a lemma and morphemes.
+disambiguation, tokenization, spell checking and word generation, but not yet the
+normalization of noisy text, such as restoring Turkish letters and ranking spelling
+suggestions by the words around them.
 
 ## API reference
 

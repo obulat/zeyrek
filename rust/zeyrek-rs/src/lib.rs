@@ -582,6 +582,38 @@ impl MorphAnalyzer {
             .map_err(value_error)
     }
 
+    /// The words that the morphemes make with each stem that `stem` starts with, as
+    /// parses whose `word` is the generated word. Raises `ValueError` for a morpheme
+    /// the graph doesn't have.
+    fn generate<'py>(
+        &self,
+        py: Python<'py>,
+        stem: &str,
+        morphemes: Vec<String>,
+    ) -> PyResult<Bound<'py, PyList>> {
+        let morphemes: Vec<&str> = morphemes.iter().map(String::as_str).collect();
+        let parses = py
+            .detach(|| self.inner.generate(stem, &morphemes))
+            .map_err(value_error)?;
+        self.parses(py, parses)
+    }
+
+    /// The words that the stems of a dictionary item make with the morphemes, as
+    /// parses whose `word` is the generated word. Raises `ValueError` for an unknown
+    /// item id, or a morpheme the graph doesn't have.
+    fn generate_from_item<'py>(
+        &self,
+        py: Python<'py>,
+        item_id: &str,
+        morphemes: Vec<String>,
+    ) -> PyResult<Bound<'py, PyList>> {
+        let morphemes: Vec<&str> = morphemes.iter().map(String::as_str).collect();
+        let parses = py
+            .detach(|| self.inner.generate_from_item(item_id, &morphemes))
+            .map_err(value_error)?;
+        self.parses(py, parses)
+    }
+
     /// The most likely analysis of each word of a sentence that is already split into
     /// words, or `None` for a word without analyses. zeyrek's benchmarks call it.
     /// Python: `MorphAnalyzer._best_analyses`.

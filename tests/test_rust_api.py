@@ -92,6 +92,35 @@ def test_rust_api_analyzes_informal_turkish_as_python():
     compare({"informal": True}, sentences, verbs)
 
 
+def compare_generation(options: dict, words: list[str]):
+    """Generates the words back from their analyses in Rust and in Python: from each
+    analysis's item and morphemes, from the item and only the morphemes with letters,
+    and from its stem and morphemes."""
+    python = zeyrek.MorphAnalyzer(pure_python=True, **options)
+    rust = zeyrek.MorphAnalyzer(**options)
+    for word in words:
+        for analysis in python._parse(word):
+            item_id = analysis.dict_item.id_
+            morphemes = [morpheme.id_ for morpheme, _ in analysis.morphemes]
+            with_letters = [m.id_ for m, letters in analysis.morphemes[1:] if letters]
+            for generate, key, ids in [
+                ("generate_from_item", item_id, morphemes),
+                ("generate_from_item", item_id, with_letters),
+                ("generate", analysis.stem, morphemes),
+            ]:
+                expected = getattr(python, generate)(key, ids)
+                assert getattr(rust, generate)(key, ids) == expected, (key, ids)
+
+
+def test_rust_generates_words_as_python():
+    compare_generation({}, first_10k()[:5000])
+
+
+def test_rust_generates_informal_words_as_python():
+    verbs = generated_words(1000, INFORMAL_SUFFIXES, seed=23, pos="Verb")
+    compare_generation({"informal": True, "formatter": "UD"}, verbs)
+
+
 def test_rust_parses_are_the_named_tuples_python_has():
     parse = zeyrek.MorphAnalyzer().analyze_word("kitabımdan")[0]
     assert type(parse) is zeyrek.Parse
