@@ -747,6 +747,38 @@ either:</p>
 </pre></div>
 </div>
 </section>
+<section id="language-identification">
+<h2>Language identification<a class="headerlink" href="#language-identification" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">LanguageIdentifier</span></code> is a port of Zemberek’s language identifier. Each language has a model of
+its three-letter sequences, and the language whose model gives the text’s sequences the highest
+probability wins. Its models are Zemberek’s <code class="docutils literal notranslate"><span class="pre">tr_group</span></code> models: Turkish, Azerbaijani, German,
+English, Kurdish, Kyrgyz, Uzbek, and <code class="docutils literal notranslate"><span class="pre">unk</span></code> for the other languages together. They don’t come
+with zeyrek, to keep it small; install them with the <code class="docutils literal notranslate"><span class="pre">langid</span></code> extra:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zeyrek[langid]"</span>
+</pre></div>
+</div>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.langid</span><span class="w"> </span><span class="kn">import</span> <span class="n">LanguageIdentifier</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">identifier</span> <span class="o">=</span> <span class="n">LanguageIdentifier</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">identifier</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="s2">"Merhaba dünya ve tüm gezegenler."</span><span class="p">)</span>
+<span class="go">'tr'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">identifier</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="s2">"Bonjour le monde et toutes les planètes."</span><span class="p">)</span>
+<span class="go">'unk'</span>
+</pre></div>
+</div>
+<p>For long texts, <code class="docutils literal notranslate"><span class="pre">identify(text,</span> <span class="pre">max_sample_count=50)</span></code> scores only 50 sequences spread over the
+text, and <code class="docutils literal notranslate"><span class="pre">identify_fast</span></code> drops the lower-scoring models every 20 sequences.
+<code class="docutils literal notranslate"><span class="pre">contains_language</span></code> checks whether any slice of a text is in a language:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">text</span> <span class="o">=</span> <span class="s2">"merhaba dünya ve tüm gezegenler Hola mundo y todos los planetas"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">identifier</span><span class="o">.</span><span class="n">contains_language</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s2">"tr"</span><span class="p">,</span> <span class="n">slice_size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>Zemberek also has models of 61 languages, 5.6 MB together, which the extra doesn’t install. To
+use them, download the <code class="docutils literal notranslate"><span class="pre">lang-id/src/main/resources/models/compressed</span></code> folder of
+<a class="reference external" href="https://github.com/ahmetaa/zemberek-nlp/tree/0.21.0/lang-id/src/main/resources/models/compressed">Zemberek</a>
+and pass its path: <code class="docutils literal notranslate"><span class="pre">LanguageIdentifier(&quot;path/to/compressed&quot;)</span></code>. These models have no <code class="docutils literal notranslate"><span class="pre">unk</span></code> model,
+so <code class="docutils literal notranslate"><span class="pre">unk</span></code> only comes back for a text too short to identify.</p>
+</section>
 <section id="analyses-in-grammar-terms">
 <h2>Analyses in grammar terms<a class="headerlink" href="#analyses-in-grammar-terms" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">formatter=&quot;leipzig&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;turkish&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;russian&quot;</span></code> writes each analysis in the terms of a grammar
@@ -885,6 +917,7 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
 <li><a class="reference internal" href="#tokenization">Tokenization</a></li>
 <li><a class="reference internal" href="#spell-checking">Spell checking</a></li>
 <li><a class="reference internal" href="#syllables-and-hyphenation">Syllables and hyphenation</a></li>
+<li><a class="reference internal" href="#language-identification">Language identification</a></li>
 <li><a class="reference internal" href="#analyses-in-grammar-terms">Analyses in grammar terms</a></li>
 <li><a class="reference internal" href="#differences-from-zemberek">Differences from Zemberek</a></li>
 <li><a class="reference internal" href="#limitations">Limitations</a></li>
