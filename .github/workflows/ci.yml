@@ -68,6 +68,19 @@ jobs:
     - name: Test zeyrek with zeyrek-rs
       run: uv run --locked --no-group docs pytest --no-cov
 
+  # Free-threaded Python runs threads in parallel, without the GIL. Every test, with
+  # zeyrek-rs built for it, as zeyrek installs it there.
+  free-threaded:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v7
+
+    - name: Test zeyrek with zeyrek-rs on free-threaded Python
+      run: uv run --python 3.14t --locked --no-group docs pytest --no-cov
+
   # zeyrek-core is plain Rust, so it can also run in a browser, through WebAssembly.
   # This keeps it compiling for that target, with and without the bundled files.
   wasm:

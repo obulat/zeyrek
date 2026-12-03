@@ -5,6 +5,7 @@ Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
 import random
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -115,6 +116,24 @@ def test_the_formatter_can_be_set_as_in_python():
 class Upper(zeyrek.formatters.DefaultFormatter):
     def format(self, analysis):
         return super().format(analysis).upper()
+
+
+def test_the_environment_can_ask_for_python(monkeypatch):
+    monkeypatch.setenv("ZEYREK_PURE_PYTHON", "1")
+    assert not zeyrek.MorphAnalyzer().uses_rust
+    monkeypatch.setenv("ZEYREK_PURE_PYTHON", "0")
+    assert zeyrek.MorphAnalyzer().uses_rust
+
+
+def test_threads_share_an_analyzer():
+    """Threads analyzing with one analyzer at once get what one thread gets, as on
+    free-threaded Python, where they run in parallel."""
+    analyzer = zeyrek.MorphAnalyzer(cache_size=100)
+    texts = [" ".join(first_10k()[i : i + 40]) for i in range(0, 4000, 40)]
+    expected = [zeyrek.MorphAnalyzer().analyze_sentences(text) for text in texts]
+    with ThreadPoolExecutor(8) as pool:
+        for _ in range(3):
+            assert list(pool.map(analyzer.analyze_sentences, texts)) == expected
 
 
 def test_python_analyzes_with_what_only_python_can_use():

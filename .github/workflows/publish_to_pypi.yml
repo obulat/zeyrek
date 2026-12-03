@@ -1,8 +1,9 @@
 name: Upload Python Package
 
 # A release publishes zeyrek and zeyrek-rs at the same version. zeyrek depends on
-# zeyrek-rs on the platforms below, so each of them needs a wheel. zeyrek-rs's wheels
-# are abi3, so one wheel per platform covers every Python version zeyrek supports.
+# zeyrek-rs on the platforms below, so each of them needs a wheel. zeyrek-rs's abi3
+# wheel covers every Python version zeyrek supports, except free-threaded Python,
+# which can't load abi3 wheels and gets a wheel for each version.
 on:
   release:
     types: [published]
@@ -11,7 +12,7 @@ jobs:
   zeyrek-rs:
     strategy:
       matrix:
-        include:
+        platform:
           - {os: ubuntu-latest, target: x86_64, manylinux: auto}
           - {os: ubuntu-latest, target: aarch64, manylinux: auto}
           - {os: ubuntu-latest, target: x86_64, manylinux: musllinux_1_2}
@@ -19,21 +20,38 @@ jobs:
           - {os: macos-latest, target: aarch64}
           - {os: macos-latest, target: x86_64}
           - {os: windows-latest, target: x64}
-    runs-on: ${{ matrix.os }}
+        # abi3 is one wheel for every Python version; free-threaded Python needs a
+        # wheel for each of its versions.
+        build:
+          - {name: abi3, interpreters: ""}
+          - {name: free-threaded, interpreters: "python3.14t python3.15t"}
+    runs-on: ${{ matrix.platform.os }}
     steps:
     - uses: actions/checkout@v7
+
+    # The Linux builds run in manylinux and musllinux containers, which have every
+    # interpreter. macOS and Windows need the free-threaded ones installed.
+    - name: Set up free-threaded Python
+      if: matrix.build.name == 'free-threaded' && runner.os != 'Linux'
+      uses: actions/setup-python@v6
+      with:
+        python-version: |
+          3.14t
+          3.15t
 
     - name: Build the wheel
       uses: PyO3/maturin-action@v1
       with:
         working-directory: rust/zeyrek-rs
-        target: ${{ matrix.target }}
-        manylinux: ${{ matrix.manylinux || 'auto' }}
-        args: --release --locked --out dist
+        target: ${{ matrix.platform.target }}
+        manylinux: ${{ matrix.platform.manylinux || 'auto' }}
+        args: >-
+          --release --locked --out dist
+          ${{ matrix.build.interpreters && format('--interpreter {0}', matrix.build.interpreters) || '' }}
 
     - uses: actions/upload-artifact@v7
       with:
-        name: zeyrek-rs-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.manylinux }}
+        name: zeyrek-rs-${{ matrix.platform.os }}-${{ matrix.platform.target }}-${{ matrix.platform.manylinux }}-${{ matrix.build.name }}
         path: rust/zeyrek-rs/dist
 
   zeyrek:

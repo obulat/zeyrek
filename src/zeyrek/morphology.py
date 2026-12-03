@@ -2,6 +2,7 @@
 
 import functools
 import itertools
+import os
 import re
 from collections.abc import Callable, Iterator, Sequence
 from functools import partial
@@ -204,8 +205,9 @@ class MorphAnalyzer:
 
     zeyrek installs zeyrek-rs, the analyzer in Rust, on the platforms it has wheels
     for, and the analyzer runs in it there: it gives the same results, faster. It runs
-    in Python elsewhere, with `pure_python=True`, or when it's given a `lexicon` or a
-    formatter of its own class, which only the analyzer in Python can use.
+    in Python elsewhere, with `pure_python=True` or the environment variable
+    `ZEYREK_PURE_PYTHON=1`, or when it's given a `lexicon` or a formatter of its own
+    class, which only the analyzer in Python can use.
 
     Pass `informal=True` to also analyze informal, spoken Turkish, such as "geliyom"
     for "geliyorum", as Zemberek does with `useInformalAnalysis`.
@@ -236,6 +238,8 @@ class MorphAnalyzer:
         ignore_diacritics: Whether to also analyze words as if they had the marks
             of Turkish letters, so that "cocuk" is also "çocuk".
         pure_python: Whether to analyze in Python even when zeyrek-rs is installed.
+            Setting the environment variable `ZEYREK_PURE_PYTHON=1` does the same
+            for every analyzer.
 
     Attributes:
         formatter: The `Formatter` that writes the `formatted` field of each
@@ -280,6 +284,7 @@ class MorphAnalyzer:
             self._formatter = MorphAnalyzer.formatters[formatter]()
         self._return_all_lemmas = return_all_lemmas
         self._rust = None
+        pure_python = pure_python or os.environ.get("ZEYREK_PURE_PYTHON") == "1"
         if zeyrek_rs is not None and not pure_python and lexicon is None:
             rust_formatter = _rust_formatter(self._formatter)
             if rust_formatter is not None:

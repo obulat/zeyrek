@@ -26,8 +26,24 @@ uv add zeyrek
 ```
 
 With CPython on Linux, macOS and Windows on x86-64, and on ARM Linux and macOS, it
-installs zeyrek-rs too, and analyzes in Rust, faster. Elsewhere it analyzes in Python, with the
-same results. `MorphAnalyzer(pure_python=True)` analyzes in Python everywhere.
+installs zeyrek-rs too, and analyzes in Rust, faster. Elsewhere it analyzes in Python,
+with the same results.
+
+To install it without Rust, in Python only:
+
+```shell
+pip install --no-deps zeyrek
+```
+
+or, in a uv project, add this to `pyproject.toml`:
+
+```toml
+[tool.uv]
+exclude-dependencies = ["zeyrek-rs"]
+```
+
+With zeyrek-rs installed, `MorphAnalyzer(pure_python=True)` or the environment variable
+`ZEYREK_PURE_PYTHON=1` makes the analyzer run in Python.
 
 To use Zeyrek, first create an instance of `MorphAnalyzer` class:
 
