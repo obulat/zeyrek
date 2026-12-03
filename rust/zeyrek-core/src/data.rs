@@ -30,6 +30,18 @@ pub struct Item {
     pub ref_item: Option<ItemRow>,
 }
 
+impl Item {
+    /// The lemma, without the "-mak" or "-mek" of a verb. Python: `normalized_lemma`.
+    pub fn normalized_lemma(&self) -> &str {
+        if self.primary_pos == "Verb" {
+            let end = self.lemma.char_indices().rev().nth(2).map_or(0, |(i, _)| i);
+            &self.lemma[..end]
+        } else {
+            &self.lemma
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Stem {
     pub surface: Arc<str>,

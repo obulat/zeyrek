@@ -592,21 +592,11 @@ impl SpellChecker {
             || item.secondary_pos == "Date"
     }
 
-    /// The lemma, without the "-mak" or "-mek" of a verb. Python: `normalized_lemma`.
-    fn normalized_lemma(item: &Item) -> &str {
-        if item.primary_pos == "Verb" {
-            let end = item.lemma.char_indices().rev().nth(2).map_or(0, |(i, _)| i);
-            &item.lemma[..end]
-        } else {
-            &item.lemma
-        }
-    }
-
     /// The word of an analysis. It has an apostrophe between the lemma and the suffix
     /// if the input word had one or the item needs one. Python: `_surface`.
     fn surface(&self, analysis: &WordAnalysis, apostrophe: Option<char>) -> String {
         let item = &analysis.item;
-        let lemma = Self::normalized_lemma(item);
+        let lemma = item.normalized_lemma();
         if apostrophe.is_some() || self.apostrophe_required(item) {
             if analysis.suffix.is_empty() {
                 return lemma.to_owned();
@@ -649,7 +639,7 @@ impl SpellChecker {
             Case::Upper => to_upper(&self.surface(analysis, apostrophe)),
             Case::Title => capitalize(&self.surface(analysis, apostrophe)),
             Case::UpperRootLowerEnding => {
-                let root = to_upper(Self::normalized_lemma(&analysis.item));
+                let root = to_upper(analysis.item.normalized_lemma());
                 if analysis.suffix.is_empty() {
                     root
                 } else if apostrophe.is_some() || self.apostrophe_required(&analysis.item) {
