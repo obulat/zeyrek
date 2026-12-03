@@ -53,6 +53,11 @@ FORMATTERS = [
 ]
 
 
+# The arguments name each case: the id of a formatter object has its address, which
+# differs between the processes of a parallel run.
+FORMATTER_IDS = [repr(arguments) for _, arguments in FORMATTERS]
+
+
 def check(analyzer: MorphAnalyzer, core, words: list[str], formatter, rust_formatter):
     for word in words:
         try:
@@ -63,7 +68,7 @@ def check(analyzer: MorphAnalyzer, core, words: list[str], formatter, rust_forma
         assert core.formatted(word, rust_formatter) == expected, repr(word)
 
 
-@pytest.mark.parametrize(("formatter", "arguments"), FORMATTERS, ids=lambda x: repr(x))
+@pytest.mark.parametrize(("formatter", "arguments"), FORMATTERS, ids=FORMATTER_IDS)
 def test_rust_formatters_write_what_python_does(formatter, arguments):
     words = first_10k() + made_tokens(seed=17)
     rust_formatter = zeyrek_rs.Formatter(*arguments)
@@ -76,7 +81,7 @@ def test_rust_formatters_write_what_python_does(formatter, arguments):
     )
 
 
-@pytest.mark.parametrize(("formatter", "arguments"), FORMATTERS, ids=lambda x: repr(x))
+@pytest.mark.parametrize(("formatter", "arguments"), FORMATTERS, ids=FORMATTER_IDS)
 def test_rust_formatters_write_informal_words_as_python(formatter, arguments):
     words = generated_words(3000, INFORMAL_SUFFIXES, seed=18, pos="Verb")
     rust_formatter = zeyrek_rs.Formatter(*arguments)

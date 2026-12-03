@@ -66,10 +66,12 @@ jobs:
     # Runs every test with the analyzer in Rust, including the tests that compare it
     # with the analyzer in Python.
     - name: Test zeyrek with zeyrek-rs
-      run: uv run --locked --no-group docs pytest --no-cov
+      run: uv run --locked --no-group docs pytest --no-cov -n auto
 
-  # Runs every test on free-threaded Python, which runs threads in parallel without
-  # the GIL, with zeyrek-rs built for it.
+  # Runs the tests on free-threaded Python, which runs threads in parallel without
+  # the GIL, with zeyrek-rs built for it. Of the test_rust_* modules, which compare
+  # zeyrek-rs with the analyzer in Python on thousands of words, only the test that
+  # shares an analyzer between threads runs here: the rust job runs the others.
   free-threaded:
     runs-on: ubuntu-latest
     steps:
@@ -79,7 +81,9 @@ jobs:
       uses: astral-sh/setup-uv@v7
 
     - name: Test zeyrek with zeyrek-rs on free-threaded Python
-      run: uv run --python 3.14t --locked --no-group docs pytest --no-cov
+      run: |
+        uv run --python 3.14t --locked --no-group docs pytest --no-cov -n auto --ignore-glob='tests/test_rust_*.py'
+        uv run --python 3.14t --locked --no-group docs pytest --no-cov tests/test_rust_api.py::test_threads_share_an_analyzer
 
   # zeyrek-core is plain Rust, so it can run in a browser through WebAssembly. This
   # checks that it still compiles for it, with and without the bundled files.
