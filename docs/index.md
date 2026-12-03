@@ -265,6 +265,26 @@ patterns learned from a corpus:
 It doesn't use a dictionary, so it is fast, but it can get a word wrong. On 21,000 words of news
 text, it restored 98.6% of them. It leaves `Isik sondu` as `Isik söndü`, for one.
 
+`LatticeDeasciifier`, Zemberek's newer deasciifier, restores whole words. Each word's spellings
+come from its analyses, informal ones included, and from the spellings a corpus has for it, and
+the words around it choose one. A word the dictionaries don't have gets the spelling a model of
+letters and vowel harmony finds most likely. It's slower, and gets more words right:
+
+```pycon
+>>> from zeyrek import CircumflexMode, LatticeDeasciifier
+>>> deasciifier = LatticeDeasciifier()
+>>> deasciifier.deasciify("Isik sondu, hala gelmedi.")
+'Işık söndü, hâlâ gelmedi.'
+>>> deasciifier.deasciify("Isik sondu, hala gelmedi.", CircumflexMode.NONE)
+'Işık söndü, hala gelmedi.'
+```
+
+It writes only the circumflexes that tell words apart, as in `hâlâ`, still, and `hala`, aunt.
+`CircumflexMode.NONE` writes none and `CircumflexMode.FULL` writes all the dictionaries and the
+corpus have. `deasciify_known_words` leaves the words the dictionaries don't have as they are,
+for a spell checker to correct. URLs, e-mail addresses, mentions, and words with digits and no
+apostrophe keep their letters.
+
 ## Formatters
 
 A formatter turns an analysis into the `formatted` string of a `Parse`. Zeyrek has Zemberek's

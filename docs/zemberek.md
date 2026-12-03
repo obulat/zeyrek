@@ -242,3 +242,15 @@ without their circumflex, so a correctly written word can go without an analysis
 keeps every analysis then. Of the 40 TrMor2018 words with a circumflex that the two
 analyze differently, zeyrek's way chooses the right analysis for 27, and Zemberek's
 for 18.
+
+## Restoring Turkish letters
+
+`LatticeDeasciifier` scores words with Zemberek's model and gets their candidate
+spellings from zeyrek's analyses. It was compared with Zemberek's `LatticeDeasciifier`
+on 868 texts: news paragraphs, sentences with and without their Turkish letters and in
+uppercase, and random strings of letters, digits, emoji and punctuation. Each text was
+restored with `deasciify` in each circumflex mode and with `deasciify_known_words`, and
+zeyrek gives Zemberek's text every time, in Python and in Rust. The tests check 194 of
+those texts, in `tests/data/lattice-deasciifier-zemberek.tsv`. Restoring the words
+above that the two analyze differently, such as *içişleri*, *onsuz* and *usul*, gives
+Zemberek's text too.
