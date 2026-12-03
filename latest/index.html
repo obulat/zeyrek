@@ -779,6 +779,27 @@ use them, download the <code class="docutils literal notranslate"><span class="p
 and pass its path: <code class="docutils literal notranslate"><span class="pre">LanguageIdentifier(&quot;path/to/compressed&quot;)</span></code>. These models have no <code class="docutils literal notranslate"><span class="pre">unk</span></code> model,
 so <code class="docutils literal notranslate"><span class="pre">unk</span></code> only comes back for a text too short to identify.</p>
 </section>
+<section id="numbers">
+<h2>Numbers<a class="headerlink" href="#numbers" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">zeyrek.numbers</span></code> writes numbers in Turkish words and reads them back, as Zemberek’s
+<code class="docutils literal notranslate"><span class="pre">TurkishNumbers</span></code> does:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek</span><span class="w"> </span><span class="kn">import</span> <span class="n">numbers</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">numbers</span><span class="o">.</span><span class="n">to_words</span><span class="p">(</span><span class="mi">1_234_567</span><span class="p">)</span>
+<span class="go">'bir milyon iki yüz otuz dört bin beş yüz altmış yedi'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">numbers</span><span class="o">.</span><span class="n">ordinal_to_words</span><span class="p">(</span><span class="s2">"101."</span><span class="p">)</span>
+<span class="go">'yüz birinci'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">numbers</span><span class="o">.</span><span class="n">to_number</span><span class="p">(</span><span class="s2">"iki bin üç yüz kırk beş"</span><span class="p">)</span>
+<span class="go">2345</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">numbers</span><span class="o">.</span><span class="n">separate_connected_numbers</span><span class="p">(</span><span class="s2">"onikibin"</span><span class="p">)</span>
+<span class="go">['on', 'iki', 'bin']</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">to_number</span></code> returns -1 for words that aren’t a number, or don’t make one as Turkish
+writes it, such as “bir bin”. The functions read numbers up to 999,999,999,999,999,999,
+as Zemberek does. <code class="docutils literal notranslate"><span class="pre">digits_to_words</span></code> reads each leading zero, as in a phone number:
+<code class="docutils literal notranslate"><span class="pre">&quot;007&quot;</span></code> is <code class="docutils literal notranslate"><span class="pre">'sıfır</span> <span class="pre">sıfır</span> <span class="pre">yedi'</span></code>. <code class="docutils literal notranslate"><span class="pre">ordinal_to_words</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a number that
+ends in “milyon”, since Zemberek’s table has no ordinal for it.</p>
+</section>
 <section id="analyses-in-grammar-terms">
 <h2>Analyses in grammar terms<a class="headerlink" href="#analyses-in-grammar-terms" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">formatter=&quot;leipzig&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;turkish&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;russian&quot;</span></code> writes each analysis in the terms of a grammar
@@ -918,6 +939,7 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
 <li><a class="reference internal" href="#spell-checking">Spell checking</a></li>
 <li><a class="reference internal" href="#syllables-and-hyphenation">Syllables and hyphenation</a></li>
 <li><a class="reference internal" href="#language-identification">Language identification</a></li>
+<li><a class="reference internal" href="#numbers">Numbers</a></li>
 <li><a class="reference internal" href="#analyses-in-grammar-terms">Analyses in grammar terms</a></li>
 <li><a class="reference internal" href="#differences-from-zemberek">Differences from Zemberek</a></li>
 <li><a class="reference internal" href="#limitations">Limitations</a></li>

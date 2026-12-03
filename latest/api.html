@@ -1298,6 +1298,205 @@ identifying its language.</p>
 </dd></dl>
 
 </section>
+<section id="module-zeyrek.numbers">
+<span id="numbers"></span><h2>Numbers<a class="headerlink" href="#module-zeyrek.numbers" title="Link to this heading">¶</a></h2>
+<p>Turkish numbers in words and in digits.</p>
+<p>This is a port of Zemberek’s <code class="xref py py-obj docutils literal notranslate"><span class="pre">TurkishNumbers</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">TurkishTextToNumberConverter</span></code>. It
+writes numbers from -999,999,999,999,999,999 to 999,999,999,999,999,999 in words and
+reads them back, and returns -1 or raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ValueError</span></code></a> where Zemberek returns -1 or
+throws.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.to_words">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">to_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">number</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.to_words" title="Link to this definition">¶</a></dt>
+<dd><p>Writes a number in Turkish words.</p>
+<p>Negative numbers start with “eksi”. 1000 is “bin”, not “bir bin”, but 101,000 is
+“yüz bir bin”.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">to_words</span><span class="p">(</span><span class="mi">1_234_567</span><span class="p">)</span>
+<span class="go">'bir milyon iki yüz otuz dört bin beş yüz altmış yedi'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">to_words</span><span class="p">(</span><span class="mi">1001</span><span class="p">),</span> <span class="n">to_words</span><span class="p">(</span><span class="o">-</span><span class="mi">105</span><span class="p">)</span>
+<span class="go">('bin bir', 'eksi yüz beş')</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – The number is beyond ±999,999,999,999,999,999.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.digits_to_words">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">digits_to_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">digits</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.digits_to_words" title="Link to this definition">¶</a></dt>
+<dd><p>Reads a string of digits, with an optional sign, in Turkish words.</p>
+<p>Unlike <a class="reference internal" href="#zeyrek.numbers.to_words" title="zeyrek.numbers.to_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_words</span></code></a>, it reads each leading zero as “sıfır”, as in a phone number. A
+“+” at the start is dropped.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">digits_to_words</span><span class="p">(</span><span class="s2">"1990"</span><span class="p">)</span>
+<span class="go">'bin dokuz yüz doksan'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">digits_to_words</span><span class="p">(</span><span class="s2">"0050"</span><span class="p">)</span>
+<span class="go">'sıfır sıfır elli'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – After the leading zeros, the string isn’t an integer within
+    ±999,999,999,999,999,999.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.ordinal_to_words">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">ordinal_to_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">number</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.ordinal_to_words" title="Link to this definition">¶</a></dt>
+<dd><p>Reads an ordinal number, such as “101.”, in Turkish words.</p>
+<p>The dot at the end is optional. If there is one, everything from the first dot on
+is dropped, so “1.5.” is “birinci”.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ordinal_to_words</span><span class="p">(</span><span class="s2">"101."</span><span class="p">)</span>
+<span class="go">'yüz birinci'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ordinal_to_words</span><span class="p">(</span><span class="s2">"2000"</span><span class="p">)</span>
+<span class="go">'iki bininci'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – The number isn’t an integer within ±999,999,999,999,999,999, or
+    it ends in “milyon”, for which Zemberek has no ordinal.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.ordinal">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">ordinal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">word</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.ordinal" title="Link to this definition">¶</a></dt>
+<dd><p>The ordinal of a number word, or None if it isn’t one.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ordinal</span><span class="p">(</span><span class="s2">"dört"</span><span class="p">),</span> <span class="n">ordinal</span><span class="p">(</span><span class="s2">"yüz"</span><span class="p">)</span>
+<span class="go">('dördüncü', 'yüzüncü')</span>
+</pre></div>
+</div>
+<p>Like Zemberek, it has no ordinal for “milyon”: its table has one for “milyonun”.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.to_number">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">to_number</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.to_number" title="Link to this definition">¶</a></dt>
+<dd><p>Reads a number written in Turkish words, or returns -1 if it can’t.</p>
+<p>The text is split at spaces. A list of words is read as it is. The words must be
+lowercase and must make a number as it’s written: “bir bin” and “on on” are -1.
+Negative numbers aren’t read.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">to_number</span><span class="p">(</span><span class="s2">"iki bin üç yüz kırk beş"</span><span class="p">)</span>
+<span class="go">2345</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">to_number</span><span class="p">([</span><span class="s2">"seksen"</span><span class="p">,</span> <span class="s2">"iki"</span><span class="p">,</span> <span class="s2">"milyon"</span><span class="p">,</span> <span class="s2">"iki"</span><span class="p">])</span>
+<span class="go">82000002</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">to_number</span><span class="p">(</span><span class="s2">"bir bin"</span><span class="p">),</span> <span class="n">to_number</span><span class="p">(</span><span class="s2">"bir armut"</span><span class="p">),</span> <span class="n">to_number</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="go">(-1, -1, -1)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.number_word_value">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">number_word_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">word</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.number_word_value" title="Link to this definition">¶</a></dt>
+<dd><p>The value of a single number word, such as “yedi” or “milyon”.</p>
+<p>The word must be lowercase, without spaces.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">number_word_value</span><span class="p">(</span><span class="s2">"milyon"</span><span class="p">)</span>
+<span class="go">1000000</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – The word isn’t a number word.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.replace_number_words">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">replace_number_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">words</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">separate_connected</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.replace_number_words" title="Link to this definition">¶</a></dt>
+<dd><p>Replaces each number word in a list of words with its value in digits.</p>
+<p>With <code class="xref py py-obj docutils literal notranslate"><span class="pre">separate_connected</span></code>, it also separates the other words with
+<a class="reference internal" href="#zeyrek.numbers.separate_connected_numbers" title="zeyrek.numbers.separate_connected_numbers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">separate_connected_numbers</span></code></a>, but leaves the separated words in letters, as
+Zemberek does.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">replace_number_words</span><span class="p">([</span><span class="s2">"saat"</span><span class="p">,</span> <span class="s2">"on"</span><span class="p">,</span> <span class="s2">"iki"</span><span class="p">,</span> <span class="s2">"otuz"</span><span class="p">,</span> <span class="s2">"beş"</span><span class="p">])</span>
+<span class="go">['saat', '10', '2', '30', '5']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">replace_number_words</span><span class="p">([</span><span class="s2">"oniki"</span><span class="p">,</span> <span class="s2">"on"</span><span class="p">],</span> <span class="n">separate_connected</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">['on', 'iki', '10']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.separate_connected_numbers">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">separate_connected_numbers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">word</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.separate_connected_numbers" title="Link to this definition">¶</a></dt>
+<dd><p>Separates number words written together, such as “onikibin”.</p>
+<p>A word that isn’t made only of number words is returned as it is.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">separate_connected_numbers</span><span class="p">(</span><span class="s2">"onikibinaltıyüz"</span><span class="p">)</span>
+<span class="go">['on', 'iki', 'bin', 'altı', 'yüz']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">separate_connected_numbers</span><span class="p">(</span><span class="s2">"ikiiii"</span><span class="p">)</span>
+<span class="go">['ikiiii']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.separate_numbers">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">separate_numbers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.separate_numbers" title="Link to this definition">¶</a></dt>
+<dd><p>Splits text into runs of digits and runs of other characters, without the spaces.</p>
+<p>Only the ASCII digits 0 to 9 count as digits.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">separate_numbers</span><span class="p">(</span><span class="s2">"1A12'ye"</span><span class="p">)</span>
+<span class="go">['1', 'A', '12', "'ye"]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.has_number">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">has_number</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.has_number" title="Link to this definition">¶</a></dt>
+<dd><p>Whether the text has one of the ASCII digits 0 to 9.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">has_number</span><span class="p">(</span><span class="s2">"F16"</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.has_only_number">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">has_only_number</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.has_only_number" title="Link to this definition">¶</a></dt>
+<dd><p>Whether the text is made only of the ASCII digits 0 to 9, and isn’t empty.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">has_only_number</span><span class="p">(</span><span class="s2">"0123"</span><span class="p">),</span> <span class="n">has_only_number</span><span class="p">(</span><span class="s2">"12a"</span><span class="p">),</span> <span class="n">has_only_number</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="go">(True, False, False)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.numbers.roman_to_decimal">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.numbers.</span></span><span class="sig-name descname"><span class="pre">roman_to_decimal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">numeral</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.numbers.roman_to_decimal" title="Link to this definition">¶</a></dt>
+<dd><p>The value of a Roman numeral from I to MMMCMXCIX, or -1 if it isn’t one.</p>
+<p>Lowercase numerals are read too, but not those with the Turkish “ı” or “İ”.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">roman_to_decimal</span><span class="p">(</span><span class="s2">"MCMLXXXVII"</span><span class="p">),</span> <span class="n">roman_to_decimal</span><span class="p">(</span><span class="s2">"xxiv"</span><span class="p">)</span>
+<span class="go">(1987, 24)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">roman_to_decimal</span><span class="p">(</span><span class="s2">"IIII"</span><span class="p">)</span>
+<span class="go">-1</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</section>
 <section id="formatters">
 <h2>Formatters<a class="headerlink" href="#formatters" title="Link to this heading">¶</a></h2>
 <dl class="py class">
@@ -1775,6 +1974,21 @@ starts.</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#zeyrek.langid.preprocess"><code class="docutils literal notranslate"><span class="pre">preprocess()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-zeyrek.numbers">Numbers</a><ul>
+<li><a class="reference internal" href="#zeyrek.numbers.to_words"><code class="docutils literal notranslate"><span class="pre">to_words()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.digits_to_words"><code class="docutils literal notranslate"><span class="pre">digits_to_words()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.ordinal_to_words"><code class="docutils literal notranslate"><span class="pre">ordinal_to_words()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.ordinal"><code class="docutils literal notranslate"><span class="pre">ordinal()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.to_number"><code class="docutils literal notranslate"><span class="pre">to_number()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.number_word_value"><code class="docutils literal notranslate"><span class="pre">number_word_value()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.replace_number_words"><code class="docutils literal notranslate"><span class="pre">replace_number_words()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.separate_connected_numbers"><code class="docutils literal notranslate"><span class="pre">separate_connected_numbers()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.separate_numbers"><code class="docutils literal notranslate"><span class="pre">separate_numbers()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.has_number"><code class="docutils literal notranslate"><span class="pre">has_number()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.has_only_number"><code class="docutils literal notranslate"><span class="pre">has_only_number()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.numbers.roman_to_decimal"><code class="docutils literal notranslate"><span class="pre">roman_to_decimal()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#formatters">Formatters</a><ul>

@@ -579,6 +579,29 @@ use them, download the `lang-id/src/main/resources/models/compressed` folder of
 and pass its path: `LanguageIdentifier("path/to/compressed")`. These models have no `unk` model,
 so `unk` only comes back for a text too short to identify.
 
+## Numbers
+
+`zeyrek.numbers` writes numbers in Turkish words and reads them back, as Zemberek's
+`TurkishNumbers` does:
+
+```pycon
+>>> from zeyrek import numbers
+>>> numbers.to_words(1_234_567)
+'bir milyon iki yüz otuz dört bin beş yüz altmış yedi'
+>>> numbers.ordinal_to_words("101.")
+'yüz birinci'
+>>> numbers.to_number("iki bin üç yüz kırk beş")
+2345
+>>> numbers.separate_connected_numbers("onikibin")
+['on', 'iki', 'bin']
+```
+
+`to_number` returns -1 for words that aren't a number, or don't make one as Turkish
+writes it, such as "bir bin". The functions read numbers up to 999,999,999,999,999,999,
+as Zemberek does. `digits_to_words` reads each leading zero, as in a phone number:
+`"007"` is `'sıfır sıfır yedi'`. `ordinal_to_words` raises `ValueError` for a number that
+ends in "milyon", since Zemberek's table has no ordinal for it.
+
 ## Analyses in grammar terms
 
 `formatter="leipzig"`, `"turkish"` or `"russian"` writes each analysis in the terms of a grammar
