@@ -652,6 +652,37 @@ in its marks, like <code class="docutils literal notranslate"><span class="pre">
 second to create and about 100 MB of memory once it has made suggestions, so create one and
 reuse it.</p>
 </section>
+<section id="syllables-and-hyphenation">
+<h2>Syllables and hyphenation<a class="headerlink" href="#syllables-and-hyphenation" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">zeyrek.hyphenation</span></code> splits words into syllables and finds where to hyphenate them, as
+Zemberek’s <code class="docutils literal notranslate"><span class="pre">TurkishSyllableExtractor</span></code> and <code class="docutils literal notranslate"><span class="pre">TurkishHyphenator</span></code> do:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.hyphenation</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_index</span><span class="p">,</span> <span class="n">syllable_boundaries</span><span class="p">,</span> <span class="n">syllables</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">syllables</span><span class="p">(</span><span class="s2">"öğretmenlerimizden"</span><span class="p">)</span>
+<span class="go">['öğ', 'ret', 'men', 'le', 'ri', 'miz', 'den']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">syllable_boundaries</span><span class="p">(</span><span class="s2">"merhaba"</span><span class="p">)</span>
+<span class="go">[0, 3, 5]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">split_index(word,</span> <span class="pre">space)</span></code> is where to break a word at the end of a line with <code class="docutils literal notranslate"><span class="pre">space</span></code>
+characters left, leaving one for the hyphen. It is the length of the word if the word
+fits, and -1 if not even its first syllable does, or if the word has no syllables:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">word</span> <span class="o">=</span> <span class="s2">"merhaba"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">split_index</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">split_index</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">split_index</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">split_index</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+<span class="go">(5, 3, -1, 7)</span>
+</pre></div>
+</div>
+<p>Loanwords that don’t follow the rules of Turkish syllables, such as <code class="docutils literal notranslate"><span class="pre">tren</span></code>, and words
+without a vowel get no syllables, and can’t be hyphenated. Anything that isn’t a vowel
+counts as a consonant, so punctuation stays with the letters next to it. With
+<code class="docutils literal notranslate"><span class="pre">strict=True</span></code>, as in Zemberek’s <code class="docutils literal notranslate"><span class="pre">STRICT</span></code> mode, a syllable can’t end in two consonants
+either:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">syllables</span><span class="p">(</span><span class="s2">"tren"</span><span class="p">),</span> <span class="n">syllables</span><span class="p">(</span><span class="s2">"kitap."</span><span class="p">),</span> <span class="n">syllables</span><span class="p">(</span><span class="s2">"Ankara'da"</span><span class="p">)</span>
+<span class="go">([], ['ki', 'tap.'], ['An', 'ka', "ra'", 'da'])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">syllables</span><span class="p">(</span><span class="s2">"türkçe"</span><span class="p">),</span> <span class="n">syllables</span><span class="p">(</span><span class="s2">"türkçe"</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">(['türk', 'çe'], [])</span>
+</pre></div>
+</div>
+</section>
 <section id="analyses-in-grammar-terms">
 <h2>Analyses in grammar terms<a class="headerlink" href="#analyses-in-grammar-terms" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">formatter=&quot;leipzig&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;turkish&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;russian&quot;</span></code> writes each analysis in the terms of a grammar
@@ -788,6 +819,7 @@ and disambiguation model come from Zemberek, and <code class="docutils literal n
 </li>
 <li><a class="reference internal" href="#tokenization">Tokenization</a></li>
 <li><a class="reference internal" href="#spell-checking">Spell checking</a></li>
+<li><a class="reference internal" href="#syllables-and-hyphenation">Syllables and hyphenation</a></li>
 <li><a class="reference internal" href="#analyses-in-grammar-terms">Analyses in grammar terms</a></li>
 <li><a class="reference internal" href="#differences-from-zemberek">Differences from Zemberek</a></li>
 <li><a class="reference internal" href="#limitations">Limitations</a></li>
