@@ -164,8 +164,10 @@ it looks the item up under an id that doesn't exist, so the rule never applies.
 Zeyrek's applies it, and the annotations agree: "Sen, **onsuz** tamamlanmamış
 olacaktın" has the demonstrative.
 
-Like Zemberek, zeyrek has no pronoun *topu*, as in "hepi topu". The graph names one,
-but the corpora use *topu* only as "the ball" or "its ball", even after *hepi*.
+Like Zemberek, zeyrek has no pronoun *topu*, as in "hepi topu", all in all. The graph
+names one, but TrMor2018's annotators tagged *topu* as the noun *top* in all 24 of its
+sentences, including the one with "hepi topu": "Acemi olduğu için hepi **topu** bir
+masası var."
 
 ## Numbers
 
