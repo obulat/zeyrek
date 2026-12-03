@@ -751,6 +751,32 @@ impl MorphAnalyzer {
         py.detach(|| self.inner.derived_lemmas(word))
             .map_err(value_error)
     }
+
+    /// The most likely analysis of each word of a sentence that is already split into
+    /// words, or `None` for a word without analyses. zeyrek's benchmarks call it.
+    /// Python: `MorphAnalyzer._best_analyses`.
+    fn _best_analyses<'py>(
+        &self,
+        py: Python<'py>,
+        words: Vec<String>,
+    ) -> PyResult<Vec<Option<Bound<'py, PyAny>>>> {
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let best = py
+            .detach(|| self.inner.best_parses(&words))
+            .map_err(value_error)?;
+        best.into_iter()
+            .map(|parse| parse.map(|parse| self.parse(py, parse)).transpose())
+            .collect()
+    }
+
+    /// Adds the words of a dictionary file that the lexicon doesn't have. The file has
+    /// a word on each line, in the format of Zemberek's dictionaries, such as
+    /// `biyomedikal [P:Adj]`. Raises `OSError` if the file can't be read, and
+    /// `ValueError` for a line that isn't in that format.
+    fn add_dictionary(&mut self, path_to_dictionary: PathBuf) -> PyResult<()> {
+        let text = std::fs::read_to_string(path_to_dictionary)?;
+        self.inner.add_dictionary(&text).map_err(value_error)
+    }
 }
 
 /// The path of the installed zeyrek package's `resources` folder, which the binding

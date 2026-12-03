@@ -40,6 +40,13 @@ return the same results. `Resources::from_folder` reads its files from a folder 
 as `src/zeyrek/resources`. The binding's `zeyrek_core.MorphAnalyzer` returns named
 tuples with the fields of zeyrek's `Parse`, `WordAnalysis` and `SentenceAnalysis`.
 
+`MorphAnalyzer::add_dictionary` adds the words of a dictionary in Zemberek's text format
+that the lexicon doesn't have. `src/dictionary.rs` reads each line into a dictionary
+item, with the attributes its pronunciation implies, and generates the item's stems.
+From zeyrek's default dictionaries, it makes the same items and stems as
+`lexicon.cache`, in the same order. Python: `TextLexiconProcessor` in
+`zeyrek/lexicon.py` and `StemTransitionsMapBased` in `zeyrek/morphotactics.py`.
+
 `MorphAnalyzer` analyzes the sentences of a text in parallel, with rayon, in
 `disambiguate`, `analyze_sentences` and `lemmatize`. It analyzes the words of a text in
 parallel in `analyze`, and in `lemmatize` with `return_all_lemmas`. `RAYON_NUM_THREADS`
