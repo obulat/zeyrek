@@ -11,6 +11,7 @@ from zeyrek.attributes import (
     _cached_phonetic_attributes,
     calculate_phonetic_attributes,
 )
+from zeyrek.binary import java_spread_hash, java_table_size
 from zeyrek.conditions import (
     Condition,
     not_have,
@@ -341,34 +342,16 @@ neces = add_morpheme("Necessity", "Neces", None, False, False)
 root_S = MorphemeState("root_S", root, False, False, False)
 
 
-def _java_spread_hash(word: str) -> int:
-    """Java's `String.hashCode` of a word, spread as `HashMap.hash` spreads it."""
-    h = 0
-    units = word.encode("utf-16-be")
-    for i in range(0, len(units), 2):
-        h = (31 * h + int.from_bytes(units[i : i + 2], "big")) & 0xFFFFFFFF
-    return h ^ (h >> 16)
-
-
-def _java_table_size(entries: int, initial: int) -> int:
-    """The table size of a Java `HashMap` made with an initial capacity and then
-    given a number of entries."""
-    size = 1 << max(initial - 1, 0).bit_length()
-    while entries > int(size * 0.75):
-        size *= 2
-    return size
-
-
 def java_hash_set_order(surfaces: list[str], lexicon_size: int) -> list[str]:
     """Stem surfaces in the order Zemberek's `StemTransitionsMapBased` gives the
     stems with the same ASCII spelling: the order of a `HashSet` made with capacity
     2 that they were added to, in the order of the map of all stems, made with
     capacity twice the lexicon's items (at least 64)."""
-    small = _java_table_size(len(surfaces), 2) - 1
-    big = _java_table_size(0, max(64, lexicon_size * 2)) - 1
+    small = java_table_size(len(surfaces), 2) - 1
+    big = java_table_size(0, max(64, lexicon_size * 2)) - 1
 
     def key(surface):
-        h = _java_spread_hash(surface)
+        h = java_spread_hash(surface)
         return h & small, h & big, surface
 
     return sorted(surfaces, key=key)

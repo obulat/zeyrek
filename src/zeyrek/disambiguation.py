@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from zeyrek.attributes import PrimaryPos, SecondaryPos
-from zeyrek.binary import Mphf, Reader, utf16_units
+from zeyrek.binary import Mphf, Reader, java_hash, utf16_units
 from zeyrek.rulebasedanalyzer import SingleAnalysis
 
 MODEL_PATH = (
@@ -25,14 +25,6 @@ MODEL_PATH = (
 )
 
 _MAGIC = 0xCAFEBEEF
-
-
-def _java_hash(units: tuple[int, ...]) -> int:
-    """`String.hashCode` in Java, as an unsigned 32-bit number."""
-    h = 0
-    for unit in units:
-        h = (31 * h + unit) & 0xFFFFFFFF
-    return h
 
 
 class Weights:
@@ -55,7 +47,7 @@ class Weights:
 
     def _get(self, feature: str) -> float:
         units = utf16_units(feature)
-        fingerprint = _java_hash(units) & 0x7FFFFFF
+        fingerprint = java_hash(units) & 0x7FFFFFF
         index = self._mphf.find(units)
         if index is None:
             return 0.0

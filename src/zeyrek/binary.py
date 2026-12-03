@@ -26,9 +26,33 @@ def mix64(z: int) -> int:
 
 
 def utf16_units(text: str) -> tuple[int, ...]:
-    """The UTF-16 code units of a string, Java's `char`s."""
+    """The UTF-16 code units of a string, Java's `char`s, which Java strings are
+    hashed, measured and sliced by."""
     data = text.encode("utf-16-le", "surrogatepass")
     return struct.unpack(f"<{len(data) // 2}H", data)
+
+
+def java_hash(units) -> int:
+    """`String.hashCode` in Java of UTF-16 code units, as an unsigned 32-bit number."""
+    h = 0
+    for unit in units:
+        h = (31 * h + unit) & M32
+    return h
+
+
+def java_spread_hash(text: str) -> int:
+    """Java's `String.hashCode` of a string, spread as `HashMap.hash` spreads it."""
+    h = java_hash(utf16_units(text))
+    return h ^ (h >> 16)
+
+
+def java_table_size(entries: int, initial: int) -> int:
+    """The table size of a Java `HashMap` made with an initial capacity and then
+    given a number of entries."""
+    size = 1 << max(initial - 1, 0).bit_length()
+    while entries > int(size * 0.75):
+        size *= 2
+    return size
 
 
 def fnv1a64(units) -> int:
@@ -137,9 +161,10 @@ def from_utf16(units: str, errors: str = "strict") -> str:
     return units.encode("utf-16-le", "surrogatepass").decode("utf-16-le", errors)
 
 
-def _mphf_hash(key, seed: int) -> int:
-    """The hash of a key, a sequence of 32-bit numbers, with the seed of a level of
-    `Mphf`, or with no seed for 0."""
+def mphf_hash(key, seed: int = 0) -> int:
+    """`MultiLevelMphf.hash`: FNV-1a over a key, a sequence of 32-bit numbers, from
+    the seed of a level, or from the FNV offset basis when `seed` isn't positive, kept
+    to 31 bits."""
     d = seed if seed > 0 else 0x811C9DC5
     for k in key:
         d = ((d ^ k) * 16777619) & M32
@@ -163,13 +188,15 @@ class Mphf:
                 raise ValueError(f"A hash level of the {reader.name} is empty")
             self.levels.append((key_count, seeds, failed))
 
-    def find(self, key) -> int | None:
-        """The slot of a key, or `None` if no level has it."""
-        initial = _mphf_hash(key, 0)
+    def find(self, key, initial: int | None = None) -> int | None:
+        """The slot of a key, or `None` if no level has it. `initial` is
+        `mphf_hash(key)`, when it's already known."""
+        if initial is None:
+            initial = mphf_hash(key)
         for i, (key_count, seeds, _) in enumerate(self.levels):
             seed = seeds[initial % len(seeds)]
             if seed:
-                slot = _mphf_hash(key, seed) % key_count
+                slot = mphf_hash(key, seed) % key_count
                 return self.levels[i - 1][2][slot] if i else slot
         return None
 
