@@ -621,6 +621,58 @@ To change the style of an analyzer you have, set its formatter:
 >>> analyzer.formatter = ReadableFormatter("russian")
 ```
 
+## Dependency parsing
+
+`DependencyParser` finds the syntactic head of each word of a sentence, and the word's
+[Universal Dependencies relation](https://universaldependencies.org/u/dep/index.html) to it,
+with the model of Zemberek's dependency parser. It was trained on the
+[UD_Turkish-BOUN](https://github.com/UniversalDependencies/UD_Turkish-BOUN) treebank, and Zemberek
+reports 80.5% of heads and 73.3% of heads with relations right on its test set.
+
+```pycon
+>>> parser = zeyrek.DependencyParser()
+>>> tree = parser.parse("Küçük sarı kuş yavaşça penceremin kenarına kondu.")
+>>> for node in tree:
+...     print(node.id, node.form, node.upos, node.head, node.deprel)
+1 Küçük ADJ 3 amod
+2 sarı ADJ 1 compound:redup
+3 kuş NOUN 7 nsubj
+4 yavaşça ADV 7 advmod
+5 penceremin NOUN 6 nmod:poss
+6 kenarına NOUN 7 obl
+7 kondu VERB 0 root
+8 . PUNCT 7 punct
+```
+
+The parser analyzes the sentence with a `MorphAnalyzer`, which it makes or takes as
+`DependencyParser(analyzer)`, and makes the Universal Dependencies words from the most likely
+analysis of each word, with their lemma, part of speech and features, as Zemberek does. A word
+that ends in a copula or in "-ki" is two of these words, which CoNLL-U writes as a multiword
+token. `to_conllu` writes the tree in CoNLL-U, the format of the treebanks:
+
+```pycon
+>>> tree = parser.parse("Evdeki çocuklar İstanbul'daydı.")
+>>> print(tree.to_conllu())  # doctest: +NORMALIZE_WHITESPACE
+# text = Evdeki çocuklar İstanbul'daydı.
+1-2	Evdeki	_	_	_	_	_	_	_	_
+1	Evde	ev	NOUN	_	Case=Loc|Number=Sing|Person=3	3	nmod	_	_
+2	ki	ki	PART	Attr	_	1	dep:der	_	_
+3	çocuklar	çocuk	NOUN	_	Case=Nom|Number=Plur|Person=3	4	nsubj	_	_
+4-5	İstanbul'daydı	_	_	_	_	_	_	_	SpaceAfter=No
+4	İstanbul'da	İstanbul	PROPN	_	Case=Loc|Number=Sing|Person=3	0	root	_	_
+5	ydı	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Polarity=Pos|Tense=Past	4	cop	_	_
+6	.	.	PUNCT	Punc	_	4	punct	_	_
+<BLANKLINE>
+```
+
+`parse_conllu` parses sentences that are already Universal Dependencies words in CoNLL-U, such
+as a treebank's, from their forms, lemmas, parts of speech and features.
+
+The first parser created reads the model, 4.2 MB, and parsers share it. With zeyrek-rs, a
+parser parses about 100 sentences a second. In Python, without zeyrek-rs or with
+`MorphAnalyzer(pure_python=True)`, it gives the same trees on Zemberek's test sentences, but
+parses only a few sentences a second.
+
 ## Differences from Zemberek
 
 Zeyrek gives the same analyses as Zemberek 0.21.0 for almost every word. Its
@@ -658,5 +710,5 @@ The changes in each version are in the [GitHub releases](https://github.com/obul
 ## License
 
 Licensed under MIT License.
-Zemberek, from parts of which Zeyrek was ported, is under Apache License, Version 2.0. Zeyrek's dictionaries
-and disambiguation model come from Zemberek, and `LICENSE-zemberek` in the repository has Zemberek's license.
+Zemberek, from parts of which Zeyrek was ported, is under Apache License, Version 2.0. Zeyrek's dictionaries,
+disambiguation model and dependency parser model come from Zemberek, and `LICENSE-zemberek` in the repository has Zemberek's license.

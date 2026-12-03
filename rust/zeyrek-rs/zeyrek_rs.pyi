@@ -1,6 +1,7 @@
 """zeyrek's analyzer in Rust. `zeyrek.MorphAnalyzer` and `zeyrek.SpellChecker` use
-its `MorphAnalyzer` and `SpellChecker` when it's installed. It reads its data files
-from the installed zeyrek package.
+its `MorphAnalyzer` and `SpellChecker` when it's installed, and
+`zeyrek.DependencyParser` its `DependencyModel`. It reads its data files from the
+installed zeyrek package.
 
 `Tokenizer`, `WordAnalyzer`, `Formatter` and `deasciify` do parts of the analyzer's
 work on their own, for the tests that compare them with zeyrek's.
@@ -135,6 +136,10 @@ class MorphAnalyzer:
         """The most likely analysis of each word of a sentence that is already split
         into words, or `None` for a word without analyses. zeyrek's benchmarks call
         it. Python: `MorphAnalyzer._best_analyses`."""
+    def _best_word_parts(self, words: list[str]) -> list[WordParts | None]:
+        """The most likely analysis of each word of a sentence that is already split
+        into words, as `WordParts`, or `None` for a word without analyses.
+        `zeyrek.DependencyParser` reads the morphemes of each."""
 
 def deasciify(text: str, context_size: int = 10) -> str:
     """Restores the Turkish letters of text typed with ASCII letters only. Whether
@@ -152,3 +157,16 @@ class SpellChecker:
         the word's case and with its apostrophe, is the word itself."""
     def suggest(self, word: str) -> list[str]:
         """Words one edit away from a word, most likely first."""
+
+class DependencyModel:
+    """The neural network of Zemberek's dependency parser. Python:
+    `zeyrek.biaffine.BiaffineModel`."""
+
+    def __init__(self, path: str | os.PathLike[str]) -> None:
+        """Reads a model file in Zemberek's format, gzipped or not. Raises `OSError`
+        if the file can't be read, and `ValueError` if it isn't a model."""
+    def parse(
+        self, words: list[tuple[str, str, str, str, str]]
+    ) -> list[tuple[int, str]]:
+        """The head and relation of each UD word, given as its form, lemma, UPOS,
+        XPOS and features: the head's id, from 1, or 0 for the root."""

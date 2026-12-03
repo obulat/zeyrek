@@ -9,4 +9,21 @@ __version__ = version("zeyrek")
 from .morphology import MorphAnalyzer, Parse, SentenceAnalysis, WordAnalysis
 from .spelling import SpellChecker
 
-__all__ = ["MorphAnalyzer", "Parse", "SentenceAnalysis", "SpellChecker", "WordAnalysis"]
+__all__ = [
+    "DependencyParser",
+    "MorphAnalyzer",
+    "Parse",
+    "SentenceAnalysis",
+    "SpellChecker",
+    "WordAnalysis",
+]
+
+
+def __getattr__(name: str):
+    # The parser's modules are imported when `zeyrek.DependencyParser` is first
+    # looked up, so that importing zeyrek takes no longer for those who don't use it.
+    if name == "DependencyParser":
+        from .dependency import DependencyParser
+
+        return DependencyParser
+    raise AttributeError(f"module 'zeyrek' has no attribute {name!r}")

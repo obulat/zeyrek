@@ -36,16 +36,22 @@ const LETTERS: &str = "abcçdefgğhıijklmnoöprsştuüvyzxwqâîû";
 
 /// Decompresses gzip data into text. Data that isn't gzip or UTF-8 is an error.
 pub fn gunzip(data: &[u8]) -> Result<String, Error> {
-    let mut text = String::new();
+    String::from_utf8(gunzip_bytes(data)?)
+        .or_else(|e| error(format!("Can't read a gzip file: {e}")))
+}
+
+/// Decompresses gzip data. Data that isn't gzip is an error.
+pub(crate) fn gunzip_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
+    let mut bytes = Vec::new();
     flate2::read::GzDecoder::new(data)
-        .read_to_string(&mut text)
+        .read_to_end(&mut bytes)
         .or_else(|e| error(format!("Can't read a gzip file: {e}")))?;
-    Ok(text)
+    Ok(bytes)
 }
 
 /// The word in lowercase, with "I" as the dotless "ı" and "İ" as "i".
 /// Python: `_lower`.
-fn lower(word: &str) -> String {
+pub(crate) fn lower(word: &str) -> String {
     let dotted: String = word
         .chars()
         .map(|c| match c {

@@ -10,6 +10,8 @@
 //! sentences. [`MorphAnalyzer`] uses all of these and returns [`Parse`] values.
 //! [`Deasciifier`] restores Turkish letters in ASCII text, [`SpellChecker`] checks
 //! words and suggests corrections, and [`Formatter`] writes an analysis as text.
+//! [`DependencyModel`] finds the head and relation of each word of a sentence, with
+//! Zemberek's dependency parser model.
 //!
 //! [`Weights`] reads Zemberek's disambiguation model, and its
 //! [`best_path`](Weights::best_path) chooses the analyses of a sentence as
@@ -20,6 +22,7 @@ mod bundled;
 mod cache;
 mod data;
 mod deasciifier;
+mod dependency;
 mod dictionary;
 mod disambiguation;
 mod formatters;
@@ -43,6 +46,7 @@ pub use data::Error;
 pub use data::Item;
 use data::{Graph, ItemRow, Lexicon, MorphemeId, StateId};
 pub use deasciifier::Deasciifier;
+pub use dependency::{DependencyModel, UdWord};
 pub use disambiguation::{Weights, Word};
 pub use formatters::{Dialect, Formatter, Style};
 pub use morphology::{Lemmas, MorphAnalyzer, Options, Parse, Resources, Sentence, WordInSentence};

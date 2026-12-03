@@ -163,8 +163,22 @@ False
 5
 ```
 
+`DependencyParser` finds the head of each word of a sentence and its relation to it, with
+Zemberek's dependency parser model. The [documentation](https://obulat.github.io/zeyrek/latest/#dependency-parsing)
+shows its CoNLL-U output:
+
+```pycon
+>>> parser = zeyrek.DependencyParser()
+>>> for node in parser.parse("Kitapları masaya koydum."):
+...     print(node.id, node.form, node.head, node.deprel)
+1 Kitapları 3 obj
+2 masaya 3 obl
+3 koydum 0 root
+4 . 3 punct
+```
+
 ## Credits
 
 This package is a Python port of part of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)
-and Mehmet D. Akın. Its dictionaries and disambiguation model come from Zemberek, which is under the Apache License 2.0.
+and Mehmet D. Akın. Its dictionaries, disambiguation model and dependency parser model come from Zemberek, which is under the Apache License 2.0.
 See [LICENSE-zemberek](LICENSE-zemberek).

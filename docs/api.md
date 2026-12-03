@@ -24,6 +24,27 @@
    :members: check, suggest
 ```
 
+## Dependency parsing
+
+```{eval-rst}
+.. autoclass:: zeyrek.DependencyParser
+   :members: parse, parse_conllu, uses_rust
+
+.. autoclass:: zeyrek.dependency.DependencyTree
+   :members: root, children, to_conllu
+   :exclude-members: text, nodes, multiword_tokens
+
+.. autoclass:: zeyrek.dependency.DependencyNode
+   :members: to_conllu
+   :exclude-members: id, form, lemma, upos, xpos, feats, head, deprel, misc
+
+.. autoclass:: zeyrek.dependency.MultiwordToken
+   :members: to_conllu
+   :exclude-members: start, end, form, misc
+
+.. autofunction:: zeyrek.dependency.read_conllu
+```
+
 ## Tokenization
 
 ```{eval-rst}

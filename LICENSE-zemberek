@@ -9,6 +9,11 @@ these files come from Zemberek:
 - the language identification models of the zeyrek-langid-models package, in
   data-packages/zeyrek-langid-models, copied without changes from Zemberek 0.21.0;
   that package has its own LICENSE
+- the dependency parser model,
+  src/zeyrek/resources/tr/dependency/dep_boun_medium_int8.bin.gz, copied without
+  changes from Zemberek 0.21.0. Zemberek trained it on the UD_Turkish-BOUN treebank
+  (https://github.com/UniversalDependencies/UD_Turkish-BOUN, CC BY-SA 4.0) and on
+  sentences a larger model parsed
 - the sentences of tests/data/disambiguation-gold.txt, from Zemberek's
   sentence-boundary test text
 
