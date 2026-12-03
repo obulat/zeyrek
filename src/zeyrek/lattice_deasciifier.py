@@ -1520,6 +1520,7 @@ class _Morphology:
         morphotactics = InformalTurkishMorphotactics(CachedLexicon())
         self.ascii_analyzer = RuleBasedAnalyzer(morphotactics, ignore_diacritics=True)
         self.analyzer = RuleBasedAnalyzer(morphotactics)
+        self.generator = WordGenerator(morphotactics)
 
     def generate(self, token: _Token, priors: _LexiconPriors) -> list[_Candidate]:
         if token.immutable:
@@ -1634,6 +1635,16 @@ class _Morphology:
             return []
         return self.ascii_analyzer.analyze(word.replace(".", "") or word)
 
+    def _generated(self, analysis: SingleAnalysis) -> list[str]:
+        """The words that the dictionary item of an analysis makes with its
+        morphemes. Candidates take their letters from these, as in Zemberek, and not
+        from the analysis: "isadamlari" is `işadam:Noun+lar:A3pl+ı:P3sg`, but
+        "işadamı" makes no word with these morphemes."""
+        generated = self.generator.generate_from_item(
+            analysis.dict_item, _morpheme_ids(analysis)
+        )
+        return [_surface(word) for word in generated]
+
     def plain(self, ascii_lower: str) -> list[_Candidate]:
         """The candidates of an ASCII word from its analyses, those with the
         fewest inflectional groups and the formal ones first."""
@@ -1642,18 +1653,21 @@ class _Morphology:
             item = analysis.dict_item
             if _is_vulgar_item(item) or _is_false_friend(analysis):
                 continue
-            surface = _surface(analysis)
-            if (
-                len(surface) != len(ascii_lower)
-                or _to_ascii_lower(surface) != ascii_lower
-            ):
-                continue
-            if _is_informal(analysis) and self.is_vulgar_surface(surface):
-                continue
-            collector.add(surface, analysis, False, 0)
-            circumflex = _project_circumflex(surface, item)
-            if circumflex is not None and _to_ascii_lower(circumflex) == ascii_lower:
-                collector.add(circumflex, analysis, True, 0)
+            for surface in self._generated(analysis):
+                if (
+                    len(surface) != len(ascii_lower)
+                    or _to_ascii_lower(surface) != ascii_lower
+                ):
+                    continue
+                if _is_informal(analysis) and self.is_vulgar_surface(surface):
+                    continue
+                collector.add(surface, analysis, False, 0)
+                circumflex = _project_circumflex(surface, item)
+                if (
+                    circumflex is not None
+                    and _to_ascii_lower(circumflex) == ascii_lower
+                ):
+                    collector.add(circumflex, analysis, True, 0)
         candidates = collector.candidates()
         candidates.sort(key=lambda c: (c.group_count, c.informal))
         return candidates
@@ -1678,11 +1692,11 @@ class _Morphology:
             for analysis in self._analyze_ascii(probe):
                 if _to_ascii_lower(analysis.stem) != _to_ascii_lower(prototype):
                     continue
-                surface = _surface(analysis)
-                if len(surface) == len(probe) and surface.startswith(prototype):
-                    full = stem + apostrophe + surface[len(prototype) :]
-                    if _is_compatible(original, full, pin_dotless_i):
-                        collector.add(full, analysis, False, foreign_stem)
+                for surface in self._generated(analysis):
+                    if len(surface) == len(probe) and surface.startswith(prototype):
+                        full = stem + apostrophe + surface[len(prototype) :]
+                        if _is_compatible(original, full, pin_dotless_i):
+                            collector.add(full, analysis, False, foreign_stem)
             if collector.by_surface:
                 return collector.candidates()
         return []
@@ -1744,17 +1758,19 @@ class _Morphology:
                 continue
             if _is_corrupted_dotless_proper_noun(item):
                 continue
-            surface = _surface(analysis)
-            if len(surface) != len(joined):
-                continue
-            with_apostrophe = surface[:index] + apostrophe + surface[index:]
-            if _is_compatible(token.original, with_apostrophe, pin):
-                collector.add(with_apostrophe, analysis, False, 0)
-            circumflex = _project_circumflex(surface, item)
-            if circumflex is not None:
-                with_apostrophe = circumflex[:index] + apostrophe + circumflex[index:]
+            for surface in self._generated(analysis):
+                if len(surface) != len(joined):
+                    continue
+                with_apostrophe = surface[:index] + apostrophe + surface[index:]
                 if _is_compatible(token.original, with_apostrophe, pin):
-                    collector.add(with_apostrophe, analysis, True, 0)
+                    collector.add(with_apostrophe, analysis, False, 0)
+                circumflex = _project_circumflex(surface, item)
+                if circumflex is not None:
+                    with_apostrophe = (
+                        circumflex[:index] + apostrophe + circumflex[index:]
+                    )
+                    if _is_compatible(token.original, with_apostrophe, pin):
+                        collector.add(with_apostrophe, analysis, True, 0)
         if collector.by_surface:
             return collector.candidates()
 

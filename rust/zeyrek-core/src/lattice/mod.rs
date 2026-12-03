@@ -657,6 +657,21 @@ mod tests {
     }
 
     #[test]
+    fn takes_the_letters_of_known_words_from_the_words_their_items_make() {
+        // "isadamlari" is `işadam:Noun+lar:A3pl+ı:P3sg`, a word "işadamı" doesn't
+        // make, so "isadamlarina" and "isadamlarinada" are unknown.
+        let text = "bazi isadamlarinada";
+        assert_eq!(
+            deasciifier().deasciify_known_words(text, CircumflexMode::None),
+            "bazı isadamlarinada"
+        );
+        assert_eq!(
+            deasciifier().deasciify(text, CircumflexMode::None),
+            "bazı işadamlarinada"
+        );
+    }
+
+    #[test]
     fn keeps_text_without_words() {
         for text in ["", "   ", "123 -- :)", "😀 😀"] {
             assert_eq!(
