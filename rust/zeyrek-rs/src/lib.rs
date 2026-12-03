@@ -1,9 +1,7 @@
-//! The Python module `zeyrek_core`, zeyrek's analyzer in Rust.
+//! The Python module `zeyrek_rs`, zeyrek's analyzer in Rust. `zeyrek.MorphAnalyzer`
+//! and `zeyrek.SpellChecker` use it when it's installed. It reads its data files from
+//! the installed zeyrek package.
 //!
-//! - `Analyzer` finds the analyses of a word in the morphotactics graph, and `Weights`
-//!   chooses the analyses of a sentence with the disambiguation model. zeyrek uses
-//!   them when zeyrek-core is installed, in `zeyrek/rust_search.py` and
-//!   `zeyrek/disambiguation.py`.
 //! - `Tokenizer` splits a text into tokens and sentences, and `WordAnalyzer` analyzes
 //!   any word or token.
 //! - `MorphAnalyzer` analyzes, disambiguates and lemmatizes text, and returns `Parse`,
@@ -20,248 +18,8 @@ use pyo3::exceptions::{PyKeyError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyList, PyTuple};
 
-/// The row of the path's stem in the lexicon cache, and each state it reaches, as
-/// its index in `state_names`, with the letters it adds.
-type Path = (u32, Vec<(u16, String)>);
-
-/// The parts of a `SingleAnalysis`, as `analysis_of` makes them: the row of its
-/// dictionary item, its stem and the rest of the word, the state that adds each
-/// morpheme and the letters it adds, the index where each inflectional group
-/// starts, and the parts of its disambiguation features.
-type AnalysisParts = (u32, String, String, Vec<u16>, Vec<String>, Vec<u16>, Word);
-
-fn parts(analysis: &zeyrek_core::Analysis) -> AnalysisParts {
-    let (steps, boundaries) = analysis.morpheme_steps();
-    let stem = steps.first().map_or("", |&(_, surface)| surface).to_owned();
-    let suffix: String = steps.iter().skip(1).map(|&(_, surface)| surface).collect();
-    let (states, surfaces) = steps
-        .iter()
-        .map(|&(state, surface)| (state, surface.to_owned()))
-        .unzip();
-    let word = Word(analysis.word());
-    (
-        analysis.item_row(),
-        stem,
-        suffix,
-        states,
-        surfaces,
-        boundaries,
-        word,
-    )
-}
-
-fn path(analysis: &zeyrek_core::Analysis) -> Path {
-    let steps = analysis
-        .steps()
-        .map(|(state, surface)| (state, surface.to_owned()))
-        .collect();
-    (analysis.stem_row(), steps)
-}
-
 fn value_error(error: zeyrek_core::Error) -> PyErr {
     PyValueError::new_err(error.to_string())
-}
-
-#[pyclass(frozen, module = "zeyrek_core")]
-struct Analyzer(zeyrek_core::Analyzer);
-
-#[pymethods]
-impl Analyzer {
-    #[new]
-    #[pyo3(signature = (lexicon_cache, graph_files, ignore_diacritics = false))]
-    fn new(
-        lexicon_cache: &[u8],
-        graph_files: Vec<(String, String)>,
-        ignore_diacritics: bool,
-    ) -> PyResult<Self> {
-        let files: Vec<(&str, &str)> = graph_files
-            .iter()
-            .map(|(name, text)| (name.as_str(), text.as_str()))
-            .collect();
-        let analyzer = zeyrek_core::Analyzer::new(lexicon_cache, &files).map_err(value_error)?;
-        Ok(Analyzer(if ignore_diacritics {
-            analyzer.ignoring_diacritics()
-        } else {
-            analyzer
-        }))
-    }
-
-    fn state_names(&self) -> Vec<String> {
-        self.0.state_names().map(str::to_owned).collect()
-    }
-
-    fn paths(&self, py: Python<'_>, word: &str) -> PyResult<Vec<Path>> {
-        py.detach(|| {
-            self.0
-                .paths(word)
-                .map(|paths| paths.iter().map(path).collect())
-        })
-        .map_err(value_error)
-    }
-
-    /// The analyses of a word, each as the parts of its `SingleAnalysis` and of its
-    /// disambiguation features.
-    fn analyze(&self, py: Python<'_>, word: &str) -> PyResult<Vec<AnalysisParts>> {
-        py.detach(|| {
-            self.0
-                .analyze(word)
-                .map(|analyses| analyses.iter().map(parts).collect())
-        })
-        .map_err(value_error)
-    }
-}
-
-/// The parts of an analysis that the disambiguation features are made of, and the
-/// parts that the rules before and after the search check.
-#[pyclass(frozen, module = "zeyrek_core")]
-struct Word(zeyrek_core::Word);
-
-#[pymethods]
-impl Word {
-    #[new]
-    #[pyo3(signature = (
-        lemma,
-        groups,
-        lemma_and_groups,
-        is_verb,
-        ends_sentence,
-        upper_proper,
-        lower_proper,
-        item = String::new(),
-        proper_noun = false,
-        pos = String::new(),
-        morphemes = Vec::new(),
-    ))]
-    #[allow(clippy::too_many_arguments)]
-    fn new(
-        lemma: String,
-        groups: Vec<String>,
-        lemma_and_groups: String,
-        is_verb: bool,
-        ends_sentence: bool,
-        upper_proper: bool,
-        lower_proper: bool,
-        item: String,
-        proper_noun: bool,
-        pos: String,
-        morphemes: Vec<String>,
-    ) -> Self {
-        Word(zeyrek_core::Word {
-            lemma,
-            groups,
-            lemma_and_groups,
-            is_verb,
-            ends_sentence,
-            upper_proper,
-            lower_proper,
-            item,
-            proper_noun,
-            pos,
-            morphemes,
-        })
-    }
-
-    #[getter]
-    fn item(&self) -> &str {
-        &self.0.item
-    }
-
-    #[getter]
-    fn proper_noun(&self) -> bool {
-        self.0.proper_noun
-    }
-
-    #[getter]
-    fn pos(&self) -> &str {
-        &self.0.pos
-    }
-
-    #[getter]
-    fn morphemes(&self) -> Vec<String> {
-        self.0.morphemes.clone()
-    }
-
-    #[getter]
-    fn lemma(&self) -> &str {
-        &self.0.lemma
-    }
-
-    #[getter]
-    fn groups(&self) -> Vec<String> {
-        self.0.groups.clone()
-    }
-
-    #[getter]
-    fn lemma_and_groups(&self) -> &str {
-        &self.0.lemma_and_groups
-    }
-
-    #[getter]
-    fn is_verb(&self) -> bool {
-        self.0.is_verb
-    }
-
-    #[getter]
-    fn ends_sentence(&self) -> bool {
-        self.0.ends_sentence
-    }
-
-    #[getter]
-    fn upper_proper(&self) -> bool {
-        self.0.upper_proper
-    }
-
-    #[getter]
-    fn lower_proper(&self) -> bool {
-        self.0.lower_proper
-    }
-}
-
-#[pyclass(frozen, module = "zeyrek_core")]
-struct Weights(zeyrek_core::Weights);
-
-#[pymethods]
-impl Weights {
-    #[new]
-    fn new(model: &[u8]) -> PyResult<Self> {
-        zeyrek_core::Weights::new(model)
-            .map(Weights)
-            .map_err(value_error)
-    }
-
-    fn __len__(&self) -> usize {
-        self.0.len()
-    }
-
-    fn get(&self, feature: &str) -> f32 {
-        self.0.get(feature)
-    }
-
-    fn best_path(&self, sentence: Vec<Vec<PyRef<'_, Word>>>) -> PyResult<Vec<usize>> {
-        let words: Vec<Vec<&zeyrek_core::Word>> = sentence
-            .iter()
-            .map(|candidates| candidates.iter().map(|word| &word.0).collect())
-            .collect();
-        self.0.best_path(&words).map_err(value_error)
-    }
-
-    /// The index of the chosen analysis of each word of a sentence, or `None` for a
-    /// word without analyses. Before the search, a lowercase word loses its
-    /// proper-noun analyses if it has others and the sentence has capital letters.
-    /// After it, the agreement rules can correct a choice with a second search.
-    /// Raises `ValueError` if `tokens` and `analyses` differ in length.
-    fn best_analyses(
-        &self,
-        tokens: Vec<String>,
-        analyses: Vec<Vec<PyRef<'_, Word>>>,
-    ) -> PyResult<Vec<Option<usize>>> {
-        let tokens: Vec<&str> = tokens.iter().map(String::as_str).collect();
-        let words: Vec<Vec<&zeyrek_core::Word>> = analyses
-            .iter()
-            .map(|word| word.iter().map(|analysis| &analysis.0).collect())
-            .collect();
-        self.0.best_analyses(&tokens, &words).map_err(value_error)
-    }
 }
 
 /// Turns byte offsets of a text, in increasing order, into character offsets.
@@ -280,14 +38,17 @@ impl CharOffsets<'_> {
 }
 
 /// Splits a text into tokens and sentences. Python: `zeyrek.tokenization`.
-#[pyclass(frozen, module = "zeyrek_core")]
+#[pyclass(frozen, module = "zeyrek_rs")]
 struct Tokenizer(zeyrek_core::Tokenizer);
 
 #[pymethods]
 impl Tokenizer {
+    /// The tokenizer of zeyrek's abbreviations and Zemberek's sentence boundary
+    /// model.
     #[new]
-    fn new(abbreviations: &str, model: &[u8]) -> PyResult<Self> {
-        zeyrek_core::Tokenizer::new(abbreviations, model)
+    fn new(py: Python<'_>) -> PyResult<Self> {
+        let resources = resources(py)?;
+        zeyrek_core::Tokenizer::new(&resources.abbreviations, &resources.sentence_boundary_model)
             .map(Tokenizer)
             .map_err(value_error)
     }
@@ -383,7 +144,7 @@ fn word_parts(analysis: zeyrek_core::WordAnalysis) -> WordParts {
 }
 
 /// Writes an analysis as a string, in a format of `zeyrek.formatters`.
-#[pyclass(frozen, module = "zeyrek_core")]
+#[pyclass(frozen, module = "zeyrek_rs")]
 struct Formatter(zeyrek_core::Formatter);
 
 #[pymethods]
@@ -441,36 +202,31 @@ impl Formatter {
 
 /// Analyzes any word or token, including those the lexicon doesn't have, such as
 /// proper nouns, numbers and URLs. Python: `MorphAnalyzer._analyze`.
-#[pyclass(frozen, module = "zeyrek_core")]
+#[pyclass(frozen, module = "zeyrek_rs")]
 struct WordAnalyzer(zeyrek_core::WordAnalyzer);
 
 #[pymethods]
 impl WordAnalyzer {
+    /// The analyzer of `MorphAnalyzer(informal=..., ignore_diacritics=...)`.
     #[new]
-    #[pyo3(signature = (
-        lexicon_cache, graph_files, abbreviations, boundary_model, ordinals,
-        ignore_diacritics = false,
-    ))]
-    fn new(
-        lexicon_cache: &[u8],
-        graph_files: Vec<(String, String)>,
-        abbreviations: &str,
-        boundary_model: &[u8],
-        ordinals: &str,
-        ignore_diacritics: bool,
-    ) -> PyResult<Self> {
-        let files: Vec<(&str, &str)> = graph_files
-            .iter()
-            .map(|(name, text)| (name.as_str(), text.as_str()))
-            .collect();
+    #[pyo3(signature = (informal = false, ignore_diacritics = false))]
+    fn new(py: Python<'_>, informal: bool, ignore_diacritics: bool) -> PyResult<Self> {
+        let resources = resources(py)?;
+        let mut graphs = vec![("morphotactics.txt", resources.graph.as_str())];
+        if informal {
+            graphs.push(("morphotactics-informal.txt", &resources.informal_graph));
+        }
         let mut analyzer =
-            zeyrek_core::Analyzer::new(lexicon_cache, &files).map_err(value_error)?;
+            zeyrek_core::Analyzer::new(&resources.lexicon_cache, &graphs).map_err(value_error)?;
         if ignore_diacritics {
             analyzer = analyzer.ignoring_diacritics();
         }
-        let tokenizer =
-            zeyrek_core::Tokenizer::new(abbreviations, boundary_model).map_err(value_error)?;
-        zeyrek_core::WordAnalyzer::new(analyzer, tokenizer, ordinals)
+        let tokenizer = zeyrek_core::Tokenizer::new(
+            &resources.abbreviations,
+            &resources.sentence_boundary_model,
+        )
+        .map_err(value_error)?;
+        zeyrek_core::WordAnalyzer::new(analyzer, tokenizer, &resources.ordinals)
             .map(WordAnalyzer)
             .map_err(value_error)
     }
@@ -551,7 +307,7 @@ fn formatter_of(value: &Bound<'_, PyAny>) -> PyResult<zeyrek_core::Formatter> {
 
 /// A morphological analyzer of Turkish. It has the options and methods of
 /// `zeyrek.MorphAnalyzer`.
-#[pyclass(module = "zeyrek_core")]
+#[pyclass(module = "zeyrek_rs")]
 struct MorphAnalyzer {
     inner: zeyrek_core::MorphAnalyzer,
     parse: Py<PyAny>,
@@ -603,15 +359,16 @@ impl MorphAnalyzer {
 
 #[pymethods]
 impl MorphAnalyzer {
-    /// An analyzer with the options of `zeyrek.MorphAnalyzer`. It reads its data
-    /// files from the folder `resources`, by default the `resources` folder of the
-    /// installed zeyrek package. Raises `KeyError` for an unknown formatter name, and
-    /// `ValueError` if a file can't be read.
+    /// An analyzer with the options of `zeyrek.MorphAnalyzer`. Raises `KeyError` for
+    /// an unknown formatter name. `result_types` are the named tuple classes it
+    /// returns instead of its own `Parse`, `WordAnalysis` and `SentenceAnalysis`,
+    /// such as zeyrek's.
     #[new]
     #[pyo3(signature = (
         formatter = None, return_all_lemmas = false, cache_size = 10_000, informal = false,
-        ignore_diacritics = false, resources = None,
+        ignore_diacritics = false, result_types = None,
     ))]
+    #[allow(clippy::too_many_arguments)]
     fn new(
         py: Python<'_>,
         formatter: Option<&Bound<'_, PyAny>>,
@@ -619,15 +376,11 @@ impl MorphAnalyzer {
         cache_size: usize,
         informal: bool,
         ignore_diacritics: bool,
-        resources: Option<std::path::PathBuf>,
+        result_types: Option<(Py<PyAny>, Py<PyAny>, Py<PyAny>)>,
     ) -> PyResult<Self> {
         let formatter = match formatter {
             Some(value) => formatter_of(value)?,
             None => zeyrek_core::Formatter::Default { add_surface: true },
-        };
-        let folder = match resources {
-            Some(folder) => folder,
-            None => zeyrek_resources(py)?,
         };
         let options = zeyrek_core::Options {
             formatter,
@@ -636,18 +389,29 @@ impl MorphAnalyzer {
             informal,
             ignore_diacritics,
         };
+        let folder = zeyrek_resources(py)?;
         let inner = py
             .detach(|| {
                 let resources = zeyrek_core::Resources::from_folder(&folder)?;
                 zeyrek_core::MorphAnalyzer::new(&resources, options)
             })
             .map_err(value_error)?;
-        let module = py.import("zeyrek_core")?;
+        let (parse, word_analysis, sentence_analysis) = match result_types {
+            Some(types) => types,
+            None => {
+                let module = py.import("zeyrek_rs")?;
+                (
+                    module.getattr("Parse")?.unbind(),
+                    module.getattr("WordAnalysis")?.unbind(),
+                    module.getattr("SentenceAnalysis")?.unbind(),
+                )
+            }
+        };
         Ok(MorphAnalyzer {
             inner,
-            parse: module.getattr("Parse")?.unbind(),
-            word_analysis: module.getattr("WordAnalysis")?.unbind(),
-            sentence_analysis: module.getattr("SentenceAnalysis")?.unbind(),
+            parse,
+            word_analysis,
+            sentence_analysis,
             tuple_new: py.get_type::<PyTuple>().getattr("__new__")?.unbind(),
         })
     }
@@ -794,6 +558,13 @@ fn zeyrek_resources(py: Python<'_>) -> PyResult<PathBuf> {
         .into())
 }
 
+/// The files of the installed zeyrek package that the analyzer reads.
+fn resources(py: Python<'_>) -> PyResult<zeyrek_core::Resources> {
+    let folder = zeyrek_resources(py)?;
+    py.detach(|| zeyrek_core::Resources::from_folder(&folder))
+        .map_err(value_error)
+}
+
 static DEASCIIFIER: OnceLock<zeyrek_core::Deasciifier> = OnceLock::new();
 
 /// Restores the Turkish letters of text typed with ASCII letters only. Whether each
@@ -835,7 +606,7 @@ fn read_once<'a, T: Send>(
 
 /// Checks the spelling of Turkish words and suggests corrections, from the stems of
 /// a `MorphAnalyzer`. Python: `zeyrek.SpellChecker`.
-#[pyclass(module = "zeyrek_core")]
+#[pyclass(module = "zeyrek_rs")]
 struct SpellChecker {
     inner: zeyrek_core::SpellChecker,
     #[pyo3(get)]
@@ -858,7 +629,8 @@ impl SpellChecker {
         let endings = read_once(py, &ENDINGS, "endings.gz", zeyrek_core::gunzip)?;
         let inner = {
             let borrowed = analyzer.borrow(py);
-            zeyrek_core::SpellChecker::new(&borrowed.inner, endings)
+            let inner = &borrowed.inner;
+            py.detach(|| zeyrek_core::SpellChecker::new(inner, endings))
         };
         Ok(SpellChecker { inner, analyzer })
     }
@@ -888,11 +660,8 @@ impl SpellChecker {
 }
 
 #[pymodule]
-#[pyo3(name = "zeyrek_core")]
-fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    module.add_class::<Analyzer>()?;
-    module.add_class::<Word>()?;
-    module.add_class::<Weights>()?;
+#[pyo3(name = "zeyrek_rs")]
+fn zeyrek_rs_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<Tokenizer>()?;
     module.add_class::<WordAnalyzer>()?;
     module.add_class::<Formatter>()?;
@@ -904,12 +673,12 @@ fn zeyrek_core_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let types = PyModule::from_code(
         py,
         &code,
-        &CString::new("zeyrek_core/results.py").expect("no NUL"),
-        &CString::new("zeyrek_core.results").expect("no NUL"),
+        &CString::new("zeyrek_rs/results.py").expect("no NUL"),
+        &CString::new("zeyrek_rs.results").expect("no NUL"),
     )?;
     for name in ["Parse", "WordAnalysis", "SentenceAnalysis"] {
         let class = types.getattr(name)?;
-        class.setattr("__module__", "zeyrek_core")?;
+        class.setattr("__module__", "zeyrek_rs")?;
         module.add(name, class)?;
     }
     Ok(())

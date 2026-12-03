@@ -18,7 +18,6 @@ from zeyrek.morphotactics import (
     nom,
     pnon,
 )
-from zeyrek.rust_search import RustSearch, Steps
 
 logger = logging.getLogger(__name__)
 
@@ -36,19 +35,8 @@ class RuleBasedAnalyzer:
         self.morphotactics = morphotactics
         self.stem_transitions = morphotactics.stem_transitions
         self.ignore_diacritics = ignore_diacritics
-        self.rust = RustSearch.load(morphotactics, ignore_diacritics)
 
     def analyze(self, word):
-        if (
-            self.rust is not None
-            and self.rust.has_every_stem
-            and self.rust.can_search(word)
-        ):
-            return [
-                _RustAnalysis.of(fields, features)
-                for fields, features in self.rust.analyze(word)
-            ]
-
         # get stem candidates.
         candidates = self.stem_transitions.prefix_matches(word, self.ignore_diacritics)
 
@@ -224,43 +212,17 @@ class SingleAnalysis(NamedTuple):
     pos: PrimaryPos
 
 
-class _RustAnalysis(SingleAnalysis):
-    """A `SingleAnalysis` that zeyrek-core found, with `core_word`, the parts of its
-    disambiguation features that zeyrek-core made from its path, so the
-    disambiguator doesn't make them again in Python.
-
-    It equals and hashes as the same `SingleAnalysis` would. A copy made with
-    `_replace` doesn't have `core_word`, since its morphemes may differ."""
-
-    @classmethod
-    def of(cls, fields: tuple, core_word) -> "_RustAnalysis":
-        made = cls._make(fields)
-        made.core_word = core_word
-        return made
-
-    def __repr__(self) -> str:
-        return "SingleAnalysis" + super().__repr__().removeprefix(type(self).__name__)
-
-    def __reduce__(self):
-        # zeyrek-core's words can't be pickled, and aren't needed to unpickle.
-        return SingleAnalysis, tuple(self)
-
-
 def parse_analysis(search_path: SearchPath) -> SingleAnalysis:
-    """The analysis of a path that the search found."""
-    steps = [(t.state, t.surface) for t in search_path.transitions]
-    return analysis_of(search_path.dict_item, steps)
-
-
-def analysis_of(dict_item: DictionaryItem, steps: Steps) -> SingleAnalysis:
-    """The analysis of a path through the graph, from the item of its stem and each
-    state it reaches with the letters it adds: for "kedilere", the morphemes
+    """The analysis of a path that the search found, from the item of its stem and
+    each state it reaches with the letters it adds: for "kedilere", the morphemes
     "kedi:Noun", "ler:A3pl" and "e:Dat".
     """
+    dict_item = search_path.dict_item
     morphemes: list[tuple[Morpheme, str]] = []
     derivation_count = 0
 
-    for state, surface in steps:
+    for transition in search_path.transitions:
+        state, surface = transition.state, transition.surface
         if state.derivative:
             derivation_count += 1
         # we skip these two morphemes as they create visual noise and does not carry much information.

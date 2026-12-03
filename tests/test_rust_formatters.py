@@ -1,8 +1,8 @@
-"""Tests that zeyrek-core's formatters write each analysis as `zeyrek.formatters`
+"""Tests that zeyrek-rs's formatters write each analysis as `zeyrek.formatters`
 does, with each option. The words are formal and informal words and tokens the
 lexicon doesn't have.
 
-Runs when zeyrek-core is installed, with `uv sync --extra fast`.
+Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
 import pytest
@@ -20,7 +20,7 @@ from zeyrek.formatters import (
     UDFormatter,
 )
 
-zeyrek_core = pytest.importorskip("zeyrek_core")
+zeyrek_rs = pytest.importorskip("zeyrek_rs")
 
 FORMATTERS = [
     (DefaultFormatter(), ("Default",)),
@@ -55,15 +55,21 @@ def check(analyzer: MorphAnalyzer, core, words: list[str], formatter, rust_forma
 @pytest.mark.parametrize(("formatter", "arguments"), FORMATTERS, ids=lambda x: repr(x))
 def test_rust_formatters_write_what_python_does(formatter, arguments):
     words = first_10k() + made_tokens(seed=17)
-    rust_formatter = zeyrek_core.Formatter(*arguments)
-    check(MorphAnalyzer(), core_analyzer(), words, formatter, rust_formatter)
+    rust_formatter = zeyrek_rs.Formatter(*arguments)
+    check(
+        MorphAnalyzer(pure_python=True),
+        core_analyzer(),
+        words,
+        formatter,
+        rust_formatter,
+    )
 
 
 @pytest.mark.parametrize(("formatter", "arguments"), FORMATTERS, ids=lambda x: repr(x))
 def test_rust_formatters_write_informal_words_as_python(formatter, arguments):
     words = generated_words(3000, INFORMAL_SUFFIXES, seed=18, pos="Verb")
-    rust_formatter = zeyrek_core.Formatter(*arguments)
-    analyzer = MorphAnalyzer(informal=True)
+    rust_formatter = zeyrek_rs.Formatter(*arguments)
+    analyzer = MorphAnalyzer(informal=True, pure_python=True)
     check(analyzer, core_analyzer(informal=True), words, formatter, rust_formatter)
 
 
@@ -74,5 +80,11 @@ def test_rust_formatters_have_the_names_python_has(name):
         formatter = DefaultFormatter()
     else:
         formatter = MorphAnalyzer.formatters[name]()
-    rust_formatter = zeyrek_core.Formatter.named(name)
-    check(MorphAnalyzer(), core_analyzer(), words, formatter, rust_formatter)
+    rust_formatter = zeyrek_rs.Formatter.named(name)
+    check(
+        MorphAnalyzer(pure_python=True),
+        core_analyzer(),
+        words,
+        formatter,
+        rust_formatter,
+    )

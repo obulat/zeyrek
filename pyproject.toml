@@ -26,10 +26,12 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Text Processing :: Linguistic",
 ]
-dependencies = []
-
-[project.optional-dependencies]
-fast = ["zeyrek-core>=0.1,<0.2"]
+# The analyzer in Rust, released with zeyrek at the same version, on the platforms
+# it has wheels for. MorphAnalyzer and SpellChecker use it when it's installed, and
+# the analyzer in Python everywhere else.
+dependencies = [
+    "zeyrek-rs==0.2.0; platform_python_implementation == 'CPython' and (sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64') or sys_platform == 'darwin' and (platform_machine == 'x86_64' or platform_machine == 'arm64') or sys_platform == 'win32' and platform_machine == 'AMD64')",
+]
 
 [project.urls]
 Homepage = "https://github.com/obulat/zeyrek"
@@ -63,7 +65,7 @@ default-groups = ["dev", "docs"]
 docs = { requires-python = ">=3.11.5" }
 
 [tool.uv.sources]
-zeyrek-core = { path = "rust/zeyrek-core-py" }
+zeyrek-rs = { path = "rust/zeyrek-rs" }
 
 [tool.ruff.lint]
 extend-select = ["I", "UP", "B"]

@@ -1,8 +1,8 @@
-"""Checks that zeyrek-core's tokenizer and sentence extractor give the same tokens and
+"""Checks that zeyrek-rs's tokenizer and sentence extractor give the same tokens and
 sentences as `zeyrek.tokenization`. The texts are the sentences in `GOLD` and random
 texts made of `PIECES`.
 
-Runs only when zeyrek-core is installed, for example with `uv sync --extra fast`.
+Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
 import random
@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from zeyrek.tokenization import _RESOURCES, sentence_spans, tokenize
+from zeyrek.tokenization import sentence_spans, tokenize
 
-zeyrek_core = pytest.importorskip("zeyrek_core")
+zeyrek_rs = pytest.importorskip("zeyrek_rs")
 
 GOLD = Path(__file__).parent / "data" / "disambiguation-gold.txt"
 
@@ -33,11 +33,8 @@ PIECES = [
 ]  # fmt: skip
 
 
-def core_tokenizer() -> "zeyrek_core.Tokenizer":
-    return zeyrek_core.Tokenizer(
-        (_RESOURCES / "abbreviations.txt").read_text("utf8"),
-        (_RESOURCES / "sentence-boundary-model.bin").read_bytes(),
-    )
+def core_tokenizer() -> "zeyrek_rs.Tokenizer":
+    return zeyrek_rs.Tokenizer()
 
 
 def gold_sentences() -> list[str]:

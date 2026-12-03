@@ -15,6 +15,8 @@
 //! [`best_path`](Weights::best_path) chooses the analyses of a sentence as
 //! `Disambiguator._search` does.
 
+#[cfg(feature = "bundled")]
+mod bundled;
 mod data;
 mod deasciifier;
 mod dictionary;
@@ -49,28 +51,6 @@ pub use spelling::{gunzip, SpellChecker, UnigramModel};
 use std::collections::hash_map::Entry;
 pub use tokenizer::{Token, TokenType, Tokenizer};
 pub use words::{Morpheme, WordAnalysis, WordAnalyzer};
-
-#[cfg(feature = "bundled")]
-const LEXICON_CACHE: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../src/zeyrek/resources/tr/lexicon.cache"
-));
-#[cfg(feature = "bundled")]
-const GRAPH: (&str, &str) = (
-    "morphotactics.txt",
-    include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../src/zeyrek/resources/tr/morphotactics.txt"
-    )),
-);
-#[cfg(feature = "bundled")]
-const INFORMAL_GRAPH: (&str, &str) = (
-    "morphotactics-informal.txt",
-    include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../src/zeyrek/resources/tr/morphotactics-informal.txt"
-    )),
-);
 
 pub struct Analyzer {
     graph: Graph,
@@ -111,10 +91,12 @@ impl Analyzer {
     /// `bundled` feature.
     #[cfg(feature = "bundled")]
     pub fn bundled(informal: bool) -> Result<Analyzer, Error> {
+        let graph = ("morphotactics.txt", bundled::GRAPH);
+        let informal_graph = ("morphotactics-informal.txt", bundled::INFORMAL_GRAPH);
         if informal {
-            Analyzer::new(LEXICON_CACHE, &[GRAPH, INFORMAL_GRAPH])
+            Analyzer::new(bundled::LEXICON_CACHE, &[graph, informal_graph])
         } else {
-            Analyzer::new(LEXICON_CACHE, &[GRAPH])
+            Analyzer::new(bundled::LEXICON_CACHE, &[graph])
         }
     }
 
@@ -334,11 +316,6 @@ impl<'a> Analysis<'a> {
         }
     }
 
-    /// The row of the stem in the stem columns of the lexicon cache.
-    pub fn stem_row(&self) -> u32 {
-        self.path.stem
-    }
-
     /// Each state the path reaches, starting with the root, as its index in
     /// [`Analyzer::state_names`], and the letters it adds.
     pub fn steps(&self) -> impl Iterator<Item = (u16, &str)> + '_ {
@@ -445,7 +422,7 @@ impl<'a> Analysis<'a> {
     /// Each morpheme of the analysis as the state that adds it, an index in
     /// [`Analyzer::state_names`], with the letters it adds, without `Nom` and `Pnon`;
     /// and the index of the morpheme each inflectional group starts with. These are
-    /// `SingleAnalysis.morphemes` and `group_boundaries`, as `analysis_of` makes
+    /// `SingleAnalysis.morphemes` and `group_boundaries`, as `parse_analysis` makes
     /// them, where a derivative state starts a group.
     pub fn morpheme_steps(&self) -> (Vec<(u16, &str)>, Vec<u16>) {
         let graph = &self.analyzer.graph;
@@ -468,7 +445,7 @@ impl<'a> Analysis<'a> {
     /// `_word` in `zeyrek/disambiguation.py` makes them from a `SingleAnalysis`.
     ///
     /// A derivative state starts a new inflectional group, as a derivational
-    /// morpheme does in `analysis_of`: the graphs' states are derivative exactly when
+    /// morpheme does in `parse_analysis`: the graphs' states are derivative exactly when
     /// their morphemes are derivational.
     pub fn word(&self) -> Word {
         let analyzer = self.analyzer;
@@ -536,6 +513,9 @@ impl<'a> Analysis<'a> {
 #[cfg(all(test, feature = "bundled"))]
 mod tests {
     use super::*;
+    use crate::bundled::LEXICON_CACHE;
+
+    const GRAPH: (&str, &str) = ("morphotactics.txt", crate::bundled::GRAPH);
 
     fn items(analyses: &[Analysis]) -> Vec<String> {
         analyses.iter().map(|a| a.item_id().to_owned()).collect()
@@ -633,7 +613,7 @@ mod tests {
     type MorphemeSteps = (Vec<(String, String)>, Vec<u16>);
 
     #[test]
-    fn morphemes_and_groups_are_the_ones_analysis_of_makes() {
+    fn morphemes_and_groups_are_the_ones_parse_analysis_makes() {
         let analyzer = Analyzer::bundled(false).unwrap();
         let names: Vec<&str> = analyzer.state_names().collect();
         let steps = |word: &str| -> Vec<MorphemeSteps> {

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "zeyrek-rs"
+version = "0.2.0"
+description = "Morphological analyzer and lemmatizer for Turkish, in Rust, with zeyrek's API"
+readme = "README.md"
+license = "MIT AND Apache-2.0"
+requires-python = ">=3.11"
+keywords = ["turkish", "nlp", "morphology", "lemmatizer", "morphological-analysis", "zemberek"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Turkish",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+[project.urls]
+Homepage = "https://github.com/obulat/zeyrek"
+Source = "https://github.com/obulat/zeyrek"
+Issues = "https://github.com/obulat/zeyrek/issues"
+
+[tool.maturin]
+module-name = "zeyrek_rs"

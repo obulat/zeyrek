@@ -163,7 +163,7 @@ class LexiconCache:
 
     def __init__(self, data: bytes):
         self.data = data
-        """The bytes of the cache, which zeyrek-core reads too."""
+        """The bytes of the cache."""
         if data[:4] != MAGIC:
             raise ValueError("Not a zeyrek lexicon cache")
         version, header_length = struct.unpack_from("<II", data, 4)

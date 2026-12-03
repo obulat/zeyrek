@@ -15,12 +15,6 @@ use std::collections::HashMap;
 
 use crate::data::{error, Error};
 
-#[cfg(feature = "bundled")]
-const PATTERNS: &str = include_str!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../src/zeyrek/resources/deasciifier/patterns.tsv"
-));
-
 pub struct Deasciifier {
     /// The rank of each pattern, by the lowercase ASCII letter it decides.
     patterns: HashMap<char, HashMap<String, i32>>,
@@ -145,7 +139,8 @@ impl Deasciifier {
     /// feature builds the table into the crate.
     #[cfg(feature = "bundled")]
     pub fn bundled() -> Deasciifier {
-        Deasciifier::new(PATTERNS).expect("the bundled patterns are valid")
+        Deasciifier::new(crate::bundled::DEASCIIFIER_PATTERNS)
+            .expect("the bundled patterns are valid")
     }
 
     /// Returns the text with its Turkish letters restored. Each letter that has a

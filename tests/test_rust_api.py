@@ -1,7 +1,7 @@
-"""Tests that each method of `zeyrek_core.MorphAnalyzer`, the Rust analyzer, returns
-what `zeyrek.MorphAnalyzer` returns, with each option.
+"""Tests that each method of `zeyrek.MorphAnalyzer` returns the same in Rust, with
+zeyrek-rs, as in Python, with each option, and when the analyzer runs in each.
 
-Runs when zeyrek-core is installed, with `uv sync --extra fast`.
+Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
 import random
@@ -13,7 +13,7 @@ from tests.test_rust_core import INFORMAL_SUFFIXES, first_10k, generated_words
 from tests.test_rust_tokenization import gold_sentences, made_texts
 from tests.test_rust_words import made_tokens
 
-zeyrek_core = pytest.importorskip("zeyrek_core")
+zeyrek_rs = pytest.importorskip("zeyrek_rs")
 
 PUNCTUATION = [".", ",", "!", "?", ":", ";", "...", "'", '"', "(", ")"]
 
@@ -50,8 +50,9 @@ def texts(seed: int) -> list[str]:
 
 
 def compare(options: dict, texts: list[str], words: list[str]):
-    python = zeyrek.MorphAnalyzer(**options)
-    rust = zeyrek_core.MorphAnalyzer(**options)
+    python = zeyrek.MorphAnalyzer(pure_python=True, **options)
+    rust = zeyrek.MorphAnalyzer(**options)
+    assert rust.uses_rust and not python.uses_rust
     for text in texts:
         assert rust.analyze(text) == python.analyze(text), repr(text)
         assert rust.disambiguate(text) == python.disambiguate(text), repr(text)
@@ -90,28 +91,59 @@ def test_rust_api_analyzes_informal_turkish_as_python():
 
 
 def test_rust_parses_are_the_named_tuples_python_has():
-    parse = zeyrek_core.MorphAnalyzer().analyze_word("kitabımdan")[0]
-    assert parse == zeyrek.MorphAnalyzer().analyze_word("kitabımdan")[0]
-    assert parse.lemma == "kitap"
-    assert "P1sg" in parse
-    assert len(parse) == 4
-    assert parse._fields == zeyrek.Parse._fields
+    parse = zeyrek.MorphAnalyzer().analyze_word("kitabımdan")[0]
+    assert type(parse) is zeyrek.Parse
+    assert parse == zeyrek.MorphAnalyzer(pure_python=True).analyze_word("kitabımdan")[0]
+    sentence = zeyrek.MorphAnalyzer().analyze_sentences("Kitabı okudum.")[0]
+    assert type(sentence) is zeyrek.SentenceAnalysis
+    assert type(sentence.words[0]) is zeyrek.WordAnalysis
 
 
 def test_the_formatter_can_be_set_as_in_python():
-    rust, python = zeyrek_core.MorphAnalyzer(), zeyrek.MorphAnalyzer()
-    rust.formatter = "UD"
-    python.formatter = zeyrek.MorphAnalyzer.formatters["UD"]()
+    rust, python = zeyrek.MorphAnalyzer(), zeyrek.MorphAnalyzer(pure_python=True)
+    for analyzer in (rust, python):
+        analyzer.formatter = zeyrek.MorphAnalyzer.formatters["UD"]()
     assert rust.analyze_word("evlerde") == python.analyze_word("evlerde")
-    rust.formatter = zeyrek_core.Formatter("Oflazer", use_root=True)
-    python.formatter = zeyrek.formatters.OflazerFormatter(use_root=True)
+    for analyzer in (rust, python):
+        analyzer.formatter = zeyrek.formatters.OflazerFormatter(use_root=True)
     assert rust.analyze_word("kitabı") == python.analyze_word("kitabı")
+    assert rust.uses_rust
     with pytest.raises(KeyError):
-        zeyrek_core.MorphAnalyzer(formatter="yok")
+        zeyrek.MorphAnalyzer(formatter="yok")
+
+
+class Upper(zeyrek.formatters.DefaultFormatter):
+    def format(self, analysis):
+        return super().format(analysis).upper()
+
+
+def test_python_analyzes_with_what_only_python_can_use():
+    assert not zeyrek.MorphAnalyzer(pure_python=True).uses_rust
+    assert not zeyrek.MorphAnalyzer(formatter=Upper()).uses_rust
+    lexicon = zeyrek.lexicon_cache.CachedLexicon()
+    assert not zeyrek.MorphAnalyzer(lexicon=lexicon).uses_rust
+
+    analyzer = zeyrek.MorphAnalyzer()
+    analyzer.formatter = Upper()
+    assert not analyzer.uses_rust
+    assert analyzer.analyze_word("evde")[0].formatted == "[EV:NOUN] EV:NOUN+A3SG+DE:LOC"
+
+
+def test_the_python_analyzer_has_the_dictionaries_added_before_it(tmp_path):
+    path = tmp_path / "words.dict"
+    path.write_text("pırtıbık\n", encoding="utf8")
+    analyzer = zeyrek.MorphAnalyzer()
+    analyzer.add_dictionary(str(path))
+    assert "analyzer" not in vars(analyzer)
+    python = zeyrek.MorphAnalyzer(pure_python=True)
+    python.add_dictionary(str(path))
+    assert analyzer._parse("pırtıbıklar") == python._parse("pırtıbıklar") != ()
+    assert analyzer.analyze_word("pırtıbıklar") == python.analyze_word("pırtıbıklar")
 
 
 def test_rust_chooses_the_analyses_of_words_as_python():
-    python, rust = zeyrek.MorphAnalyzer(), zeyrek_core.MorphAnalyzer()
+    python = zeyrek.MorphAnalyzer(pure_python=True)
+    rust = zeyrek_rs.MorphAnalyzer()
     words = first_10k() + made_tokens(seed=22)[:2000]
     rng = random.Random(22)
     for _ in range(500):

@@ -365,10 +365,7 @@ impl WordAnalyzer {
         WordAnalyzer::new(
             Analyzer::bundled(informal)?,
             Tokenizer::bundled()?,
-            include_str!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../src/zeyrek/resources/tr/turkish-ordinal-numbers.txt"
-            )),
+            crate::bundled::ORDINALS,
         )
     }
 

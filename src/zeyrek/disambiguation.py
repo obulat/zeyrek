@@ -11,7 +11,6 @@ sentence with the highest total weight.
 
 import functools
 import itertools
-import logging
 import re
 import struct
 from array import array
@@ -20,13 +19,6 @@ from typing import NamedTuple
 
 from zeyrek.attributes import PrimaryPos, SecondaryPos
 from zeyrek.rulebasedanalyzer import SingleAnalysis
-
-try:
-    import zeyrek_core
-except ImportError:
-    zeyrek_core = None
-
-logger = logging.getLogger(__name__)
 
 MODEL_PATH = (
     Path(__file__).parent / "resources" / "tr" / "ambiguity" / "model_15k_v25.bin"
@@ -100,16 +92,6 @@ class Weights:
             failed, offset = _read_ints(data, offset + 4, failed_count)
             self._levels.append(_HashLevel(key_count, bucket_count, seeds, failed))
         self.get = functools.lru_cache(maxsize=1_000_000)(self._get)
-        # A copy of the weights in zeyrek-core, which `Disambiguator` searches with
-        # when it's installed and can read them.
-        self.rust = None
-        if zeyrek_core is not None:
-            try:
-                self.rust = zeyrek_core.Weights(bytes(data))
-            except ValueError as e:
-                logger.warning(
-                    "zeyrek-core can't read %s, disambiguating in Python: %s", path, e
-                )
 
     def __len__(self):
         return len(self._data) // 2
@@ -185,17 +167,10 @@ def _unknown(token: str) -> _Word:
     )._replace(ends_sentence=token == ".")
 
 
-def _core_unknown(token: str) -> "zeyrek_core.Word":
-    return zeyrek_core.Word(*_unknown(token))
-
-
 class Disambiguator:
     def __init__(self, weights: "Weights | None" = None):
         self.weights = weights or default_weights()
         self._words = functools.lru_cache(maxsize=100_000)(_word)
-        self._core_words = functools.lru_cache(maxsize=100_000)(
-            lambda analysis: zeyrek_core.Word(*self._word(analysis))
-        )
 
     def _word(self, analysis: SingleAnalysis) -> _Word:
         try:
@@ -203,27 +178,6 @@ class Disambiguator:
         except TypeError:
             # An analysis made with lists instead of tuples can't be hashed.
             return _word(analysis)
-
-    def _core_word(self, analysis: SingleAnalysis) -> "zeyrek_core.Word":
-        # zeyrek-core made the features of the analyses it found.
-        core_word = getattr(analysis, "core_word", None)
-        if core_word is not None:
-            return core_word
-        try:
-            return self._core_words(analysis)
-        except TypeError:
-            return zeyrek_core.Word(*_word(analysis))
-
-    def _rust_weights(self) -> "zeyrek_core.Weights | None":
-        """The copy of the weights in zeyrek-core, unless a subclass of `Weights` or
-        of `Disambiguator` changes the scores, which only the Python search sees."""
-        scoring = ("_unigram", "_bigram", "_trigrams", "_best_path")
-        if type(self.weights) is not Weights or any(
-            getattr(type(self), name) is not getattr(Disambiguator, name)
-            for name in scoring
-        ):
-            return None
-        return self.weights.rust
 
     def _unigram(self, word: _Word, sentence_initial: bool) -> float:
         get = self.weights.get
@@ -289,17 +243,11 @@ class Disambiguator:
     ) -> "list[SingleAnalysis | None]":
         """
         A Viterbi search over pairs of consecutive analyses, as the features look at
-        three words at a time. It runs in zeyrek-core when it's installed.
+        three words at a time.
         """
-        rust = self._rust_weights()
-        word, unknown, best_path = (
-            (self._core_word, _core_unknown, rust.best_path)
-            if rust is not None
-            else (self._word, _unknown, self._best_path)
-        )
-        path = best_path(
+        path = self._best_path(
             [
-                [word(a) for a in word_analyses] or [unknown(token)]
+                [self._word(a) for a in word_analyses] or [_unknown(token)]
                 for token, word_analyses in zip(tokens, analyses, strict=True)
             ]
         )

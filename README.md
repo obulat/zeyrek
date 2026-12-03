@@ -25,6 +25,10 @@ or, in a project managed with [uv](https://docs.astral.sh/uv/):
 uv add zeyrek
 ```
 
+With CPython on Linux, macOS and Windows on x86-64, and on ARM Linux and macOS, it
+installs zeyrek-rs too, and analyzes in Rust, faster. Elsewhere it analyzes in Python, with the
+same results. `MorphAnalyzer(pure_python=True)` analyzes in Python everywhere.
+
 To use Zeyrek, first create an instance of `MorphAnalyzer` class:
 
 ```pycon

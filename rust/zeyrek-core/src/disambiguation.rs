@@ -711,10 +711,7 @@ impl<'w> Scorer<'_> {
 mod tests {
     use super::*;
 
-    const MODEL: &[u8] = include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../src/zeyrek/resources/tr/ambiguity/model_15k_v25.bin"
-    ));
+    const MODEL: &[u8] = crate::bundled::DISAMBIGUATION_MODEL;
 
     fn word(lemma: &str, groups: &[&str]) -> Word {
         Word {
