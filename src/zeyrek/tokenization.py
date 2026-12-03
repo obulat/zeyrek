@@ -227,13 +227,14 @@ def _patterns_starting_with(char: str) -> tuple[tuple[TokenType, re.Pattern], ..
 
 @functools.cache
 def _lexer_abbreviations() -> frozenset[str]:
-    """The abbreviations a word and a dot after it make, such as "Prof."."""
+    """The abbreviations a word and a dot after it make, such as "Prof.". An abbreviation
+    without a vowel in either case, such as "Dr.", is added in lowercase too."""
     result = set()
     for line in (_RESOURCES / "abbreviations.txt").read_text("utf8").splitlines():
         for part in line.split():
             if part.endswith("."):
                 result.add(part)
-                if not tr.contains_vowel(part):
+                if not any(map(tr.is_vowel, part)):
                     result.add(tr.lower(part))
     return frozenset(result)
 

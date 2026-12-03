@@ -756,14 +756,15 @@ impl Boundary {
 }
 
 /// The abbreviations in the list that end with a dot, such as "Prof.". An abbreviation
-/// without a lowercase vowel is added in lowercase too. Python: `_lexer_abbreviations`.
+/// without a vowel in either case, such as "Dr.", is added in lowercase too. Python:
+/// `_lexer_abbreviations`.
 fn lexer_abbreviations(abbreviations: &str) -> HashSet<String> {
     let mut result = HashSet::new();
     for line in abbreviations.lines() {
         for part in line.split(is_python_space).filter(|part| !part.is_empty()) {
             if part.ends_with('.') {
                 result.insert(part.to_owned());
-                if !contains_vowel(part) {
+                if !part.chars().any(is_vowel) {
                     result.insert(turkish_lower(part));
                 }
             }
