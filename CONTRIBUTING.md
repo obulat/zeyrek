@@ -81,6 +81,12 @@ If you are proposing a feature:
    uv run pytest tests/test_analysis.py -k stem_transition
    ```
 
+   To run the tests on every core, which takes about a fifth of the time:
+
+   ```shell
+   uv run pytest -n auto
+   ```
+
    The tests also run the examples in docstrings, in the README and in `docs/`.
    Docstrings use [Google style](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings),
    and the API reference in `docs/api.md` is built from them.

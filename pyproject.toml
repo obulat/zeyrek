@@ -48,6 +48,7 @@ Changelog = "https://github.com/obulat/zeyrek/releases"
 dev = [
     "pytest>=8.2.2",
     "pytest-cov>=7",
+    "pytest-xdist>=3.8",
     "ruff>=0.17.6",
     "zeyrek-langid-models",
     # The tests and doctests of DependencyParser read its model.
