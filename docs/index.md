@@ -378,6 +378,51 @@ such as conjunctions, are written in the default format:
 '[ve:Conj] ve:Conj'
 ```
 
+### CoNLL-U, Apertium and UniMorph
+
+Three formatters write the formats of other tools, as Zemberek's `ConlluFormatter`, `ApertiumFormatter`
+and `UniMorphFormatter` do. Each gets its name in `MorphAnalyzer`:
+
+| Name | Formatter | `kitaplarımızdan` |
+|---|---|---|
+| `"conllu"` | `ConlluFormatter()` | `kitap\tNOUN\t_\tCase=Abl\|Number=Plur\|Number[psor]=Plur\|Person=3\|Person[psor]=1` |
+| `"apertium"` | `ApertiumFormatter()` | `kitap<n><pl><px1pl><abl>` |
+| `"unimorph"` | `UniMorphFormatter()` | `kitap\tkitaplarımızdan\tN;ABL;PL;PSS1P` |
+
+`"conllu"` writes the LEMMA, UPOS, XPOS and FEATS columns of
+[CoNLL-U](https://universaldependencies.org/format.html), separated by tabs. Unlike the UD formatter's
+features, they follow the annotation of a Turkish UD treebank: UD Turkish BOUN by default, or UD
+Turkish IMST with `ConlluFormatter("imst")`, which has `Mood=Ind` on verbs and calls `var` and
+`yok` adjectives:
+
+```pycon
+>>> from zeyrek.formatters import ConlluFormatter
+>>> analyzer.formatter = ConlluFormatter()
+>>> analyzer.analyze_word("gidiyor")[0].formatted
+'git\tVERB\t_\tAspect=Prog|Number=Sing|Person=3|Polarity=Pos|Tense=Pres'
+>>> analyzer.formatter = ConlluFormatter("imst")
+>>> analyzer.analyze_word("gidiyor")[0].formatted
+'git\tVERB\tVerb\tAspect=Prog|Mood=Ind|Number=Sing|Person=3|Polarity=Pos|Tense=Pres'
+```
+
+`"apertium"` writes the tags of [Apertium](https://wiki.apertium.org/wiki/Turkic_lexicon)'s
+Turkic analyzers, such as apertium-tur. Verbs are `<v>`, without `<tv>` or `<iv>`, since the
+dictionaries don't say whether a verb is transitive.
+
+`"unimorph"` writes the lemma, the word and its [UniMorph](https://unimorph.github.io) features.
+`UniMorphFormatter(add_lemma_and_surface=False)` writes only the features:
+
+```pycon
+>>> from zeyrek.formatters import UniMorphFormatter
+>>> analyzer.formatter = UniMorphFormatter(add_lemma_and_surface=False)
+>>> analyzer.analyze_word("gidiyor")[0].formatted
+'V;IND;PRS;PROG;3;SG;POS;DECL'
+```
+
+These formatters write a word at a time, so CoNLL-U's other columns and its multiword tokens,
+such as `İstanbul'daydı` split into `İstanbul'da` and `ydı`, are left to the program that writes the
+sentence.
+
 ### Writing your own formatter
 
 A formatter is a subclass of `zeyrek.formatters.Formatter` with a `format` method that takes an analysis

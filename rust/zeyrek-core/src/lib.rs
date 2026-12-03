@@ -43,7 +43,7 @@ pub use data::Item;
 use data::{Graph, ItemRow, Lexicon, MorphemeId, StateId};
 pub use deasciifier::Deasciifier;
 pub use disambiguation::{Weights, Word};
-pub use formatters::{Formatter, Style};
+pub use formatters::{Dialect, Formatter, Style};
 pub use morphology::{Lemmas, MorphAnalyzer, Options, Parse, Resources, Sentence, WordInSentence};
 use search::Path;
 pub use search::Temporary;

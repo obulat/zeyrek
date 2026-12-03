@@ -8,13 +8,15 @@
 //! Each format writes the same strings as its formatter in `zeyrek/formatters.py`,
 //! which the formatter parity tests check.
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashMap, HashSet};
 
+use crate::phonetics::{is_back, is_vowel};
 use crate::terms::{
     self, Term, COPULA, COPULA_AFTER_NOUN, COPULA_AFTER_TENSE, NUMBER_TERMS, PROPER_NOUN, TERMS,
 };
+use crate::turkish::lower;
 use crate::words::{Morpheme, WordAnalysis};
-use crate::POS_MORPHEMES;
+use crate::{Item, POS_MORPHEMES};
 
 const CASES: [&str; 8] = ["Nom", "Dat", "Acc", "Abl", "Loc", "Ins", "Gen", "Equ"];
 const AGREEMENT: [&str; 6] = ["A1sg", "A2sg", "A3sg", "A1pl", "A2pl", "A3pl"];
@@ -74,6 +76,25 @@ pub enum Formatter {
     /// The suffixes named in the terms of a grammar tradition. Python:
     /// `ReadableFormatter`.
     Readable(Style),
+    /// The LEMMA, UPOS, XPOS and FEATS columns of CoNLL-U, as in
+    /// `kitap\tNOUN\t_\tCase=Abl|Number=Plur|Number[psor]=Plur|Person=3|Person[psor]=1`.
+    /// Python: `ConlluFormatter`.
+    Conllu(Dialect),
+    /// The tags of Apertium's Turkic analyzers, as in `kitap<n><pl><px1pl><abl>`.
+    /// Python: `ApertiumFormatter`.
+    Apertium,
+    /// The UniMorph features, as in `N;ABL;PL;PSS1P`, after the lemma and the word
+    /// with `add_lemma_and_surface`. Python: `UniMorphFormatter`.
+    UniMorph { add_lemma_and_surface: bool },
+}
+
+/// The Turkish UD treebank whose annotation the CoNLL-U formatter follows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dialect {
+    /// UD Turkish BOUN and the UD Turkic harmonization.
+    Boun,
+    /// UD Turkish IMST.
+    Imst,
 }
 
 impl Formatter {
@@ -103,6 +124,11 @@ impl Formatter {
             "leipzig" => Formatter::Readable(Style::Leipzig),
             "turkish" => Formatter::Readable(Style::Turkish),
             "russian" => Formatter::Readable(Style::Russian),
+            "conllu" => Formatter::Conllu(Dialect::Boun),
+            "apertium" => Formatter::Apertium,
+            "unimorph" => Formatter::UniMorph {
+                add_lemma_and_surface: true,
+            },
             _ => return None,
         })
     }
@@ -122,7 +148,21 @@ impl Formatter {
             Formatter::StemEnding => format!("{}-{}", analysis.stem, analysis.suffix),
             Formatter::Ud { add_surface } => ud(analysis, add_surface),
             Formatter::Readable(style) => readable(analysis, style),
+            Formatter::Conllu(dialect) => conllu(&formal_analysis(analysis), dialect),
+            Formatter::Apertium => apertium(&formal_analysis(analysis)),
+            Formatter::UniMorph {
+                add_lemma_and_surface,
+            } => unimorph(&formal_analysis(analysis), add_lemma_and_surface),
         }
+    }
+}
+
+/// The analysis with each informal morpheme, as in "geliyom", replaced by the formal
+/// morpheme it stands for, so that it gets that morpheme's features. Python: `formal`.
+fn formal_analysis(analysis: &WordAnalysis) -> WordAnalysis {
+    WordAnalysis {
+        morphemes: formal(&analysis.morphemes),
+        ..analysis.clone()
     }
 }
 
@@ -298,12 +338,7 @@ fn is_new_word(morpheme: &Morpheme) -> bool {
 }
 
 fn ud(analysis: &WordAnalysis, add_surface: bool) -> String {
-    // An informal morpheme, such as the one in "geliyom", gets the features of the
-    // formal morpheme it stands for.
-    let analysis = WordAnalysis {
-        morphemes: formal(&analysis.morphemes),
-        ..analysis.clone()
-    };
+    let analysis = formal_analysis(analysis);
     match analysis.item.primary_pos.as_str() {
         "Noun" | "Adj" => match analysis.pos.as_str() {
             "Verb" => ud_verb(&analysis),
@@ -728,4 +763,1215 @@ fn readable(analysis: &WordAnalysis, style: Style) -> String {
         }
     }
     parts.join(" + ")
+}
+
+// ------------------------------------------------------------------ CoNLL-U, Apertium, UniMorph
+
+/// Derivations that make a new word with its own lemma, such as "-lik" in "güzellik".
+/// Other derivations, such as participles, make another form of the same word.
+const LEXICAL_DERIVATIONS: [&str; 10] = [
+    "Dim", "Ness", "With", "Without", "Related", "JustLike", "Agt", "Become", "Acquire", "Ly",
+];
+const PARTICIPLES: [&str; 6] = [
+    "PresPart", "PastPart", "NarrPart", "FutPart", "AorPart", "FeelLike",
+];
+const VERBAL_NOUNS: [&str; 5] = ["Inf1", "Inf2", "Inf3", "ActOf", "NotState"];
+const CONVERBS: [&str; 10] = [
+    "ByDoingSo",
+    "While",
+    "When",
+    "SinceDoingSo",
+    "AsLongAs",
+    "AfterDoingSo",
+    "Adamantly",
+    "AsIf",
+    "WithoutHavingDoneSo",
+    "WithoutBeingAbleToHaveDoneSo",
+];
+const SUBORDINATING_CONJUNCTIONS: [&str; 9] = [
+    "ki", "eğer", "çünkü", "şayet", "madem", "mademki", "diye", "halbuki", "oysaki",
+];
+
+fn is_abbreviation(secondary_pos: &str) -> bool {
+    matches!(secondary_pos, "Abbrv" | "RegAbbrv")
+}
+
+fn groups(analysis: &WordAnalysis) -> Vec<&[Morpheme]> {
+    let mut boundaries = analysis.group_boundaries.clone();
+    boundaries.push(analysis.morphemes.len());
+    boundaries
+        .windows(2)
+        .map(|pair| &analysis.morphemes[pair[0]..pair[1]])
+        .collect()
+}
+
+/// The part of speech that a morpheme gives its group, if it gives one.
+fn pos_of(morpheme: &Morpheme) -> Option<&str> {
+    POS_MORPHEMES
+        .contains(&morpheme.id.as_str())
+        .then_some(morpheme.id.as_str())
+}
+
+/// The part of speech of an inflectional group, or `None` if no morpheme in it has
+/// one.
+fn group_pos(group: &[Morpheme]) -> Option<&str> {
+    group.iter().find_map(pos_of)
+}
+
+fn surface(morphemes: &[Morpheme]) -> String {
+    morphemes.iter().map(|m| m.surface.as_str()).collect()
+}
+
+fn ids(morphemes: &[Morpheme]) -> Vec<&str> {
+    morphemes.iter().map(|m| m.id.as_str()).collect()
+}
+
+/// The lemma that the CoNLL-U and Apertium formats write: a verb without its
+/// infinitive suffix, and a number written in digits as the word has it, such as
+/// `1990` in "1990'da". Python: `_root_lemma`.
+fn root_lemma(analysis: &WordAnalysis) -> String {
+    let item = &analysis.item;
+    if item.primary_pos == "Verb" {
+        return item.root.clone();
+    }
+    if item.secondary_pos == "Prop" || is_abbreviation(&item.secondary_pos) {
+        return item.lemma.clone();
+    }
+    if item.primary_pos == "Num" && analysis.stem.chars().any(|c| c.is_numeric()) {
+        return analysis.stem.clone();
+    }
+    item.normalized_lemma().to_owned()
+}
+
+/// The lemma that a lexical derivation makes. Only "-lik" and "-cik" end in "k" when
+/// the word has "ğ" there: "çocukluğu" is "çocukluk". Python: `_derived_lemma`.
+fn derived_lemma(stem: String, derivation: &str) -> String {
+    match stem.strip_suffix('ğ') {
+        Some(rest) if matches!(derivation, "Ness" | "Dim") => format!("{rest}k"),
+        _ => stem,
+    }
+}
+
+/// The number and person of an agreement or possessive morpheme, such as
+/// `("Sing", "1")` for `A1sg` or `P1sg`. Python: `_number_and_person`.
+fn number_and_person(id: &str) -> Option<(&'static str, &'static str)> {
+    match id.strip_prefix('P') {
+        Some(rest) if possessive(id).is_some() => agreement(&format!("A{rest}")),
+        _ => agreement(id),
+    }
+}
+
+fn conllu(analysis: &WordAnalysis, dialect: Dialect) -> String {
+    let (lemma, upos, xpos, feats) = conllu_token(analysis, dialect == Dialect::Imst);
+    format!("{lemma}\t{upos}\t{xpos}\t{feats}")
+}
+
+type Features = HashMap<&'static str, String>;
+
+fn set(feats: &mut Features, name: &'static str, value: &str) {
+    feats.insert(name, value.to_owned());
+}
+
+fn set_default(feats: &mut Features, name: &'static str, value: &str) {
+    feats.entry(name).or_insert_with(|| value.to_owned());
+}
+
+fn is(feats: &Features, name: &str, value: &str) -> bool {
+    feats.get(name).is_some_and(|v| v == value)
+}
+
+/// The features in CoNLL-U order: alphabetical, ignoring case, with `Number[psor]`
+/// right after `Number`. Python: `_conllu_features`.
+fn conllu_features(feats: &Features) -> String {
+    let key = |name: &str| {
+        (
+            name.replace(['[', ']'], "").to_lowercase(),
+            name.to_lowercase(),
+        )
+    };
+    let mut names: Vec<&str> = feats.keys().copied().collect();
+    names.sort_by_key(|name| key(name));
+    if names.is_empty() {
+        return "_".to_owned();
+    }
+    names
+        .iter()
+        .map(|name| format!("{name}={}", feats[name]))
+        .collect::<Vec<_>>()
+        .join("|")
+}
+
+/// The UD features of the morphemes, without `Voice` and `Mood`, then the voices and
+/// the moods. A word can have more than one of each: `Voice=CauPass`. Python:
+/// `_inflectional_features`.
+fn inflectional_features(
+    ids: &[&str],
+    imst: bool,
+) -> (Features, Vec<&'static str>, BTreeSet<&'static str>) {
+    let mut feats = Features::new();
+    let mut voices = Vec::new();
+    let mut moods = BTreeSet::new();
+    let (mut seen_past, mut seen_narr) = (false, false);
+    let future_aspect = if imst { "Perf" } else { "Imp" };
+    let clear_agreement = |feats: &mut Features| {
+        feats.remove("Number");
+        feats.remove("Person");
+    };
+    for &id in ids {
+        if LEXICAL_DERIVATIONS.contains(&id) || id == "Rel" {
+            for name in ["Case", "Number", "Person", "Number[psor]", "Person[psor]"] {
+                feats.remove(name);
+            }
+            voices.clear();
+            moods.clear();
+            continue;
+        }
+        if let Some((number, person)) = agreement(id) {
+            set(&mut feats, "Number", number);
+            set(&mut feats, "Person", person);
+            continue;
+        }
+        if possessive(id).is_some() {
+            let (number, person) = number_and_person(id).expect("a possessive");
+            set(&mut feats, "Number[psor]", number);
+            set(&mut feats, "Person[psor]", person);
+            continue;
+        }
+        if CASES.contains(&id) {
+            set(&mut feats, "Case", id);
+            continue;
+        }
+        match id {
+            "Caus" => voices.push("Cau"),
+            "Pass" => voices.push("Pass"),
+            "Reflex" => voices.push("Rfl"),
+            "Recip" => voices.push("Rcp"),
+            "Neg" => set(&mut feats, "Polarity", "Neg"),
+            "Able" => {
+                moods.insert("Pot");
+            }
+            "Unable" => {
+                moods.insert("Pot");
+                set(&mut feats, "Polarity", "Neg");
+            }
+            "Hastily" => set(&mut feats, "Aspect", "Rapid"),
+            "Stay" | "EverSince" | "Repeat" => set(&mut feats, "Aspect", "Dur"),
+            "Almost" => set(&mut feats, "Aspect", "Prosp"),
+            "Past" => {
+                set_default(&mut feats, "Aspect", "Perf");
+                if seen_narr {
+                    set(&mut feats, "Tense", "Pqp");
+                    feats.remove("Evident");
+                } else {
+                    if !imst {
+                        set(&mut feats, "Evident", "Fh");
+                    }
+                    set(&mut feats, "Tense", "Past");
+                }
+                seen_past = true;
+            }
+            "Narr" => {
+                if seen_past {
+                    set(&mut feats, "Tense", "Pqp");
+                    set_default(&mut feats, "Aspect", "Perf");
+                } else {
+                    if imst {
+                        set_default(&mut feats, "Aspect", "Perf");
+                    }
+                    set(&mut feats, "Evident", "Nfh");
+                    set(&mut feats, "Tense", "Past");
+                }
+                seen_narr = true;
+            }
+            "Prog1" | "Prog2" => {
+                set(&mut feats, "Aspect", "Prog");
+                set(&mut feats, "Tense", "Pres");
+            }
+            "Aor" => {
+                set(&mut feats, "Aspect", "Hab");
+                set(&mut feats, "Tense", "Pres");
+            }
+            "Fut" => {
+                set(&mut feats, "Aspect", future_aspect);
+                set(&mut feats, "Tense", "Fut");
+            }
+            "Pres" => set_default(&mut feats, "Tense", "Pres"),
+            "Imp" => {
+                moods.insert("Imp");
+                if imst {
+                    set_default(&mut feats, "Aspect", "Perf");
+                    set_default(&mut feats, "Tense", "Pres");
+                }
+            }
+            "Opt" => {
+                moods.insert("Opt");
+            }
+            "Desr" => {
+                moods.insert("Des");
+            }
+            "Cond" => {
+                moods.insert("Cnd");
+            }
+            "Cop" => {
+                moods.insert("Gen");
+            }
+            "Neces" => {
+                moods.insert("Nec");
+                set_default(&mut feats, "Tense", "Pres");
+            }
+            "PresPart" => {
+                set(&mut feats, "VerbForm", "Part");
+                if imst {
+                    set_default(&mut feats, "Aspect", "Perf");
+                }
+                set(&mut feats, "Tense", "Pres");
+                clear_agreement(&mut feats);
+            }
+            "PastPart" | "NarrPart" => {
+                set(&mut feats, "VerbForm", "Part");
+                set(&mut feats, "Aspect", "Perf");
+                set(&mut feats, "Tense", "Past");
+                if id == "NarrPart" {
+                    set(&mut feats, "Evident", "Nfh");
+                }
+                clear_agreement(&mut feats);
+            }
+            "FutPart" => {
+                set(&mut feats, "VerbForm", "Part");
+                set(&mut feats, "Aspect", future_aspect);
+                set(&mut feats, "Tense", "Fut");
+                clear_agreement(&mut feats);
+            }
+            "AorPart" => {
+                set(&mut feats, "VerbForm", "Part");
+                set(&mut feats, "Aspect", "Hab");
+                set(&mut feats, "Tense", "Pres");
+            }
+            "FeelLike" => {
+                set(&mut feats, "VerbForm", "Part");
+                moods.insert("Des");
+            }
+            _ if VERBAL_NOUNS.contains(&id) => {
+                set(&mut feats, "VerbForm", "Vnoun");
+                if id == "NotState" {
+                    set(&mut feats, "Polarity", "Neg");
+                }
+                if imst {
+                    set_default(&mut feats, "Aspect", "Perf");
+                    set_default(&mut feats, "Tense", "Pres");
+                }
+                clear_agreement(&mut feats);
+            }
+            _ if CONVERBS.contains(&id) => {
+                set(&mut feats, "VerbForm", "Conv");
+                if imst {
+                    set_default(&mut feats, "Aspect", "Perf");
+                    set_default(&mut feats, "Tense", "Pres");
+                } else if id == "ByDoingSo" {
+                    set_default(&mut feats, "Aspect", "Imp");
+                } else if id == "When" {
+                    set_default(&mut feats, "Aspect", "Perf");
+                }
+                if id == "WithoutHavingDoneSo" {
+                    set(&mut feats, "Polarity", "Neg");
+                } else if id == "WithoutBeingAbleToHaveDoneSo" {
+                    moods.insert("Pot");
+                    set(&mut feats, "Polarity", "Neg");
+                }
+                // A verb before "-ken" keeps its subject's person: "otururlarken".
+                if id != "While" {
+                    clear_agreement(&mut feats);
+                }
+            }
+            _ => {}
+        }
+    }
+    (feats, voices, moods)
+}
+
+fn set_mood(feats: &mut Features, moods: &BTreeSet<&str>) {
+    let mood: String = moods.iter().copied().collect();
+    set(feats, "Mood", if mood.is_empty() { "Ind" } else { &mood });
+}
+
+/// The lemma, UPOS, XPOS and features of an analysis. Python: `_conllu_token`.
+fn conllu_token(analysis: &WordAnalysis, imst: bool) -> (String, &'static str, String, String) {
+    let item = &analysis.item;
+    let ids = ids(&analysis.morphemes);
+    let word = format!("{}{}", analysis.stem, analysis.suffix);
+    let groups = groups(analysis);
+
+    if item.primary_pos == "Punc" {
+        return (word, "PUNCT", "Punc".to_owned(), "_".to_owned());
+    }
+
+    if item.primary_pos == "Ques" {
+        let (mut feats, _, moods) = inflectional_features(&ids, imst);
+        set_default(&mut feats, "Number", "Sing");
+        set_default(&mut feats, "Person", "3");
+        set_default(&mut feats, "Tense", "Pres");
+        if is(&feats, "Tense", "Pres") {
+            set_default(&mut feats, "Aspect", if imst { "Perf" } else { "Imp" });
+        }
+        if !moods.is_empty() || imst {
+            set_mood(&mut feats, &moods);
+        }
+        let feats = conllu_features(&feats);
+        return ("mi".to_owned(), "AUX", "Ques".to_owned(), feats);
+    }
+
+    // The copula and "değil" are auxiliaries, in the third person singular present
+    // unless their morphemes say otherwise.
+    let negative = item.primary_pos == "Verb" && item.root == "değil";
+    if item.lemma == "imek" || negative {
+        let (mut feats, _, moods) = inflectional_features(&ids, imst);
+        let finite = !feats.contains_key("VerbForm");
+        if !moods.is_empty() || (imst && finite) {
+            set_mood(&mut feats, &moods);
+        }
+        if finite {
+            set_default(&mut feats, "Number", "Sing");
+            set_default(&mut feats, "Person", "3");
+            set_default(&mut feats, "Tense", "Pres");
+            if negative && imst && is(&feats, "Tense", "Pres") {
+                set_default(&mut feats, "Aspect", "Perf");
+            }
+        }
+        set(&mut feats, "Polarity", if negative { "Neg" } else { "Pos" });
+        let xpos = if negative && imst { "Neg" } else { "Overt" };
+        let lemma = if negative { "değil" } else { "i" };
+        return (
+            lemma.to_owned(),
+            "AUX",
+            xpos.to_owned(),
+            conllu_features(&feats),
+        );
+    }
+
+    // BOUN tags the existentials "var" and "yok" as nouns with `XPOS=Exist`, and IMST
+    // as adjectives.
+    if matches!(item.primary_pos.as_str(), "Adj" | "Noun")
+        && matches!(item.root.as_str(), "var" | "yok")
+        && groups.len() == 1
+    {
+        if imst {
+            return (item.root.clone(), "ADJ", "Adj".to_owned(), "_".to_owned());
+        }
+        let (mut feats, _, _) = inflectional_features(&ids, imst);
+        set_default(&mut feats, "Number", "Sing");
+        set_default(&mut feats, "Person", "3");
+        let polarity = if item.root == "yok" { "Neg" } else { "Pos" };
+        set(&mut feats, "Polarity", polarity);
+        return (
+            item.root.clone(),
+            "NOUN",
+            "Exist".to_owned(),
+            conllu_features(&feats),
+        );
+    }
+
+    let mut lemma = root_lemma(analysis);
+    let mut derived = false;
+    let mut pos = item.primary_pos.as_str();
+    let mut stem = surface(groups[0]);
+    let (mut participle, mut verbal_noun, mut infinitive, mut converb) =
+        (false, false, false, false);
+    let (mut adjective_as_noun, mut number_as_noun) = (false, false);
+    for group in &groups[1..] {
+        let derivation = &group[0];
+        let id = derivation.id.as_str();
+        let new_pos = group_pos(group);
+        if LEXICAL_DERIVATIONS.contains(&id) {
+            lemma = if derivation.surface.is_empty() {
+                stem.clone()
+            } else {
+                derived_lemma(format!("{stem}{}", derivation.surface), id)
+            };
+            derived = true;
+            if let Some(new_pos) = new_pos {
+                pos = new_pos;
+            }
+            (participle, verbal_noun, infinitive, converb) = (false, false, false, false);
+            (adjective_as_noun, number_as_noun) = (false, false);
+        } else if PARTICIPLES.contains(&id) {
+            participle = true;
+        } else if VERBAL_NOUNS.contains(&id) {
+            verbal_noun = true;
+            infinitive |= id == "Inf1";
+        } else if CONVERBS.contains(&id) {
+            converb = true;
+        } else if let Some(new_pos) = new_pos.filter(|_| id != "Zero") {
+            pos = new_pos;
+        } else if id == "Zero" && new_pos == Some("Noun") && !participle && !verbal_noun {
+            // A number with suffixes, as in "1990'da", stays a number. IMST keeps an
+            // adjective used as a noun an adjective.
+            if pos == "Num" {
+                number_as_noun = true;
+            } else if pos == "Adj" && imst {
+                adjective_as_noun = true;
+            } else {
+                pos = "Noun";
+            }
+        }
+        stem.push_str(&surface(group));
+    }
+    // A participle, verbal noun or converb anywhere in the word makes it a verb, even
+    // one before a lexical derivation.
+    participle |= ids.iter().any(|id| PARTICIPLES.contains(id));
+    verbal_noun |= ids.iter().any(|id| VERBAL_NOUNS.contains(id));
+    infinitive |= ids.contains(&"Inf1");
+    converb |= ids.iter().any(|id| CONVERBS.contains(id));
+
+    let upos = upos(
+        item,
+        pos,
+        participle || verbal_noun || converb,
+        &word,
+        derived,
+        imst,
+    );
+    let xpos = xpos(
+        item,
+        upos,
+        (participle, verbal_noun, converb),
+        adjective_as_noun,
+        number_as_noun,
+        imst,
+    );
+    let (inflected, voices, moods) = inflectional_features(&ids, imst);
+    let mut feats = if derived {
+        Features::new()
+    } else {
+        root_features(item, upos, imst)
+    };
+    feats.extend(inflected);
+    if !voices.is_empty() {
+        set(&mut feats, "Voice", &voices.concat());
+    }
+    if !moods.is_empty() || (imst && upos == "VERB") {
+        set_mood(&mut feats, &moods);
+    }
+
+    if matches!(upos, "NOUN" | "PROPN" | "PRON") || adjective_as_noun || number_as_noun {
+        set_default(&mut feats, "Case", "Nom");
+        set_default(&mut feats, "Number", "Sing");
+        set_default(&mut feats, "Person", "3");
+    } else if upos == "VERB" {
+        set_default(&mut feats, "Polarity", "Pos");
+        let plural = is(&feats, "Number", "Plur");
+        // Whether the verb has a person, or `None` to keep what its morphemes give.
+        let has_person = if verbal_noun {
+            set_default(&mut feats, "Case", "Nom");
+            Some(if imst { plural } else { !infinitive })
+        } else if participle {
+            // A participle used as a noun has a case or a plural.
+            if feats.contains_key("Case") || plural {
+                set_default(&mut feats, "Case", "Nom");
+                Some(plural || !imst)
+            } else {
+                Some(false)
+            }
+        } else if converb {
+            None
+        } else {
+            Some(true)
+        };
+        match has_person {
+            Some(true) => {
+                set_default(&mut feats, "Number", "Sing");
+                set_default(&mut feats, "Person", "3");
+            }
+            Some(false) => {
+                feats.remove("Number");
+                feats.remove("Person");
+            }
+            None => {}
+        }
+    }
+    (lemma, upos, xpos, conllu_features(&feats))
+}
+
+/// Python: `_upos`.
+fn upos(
+    item: &Item,
+    pos: &str,
+    verbal: bool,
+    word: &str,
+    derived: bool,
+    imst: bool,
+) -> &'static str {
+    if verbal {
+        return "VERB";
+    }
+    let capitalized = word.chars().next().is_some_and(char::is_uppercase);
+    if !derived
+        && item.primary_pos == "Noun"
+        && (item.secondary_pos == "Prop" || (item.secondary_pos == "Abbrv" && capitalized))
+    {
+        return "PROPN";
+    }
+    match pos {
+        "Conj" => {
+            let word = lower(word);
+            if !imst && matches!(word.as_str(), "da" | "de") {
+                "PART"
+            } else if !imst && SUBORDINATING_CONJUNCTIONS.contains(&word.as_str()) {
+                "SCONJ"
+            } else {
+                "CCONJ"
+            }
+        }
+        "Noun" => "NOUN",
+        "Verb" => "VERB",
+        "Adj" => "ADJ",
+        "Adv" | "Dup" => "ADV",
+        "Pron" => "PRON",
+        "Det" => "DET",
+        "Num" => "NUM",
+        "Postp" => "ADP",
+        "Interj" => "INTJ",
+        "Ques" => "AUX",
+        "Punc" => "PUNCT",
+        _ => "X",
+    }
+}
+
+/// Python: `_xpos`. `verbal` is whether the word has a participle, whether it has a
+/// verbal noun and whether it has a converb.
+fn xpos(
+    item: &Item,
+    upos: &str,
+    verbal: (bool, bool, bool),
+    adjective_as_noun: bool,
+    number_as_noun: bool,
+    imst: bool,
+) -> String {
+    let (participle, verbal_noun, converb) = verbal;
+    let xpos = match upos {
+        "PART" if item.primary_pos == "Conj" => "Emph",
+        "NUM" if number_as_noun => "NNum",
+        "NUM" => "ANum",
+        "ADJ" if adjective_as_noun => "NAdj",
+        "VERB" if imst => "Verb",
+        "VERB" if participle => "Ptcp",
+        "VERB" if verbal_noun => "Vnoun",
+        "VERB" if converb => "Conv",
+        "VERB" => "_",
+        _ if !matches!(item.secondary_pos.as_str(), "" | "Unk")
+            && matches!(item.primary_pos.as_str(), "Postp" | "Pron") =>
+        {
+            if item.root == "birbiri" {
+                "Recip"
+            } else {
+                item.secondary_pos.as_str()
+            }
+        }
+        _ if item.secondary_pos == "Prop" && imst => "Prop",
+        "NOUN" if imst => "Noun",
+        "ADJ" => "Adj",
+        "ADV" if imst => "Adverb",
+        "DET" if imst => "Det",
+        "CCONJ" | "SCONJ" if imst => "Conj",
+        _ => "_",
+    };
+    xpos.to_owned()
+}
+
+/// The features that the dictionary item gives a word that isn't derived. Python:
+/// `_root_features`.
+fn root_features(item: &Item, upos: &str, imst: bool) -> Features {
+    let mut feats = Features::new();
+    if is_abbreviation(&item.secondary_pos) {
+        set(&mut feats, "Abbr", "Yes");
+    }
+    if item.primary_pos == "Dup" {
+        set(&mut feats, "Echo", "Rdp");
+    }
+    let root = item.root.as_str();
+    let pron_type = match upos {
+        "NUM" => {
+            let num_type = match item.secondary_pos.as_str() {
+                "Ord" => "Ord",
+                "Dist" => "Dist",
+                _ => "Card",
+            };
+            set(&mut feats, "NumType", num_type);
+            None
+        }
+        "DET" => Some(match root {
+            "bu" | "şu" | "o" | "her" | "tüm" | "bütün" => "Dem",
+            "hiçbir" => "Neg",
+            "hangi" | "kaç" => "Int",
+            _ => "Ind",
+        }),
+        "PRON" => match (root, item.secondary_pos.as_str()) {
+            ("birbiri", _) => Some("Rcp"),
+            ("hiçbiri" | "kimse", _) => Some("Neg"),
+            ("bura" | "şura" | "ora", _) => Some("Loc"),
+            (_, "Reflex") => {
+                if imst {
+                    set(&mut feats, "Reflex", "Yes");
+                }
+                Some("Prs")
+            }
+            (_, "Pers") => Some("Prs"),
+            (_, "Demons") => Some("Dem"),
+            (_, "Ques") => Some("Int"),
+            (_, "Quant") => Some("Ind"),
+            _ => None,
+        },
+        _ => None,
+    };
+    if let Some(pron_type) = pron_type {
+        set(&mut feats, "PronType", pron_type);
+    }
+    feats
+}
+
+fn apertium_punctuation(word: &str) -> &'static str {
+    match word {
+        "." | "!" | "?" | "..." | ":" | ";" => "<sent>",
+        "," => "<cm>",
+        "-" | "–" | "—" => "<guio>",
+        "(" | "[" | "{" => "<lpar>",
+        ")" | "]" | "}" => "<rpar>",
+        "\"" | "'" | "«" | "»" => "<quot>",
+        _ => "<sym>",
+    }
+}
+
+/// Python: `ApertiumFormatter.format`.
+fn apertium(analysis: &WordAnalysis) -> String {
+    let item = &analysis.item;
+    if item.primary_pos == "Punc" {
+        let word = format!("{}{}", analysis.stem, analysis.suffix);
+        let tag = apertium_punctuation(&word);
+        return word + tag;
+    }
+    if item.primary_pos == "Ques" {
+        if analysis.suffix.is_empty() {
+            return "mi<qst>".to_owned();
+        }
+        return format!(
+            "mi<qst><cop>{}",
+            apertium_verb(&ids(&analysis.morphemes[1..]), true)
+        );
+    }
+    let mut result = if item.lemma == "imek" {
+        "i".to_owned()
+    } else {
+        root_lemma(analysis)
+    };
+    result.push_str(&apertium_root(item));
+    for (g, group) in groups(analysis).into_iter().enumerate() {
+        let mut pos = item.primary_pos.as_str();
+        let mut start = 1;
+        let mut copula = false;
+        if g > 0 {
+            let derivation = group[0].id.as_str();
+            let target = group.get(1).and_then(pos_of);
+            if let Some(target) = target {
+                start = 2;
+                pos = target;
+            }
+            copula = derivation == "Zero" && pos == "Verb";
+            result.push_str(&apertium_derivation(derivation, target));
+        }
+        let ids = ids(&group[start..]);
+        result.push_str(&match pos {
+            "Verb" => apertium_verb(&ids, copula),
+            _ => apertium_nominal(&ids, pos == "Pron"),
+        });
+    }
+    result
+}
+
+/// Python: `_apertium_root`.
+fn apertium_root(item: &Item) -> String {
+    if item.lemma == "imek" {
+        return "<cop>".to_owned();
+    }
+    let secondary = item.secondary_pos.as_str();
+    let tags = match item.primary_pos.as_str() {
+        "Verb" if item.root == "değil" => "<vaux><neg>",
+        "Verb" => "<v>",
+        "Noun" if secondary == "Prop" => "<np><al>",
+        "Noun" if is_abbreviation(secondary) => "<n><abbr>",
+        "Noun" => "<n>",
+        "Pron" if item.root == "birbiri" => "<prn><recip>",
+        "Pron" => match secondary {
+            "Pers" => "<prn><pers>",
+            "Demons" => "<prn><dem>",
+            "Ques" => "<prn><itg>",
+            "Reflex" => "<prn><ref>",
+            "Quant" => "<prn><qnt>",
+            _ => "<prn>",
+        },
+        "Det" if matches!(item.root.as_str(), "bu" | "şu" | "o") => "<det><dem>",
+        "Det" => "<det><ind>",
+        "Num" => match secondary {
+            "Ord" => "<num><ord>",
+            "Dist" => "<num><dist>",
+            "Percent" => "<num><percent>",
+            _ => "<num>",
+        },
+        "Conj" if SUBORDINATING_CONJUNCTIONS.contains(&lower(&item.lemma).as_str()) => "<cnjsub>",
+        "Conj" => "<cnjcoo>",
+        "Adj" => "<adj>",
+        "Adv" | "Dup" => "<adv>",
+        "Postp" => "<post>",
+        "Interj" => "<ij>",
+        _ => "",
+    };
+    tags.to_owned()
+}
+
+/// The tags of a derivation, some of which depend on the part of speech it makes.
+/// Python: `_apertium_derivation`.
+fn apertium_derivation(id: &str, target: Option<&str>) -> String {
+    let noun = target == Some("Noun");
+    let tags = match id {
+        "Zero" => match target {
+            Some("Noun") => "<subst>",
+            Some("Verb") => "<cop>",
+            _ => "",
+        },
+        "Agt" if target == Some("Adj") => "<agt><adj>",
+        "Agt" => "<agt><n>",
+        "Rel" if target == Some("Pron") => "<rel><prn>",
+        "Rel" | "Related" => "<rel><adj>",
+        "PresPart" if noun => "<gpr_rsub><subst>",
+        "PresPart" => "<gpr_rsub>",
+        "PastPart" | "NarrPart" if noun => "<ger_past>",
+        "PastPart" | "NarrPart" => "<gpr_past>",
+        "FutPart" if noun => "<ger_fut>",
+        "FutPart" => "<gpr_fut>",
+        "Ness" => "<abstr><n>",
+        "With" => "<with><adj>",
+        "Without" => "<without><adj>",
+        "Dim" => "<dim><n>",
+        "JustLike" => "<sim><adj>",
+        "Ly" => "<advl>",
+        "Become" => "<der_become><v>",
+        "Acquire" => "<der_acquire><v>",
+        "Caus" => "<caus>",
+        "Pass" => "<pass>",
+        "Reflex" => "<ref>",
+        "Recip" => "<coop>",
+        "Able" => "<abil>",
+        "Hastily" => "<iver>",
+        "Almost" => "<eyaz>",
+        "Inf1" => "<inf>",
+        "Inf2" | "ActOf" => "<ger>",
+        "Inf3" => "<ger_abst>",
+        "NotState" => "<neg><ger_abst>",
+        "AorPart" => "<gpr_aor>",
+        "FeelLike" => "<gpr_pot>",
+        "AfterDoingSo" => "<gna_perf>",
+        "ByDoingSo" => "<gna_impf>",
+        "When" => "<gna_when>",
+        "While" => "<gna_ken>",
+        "AsLongAs" => "<gna_cond>",
+        "WithoutHavingDoneSo" => "<gna_neg>",
+        "WithoutBeingAbleToHaveDoneSo" => "<abil><gna_neg>",
+        _ => return format!("<{}>", id.to_lowercase()),
+    };
+    tags.to_owned()
+}
+
+fn apertium_person(id: &str) -> String {
+    let (number, person) = agreement(id).expect("an agreement morpheme");
+    let number = if number == "Sing" { "sg" } else { "pl" };
+    format!("<p{person}><{number}>")
+}
+
+/// Python: `_apertium_nominal`.
+fn apertium_nominal(ids: &[&str], pronoun: bool) -> String {
+    let mut tags = String::new();
+    let (mut has_case, mut has_agreement) = (false, false);
+    for &id in ids {
+        if agreement(id).is_some() {
+            has_agreement = true;
+            // A noun's third person is left out, and its plural is just `<pl>`.
+            if pronoun || !id.starts_with("A3") {
+                tags.push_str(&apertium_person(id));
+            } else if id == "A3pl" {
+                tags.push_str("<pl>");
+            }
+        } else if possessive(id).is_some() {
+            if id == "P3sg" {
+                tags.push_str("<px3sp>");
+            } else {
+                tags.push_str(&format!("<px{}>", &id[1..]));
+            }
+        } else if CASES.contains(&id) {
+            has_case = true;
+            if id == "Equ" {
+                tags.push_str("<sim>");
+            } else {
+                tags.push_str(&format!("<{}>", id.to_lowercase()));
+            }
+        }
+    }
+    if has_agreement && !has_case {
+        tags.push_str("<nom>");
+    }
+    tags
+}
+
+/// Python: `_apertium_verb`.
+fn apertium_verb(ids: &[&str], copula: bool) -> String {
+    let mut tags = String::new();
+    let mut has_tense = false;
+    for &id in ids {
+        let tense = match id {
+            "Past" => "<ifi>",
+            "Prog1" | "Prog2" => "<prog>",
+            "Aor" => "<aor>",
+            "Fut" => "<fut>",
+            "Neces" => "<nec>",
+            "Opt" => "<opt>",
+            // The desiderative "-sa" of "gelse" is the conditional suffix.
+            "Cond" | "Desr" => "<cond>",
+            "Imp" => "<imp>",
+            // "-miş" after a tense, or after a noun, is the evidential copula.
+            "Narr" if has_tense || copula => "<evid>",
+            "Narr" => "<past>",
+            _ => "",
+        };
+        if !tense.is_empty() {
+            tags.push_str(tense);
+            has_tense = true;
+        } else if id == "Neg" && !copula {
+            tags.push_str("<neg>");
+        } else if id == "Unable" {
+            tags.push_str("<abil><neg>");
+        } else if id == "Cop" {
+            tags.push_str("<gm>");
+        } else if agreement(id).is_some() {
+            tags.push_str(&apertium_person(id));
+        }
+    }
+    tags
+}
+
+/// Python: `UniMorphFormatter.format`.
+fn unimorph(analysis: &WordAnalysis, add_lemma_and_surface: bool) -> String {
+    let features = unimorph_features(analysis);
+    if !add_lemma_and_surface {
+        return features;
+    }
+    format!(
+        "{}\t{}{}\t{features}",
+        unimorph_lemma(analysis),
+        analysis.stem,
+        analysis.suffix
+    )
+}
+
+/// The group where the last lexical derivation of the word starts, the part of speech
+/// it makes, and the lemma it makes; or the first group, the root's part of speech and
+/// `None` if the word has no lexical derivation. Python: `_last_lexical_derivation`.
+fn last_lexical_derivation(analysis: &WordAnalysis) -> (usize, &str, Option<String>) {
+    let groups = groups(analysis);
+    let mut stem = surface(groups[0]);
+    let (mut last, mut pos, mut lemma) = (0, analysis.item.primary_pos.as_str(), None);
+    for (g, group) in groups.iter().enumerate().skip(1) {
+        let derivation = &group[0];
+        if LEXICAL_DERIVATIONS.contains(&derivation.id.as_str()) {
+            last = g;
+            lemma = Some(derived_lemma(
+                format!("{stem}{}", derivation.surface),
+                &derivation.id,
+            ));
+            pos = group_pos(group).unwrap_or(pos);
+        }
+        stem.push_str(&surface(group));
+    }
+    (last, pos, lemma)
+}
+
+/// The dictionary item's lemma, or the lemma that the last lexical derivation makes,
+/// with the infinitive suffix if it makes a verb. Python: `_unimorph_lemma`.
+fn unimorph_lemma(analysis: &WordAnalysis) -> String {
+    let (_, pos, lemma) = last_lexical_derivation(analysis);
+    let Some(lemma) = lemma else {
+        return analysis.item.lemma.clone();
+    };
+    if pos != "Verb" {
+        return lemma;
+    }
+    let back = lemma
+        .chars()
+        .rev()
+        .find(|&c| is_vowel(c))
+        .map_or(true, is_back);
+    lemma + if back { "mak" } else { "mek" }
+}
+
+/// Python: `_unimorph_features`.
+fn unimorph_features(analysis: &WordAnalysis) -> String {
+    let item = &analysis.item;
+    if item.primary_pos == "Punc" {
+        return "PUNCT".to_owned();
+    }
+    let groups = groups(analysis);
+    // The features are those of the word that the last lexical derivation makes.
+    let (last_lexical, pos, _) = last_lexical_derivation(analysis);
+    let mut morphemes: Vec<&str> = Vec::new();
+    // The morphemes of a noun or adjective made a verb, as in "evdeyim".
+    let mut copula: Option<Vec<&str>> = None;
+    for (g, group) in groups.iter().enumerate().skip(last_lexical) {
+        let group_ids = ids(group);
+        let start = if g > 0 && group.get(1).and_then(pos_of).is_some() {
+            2
+        } else {
+            1
+        };
+        let derived = g > last_lexical;
+        if derived && group_ids[0] == "Zero" && group_pos(group) == Some("Verb") {
+            copula = Some(group_ids[start..].to_vec());
+            continue;
+        }
+        if derived && !LEXICAL_DERIVATIONS.contains(&group_ids[0]) {
+            morphemes.push(group_ids[0]);
+        }
+        morphemes.extend_from_slice(&group_ids[start..]);
+    }
+    match pos {
+        "Verb" => {
+            morphemes.extend(copula.iter().flatten());
+            let nominal = matches!(analysis.pos.as_str(), "Noun" | "Pron");
+            unimorph_verb(item, &morphemes, nominal)
+        }
+        "Noun" | "Pron" => {
+            let pos = if pos == "Pron" { "PRO" } else { "N" };
+            unimorph_nominal(pos, &morphemes, copula.as_deref())
+        }
+        "Adj" if copula.is_some() => {
+            let (mut tense, mut person, mut number) = ("PRS", "3", "SG");
+            for &id in copula.iter().flatten() {
+                if agreement(id).is_some() {
+                    (person, number) = unimorph_person(id);
+                } else if matches!(id, "Past" | "Narr") {
+                    tense = unimorph_copula_tense(id).expect("a tense");
+                }
+            }
+            format!("ADJ;LGSPEC1;{tense};{person};{number};POS;DECL")
+        }
+        _ => match pos {
+            "Adj" => "ADJ",
+            "Adv" | "Dup" => "ADV",
+            "Num" => "NUM",
+            "Det" => "DET",
+            "Postp" => "ADP",
+            "Conj" => "CONJ",
+            "Interj" => "INTJ",
+            "Ques" => "PART;INTR",
+            _ => "X",
+        }
+        .to_owned(),
+    }
+}
+
+/// UniMorph leaves the `LGSPEC` tags to each language. An adjective used as a
+/// predicate is `LGSPEC1`, and the "-miş" of a noun or adjective used as a
+/// predicate, as in "güzelmiş", is `LGSPEC2`.
+fn unimorph_copula_tense(id: &str) -> Option<&'static str> {
+    match id {
+        "Past" => Some("PST"),
+        "Narr" => Some("LGSPEC2"),
+        "Cond" => Some("COND"),
+        _ => None,
+    }
+}
+
+/// The person and number of an agreement or possessive morpheme, such as `("1",
+/// "SG")` for `A1sg`. Python: `_unimorph_person`.
+fn unimorph_person(id: &str) -> (&'static str, &'static str) {
+    let (number, person) = number_and_person(id).expect("an agreement or possessive");
+    (person, if number == "Sing" { "SG" } else { "PL" })
+}
+
+fn unimorph_possessive(id: &str) -> String {
+    let (person, number) = unimorph_person(id);
+    format!("PSS{person}{}", &number[..1])
+}
+
+/// Python: `_unimorph_nominal`.
+fn unimorph_nominal(pos: &str, ids: &[&str], copula: Option<&[&str]>) -> String {
+    let (mut case, mut number) = ("NOM".to_owned(), "SG");
+    let mut possessive_tag = None;
+    for &id in ids {
+        if matches!(id, "A1pl" | "A2pl" | "A3pl") {
+            number = "PL";
+        } else if possessive(id).is_some() {
+            possessive_tag = Some(unimorph_possessive(id));
+        } else if CASES.contains(&id) && id != "Nom" {
+            case = if id == "Equ" {
+                "EQTV".to_owned()
+            } else {
+                id.to_uppercase()
+            };
+        }
+    }
+    if let Some(copula) = copula {
+        // The subject is the noun's third person unless the copula has another.
+        let mut argument = format!("ARGNO3{}", &number[..1]);
+        let mut tense = "PRS";
+        for &id in copula {
+            if agreement(id).is_some() && id != "A3sg" {
+                let (person, subject_number) = unimorph_person(id);
+                argument = format!("ARGNO{person}{}", &subject_number[..1]);
+            } else if let Some(copula_tense) = unimorph_copula_tense(id) {
+                tense = copula_tense;
+            }
+        }
+        return format!("{pos};{argument};{number};{tense}");
+    }
+    match possessive_tag {
+        Some(possessive_tag) => format!("{pos};{case};{number};{possessive_tag}"),
+        None => format!("{pos};{case};{number}"),
+    }
+}
+
+/// Python: `_unimorph_verb`.
+fn unimorph_verb(item: &Item, ids: &[&str], nominal: bool) -> String {
+    let mut voices: Vec<&str> = Vec::new();
+    let mut potential = false;
+    let mut polarity = if item.root == "değil" { "NEG" } else { "POS" };
+    let (mut non_finite, mut evidential, mut tense, mut aspect) = (None, None, None, None);
+    let mut case: Option<String> = None;
+    let mut possessive_tag: Option<String> = None;
+    let mut mood = "IND";
+    let (mut person, mut number) = ("3", "SG");
+    let mut has_tense = false;
+    for &id in ids {
+        match id {
+            "Caus" => voices.push("CAUS"),
+            "Pass" => voices.push("PASS"),
+            "Reflex" => voices.push("REFL"),
+            "Recip" => voices.push("RECP"),
+            "Able" => potential = true,
+            "Unable" => {
+                potential = true;
+                polarity = "NEG";
+            }
+            "Neg" => polarity = "NEG",
+            "PresPart" | "PastPart" | "NarrPart" | "FutPart" => {
+                non_finite = Some("V.PTCP");
+                tense = Some(match id {
+                    "PresPart" => "PRS",
+                    "FutPart" => "FUT",
+                    _ => "PST",
+                });
+            }
+            "AorPart" => {
+                non_finite = Some("V.PTCP");
+                aspect = Some("HAB");
+            }
+            _ if VERBAL_NOUNS.contains(&id) => {
+                non_finite = Some("V.MSDR");
+                if id == "NotState" {
+                    polarity = "NEG";
+                }
+            }
+            _ if CONVERBS.contains(&id) => {
+                non_finite = Some("V.CVB");
+                if id == "WithoutBeingAbleToHaveDoneSo" {
+                    potential = true;
+                }
+                if id.starts_with("Without") {
+                    polarity = "NEG";
+                }
+            }
+            "Prog1" | "Prog2" | "Aor" => {
+                tense = Some("PRS");
+                aspect = Some(if id == "Aor" { "HAB" } else { "PROG" });
+                has_tense = true;
+            }
+            "Fut" => {
+                tense = Some("FUT");
+                has_tense = true;
+            }
+            "Past" => {
+                if has_tense {
+                    match tense {
+                        Some("FUT") => aspect = Some("PROSP"),
+                        Some("PST") => aspect = Some("PFV"),
+                        _ => {}
+                    }
+                }
+                tense = Some("PST");
+                has_tense = true;
+            }
+            "Narr" => {
+                evidential = Some("INFR");
+                if !has_tense {
+                    tense = Some("PST");
+                }
+                has_tense = true;
+            }
+            "Neces" => {
+                mood = "OBLIG";
+                tense = tense.or(Some("PRS"));
+                has_tense = true;
+            }
+            "Imp" => mood = "IMP",
+            "Opt" => mood = "OPT",
+            "Desr" | "Cond" => mood = "COND",
+            _ if agreement(id).is_some() => (person, number) = unimorph_person(id),
+            _ if possessive(id).is_some() => possessive_tag = Some(unimorph_possessive(id)),
+            "Acc" | "Dat" | "Loc" | "Abl" | "Gen" | "Ins" => case = Some(id.to_uppercase()),
+            _ => {}
+        }
+    }
+
+    let mut tags: Vec<String> = vec![non_finite.unwrap_or("V").to_owned()];
+    tags.extend(voices.iter().map(|&voice| voice.to_owned()));
+    if potential {
+        tags.push("POT".to_owned());
+    }
+    let mut push = |tag: Option<&str>| tags.extend(tag.map(str::to_owned));
+    if non_finite.is_some() {
+        if nominal && case.is_none() {
+            case = Some("NOM".to_owned());
+        }
+        push(tense);
+        push(aspect);
+        push(Some(polarity));
+        push(case.as_deref());
+        push((number == "PL").then_some("PL"));
+        push(possessive_tag.as_deref());
+        return tags.join(";");
+    }
+    if mood == "IMP" {
+        for tag in ["IMP", person, number, polarity, "DECL"] {
+            push(Some(tag));
+        }
+        return tags.join(";");
+    }
+    // The evidential comes before the mood, except after the necessitative.
+    if mood == "OBLIG" || evidential.is_none() {
+        push(Some(mood));
+        if mood == "OBLIG" {
+            push(evidential);
+        }
+    } else {
+        push(evidential);
+        if mood != "IND" {
+            push(Some(mood));
+        }
+    }
+    for tag in [
+        tense,
+        aspect,
+        Some(person),
+        Some(number),
+        Some(polarity),
+        Some("DECL"),
+    ] {
+        push(tag);
+    }
+    tags.join(";")
 }

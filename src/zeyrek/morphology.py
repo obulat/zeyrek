@@ -12,6 +12,8 @@ from zeyrek import tokenization, tr, unknown_tokens
 from zeyrek.attributes import SecondaryPos
 from zeyrek.disambiguation import Disambiguator
 from zeyrek.formatters import (
+    ApertiumFormatter,
+    ConlluFormatter,
     DefaultFormatter,
     Formatter,
     MorphemesFormatter,
@@ -20,6 +22,7 @@ from zeyrek.formatters import (
     SequenceFormatter,
     StemEndingFormatter,
     UDFormatter,
+    UniMorphFormatter,
 )
 from zeyrek.informal_morphotactics import InformalTurkishMorphotactics
 from zeyrek.lexicon import RootLexicon
@@ -179,6 +182,14 @@ def _rust_formatter(formatter: Formatter) -> "zeyrek_rs.Formatter | None":
         return zeyrek_rs.Formatter("UD", add_surface=formatter.add_surface)
     if kind is ReadableFormatter:
         return zeyrek_rs.Formatter("Readable", style=formatter.style)
+    if kind is ConlluFormatter:
+        return zeyrek_rs.Formatter("Conllu", dialect=formatter.dialect)
+    if kind is ApertiumFormatter:
+        return zeyrek_rs.Formatter("Apertium")
+    if kind is UniMorphFormatter:
+        return zeyrek_rs.Formatter(
+            "UniMorph", add_lemma_and_surface=formatter.add_lemma_and_surface
+        )
     return None
 
 
@@ -258,6 +269,9 @@ class MorphAnalyzer:
         "leipzig": partial(ReadableFormatter, "leipzig"),
         "turkish": partial(ReadableFormatter, "turkish"),
         "russian": partial(ReadableFormatter, "russian"),
+        "conllu": ConlluFormatter,
+        "apertium": ApertiumFormatter,
+        "unimorph": UniMorphFormatter,
     }
 
     def __init__(
