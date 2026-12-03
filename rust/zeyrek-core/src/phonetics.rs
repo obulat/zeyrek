@@ -49,7 +49,7 @@ pub fn is_vowel(c: char) -> bool {
     )
 }
 
-fn is_voiceless(c: char) -> bool {
+pub(crate) fn is_voiceless(c: char) -> bool {
     matches!(c, 'ş' | 'k' | 'h' | 'ç' | 's' | 't' | 'f' | 'p')
 }
 
