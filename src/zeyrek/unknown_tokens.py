@@ -7,9 +7,7 @@ Zemberek adds a dictionary item for the unknown stem, analyzes the word and remo
 the item. zeyrek analyzes the stem with the item without adding it.
 """
 
-import functools
 import re
-from importlib import resources
 
 from zeyrek import tr
 from zeyrek.attributes import PrimaryPos, RootAttribute, SecondaryPos
@@ -18,9 +16,9 @@ from zeyrek.lexicon_helpers import (
     guess_for_abbreviation,
     replace_english_specific_chars,
     to_turkish_letter_pronunciation,
-    turkish_numbers_to_string,
 )
 from zeyrek.morphotactics import StemTransition, TurkishMorphotactics, p3sg
+from zeyrek.numbers import ONES, TENS, digits_to_words, ordinal, roman_to_decimal
 from zeyrek.rulebasedanalyzer import RuleBasedAnalyzer, SingleAnalysis
 from zeyrek.tokenization import Token, TokenType
 
@@ -32,10 +30,6 @@ _FOREIGN_DIACRITICS = str.maketrans(
     "ÀÁÂÃÄÅÈÉÊËÌÍÎÏÑÒÓÔÕÙÚÛàáâãäåèéêëìíîïñòóôõùúû",
     "AAAAAAEEEEIIIINOOOOUUUaaaaaaeeeeiiiinoooouuu",
 )
-_ROMAN_NUMERAL = re.compile(
-    r"(M{0,3})(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})", re.IGNORECASE
-)
-_ROMAN_VALUES = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
 # Zemberek's number patterns. A number can match several: "10.30" is a real number
 # and a clock time.
 _NUMERALS = [
@@ -63,19 +57,6 @@ _NUMERALS = [
 _THOUSANDS = re.compile(r"[+-]?\d{1,3}(?:\.\d{3})+")
 _PROPER = (SecondaryPos.ProperNoun, SecondaryPos.Abbreviation)
 
-_UNITS = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
-_TENS = [
-    "",
-    "on",
-    "yirmi",
-    "otuz",
-    "kırk",
-    "elli",
-    "altmış",
-    "yetmiş",
-    "seksen",
-    "doksan",
-]
 # How numbers that end in zeros end: "0" is "sıfır", "100" is "yüz", "1000" is "bin".
 _ZEROS = ["sıfır", "yüz", *["bin"] * 3, *["milyon"] * 3, *["milyar"] * 3]
 
@@ -122,34 +103,15 @@ def numeral_ending(number: str) -> str:
         digit = int(char)
         if zeros == -1:
             if digit:
-                return _UNITS[digit]
+                return ONES[digit]
             zeros = 0
         elif digit:
-            return _TENS[digit] if zeros == 0 else _ZEROS[zeros]
+            return TENS[digit] if zeros == 0 else _ZEROS[zeros]
         else:
             zeros += 1
             if zeros == len(_ZEROS):
                 return ""
     return _ZEROS[zeros] if zeros >= 0 else ""
-
-
-def roman_to_decimal(numeral: str) -> int:
-    if not numeral or not _ROMAN_NUMERAL.fullmatch(numeral):
-        return -1
-    result = previous = 0
-    for char in reversed(numeral.upper()):
-        value = _ROMAN_VALUES[char]
-        result += -value if value < previous else value
-        previous = value
-    return result
-
-
-@functools.cache
-def ordinals() -> dict[str, str]:
-    """The ordinal of each number word: "iki" is "ikinci"."""
-    path = resources.files("zeyrek") / "resources/tr/turkish-ordinal-numbers.txt"
-    lines = path.read_text(encoding="utf8").splitlines()
-    return dict(line.split(":") for line in lines if line)
 
 
 def _split_numeral(text: str) -> tuple[str, str]:
@@ -301,13 +263,11 @@ class UnknownTokenAnalyzer:
         stem, ending = _split_numeral(text)
         if _THOUSANDS.fullmatch(stem):
             kinds = [SecondaryPos.Cardinal]
-            lemma = turkish_numbers_to_string(
-                stem.lstrip("+-").replace(".", "")
-            ).split()[-1]
+            lemma = digits_to_words(stem.lstrip("+-").replace(".", "")).split()[-1]
         else:
             kinds = [kind for pattern, kind in _NUMERALS if pattern.fullmatch(stem)]
             if stem.endswith("."):
-                lemma = ordinals().get(numeral_ending(stem[:-1]), "")
+                lemma = ordinal(numeral_ending(stem[:-1])) or ""
             else:
                 lemma = numeral_ending(stem)
         if not kinds or not lemma:
@@ -339,7 +299,7 @@ class UnknownTokenAnalyzer:
             return []
         lemma = numeral_ending(str(decimal))
         if stem.endswith("."):
-            lemma = ordinals().get(lemma, "")
+            lemma = ordinal(lemma) or ""
         if not lemma:
             return []
         item = DictionaryItem(

@@ -143,6 +143,16 @@ also use on its own:
 "(2020)'de “Ali” dedi: $40."
 ```
 
+`zeyrek.numbers` writes numbers in Turkish words and reads them back:
+
+```pycon
+>>> from zeyrek import numbers
+>>> numbers.to_words(1990), numbers.ordinal_to_words("101.")
+('bin dokuz yüz doksan', 'yüz birinci')
+>>> numbers.to_number("iki bin üç yüz kırk beş")
+2345
+```
+
 `SpellChecker` checks the spelling of words and suggests corrections:
 
 ```pycon

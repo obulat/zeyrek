@@ -9,7 +9,6 @@ import zeyrek
 from zeyrek import unknown_tokens
 from zeyrek.attributes import PhoneticAttribute, calculate_phonetic_attributes
 from zeyrek.lexicon import RootLexicon
-from zeyrek.lexicon_helpers import turkish_numbers_to_string
 from zeyrek.morphology import MorphAnalyzer
 from zeyrek.morphotactics import SuffixTransition, generate_surface
 
@@ -143,20 +142,6 @@ def test_apostrophe_keeps_the_root_from_the_lexicon(analyzer):
 def test_analyze_keeps_apostrophes_for_the_analyzer(analyzer):
     words = analyzer.analyze("3'te Melik’in evindeydim.")
     assert [result[0].lemma for result in words] == ["3", "Melik", "ev", "."]
-
-
-@pytest.mark.parametrize(
-    "number, words",
-    [
-        ("125", "yüz yirmi beş"),
-        ("1990", "bin dokuz yüz doksan"),
-        ("1000000", "bir milyon"),
-        ("05", "sıfır beş"),
-        ("00", "sıfır sıfır"),
-    ],
-)
-def test_numbers_in_words(number, words):
-    assert turkish_numbers_to_string(number) == words
 
 
 @pytest.mark.parametrize(
@@ -612,11 +597,6 @@ def test_known_proper_nouns_do_not_get_a_common_reading(analyzer):
 )
 def test_numeral_ending(number, ending):
     assert unknown_tokens.numeral_ending(number) == ending
-
-
-@pytest.mark.parametrize("numeral, value", [("XIX", 19), ("iv", 4), ("IIII", -1)])
-def test_roman_to_decimal(numeral, value):
-    assert unknown_tokens.roman_to_decimal(numeral) == value
 
 
 def item_analyses(analyzer, word):
