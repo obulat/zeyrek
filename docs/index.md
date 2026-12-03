@@ -18,7 +18,7 @@ or, in a project managed with [uv](https://docs.astral.sh/uv/):
 uv add zeyrek
 ```
 
-Zeyrek supports Python 3.10 and later.
+Zeyrek supports Python 3.11 and later.
 
 ## Usage
 
