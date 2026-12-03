@@ -452,6 +452,42 @@ in its marks, like `ı` for `i`, counts as less than a whole edit. A `SpellCheck
 second to create and about 100 MB of memory once it has made suggestions, so create one and
 reuse it.
 
+## Syllables and hyphenation
+
+`zeyrek.hyphenation` splits words into syllables and finds where to hyphenate them, as
+Zemberek's `TurkishSyllableExtractor` and `TurkishHyphenator` do:
+
+```pycon
+>>> from zeyrek.hyphenation import split_index, syllable_boundaries, syllables
+>>> syllables("öğretmenlerimizden")
+['öğ', 'ret', 'men', 'le', 'ri', 'miz', 'den']
+>>> syllable_boundaries("merhaba")
+[0, 3, 5]
+```
+
+`split_index(word, space)` is where to break a word at the end of a line with `space`
+characters left, leaving one for the hyphen. It is the length of the word if the word
+fits, and -1 if not even its first syllable does, or if the word has no syllables:
+
+```pycon
+>>> word = "merhaba"
+>>> split_index(word, 6), split_index(word, 4), split_index(word, 3), split_index(word, 7)
+(5, 3, -1, 7)
+```
+
+Loanwords that don't follow the rules of Turkish syllables, such as `tren`, and words
+without a vowel get no syllables, and can't be hyphenated. Anything that isn't a vowel
+counts as a consonant, so punctuation stays with the letters next to it. With
+`strict=True`, as in Zemberek's `STRICT` mode, a syllable can't end in two consonants
+either:
+
+```pycon
+>>> syllables("tren"), syllables("kitap."), syllables("Ankara'da")
+([], ['ki', 'tap.'], ['An', 'ka', "ra'", 'da'])
+>>> syllables("türkçe"), syllables("türkçe", strict=True)
+(['türk', 'çe'], [])
+```
+
 ## Analyses in grammar terms
 
 `formatter="leipzig"`, `"turkish"` or `"russian"` writes each analysis in the terms of a grammar
