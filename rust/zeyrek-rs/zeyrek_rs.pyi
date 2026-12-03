@@ -157,6 +157,11 @@ class SpellChecker:
         the word's case and with its apostrophe, is the word itself."""
     def suggest(self, word: str) -> list[str]:
         """Words one edit away from a word, most likely first."""
+    def suggest_in_context(
+        self, word: str, left: str | None = None, right: str | None = None
+    ) -> list[str]:
+        """Words one edit away from a word, most likely first between `left` and
+        `right`. `None` is the start or the end of a sentence."""
 
 class DependencyModel:
     """The neural network of Zemberek's dependency parser. Python:

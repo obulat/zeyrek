@@ -502,9 +502,24 @@ so a proper noun needs its capital letter and its apostrophe:
 
 The suggestions are words the analyzer accepts. They are ranked by how often they appear in
 Zemberek's corpus and by how far they are from the misspelling, and a letter that differs only
-in its marks, like `ı` for `i`, counts as less than a whole edit. A `SpellChecker` takes under a
-second to create and about 100 MB of memory once it has made suggestions, so create one and
-reuse it.
+in its marks, like `ı` for `i`, counts as less than a whole edit.
+
+`suggest_in_context` ranks the same suggestions by the words around the misspelling, with
+Zemberek's bigram model: how often each suggestion follows the word before it and precedes
+the word after it. `None` stands for the start or the end of a sentence:
+
+```pycon
+>>> checker.suggest("adm")[:3]
+['adam', 'adı', 'adım']
+>>> checker.suggest_in_context("adm", "benim", None)[:3]
+['adım', 'adam', 'adı']
+>>> checker.suggest_in_context("kr", None, "yağıyor")[:3]
+['kar', 'ki', 'kur']
+```
+
+A `SpellChecker` takes under a second to create and about 100 MB of memory once it has made
+suggestions, and 20 MB more once it has ranked them in context (35 MB without zeyrek-rs), so
+create one and reuse it.
 
 ## Syllables and hyphenation
 
@@ -718,8 +733,7 @@ corpora support.
 Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
 disambiguation, tokenization and spell checking, but not yet:
 
-- normalization of noisy text, such as restoring Turkish letters and ranking spelling
-  suggestions by the words around them;
+- normalization of noisy text, such as restoring Turkish letters;
 - generating words from a lemma and morphemes.
 
 ## API reference

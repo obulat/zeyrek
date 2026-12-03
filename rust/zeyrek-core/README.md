@@ -61,10 +61,11 @@ own from a pool, so that searches on other threads don't wait for it.
 `SpellChecker` checks the spelling of words and suggests corrections. It builds a letter
 graph of an analyzer's stems and the endings in `endings.gz`, finds the words one edit
 away, and ranks them by the unigram model in `lm-unigram.gz`, which `UnigramModel`
-reads. It suggests the same words as Python. Python's `str.isalpha`, `str.isupper` and
-`str.islower` tell the case of a word there, and they're true for other characters than
-Rust's `char` methods. So `src/python_chars.rs` lists the characters they're true for in
-Python 3.13. The binding has it as `zeyrek_rs.SpellChecker`. Python:
+reads. `suggest_in_context` ranks them by the words before and after instead, with the
+bigram model in `lm-bigram.gz`, which `BigramModel` reads. It suggests the same words
+as Python. Python's `str.isalpha`, `str.isupper` and `str.islower` tell the case of a
+word there, and they're true for other characters than Rust's `char` methods. So
+`src/python_chars.rs` lists the characters they're true for in Python 3.13. The binding has it as `zeyrek_rs.SpellChecker`. Python:
 `zeyrek/spelling.py`.
 
 `Tokenizer::tokenize` splits a text into tokens, and `Tokenizer::sentence_spans` finds

@@ -242,3 +242,16 @@ without their circumflex, so a correctly written word can go without an analysis
 keeps every analysis then. Of the 40 TrMor2018 words with a circumflex that the two
 analyze differently, zeyrek's way chooses the right analysis for 27, and Zemberek's
 for 18.
+
+## Spelling suggestions
+
+The spell checker suggests the same words as Zemberek's `TurkishSpellChecker`, and
+ranks them the same way: `suggest` as Zemberek's `suggestForWord(word)`, with its
+unigram model, and `suggest_in_context` as `suggestForWord(word, left, right, lm)`
+with its bigram model, `lm.2gram.slm.gz`. Words with exactly the same score can come
+in another order, since each implementation finds them in its own order.
+
+Zemberek's bigram model keeps a 16-bit fingerprint of each word pair instead of the
+pair, so about one pair in 65,000 that the model doesn't have matches the fingerprint
+of one it has, and gets its probability. Zeyrek's copy of the model has those pairs
+too, so that it ranks every pair as Zemberek does.
