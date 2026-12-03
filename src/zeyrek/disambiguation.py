@@ -235,8 +235,8 @@ class Disambiguator:
         """
         analyses = drop_lowercase_proper_nouns(tokens, analyses)
         best = self._search(tokens, analyses)
-        constrained = agreement_rules(tokens, analyses, best)
-        return best if constrained is None else self._search(tokens, constrained)
+        corrected = agreement_rules(tokens, analyses, best)
+        return best if corrected is None else self._search(tokens, corrected)
 
     def _search(
         self, tokens: list[str], analyses: list[list[SingleAnalysis]]
@@ -315,6 +315,9 @@ _THIRD_PERSON_POSSESSIVES = {"P3sg", "P3pl"}
 _FIRST_AND_SECOND_PERSONS = {"A1sg", "A2sg", "A1pl", "A2pl"}
 _UNKNOWN_GENITIVE = re.compile(r"['’]n?[ıiuü]n$")
 _CLAUSE_PUNCTUATION = {".", ",", ";", ":", "!", "?", "(", ")", '"'}
+_PARTICLES = {"da", "de"}
+# Verbs that take no object: "olmak", to be, and "bulunmak", to exist.
+_WITHOUT_OBJECT = {"olmak", "bulunmak"}
 
 
 def _ids(analysis: SingleAnalysis) -> list[str]:
@@ -364,21 +367,53 @@ def _has_free_genitive(
     Whether the clause before the word at `i` has a third-person genitive that no
     word has taken. The word right after a genitive takes it when it's possessive,
     as "yardımı" in "vatandaşların yardımı", and so does a verb made a noun with a
-    possessive, such as "durdurduğu" or "olduğu".
+    possessive, such as "durdurduğu" or "olduğu". A possessive genitive takes the
+    one before it and is free itself, so "futbolcunun sözleşmesinin" counts once.
+
+    The verb made a noun right after the word takes a genitive too: in "Öğrencilerin
+    bu kitabı okumaları", "Öğrencilerin" is the subject of "okumaları", and "kitabı"
+    is its object.
     """
     start = i
     while start > 0 and not _ends_clause(tokens[start - 1], best[start - 1]):
         start -= 1
     free = 0
     for j in range(start, i):
-        if _is_genitive(tokens[j], best[j]):
-            free += 1
-        elif free and (
+        # "da" and "de" can come between them: "bankacıların da önerisiyle".
+        k = j - 1
+        while k > start and tokens[k] in _PARTICLES:
+            k -= 1
+        takes = free and (
             _is_possessed_clause(best[j])
-            or (_is_genitive(tokens[j - 1], best[j - 1]) and _is_possessive(best[j]))
-        ):
+            or (_is_genitive(tokens[k], best[k]) and _is_possessive(best[j]))
+        )
+        if _is_genitive(tokens[j], best[j]):
+            free += not takes
+        elif takes:
             free -= 1
-    return free > 0
+    return free - _object_of_next_clause(best, i) > 0
+
+
+def _object_of_next_clause(best: "list[SingleAnalysis | None]", i: int) -> bool:
+    """
+    Whether the word at `i` can be the object of a verb made a noun with a
+    possessive right after it, as "kitabı" in "kitabı okumaları", or after a noun
+    with "etmek", as "üyeleri" in "üyeleri dahil etmesi".
+    """
+    following = best[i + 1 : i + 3]
+    if (
+        len(following) == 2
+        and following[0] is not None
+        and following[0].pos == PrimaryPos.Noun
+        and following[1] is not None
+        and following[1].dict_item.lemma == "etmek"
+    ):
+        following = following[1:]
+    return (
+        bool(following)
+        and _is_possessed_clause(following[0])
+        and following[0].dict_item.lemma not in _WITHOUT_OBJECT
+    )
 
 
 def _is_possessive(analysis: "SingleAnalysis | None") -> bool:
@@ -394,17 +429,24 @@ def agreement_rules(
 ) -> "list[list[SingleAnalysis]] | None":
     """
     Corrects choices that depend on words further away than the model sees. Returns
-    the analyses with the corrected words limited to their right readings, for a
-    second search, or None if nothing changes.
+    the analyses for a second search, with the corrected words limited to their
+    right readings and the others to their choices, or None if nothing changes. The
+    second search then picks among the corrected readings without changing the
+    words around them.
 
     - Accusative or possessive -I: a third-person genitive in the clause needs a
       possessed word, so when the clause has a genitive no other word has taken, -I
-      is possessive, as `kalbi` in "polis memurumuzun olay yerinde kalbi durdu".
+      is possessive, as `kalbi` in "polis memurumuzun olay yerinde kalbi durdu". A
+      name with -I after an apostrophe, such as "İsrail'i", stays accusative.
     - A participle used as an adjective modifies the noun after it. When a verb
       comes after it instead, it's a noun, the object or subject of that verb:
       "dolandırıcılık yaptıkları iddia edilen", "olduğu görüldü".
     """
-    result = list(analyses)
+    result = [
+        word if choice is None else [choice]
+        for word, choice in zip(analyses, best, strict=True)
+    ]
+    changed = False
     for i, choice in enumerate(best):
         if choice is None:
             continue
@@ -413,26 +455,40 @@ def agreement_rules(
         if (
             ids[-1] == "Acc"
             and not _is_possessed_clause(choice)
+            and not _is_name_after_apostrophe(tokens[i], choice)
             and _has_free_genitive(tokens, best, i)
         ):
             possessive = [a for a in analyses[i] if _acc_or_p3sg(choice, a)]
             if possessive:
                 result[i] = possessive
+                changed = True
         if (
             {"PastPart", "FutPart"} & set(ids)
             and choice.pos == PrimaryPos.Adjective
-            and _verb_follows(best, i)
+            and _verb_follows(analyses, best, i)
         ):
             nouns = [a for a in analyses[i] if _same_participle_noun(choice, a)]
             if nouns:
                 result[i] = nouns
-    return None if result == analyses else result
+                changed = True
+    return result if changed else None
 
 
-def _verb_follows(best: "list[SingleAnalysis | None]", i: int) -> bool:
+def _is_name_after_apostrophe(token: str, analysis: SingleAnalysis) -> bool:
+    return (
+        "'" in token or "’" in token
+    ) and analysis.dict_item.secondary_pos == SecondaryPos.ProperNoun
+
+
+def _verb_follows(
+    analyses: list[list[SingleAnalysis]], best: "list[SingleAnalysis | None]", i: int
+) -> bool:
     """
     Whether a verb comes after the word at `i`: a verb, a participle or a converb,
-    not a noun made from a verb, or a noun with "etmek", as in "iddia edilen".
+    not a noun made from a verb, or a noun with "etmek", as in "iddia edilen". A
+    word that can also be something else doesn't count, as "alan", field, in
+    "seçtiğiniz alan", and neither does a participle that modifies the next noun, as
+    "varolan" in "istediğiniz varolan konsolu".
     """
 
     def is_verb(analysis: "SingleAnalysis | None") -> bool:
@@ -443,7 +499,12 @@ def _verb_follows(best: "list[SingleAnalysis | None]", i: int) -> bool:
         )
 
     following = best[i + 1 : i + 3]
-    if following and is_verb(following[0]):
+    if (
+        following
+        and is_verb(following[0])
+        and following[0].pos != PrimaryPos.Adjective
+        and all(a.dict_item.primary_pos == PrimaryPos.Verb for a in analyses[i + 1])
+    ):
         return True
     return (
         len(following) == 2

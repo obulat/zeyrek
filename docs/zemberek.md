@@ -3,8 +3,7 @@
 Zeyrek is a port of [Zemberek](https://github.com/ahmetaa/zemberek-nlp) 0.21.0, the Java
 library for Turkish. It uses Zemberek's dictionaries, its morphotactics and its
 disambiguation model, and it gives the same analyses for almost every word. This page
-says where it doesn't, why, and which answer is right when the annotated corpora can
-tell.
+says where it doesn't, why, and which answer the annotated corpora support.
 
 ## How the two were compared
 
@@ -16,28 +15,34 @@ annotated by hand, and TrMor2018, which was annotated semi-automatically.
 
 | Corpus | Words | Same analyses | Same choice |
 |---|---:|---:|---:|
-| TrMor2016 test | 19,262 | 99.97% | 99.66% |
+| TrMor2016 test | 19,262 | 99.97% | 99.70% |
 | TrMor2006 test | 862 | 100.00% | 99.77% |
-| UD Turkish BOUN test | 12,015 | 99.95% | 99.68% |
-| UD Turkish IMST test | 9,750 | 99.97% | 99.88% |
-| TrMor2018 | 460,669 | 99.97% | 99.74% |
+| UD Turkish BOUN test | 12,015 | 99.96% | 99.73% |
+| UD Turkish IMST test | 9,750 | 99.97% | 99.90% |
+| TrMor2018 | 460,669 | 99.98% | 99.78% |
 
 Zeyrek's Python and Rust analyzers give the same answer for every one of these words,
 so everything below is true of both.
 
-The annotations say which answer is right, with two limits. UD gives only the lemma,
-which can't tell an accusative from a possessive, or a proper noun from a common
-noun with the same lemma. TrMor2018 is about 95.6% correct overall, but much less on
-exactly the words where zeyrek and Zemberek disagree: in a hand check of 60 of them,
-its tag was wrong about one time in three. So the verdicts below lean on the
-hand-annotated TrMor2016 and TrMor2006 sentences, and on TrMor2018 only where the
-margin is large.
+Where the two choose differently, the annotations agree with zeyrek more often:
+
+| Corpus | Only zeyrek right | Only Zemberek right |
+|---|---:|---:|
+| TrMor2016 and TrMor2006 tests | 37 | 4 |
+| TrMor2018 | 634 | 167 |
+
+The annotations have limits. UD gives only the lemma, which can't tell an accusative
+from a possessive, or a proper noun from a common noun with the same lemma. TrMor2018
+is about 95.6% correct overall, but much less on exactly the words where zeyrek and
+Zemberek disagree: in a hand check of 60 of them, its tag was wrong about one time in
+three. So the verdicts below lean on the hand-annotated TrMor2016 and TrMor2006
+sentences, and on reading TrMor2018's sentences where its tags and the grammar
+disagree.
 
 ## What's the same
 
 The analyses come from the same dictionaries and the same morphotactic graph, so a
-word gets the same analyses in both, with the exceptions below. Zeyrek's dictionaries
-match Zemberek 0.21.0's, plus a few words.
+word gets the same analyses in both, with the exceptions below.
 
 The disambiguator is the same model. Without zeyrek's rules, its search picks
 Zemberek's analysis for every word of the corpora but four. In those four sentences,
@@ -51,9 +56,12 @@ answers.
 
 Zemberek's model scores each word with the two words before it. Some choices in
 Turkish depend on words further away, and the model also never learned what a
-capital letter means. Zeyrek corrects it with a few rules, added in
+capital letter means. Zeyrek corrects it with a few rules, first added in
 [Correct the disambiguator with rules for genitives, participles and case - #63](https://github.com/obulat/zeyrek/pull/63).
 Most of the differences in choice come from them.
+
+When a rule changes a word, zeyrek searches the sentence again to pick among that
+word's corrected readings, with every other word kept as the model chose it.
 
 ### A word written in lowercase isn't a proper noun
 
@@ -69,12 +77,11 @@ Zemberek reads *nazdan* as the name *Naz*; zeyrek reads it as *naz*, coyness, wh
 right. In "Sanki **elif** elif uzuyordu, inceliyordu", *elif* is the letter alif, not
 the name Elif, as Zemberek has it.
 
-This is clearly better. Where the two differ, zeyrek is right 17 times in the
-hand-annotated sentences and Zemberek never, and in TrMor2018, zeyrek 289 times and
-Zemberek 9. The rule can still be wrong
-when a text writes a name in lowercase. In "Şimdi yaşadığım **batının** verimli
-bölgelerinden doğduğum yörelere her gidişimde…", the annotators read *batı* as the
-region, the West, and gave the lemma *Batı*, which is Zemberek's reading.
+Where the two differ, zeyrek is right 16 times in the hand-annotated sentences and
+Zemberek never, and in TrMor2018, zeyrek 290 times and Zemberek never. The one kind of
+sentence it can't get right is one that writes a name in lowercase. In "Şimdi
+yaşadığım **batının** verimli bölgelerinden doğduğum yörelere her gidişimde…", the
+annotators read *batı* as the region, the West, and gave the lemma *Batı*.
 
 ### A genitive needs a possessed word
 
@@ -89,24 +96,35 @@ clause has a third-person genitive that no other word has taken.
 Here *doları* is "its dollars", the possessive, as zeyrek reads it. Zemberek reads it
 as the object.
 
-The rule is right more often than not. In the hand-annotated sentences, zeyrek is
-right 18 times and Zemberek 11; in TrMor2018, allowing for its errors, about 300 times
-against 220. It's wrong in three kinds of sentence:
+A genitive is taken by a possessive word right after it, even with *da* or *de* in
+between, as in "bankacıların da önerisiyle", and by a verb made a noun with a
+possessive, such as *olması*. Three more cases keep the accusative:
 
-- The genitive already has its possessed word, but not right after it, so the rule
-  thinks it's free. In "Dış borçlanma yapamayan hükümet de **bankacıların** da
-  önerisiyle faiz kazançlarını beyan dışında tutarak dövize **talebi** önledi", the
-  genitive belongs to *önerisiyle*, and *talebi* is the object of *önledi*. A chain of
-  genitives counts twice the same way: in "8 futbolcunun sözleşmesinin bitecek olması
-  **yönetimi** şimdiden düşündürmeye başladı", *yönetimi* is the object.
-- The genitive is the subject of a clause later in the sentence, and the -I word is
-  that clause's object: "Futbol **Federasyonu'nun** **Serkan'ı** ihbar etmesi kesinlikle
-  söz konusu değildir." The rule doesn't look ahead.
-- A name with -I after an apostrophe, such as *Serkan'ı* or *Filistin'i*, is almost
-  always accusative. The rule made it possessive in 31 of 33 such cases.
+- A possessive genitive takes the genitive before it and is free itself, so a chain
+  counts once. In "8 futbolcunun sözleşmesinin bitecek olması **yönetimi** şimdiden
+  düşündürmeye başladı", *olması* takes the chain, and *yönetimi* is the object.
+- When the next word is a verb made a noun with a possessive, the genitive is its
+  subject and the -I word its object: "Öğrencilerin bu **kitabı** okumaları", "AB'nin
+  gruba yeni **üyeleri** dahil etmesi". *olmak* and *bulunmak* take no object, so
+  "Türkiye'nin en önemli **şehri** olduğunu" stays possessive.
+- A name with -I after an apostrophe, such as *Serkan'ı* or *Filistin'i*, is an
+  accusative.
 
-The same word can go either way. In "Bunların bize yıllık geliri en kötü şartlarda 28
-milyon **doları** bulacak", *doları* is the object of *bulacak*, and Zemberek is right.
+In the hand-annotated sentences, zeyrek is right 19 times where Zemberek isn't, and
+Zemberek 4 times. Those 4 are two kinds of sentence the rule still gets wrong:
+
+- The possessed word isn't right after its genitive, and the -I word comes later: in
+  "**Bunların** bize yıllık **geliri** en kötü şartlarda 28 milyon **doları**
+  bulacak", *geliri* takes the genitive, and *doları* is the object of *bulacak*.
+  Counting every possessive word as taking a genitive doesn't work, because several
+  words can share one: in "hata değerinin olası nedenleri ve **çözümleri**", both
+  *nedenleri* and *çözümleri* belong to *değerinin*. Tried on TrMor2018, that change
+  made 68 right choices wrong and one wrong choice right.
+- The verb made a noun that has the -I word as its object comes later, not right
+  after it: "onların her yıl belli bir miktarda **lastiği** bizden satın almalarını".
+  Taking any such verb later in the clause as the genitive's is wrong too often: in
+  "o insanın … **mazereti** ortadan kalktıktan sonra", *mazereti* is possessive. In a
+  sample of sentences that change would affect, it was right 5 times in 8.
 
 ### A participle before a verb is a noun
 
@@ -117,42 +135,37 @@ reads it as an adjective either way. Zeyrek makes it a noun when a verb follows.
 > OSD ve TAYSAD yetkililerinin … bir şov niteliğinde olması için çaba
 > **harcadıkları** ifade ediliyor.
 
-Here zeyrek is right: *harcadıkları* is what *ifade ediliyor* reports. But in "Osmanlı
-resim sanatının doruğa **ulaştığı** yıllardı", the participle modifies *yıllardı*, and
-the rule is wrong. It also misfires when the next word only looks like a verb: in
-"Kopyalamak üzere **seçtiğiniz** alan filtre uygulanarak gizlenmiş hücreler
-içeriyorsa…", *alan* is the noun "field", not the participle of *almak*.
+Here *harcadıkları* is what *ifade ediliyor* reports, and zeyrek is right. The next
+word only counts as a verb if it can't be anything else, so in "Kopyalamak üzere
+**seçtiğiniz** alan…", where *alan* is the noun "field", and in "Osmanlı resim
+sanatının doruğa **ulaştığı** yıllardı", the participle stays an adjective. Nor does a
+participle that modifies the same noun count: in "kullanmak **istediğiniz** varolan
+konsolu açın", both *istediğiniz* and *varolan* modify *konsolu*.
 
-The annotations can't settle this one: the hand-annotated sentences have one case each
-way, and TrMor2018 tags the same construction both ways.
-
-### The second search changes the words around
-
-After a rule changes a word, zeyrek searches the sentence again with that word fixed,
-and the model can then change its neighbours too. Sometimes that's for the worse: in
-"Sirkin **esas** numaraları yine kirli, kanlı olacak", *numaraları* becomes possessive,
-which is right, and *esas* becomes a noun, which is wrong. On balance, these changes
-are slightly worse than Zemberek's choices: zeyrek is right 15 times, Zemberek 20.
+TrMor2018 tags most of the remaining differences against zeyrek, but for a reason
+that isn't about this rule: it tags a participle that stands for a noun as an
+adjective, as in "Sonunda **dediğim** oldu" and "Hiç … birşeyler **denediğiniz** oldu
+mu?", where zeyrek's noun is the grammatical reading.
 
 ## Dictionary and graph changes
 
 Zeyrek's dictionaries add a few words and readings that Zemberek doesn't have:
 
 - *içişleri*, internal affairs, as in "İçişleri Bakanı'nın imzasıyla". Zemberek reads
-  it as a form of the verb *içmek*.
+  it as a form of the verb *içmek*, drinking.
 - *içeri* as a postposition, as in "kapıdan içeri girdi", as *dışarı* already is.
 - *yapıştırıcı*, as in "etiket yapıştırıcısı", and a reading of *müteahhit* without
   voicing, *müteahhiti*.
-- *öbürü* as a pronoun, and *topu* and *umum* as quantifying pronouns, as in "hepi
-  topu" and "öbürü de".
-
-The pronoun *topu* is a mistake to fix: it's almost always "the ball" in the corpora,
-as in "Rahatlıkla **topu** filelere gönderiyor", but the model chooses the pronoun in
-all 28 sentences that have the word.
+- *öbürü* and *umum* as quantifying pronouns, as in "öbürü de" and "umumun
+  menfaati".
 
 Zemberek's graph also has a rule for the demonstrative *o* in words like *onsuz*, but
 it looks the item up under an id that doesn't exist, so the rule never applies.
-Zeyrek's applies it, which the annotations agree with.
+Zeyrek's applies it, and the annotations agree: "Sen, **onsuz** tamamlanmamış
+olacaktın" has the demonstrative.
+
+Like Zemberek, zeyrek has no pronoun *topu*, as in "hepi topu". The graph names one,
+but the corpora use *topu* only as "the ball" or "its ball", even after *hepi*.
 
 ## Numbers
 
@@ -164,11 +177,12 @@ numbers in the corpora.
 
 ## Apostrophes inside words
 
-In Ottoman words such as *Mün'im*, the apostrophe stands for a letter, not for the
-start of a suffix. When nothing else analyzes a word with an apostrophe inside it,
-zeyrek analyzes it without the apostrophe. Zemberek gives such words no analysis.
-This also gives readings to words that aren't Ottoman, mostly wrong ones: *Matt'in*
-becomes *Matti* and *Levi's* becomes *Levis*.
+In Ottoman words such as *Mün'im*, *te'lif* or *san'at*, the apostrophe stands for a
+letter, not for the start of a suffix. When nothing else analyzes a word with an
+apostrophe inside it, zeyrek analyzes it without the apostrophe, if the stem goes on
+for at least two letters after it. Zemberek gives such words no analysis. Names such as
+*Matt'in* and *Levi's*, where only a suffix follows the apostrophe, get no analysis in
+either.
 
 ## Circumflexes
 

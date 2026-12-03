@@ -96,6 +96,13 @@ RULE_SENTENCES = [
     "Piyade er ile Er geldi .",
     "H.T.'nin evi yandı .",
     "Hareketinin sonucunu gördü .",
+    "Öğrencilerin bu kitabı okumaları gerekiyor .",
+    "Sezon sonunda futbolcunun sözleşmesinin bitecek olması yönetimi düşündürdü .",
+    "Bu yana Filistin'i tanıyan devletlerin sayısı arttı .",
+    "Kopyalamak üzere seçtiğiniz alan gizlenmiş hücreler içeriyor .",
+    "Sirkin esas numaraları yine kirli olacak .",
+    "Hükümet de bankacıların da önerisiyle dövize talebi önledi .",
+    "Kullanmak istediğiniz varolan konsolu açın .",
 ]
 
 

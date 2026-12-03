@@ -391,10 +391,8 @@ class MorphAnalyzer:
             token = tokenization.tokenize(word)[0]
         if not analyses:
             analyses = self.unknown_tokens.analyze(token)
-            # In Ottoman words like "Mün'im", an apostrophe inside the word stands
-            # for a letter.
             if not analyses and 0 < raw.find("'") < len(raw) - 1:
-                analyses = self._parse_ottoman_word(raw.replace("'", ""))
+                analyses = self._parse_ottoman_word(raw)
             return analyses
         if (
             normalized.find("'") > 0
@@ -407,7 +405,18 @@ class MorphAnalyzer:
         return analyses
 
     def _parse_ottoman_word(self, word: str) -> list[SingleAnalysis]:
-        return self.analyzer.analyze(word) or self._parse_ottoman_link(word)
+        """
+        Analyzes an Ottoman word such as "Mün'im" or "te'lif" without its
+        apostrophe, which stands for a letter. The stem has to go on for two letters
+        after the apostrophe, so "Matt'in" isn't "Matti" with -n, and "Levi's"
+        isn't "Levis".
+        """
+        index = word.find("'")
+        if word.count("'") > 1:
+            return []
+        without = word.replace("'", "")
+        analyses = self.analyzer.analyze(without) or self._parse_ottoman_link(without)
+        return [a for a in analyses if len(a.stem) >= index + 2]
 
     def _parse_ottoman_link(self, word: str) -> list[SingleAnalysis]:
         """Analyzes the noun of "bakiye-i", without the izafet after the hyphen."""

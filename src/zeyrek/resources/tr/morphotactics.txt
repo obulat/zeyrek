@@ -1315,13 +1315,13 @@ from pronDemons_S
 from pronQuant_S
   -> pQuantA3sg_S if not DictionaryItemIsAny(
       herkes_Pron_Quant, umum_Pron_Quant, hepsi_Pron_Quant, cümlesi_Pron_Quant,
-      hep_Pron_Quant, tümü_Pron_Quant, birkaçı_Pron_Quant, topu_Pron_Quant
+      hep_Pron_Quant, tümü_Pron_Quant, birkaçı_Pron_Quant
   )
 
   -> pQuantA3pl_S "lAr" if not DictionaryItemIsAny(
       hep_Pron_Quant, hepsi_Pron_Quant, birkaçı_Pron_Quant, umum_Pron_Quant,
       cümlesi_Pron_Quant, çoğu_Pron_Quant, birçoğu_Pron_Quant, herbiri_Pron_Quant,
-      tümü_Pron_Quant, hiçbiri_Pron_Quant, topu_Pron_Quant, öbürü_Pron_Quant
+      tümü_Pron_Quant, hiçbiri_Pron_Quant, öbürü_Pron_Quant
   )
 
   # bazılarınız -> A1pl+P1pl
@@ -1331,8 +1331,7 @@ from pronQuant_S
   # Herkes is implicitly plural.
   -> pQuantA3pl_S if DictionaryItemIsAny(
       herkes_Pron_Quant, umum_Pron_Quant, birkaçı_Pron_Quant, hepsi_Pron_Quant,
-      cümlesi_Pron_Quant, çoğu_Pron_Quant, birçoğu_Pron_Quant, tümü_Pron_Quant,
-      topu_Pron_Quant
+      cümlesi_Pron_Quant, çoğu_Pron_Quant, birçoğu_Pron_Quant, tümü_Pron_Quant
   )
 
   # connect "kimse" to Noun-A3sg and Noun-A3pl. It behaves like a noun.
@@ -1343,14 +1342,14 @@ from pronQuant_S
   -> pQuantA1pl_S if DictionaryItemIsAny(
       biri_Pron_Quant, bazı_Pron_Quant, birbiri_Pron_Quant, birkaçı_Pron_Quant,
       herbiri_Pron_Quant, hep_Pron_Quant, kimi_Pron_Quant, çoğu_Pron_Quant,
-      birçoğu_Pron_Quant, tümü_Pron_Quant, topu_Pron_Quant, hiçbiri_Pron_Quant
+      birçoğu_Pron_Quant, tümü_Pron_Quant, hiçbiri_Pron_Quant
   )
 
   # for `birbiri-niz` and `hep-iniz`
   -> pQuantA2pl_S if DictionaryItemIsAny(
       biri_Pron_Quant, bazı_Pron_Quant, birbiri_Pron_Quant, birkaçı_Pron_Quant,
       herbiri_Pron_Quant, hep_Pron_Quant, kimi_Pron_Quant, çoğu_Pron_Quant,
-      birçoğu_Pron_Quant, tümü_Pron_Quant, topu_Pron_Quant, hiçbiri_Pron_Quant
+      birçoğu_Pron_Quant, tümü_Pron_Quant, hiçbiri_Pron_Quant
   )
 
 # this is used for birbir-ler-i, çok-lar-ı, birçok-lar-ı separate root and A3pl states are
@@ -1387,7 +1386,7 @@ from pQuantA3pl_S
   )
   -> pP3pl_S if DictionaryItemIsAny(
       hepsi_Pron_Quant, birkaçı_Pron_Quant, cümlesi_Pron_Quant, çoğu_Pron_Quant,
-      tümü_Pron_Quant, topu_Pron_Quant, birçoğu_Pron_Quant
+      tümü_Pron_Quant, birçoğu_Pron_Quant
   )
   -> pPnon_S if DictionaryItemIsAny(
       herkes_Pron_Quant, umum_Pron_Quant, öbürkü_Pron_Quant, beriki_Pron_Quant
@@ -1555,7 +1554,7 @@ condition hepCnd = DictionaryItemIsAny(
     kendi_Pron_Reflex, kim_Pron_Ques, ne_Pron_Ques, nere_Pron_Ques, biz_Pron_Pers,
     siz_Pron_Pers, biri_Pron_Quant, birbiri_Pron_Quant, birkaçı_Pron_Quant,
     herbiri_Pron_Quant, hep_Pron_Quant, kimi_Pron_Quant, çoğu_Pron_Quant,
-    birçoğu_Pron_Quant, tümü_Pron_Quant, topu_Pron_Quant, bazı_Pron_Quant,
+    birçoğu_Pron_Quant, tümü_Pron_Quant, bazı_Pron_Quant,
     hiçbiri_Pron_Quant
 )
 
@@ -1587,8 +1586,7 @@ condition hepsi_cnd = DictionaryItemIsAny(
     kendi_Pron_Reflex, kim_Pron_Ques, ne_Pron_Ques, nere_Pron_Ques, o_Pron_Pers,
     bazı_Pron_Quant, biri_Pron_Quant, herkes_Pron_Quant, umum_Pron_Quant,
     birkaçı_Pron_Quant, hepsi_Pron_Quant, cümlesi_Pron_Quant, çoğu_Pron_Quant,
-    birçoğu_Pron_Quant, birbiri_Pron_Quant, tümü_Pron_Quant, kimi_Pron_Quant,
-    topu_Pron_Quant
+    birçoğu_Pron_Quant, birbiri_Pron_Quant, tümü_Pron_Quant, kimi_Pron_Quant
 )
 
 from pP3pl_S

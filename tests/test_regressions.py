@@ -260,6 +260,20 @@ def test_ottoman_compounds(analyzer, word, lemma):
     assert lemma in {parse.lemma for parse in analyzer.analyze_word(word)}
 
 
+@pytest.mark.parametrize(
+    ("word", "lemma"),
+    [("te'lif", "telif"), ("i'lan", "ilân"), ("san'at", "sanat"), ("Mes'ud", "Mesud")],
+)
+def test_ottoman_apostrophes_stand_for_a_letter(analyzer, word, lemma):
+    assert lemma in {parse.lemma for parse in analyzer.analyze_word(word)}
+
+
+@pytest.mark.parametrize("word", ["Matt'in", "Levi's", "McDonald's", "Erdoğan'n"])
+def test_foreign_apostrophes_arent_ottoman(analyzer, word):
+    """Without the apostrophe, these would be "Matti" with -n, "Levis" and so on."""
+    assert [parse.lemma for parse in analyzer.analyze_word(word)] == ["Unk"]
+
+
 def test_hyphen_without_an_izafet_is_still_unknown(analyzer):
     assert [parse.lemma for parse in analyzer.analyze_word("ev-ler")] == ["Unk"]
 
@@ -435,6 +449,58 @@ def _choice(analyzer, text, word):
             "Yaptıkları",
             "[yapmak:Verb] yap:Verb|tık:PastPart→Adj+ları:P3pl",
         ),
+        # "Öğrencilerin" is the subject of "okumaları", and "kitabı" its object.
+        (
+            "Öğrencilerin bu sergiden sonra bu kitabı okumaları gerekiyor.",
+            "kitabı",
+            "[kitap:Noun] kitab:Noun+A3sg+ı:Acc",
+        ),
+        # "sözleşmesinin" takes "futbolcunun", and "olması" takes it in turn.
+        (
+            (
+                "Sezon sonunda 8 futbolcunun sözleşmesinin bitecek olması yönetimi "
+                "şimdiden düşündürmeye başladı."
+            ),
+            "yönetimi",
+            "[yönetim:Noun] yönetim:Noun+A3sg+i:Acc",
+        ),
+        # "önerisiyle" takes "bankacıların", with "da" between them.
+        (
+            (
+                "Dış borçlanma yapamayan hükümet de bankacıların da önerisiyle faiz "
+                "kazançlarını beyan dışında tutarak dövize talebi önledi."
+            ),
+            "talebi",
+            "[talep:Noun] taleb:Noun+A3sg+i:Acc",
+        ),
+        # A name with -I after an apostrophe is an accusative.
+        (
+            (
+                "FKÖ'nün 15 Kasım 1988'de Cezayir'deki simgesel bağımsızlık ilanından bu "
+                "yana Filistin'i tanıyan devletlerin sayısı arttı."
+            ),
+            "Filistin'i",
+            "[Filistin:Noun,Prop] filistin:Noun+A3sg+i:Acc",
+        ),
+        # "alan" is also a noun, field, so it isn't the verb that follows.
+        (
+            "Kopyalamak üzere seçtiğiniz alan gizlenmiş hücreler içeriyor.",
+            "seçtiğiniz",
+            "[seçmek:Verb] seç:Verb|tiğ:PastPart→Adj+iniz:P2pl",
+        ),
+        # "varolan" isn't a verb that follows: both participles modify "konsolu".
+        (
+            "Yeni konsol için temel olarak kullanmak istediğiniz varolan konsolu açın.",
+            "istediğiniz",
+            "[istemek:Verb] iste:Verb|diğ:PastPart→Adj+iniz:P2pl",
+        ),
+        # Making "numaraları" possessive doesn't change the words around it.
+        (
+            "Sirkin esas numaraları yine kirli olacak.",
+            "numaraları",
+            "[numara:Noun] numara:Noun+lar:A3pl+ı:P3sg",
+        ),
+        ("Sirkin esas numaraları yine kirli olacak.", "esas", "[esas:Adj] esas:Adj"),
     ],
 )
 def test_disambiguation_rules(analyzer, text, word, formatted):
@@ -586,12 +652,10 @@ def item_analyses(analyzer, word):
         ("onsuz", "o_Pron_Demons_1", "Pron+A3sg+Without+Adj"),
         ("onlu", "o_Pron_Demons_1", "Pron+A3sg+With+Adj"),
         ("onunki", "o_Pron_Demons_1", "Pron+A3sg+Gen+Rel+Pron+A3sg"),
-        # "umum" and "topu" were pronouns without "Quant", which the graph expects,
-        # so they had no pronoun analyses. They're now like "herkes" and "tümü".
+        # "umum" was a pronoun without "Quant", which the graph expects, so it had
+        # no pronoun analyses. It's now like "herkes" and "tümü".
         ("umum", "umum_Pron_Quant", "Pron+A3pl"),
         ("umumu", "umum_Pron_Quant", "Pron+A3pl+Acc"),
-        ("topu", "topu_Pron_Quant", "Pron+A3pl+P3pl"),
-        ("topumuz", "topu_Pron_Quant", "Pron+A1pl+P1pl"),
         # The graph and the stems have rules for "öbürü", which no dictionary had.
         ("öbürü", "öbürü_Pron_Quant", "Pron+A3sg+P3sg"),
         ("öbürüne", "öbürü_Pron_Quant", "Pron+A3sg+P3sg+Dat"),

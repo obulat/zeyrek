@@ -463,11 +463,7 @@ impl WordAnalyzer {
             analyses = self.analyze_unknown(&token.0, token.1)?;
             let apostrophe = raw.find('\'');
             if analyses.is_empty() && apostrophe.is_some_and(|i| 0 < i && i + 1 < raw.len()) {
-                let without = raw.replace('\'', "");
-                analyses = self.analyze_normalized(&without)?;
-                if analyses.is_empty() {
-                    analyses = self.analyze_ottoman_link(&without)?;
-                }
+                analyses = self.analyze_ottoman_word(&raw)?;
             }
             return Ok(analyses);
         }
@@ -481,6 +477,27 @@ impl WordAnalyzer {
                 }
             }
         }
+        Ok(analyses)
+    }
+
+    /// The analyses of an Ottoman word such as "Mün'im" or "te'lif" without its
+    /// apostrophe, which stands for a letter. The stem has to go on for two letters
+    /// after the apostrophe, so "Matt'in" isn't "Matti" with -n, and "Levi's" isn't
+    /// "Levis".
+    fn analyze_ottoman_word(&self, word: &str) -> Result<Vec<WordAnalysis>, Error> {
+        let Some((before, after)) = word.split_once('\'') else {
+            return Ok(Vec::new());
+        };
+        if after.contains('\'') {
+            return Ok(Vec::new());
+        }
+        let without = format!("{before}{after}");
+        let mut analyses = self.analyze_normalized(&without)?;
+        if analyses.is_empty() {
+            analyses = self.analyze_ottoman_link(&without)?;
+        }
+        let letters = before.chars().count() + 2;
+        analyses.retain(|analysis| analysis.stem.chars().count() >= letters);
         Ok(analyses)
     }
 
