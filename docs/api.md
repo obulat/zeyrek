@@ -62,6 +62,15 @@
 .. autofunction:: zeyrek.hyphenation.split_index
 ```
 
+## Language identification
+
+```{eval-rst}
+.. autoclass:: zeyrek.langid.LanguageIdentifier
+   :members: languages, identify, identify_fast, scores, scores_fast, contains_language
+
+.. autofunction:: zeyrek.langid.preprocess
+```
+
 ## Formatters
 
 ```{eval-rst}

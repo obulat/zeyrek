@@ -1,0 +1,27 @@
+[project]
+name = "zeyrek-langid-models"
+# The version of Zemberek the models come from.
+version = "0.21.0"
+description = "Zemberek's language identification models, for zeyrek's LanguageIdentifier"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+keywords = ["turkish", "nlp", "language-identification", "zemberek"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Turkish",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+[project.urls]
+Homepage = "https://github.com/obulat/zeyrek"
+Source = "https://github.com/obulat/zeyrek"
+Issues = "https://github.com/obulat/zeyrek/issues"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14"]
+build-backend = "uv_build"
