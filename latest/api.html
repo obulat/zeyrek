@@ -813,6 +813,40 @@ in one token.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="zeyrek.tokenization.detokenize">
+<span class="sig-prename descclassname"><span class="pre">zeyrek.tokenization.</span></span><span class="sig-name descname"><span class="pre">detokenize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tokens</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.tokenization.detokenize" title="Link to this definition">¶</a></dt>
+<dd><p>Joins tokens back into text, spaced as Turkish is written.</p>
+<p>A port of Zemberek’s <code class="xref py py-obj docutils literal notranslate"><span class="pre">TurkishDetokenizer</span></code>. Tokens are separated by a space, except
+that punctuation such as “,”, “.” and “!” attaches to the token before it, brackets
+and quotes to the tokens inside them, a suffix after an apostrophe to the closing
+quote or bracket before it, a currency sign to its number, and “/” to both sides.
+Line breaks are kept, with no space around them. For text spaced the usual way, it
+undoes <a class="reference internal" href="#zeyrek.tokenization.tokenize" title="zeyrek.tokenization.tokenize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tokenize</span></code></a>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tokens</span> <span class="o">=</span> <span class="n">tokenize_to_strings</span><span class="p">(</span><span class="s2">"“Çalıkuşu”'nu 25°C'de, %60 nemde okudum."</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tokens</span>
+<span class="go">['“', 'Çalıkuşu', '”', "'", 'nu', '25', '°', "C'de", ',', '%60', 'nemde', 'okudum', '.']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">detokenize</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+<span class="go">"“Çalıkuşu”'nu 25°C'de, %60 nemde okudum."</span>
+</pre></div>
+</div>
+<p>If the tokens include <code class="xref py py-obj docutils literal notranslate"><span class="pre">SpaceTab</span></code> tokens, as <code class="xref py py-obj docutils literal notranslate"><span class="pre">tokenize(text,</span> <span class="pre">keep_spaces=True)</span></code> gives,
+their text is joined as it is, giving back the text they came from. A string of
+spaces is a token like any other.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tokens</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable" title="(in Python v3.15)"><em>Iterable</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference internal" href="#zeyrek.tokenization.Token" title="zeyrek.tokenization.Token"><em>Token</em></a><em> | </em><em>None</em><em>]</em>) – The tokens, as strings or as <a class="reference internal" href="#zeyrek.tokenization.Token" title="zeyrek.tokenization.Token"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Token</span></code></a> objects. Empty strings and <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>
+are skipped.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The text.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="zeyrek.tokenization.sentences">
 <span class="sig-prename descclassname"><span class="pre">zeyrek.tokenization.</span></span><span class="sig-name descname"><span class="pre">sentences</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.tokenization.sentences" title="Link to this definition">¶</a></dt>
 <dd><p>The sentences of <code class="xref py py-obj docutils literal notranslate"><span class="pre">text</span></code>, which ends a paragraph at each line break.</p>
@@ -1510,6 +1544,7 @@ starts.</p>
 <li><a class="reference internal" href="#module-zeyrek.tokenization">Tokenization</a><ul>
 <li><a class="reference internal" href="#zeyrek.tokenization.tokenize"><code class="docutils literal notranslate"><span class="pre">tokenize()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.tokenization.tokenize_to_strings"><code class="docutils literal notranslate"><span class="pre">tokenize_to_strings()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.tokenization.detokenize"><code class="docutils literal notranslate"><span class="pre">detokenize()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.tokenization.sentences"><code class="docutils literal notranslate"><span class="pre">sentences()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.tokenization.sentence_spans"><code class="docutils literal notranslate"><span class="pre">sentence_spans()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.tokenization.sentences_of_paragraph"><code class="docutils literal notranslate"><span class="pre">sentences_of_paragraph()</span></code></a></li>

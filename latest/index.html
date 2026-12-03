@@ -618,6 +618,13 @@ a type:</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">tokenize(text,</span> <span class="pre">keep_spaces=True)</span></code> also returns the spaces and line breaks. The token types
 are in <code class="docutils literal notranslate"><span class="pre">zeyrek.tokenization.TokenType</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">detokenize</span></code> joins tokens back into text, spaced as Turkish is written. Tokens from
+<code class="docutils literal notranslate"><span class="pre">tokenize(text,</span> <span class="pre">keep_spaces=True)</span></code> are joined as they are.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.tokenization</span><span class="w"> </span><span class="kn">import</span> <span class="n">detokenize</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">detokenize</span><span class="p">([</span><span class="s2">"«"</span><span class="p">,</span> <span class="s2">"Çalıkuşu"</span><span class="p">,</span> <span class="s2">"»"</span><span class="p">,</span> <span class="s2">"'"</span><span class="p">,</span> <span class="s2">"nu"</span><span class="p">,</span> <span class="s2">"25"</span><span class="p">,</span> <span class="s2">"°"</span><span class="p">,</span> <span class="s2">"C'de"</span><span class="p">,</span> <span class="s2">"okudum"</span><span class="p">,</span> <span class="s2">"."</span><span class="p">])</span>
+<span class="go">"«Çalıkuşu»'nu 25°C'de okudum."</span>
+</pre></div>
+</div>
 <p><code class="docutils literal notranslate"><span class="pre">sentences</span></code> splits a text into sentences with Zemberek’s sentence boundary model. A dot after
 an abbreviation or in a time doesn’t end a sentence:</p>
 <div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sentences</span><span class="p">(</span><span class="s2">"Prof. Dr. Ali geldi. Saat 10.30'da gitti!"</span><span class="p">)</span>
