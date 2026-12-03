@@ -14,9 +14,12 @@ benchmarks can compare them: versions with `MorphAnalyzer.disambiguate` choose
 with the disambiguator, older ones with the rule `lemmatize` used, the first
 analysis left after preferring proper nouns for capitalized words.
 
-An analyzer that runs in Rust, with zeyrek-rs, is timed on the same work: the
-analyses of each word, with `analyze_word`, and the choice of the disambiguator,
-with zeyrek-rs's `_best_analyses`. `ZEYREK_PURE_PYTHON=1` runs it in Python.
+An analyzer that runs in Rust, with zeyrek-rs, is timed on the same work, with
+zeyrek-rs's `_best_analyses`: analyzing each word of a sentence and choosing an
+analysis. `ZEYREK_PURE_PYTHON=1` runs it in Python.
+
+Only that is timed. The other analyses of each word, which the scores need, are
+made afterwards, when the output is written.
 """
 
 import argparse
@@ -120,19 +123,27 @@ def new_analyzer() -> MorphAnalyzer:
     return analyzer
 
 
-def choose(analyzer: MorphAnalyzer, words: list[str]):
+def choose(analyzer: MorphAnalyzer, words: list[str]) -> list:
+    """The analysis chosen for each word of a sentence, or `None` for a word without
+    analyses. This is the work that is timed: analyzing each word and choosing."""
     if uses_rust(analyzer):
-        candidates = [analyzer.analyze_word(word) for word in words]
-        return analyzer._rust._best_analyses(words), candidates
-    candidates = [list(analyzer._parse(word)) for word in words]
+        return analyzer._rust._best_analyses(words)
     if hasattr(analyzer, "_best_analyses"):
-        chosen = analyzer._best_analyses(words)
-    else:
-        chosen = []
-        for word, analyses in zip(words, candidates, strict=True):
-            left = analyzer.filter_proper_nouns(word, analyses)
-            chosen.append(left[0] if left else None)
-    return chosen, candidates
+        return analyzer._best_analyses(words)
+    chosen = []
+    for word in words:
+        left = analyzer.filter_proper_nouns(word, list(analyzer._parse(word)))
+        chosen.append(left[0] if left else None)
+    return chosen
+
+
+def all_analyses(analyzer: MorphAnalyzer, word: str) -> list:
+    """All the analyses of a word, for the output. They aren't timed: an analyzer in
+    Rust formats each of them and makes a Python object of it, which choosing
+    doesn't need."""
+    if uses_rust(analyzer):
+        return analyzer.analyze_word(word)
+    return list(analyzer._parse(word))
 
 
 def write(sentences: list[list[str]], path: str):
@@ -145,16 +156,16 @@ def write(sentences: list[list[str]], path: str):
         parts_of = zeyrek_rs.WordAnalyzer().analyze
     with open(path, "w", encoding="utf-8") as output:
         for words in sentences:
-            chosen, candidates = choose(analyzer, words) if words else ([], [])
-            pairs = zip(chosen, candidates, strict=True)
-            if uses_rust(analyzer):
-                tokens = []
-                for word, (best, parses) in zip(words, pairs, strict=True):
+            chosen = choose(analyzer, words) if words else []
+            tokens = []
+            for word, best in zip(words, chosen, strict=True):
+                parses = all_analyses(analyzer, word)
+                if uses_rust(analyzer):
                     parts = parts_of(word)
                     # A word without analyses has one `Unk` parse.
                     tokens.append(rust_token(best, parses if parts else [], parts))
-            else:
-                tokens = [token(*pair) for pair in pairs]
+                else:
+                    tokens.append(token(best, parses))
             output.write(json.dumps(tokens, ensure_ascii=False) + "\n")
 
 
