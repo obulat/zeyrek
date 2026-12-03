@@ -10,6 +10,7 @@ from zeyrek.attributes import (
     primary_pos_set,
     secondary_pos_set,
 )
+from zeyrek.hyphenation import syllables
 
 RESOURCES_DIR = Path(__file__).parent / "resources"
 
@@ -178,7 +179,7 @@ def replace_english_specific_chars(word):
 def guess_for_abbreviation(word):
     """Tries to guess turkish abbreviation pronunciation."""
     first_two_cons = len(word) > 2 and not tr.contains_vowel(word[:2])
-    if not tr.syllables(word, strict=True) or len(word) < 3 or first_two_cons:
+    if not syllables(word, strict=True) or len(word) < 3 or first_two_cons:
         return to_turkish_letter_pronunciation(word)
     else:
         return replace_english_specific_chars(word)

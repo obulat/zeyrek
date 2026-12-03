@@ -290,7 +290,7 @@ pub fn normalize_circumflex(word: &str) -> String {
 
 /// The length of the syllable that ends at `end`, or `None` if no syllable ends there.
 /// With `strict`, a syllable can't end in two consonants. Python:
-/// `tr._last_syllable_length`.
+/// `hyphenation._last_syllable_length`.
 fn last_syllable_length(word: &[char], end: usize, strict: bool) -> Option<usize> {
     let vowel = |i: usize| is_vowel(word[i]);
     if end == 0 {
@@ -328,7 +328,7 @@ fn last_syllable_length(word: &[char], end: usize, strict: bool) -> Option<usize
 }
 
 /// Whether the word can be split into syllables. With `strict`, no syllable can end in
-/// two consonants. Python: `tr.syllables`.
+/// two consonants. Python: `hyphenation.syllables`.
 pub fn has_syllables(word: &str, strict: bool) -> bool {
     let chars: Vec<char> = word.chars().collect();
     let mut end = chars.len();

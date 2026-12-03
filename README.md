@@ -144,6 +144,16 @@ False
 ['öğretmenlerimizin', 'öğretmenlerimizden', 'öğretmenlerimizde', 'öğretmenlerimizdi']
 ```
 
+`zeyrek.hyphenation` splits words into syllables and finds where to hyphenate them:
+
+```pycon
+>>> from zeyrek.hyphenation import split_index, syllables
+>>> syllables("merhaba")
+['mer', 'ha', 'ba']
+>>> split_index("merhaba", 6)
+5
+```
+
 ## Credits
 
 This package is a Python port of part of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)

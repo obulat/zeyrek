@@ -50,6 +50,17 @@
 .. autofunction:: zeyrek.deasciifier.deasciify
 ```
 
+## Syllables and hyphenation
+
+```{eval-rst}
+.. automodule:: zeyrek.hyphenation
+   :no-members:
+
+.. autofunction:: zeyrek.hyphenation.syllables
+.. autofunction:: zeyrek.hyphenation.syllable_boundaries
+.. autofunction:: zeyrek.hyphenation.split_index
+```
+
 ## Formatters
 
 ```{eval-rst}

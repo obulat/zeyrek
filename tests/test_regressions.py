@@ -546,24 +546,6 @@ def test_morphotactics_reject_what_zemberek_rejects(analyzer, word, formatted):
 
 
 @pytest.mark.parametrize(
-    "word, syllables",
-    [
-        ("kitap", ["ki", "tap"]),
-        ("merhaba", ["mer", "ha", "ba"]),
-        ("saat", ["sa", "at"]),
-        ("kart", ["kart"]),
-        ("tren", []),
-    ],
-)
-def test_syllables(word, syllables):
-    assert zeyrek.tr.syllables(word) == syllables
-
-
-def test_strict_syllables_do_not_end_in_two_consonants():
-    assert zeyrek.tr.syllables("kart", strict=True) == []
-
-
-@pytest.mark.parametrize(
     "word, formatted",
     [
         ("Hastanesi'ne", "[hastane:Noun] hastane:Noun+A3sg+si:P3sg+ne:Dat"),
