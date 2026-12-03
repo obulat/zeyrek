@@ -18,8 +18,6 @@ between two heads or labels could go the other way.
 
 import gzip
 import math
-import struct
-import sys
 import zlib
 from array import array
 from collections.abc import Sequence
@@ -27,6 +25,7 @@ from operator import mul
 from pathlib import Path
 from typing import NamedTuple
 
+from zeyrek import binary
 from zeyrek.spelling import _lower
 
 if hasattr(math, "sumprod"):
@@ -119,48 +118,31 @@ def to_float32(values: list[float]) -> list[float]:
     return array("f", values).tolist()
 
 
-class Reader:
+class Reader(binary.Reader):
     def __init__(self, data: bytes):
-        self.data = data
-        self.pos = 0
-
-    def take(self, size: int) -> bytes:
-        chunk = self.data[self.pos : self.pos + size]
-        if len(chunk) != size:
-            raise ValueError("The dependency model file is truncated")
-        self.pos += size
-        return chunk
-
-    def integer(self) -> int:
-        return struct.unpack(">i", self.take(4))[0]
-
-    def raw_floats(self, count: int) -> list[float]:
-        values = array("f", self.take(4 * count))
-        if sys.byteorder == "little":
-            values.byteswap()
-        return values.tolist()
+        super().__init__(data, "dependency model")
 
     def floats(self, size: int) -> list[float]:
         """An array of floats, written after its length."""
-        count = self.integer()
+        count = self.count()
         if count != size:
             raise ValueError(f"Expected {size} values, not {count}")
-        return self.raw_floats(count)
+        return self.array("f", count).tolist()
 
     def strings(self) -> list[str]:
-        return [self.take(self.integer()).decode() for _ in range(self.integer())]
+        return [self.bytes(self.count()).decode() for _ in range(self.count())]
 
     def embedding(self, rows: int, cols: int) -> Embedding:
         """A matrix, either 32-bit floats or int8 with the scale of each row."""
-        dtype = self.take(1)[0]
-        shape = (self.integer(), self.integer())
+        dtype = self.byte()
+        shape = (self.count(), self.count())
         if shape != (rows, cols):
             raise ValueError(f"Expected a {rows}x{cols} matrix, not {shape}")
         if dtype == FP32:
-            return Embedding(self.raw_floats(rows * cols), None, cols)
+            return Embedding(self.array("f", rows * cols).tolist(), None, cols)
         if dtype == INT8:
-            scales = self.raw_floats(rows)
-            return Embedding(array("b", self.take(rows * cols)), scales, cols)
+            scales = self.array("f", rows).tolist()
+            return Embedding(array("b", self.bytes(rows * cols)), scales, cols)
         raise ValueError(f"Unsupported matrix type {dtype}")
 
     def matrix(self, rows: int, cols: int) -> Matrix:
@@ -192,13 +174,13 @@ class BiaffineModel:
             except (EOFError, OSError, zlib.error) as error:
                 raise ValueError(f"Can't read the gzip file {path}: {error}") from error
         r = Reader(raw)
-        if r.integer() != MAGIC or r.integer() != 1:
+        if r.int() != MAGIC or r.int() != 1:
             raise ValueError(f"{path} is not a dependency model of Zemberek 0.21.0")
-        lemma_dim, char_dim = r.integer(), r.integer()
-        self.kernel_sizes = [r.integer() for _ in range(r.integer())]
-        filters, upos_dim, xpos_dim, feat_dim = (r.integer() for _ in range(4))
-        proj_dim, layers, self.hidden = (r.integer() for _ in range(3))
-        arc_dim, rel_dim = r.integer(), r.integer()
+        lemma_dim, char_dim = r.count(), r.count()
+        self.kernel_sizes = [r.count() for _ in range(r.count())]
+        filters, upos_dim, xpos_dim, feat_dim = (r.count() for _ in range(4))
+        proj_dim, layers, self.hidden = (r.count() for _ in range(3))
+        arc_dim, rel_dim = r.count(), r.count()
 
         lemmas, chars, upos, xpos, feats = (r.strings() for _ in range(5))
         self.labels = r.strings()
