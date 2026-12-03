@@ -1300,6 +1300,53 @@ singular, are not written.</p>
 </dl>
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.formatters.ConlluFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">ConlluFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dialect</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'boun'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.formatters.ConlluFormatter" title="Link to this definition">¶</a></dt>
+<dd><p>Writes the LEMMA, UPOS, XPOS and FEATS columns of the
+[CoNLL-U](<a class="reference external" href="https://universaldependencies.org/format.html">https://universaldependencies.org/format.html</a>) format, separated by tabs.</p>
+<p>For example, for “gidiyor”:
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">gittVERBt_tAspect=Prog|Number=Sing|Person=3|Polarity=Pos|Tense=Pres</span></code>.</p>
+<p>The features follow the annotation of a Turkish UD treebank, chosen with
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">dialect</span></code>, so that they can be compared with the treebank’s. <a class="reference internal" href="#zeyrek.formatters.UDFormatter" title="zeyrek.formatters.UDFormatter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UDFormatter</span></code></a>
+writes features that follow no treebank.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dialect</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – <code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;boun&quot;</span></code> for UD Turkish BOUN and the UD Turkic harmonization, or
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;imst&quot;</span></code> for UD Turkish IMST, which has <code class="xref py py-obj docutils literal notranslate"><span class="pre">Mood=Ind</span></code> on every verb
+without another mood, participles and verbal nouns included, <code class="xref py py-obj docutils literal notranslate"><span class="pre">ADJ</span></code> for
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">var</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">yok</span></code>, and <code class="xref py py-obj docutils literal notranslate"><span class="pre">Aspect=Perf|Tense=Pres</span></code> on verbal nouns and
+converbs.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.formatters.ApertiumFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">ApertiumFormatter</span></span><a class="headerlink" href="#zeyrek.formatters.ApertiumFormatter" title="Link to this definition">¶</a></dt>
+<dd><p>Writes an analysis with the tags of Apertium’s Turkic analyzers, such as
+apertium-tur and apertium-kaz.</p>
+<p>For example, <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap</span></code> for “kitaplarımızdan” and
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">git</span></code> for “gidiyor”. Verbs are <code class="xref py py-obj docutils literal notranslate"><span class="pre">&lt;v&gt;</span></code>, without apertium-tur’s
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">&lt;tv&gt;</span></code> or <code class="xref py py-obj docutils literal notranslate"><span class="pre">&lt;iv&gt;</span></code>, since the dictionaries don’t say whether a verb is transitive.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.formatters.UniMorphFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">UniMorphFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">add_lemma_and_surface</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.formatters.UniMorphFormatter" title="Link to this definition">¶</a></dt>
+<dd><p>Writes an analysis in the [UniMorph](<a class="reference external" href="https://unimorph.github.io">https://unimorph.github.io</a>) schema, as
+the Turkish tables of UniMorph do: the lemma, the word and its features,
+separated by tabs.</p>
+<p>For example, <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitaptkitaplarımızdantN;ABL;PL;PSS1P</span></code> for “kitaplarımızdan” and
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">gitmektgidiyortV;IND;PRS;PROG;3;SG;POS;DECL</span></code> for “gidiyor”.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>add_lemma_and_surface</strong> – Whether to write the lemma and the word before the
+features. Without them, the format is <code class="xref py py-obj docutils literal notranslate"><span class="pre">N;ABL;PL;PSS1P</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
 <p>A formatter gets each analysis as a <code class="docutils literal notranslate"><span class="pre">SingleAnalysis</span></code>:</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="zeyrek.rulebasedanalyzer.SingleAnalysis">
@@ -1604,6 +1651,9 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.formatters.StemEndingFormatter"><code class="docutils literal notranslate"><span class="pre">StemEndingFormatter</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.formatters.UDFormatter"><code class="docutils literal notranslate"><span class="pre">UDFormatter</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.formatters.ReadableFormatter"><code class="docutils literal notranslate"><span class="pre">ReadableFormatter</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.formatters.ConlluFormatter"><code class="docutils literal notranslate"><span class="pre">ConlluFormatter</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.formatters.ApertiumFormatter"><code class="docutils literal notranslate"><span class="pre">ApertiumFormatter</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.formatters.UniMorphFormatter"><code class="docutils literal notranslate"><span class="pre">UniMorphFormatter</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.rulebasedanalyzer.SingleAnalysis"><code class="docutils literal notranslate"><span class="pre">SingleAnalysis</span></code></a><ul>
 <li><a class="reference internal" href="#zeyrek.rulebasedanalyzer.SingleAnalysis.dict_item"><code class="docutils literal notranslate"><span class="pre">SingleAnalysis.dict_item</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.rulebasedanalyzer.SingleAnalysis.stem"><code class="docutils literal notranslate"><span class="pre">SingleAnalysis.stem</span></code></a></li>

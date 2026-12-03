@@ -216,6 +216,20 @@ for at least two letters after it. Zemberek gives such words no analysis. Names 
 *Matt'in* and *Levi's*, where only a suffix follows the apostrophe, get no analysis in
 either.
 
+## Formats
+
+The CoNLL-U, Apertium and UniMorph formatters write what Zemberek's write, compared on
+words that between them have every feature and tag Zemberek writes for the 10,000 most
+frequent words, with one difference: informal morphemes, as in "geliyom", get
+the tags of the formal morphemes they stand for, as they do in zeyrek's other
+formatters. Zemberek's formatters don't know the informal morphemes, so they leave
+out their tense and person.
+
+Zemberek's CoNLL-U formatter also writes whole sentences, splitting a copula or
+"-ki" off its word as a multiword token, and its Apertium formatter writes a
+sentence as a stream of `^word/analysis$` units. Zeyrek's formatters write one
+analysis at a time, as its other formatters do.
+
 ## Circumflexes
 
 A circumflex tells apart words that are otherwise spelled the same: *hâlâ*, still, and

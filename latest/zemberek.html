@@ -485,6 +485,19 @@ for at least two letters after it. Zemberek gives such words no analysis. Names 
 <em>Matt’in</em> and <em>Levi’s</em>, where only a suffix follows the apostrophe, get no analysis in
 either.</p>
 </section>
+<section id="formats">
+<h2>Formats<a class="headerlink" href="#formats" title="Link to this heading">¶</a></h2>
+<p>The CoNLL-U, Apertium and UniMorph formatters write what Zemberek’s write, compared on
+words that between them have every feature and tag Zemberek writes for the 10,000 most
+frequent words, with one difference: informal morphemes, as in “geliyom”, get
+the tags of the formal morphemes they stand for, as they do in zeyrek’s other
+formatters. Zemberek’s formatters don’t know the informal morphemes, so they leave
+out their tense and person.</p>
+<p>Zemberek’s CoNLL-U formatter also writes whole sentences, splitting a copula or
+“-ki” off its word as a multiword token, and its Apertium formatter writes a
+sentence as a stream of <code class="docutils literal notranslate"><span class="pre">^word/analysis$</span></code> units. Zeyrek’s formatters write one
+analysis at a time, as its other formatters do.</p>
+</section>
 <section id="circumflexes">
 <h2>Circumflexes<a class="headerlink" href="#circumflexes" title="Link to this heading">¶</a></h2>
 <p>A circumflex tells apart words that are otherwise spelled the same: <em>hâlâ</em>, still, and
@@ -569,6 +582,7 @@ for 18.</p>
 <li><a class="reference internal" href="#dictionary-and-graph-changes">Dictionary and graph changes</a></li>
 <li><a class="reference internal" href="#numbers">Numbers</a></li>
 <li><a class="reference internal" href="#apostrophes-inside-words">Apostrophes inside words</a></li>
+<li><a class="reference internal" href="#formats">Formats</a></li>
 <li><a class="reference internal" href="#circumflexes">Circumflexes</a></li>
 </ul>
 </li>
