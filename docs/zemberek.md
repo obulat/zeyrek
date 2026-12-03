@@ -111,20 +111,50 @@ possessive, such as *olması*. Three more cases keep the accusative:
   accusative.
 
 In the hand-annotated sentences, zeyrek is right 19 times where Zemberek isn't, and
-Zemberek 4 times. Those 4 are two kinds of sentence the rule still gets wrong:
+Zemberek 4 times.
 
-- The possessed word isn't right after its genitive, and the -I word comes later: in
-  "**Bunların** bize yıllık **geliri** en kötü şartlarda 28 milyon **doları**
-  bulacak", *geliri* takes the genitive, and *doları* is the object of *bulacak*.
-  Counting every possessive word as taking a genitive doesn't work, because several
-  words can share one: in "hata değerinin olası nedenleri ve **çözümleri**", both
-  *nedenleri* and *çözümleri* belong to *değerinin*. Tried on TrMor2018, that change
-  made 68 right choices wrong and one wrong choice right.
-- The verb made a noun that has the -I word as its object comes later, not right
-  after it: "onların her yıl belli bir miktarda **lastiği** bizden satın almalarını".
-  Taking any such verb later in the clause as the genitive's is wrong too often: in
-  "o insanın … **mazereti** ortadan kalktıktan sonra", *mazereti* is possessive. In a
-  sample of sentences that change would affect, it was right 5 times in 8.
+#### Where the rule is inconsistent
+
+The rule decides by where words stand, not by what the grammar says, so the same
+construction can get a different answer when an unrelated word comes between. In
+Turkish, what usually decides it is the verb the -I word belongs to: a verb that takes
+no object, such as *durmak*, *sertleşmek*, *olmak* or a passive, can't have an
+accusative, so the -I word is possessive, its subject; a verb that takes one, such as
+*bulmak*, *almak* or *götürmek*, usually has the -I word as its object. The rule looks
+at the verb only to exempt *olmak* and *bulunmak*.
+
+- **A possessed word counts only right after its genitive.** In "Vatandaşların yardımı
+  ile kurtarılan bazı **yaralıları** hastaneye götürdü", *yardımı* takes the genitive,
+  and *yaralıları* is the object, as it should be. With one word more, "Vatandaşların
+  bize yardımı ile …", *yardımı* no longer counts, and *yaralıları* becomes possessive.
+  The same thing makes "**Bunların** bize yıllık **geliri** en kötü şartlarda 28 milyon
+  **doları** bulacak" wrong: *doları* is the object of *bulacak*, but zeyrek reads it
+  as possessive.
+- **The same holds for coordination, in the other direction.** In "hata değerinin
+  olası nedenleri ve **çözümleri** gösterilmiştir", *çözümleri* is possessive, which is
+  right, but only because *olası* keeps *nedenleri* from counting. Without *olası*,
+  "hata değerinin nedenleri ve çözümleri gösterilmiştir", *nedenleri* takes the
+  genitive and *çözümleri* becomes an accusative, though *gösterilmiştir* is passive
+  and takes no object.
+- **A verb made a noun counts only right after the -I word, whatever the verb.** In
+  "Öğrencilerin bu **kitabı** okumaları", that makes *kitabı* the object of *okumaları*,
+  which is right. But "onların her yıl belli bir miktarda **lastiği** bizden satın
+  almalarını" has *bizden* between, so *lastiği* becomes possessive. And the rule
+  doesn't check that the verb takes an object: in "Annesinin bu sözler üzerine **yüzü**
+  sertleşmesi", it makes *yüzü* an accusative, though *sertleşmek*, to harden, takes
+  none.
+- **Names are an exception by spelling.** A name with -I after an apostrophe, such as
+  *Serkan'ı*, is always accusative, because that was right in 31 of 33 cases. A
+  common noun in the same place goes through the rule.
+
+The obvious fixes for these trade one error for others. Counting every possessive word
+as taking a genitive made 68 right choices wrong in TrMor2018 and one wrong choice
+right, because several words can share a genitive, as *nedenleri* and *çözümleri* do.
+Taking any verb made a noun later in the clause as the genitive's was right only 5 times
+in 8 in a sample. Tracking the genitives in the model's search, instead of after it,
+was worse on every corpus. Looking at whether the verb takes an object would address
+all of these, but it needs a list of which verbs do, which the dictionaries don't
+have.
 
 ### A participle before a verb is a noun
 
