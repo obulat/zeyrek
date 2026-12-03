@@ -121,6 +121,18 @@ def test_rust_generates_informal_words_as_python():
     compare_generation({"informal": True, "formatter": "UD"}, verbs)
 
 
+@pytest.mark.parametrize(
+    "options",
+    [{"informal": True}, {"informal": True, "ignore_diacritics": True}, {}],
+)
+def test_rust_converts_informal_words_to_formal_as_python(options):
+    words = generated_words(2000, INFORMAL_SUFFIXES, seed=29, pos="Verb")
+    python = zeyrek.MorphAnalyzer(pure_python=True, **options)
+    rust = zeyrek.MorphAnalyzer(**options)
+    for word in [*words, *first_10k()[:500], "Zorbex'leşiyom"]:
+        assert rust.to_formal(word) == python.to_formal(word), word
+
+
 def test_rust_parses_are_the_named_tuples_python_has():
     parse = zeyrek.MorphAnalyzer().analyze_word("kitabımdan")[0]
     assert type(parse) is zeyrek.Parse

@@ -418,6 +418,17 @@ impl MorphAnalyzer {
             .collect::<PyResult<Vec<_>>>()?;
         PyList::new(py, items)
     }
+
+    fn optional_parses<'py>(
+        &self,
+        py: Python<'py>,
+        parses: Vec<Option<zeyrek_core::Parse>>,
+    ) -> PyResult<Vec<Option<Bound<'py, PyAny>>>> {
+        parses
+            .into_iter()
+            .map(|parse| parse.map(|parse| self.parse(py, parse)).transpose())
+            .collect()
+    }
 }
 
 #[pymethods]
@@ -614,6 +625,20 @@ impl MorphAnalyzer {
         self.parses(py, parses)
     }
 
+    /// One item for each parse of `analyze_word`, in its order: the parse of the formal
+    /// word, the parse itself for an analysis without informal morphemes, or `None`
+    /// when the formal morphemes make no word.
+    fn to_formal<'py>(
+        &self,
+        py: Python<'py>,
+        word: &str,
+    ) -> PyResult<Vec<Option<Bound<'py, PyAny>>>> {
+        let parses = py
+            .detach(|| self.inner.to_formal(word))
+            .map_err(value_error)?;
+        self.optional_parses(py, parses)
+    }
+
     /// The most likely analysis of each word of a sentence that is already split into
     /// words, or `None` for a word without analyses. zeyrek's benchmarks call it.
     /// Python: `MorphAnalyzer._best_analyses`.
@@ -626,9 +651,7 @@ impl MorphAnalyzer {
         let best = py
             .detach(|| self.inner.best_parses(&words))
             .map_err(value_error)?;
-        best.into_iter()
-            .map(|parse| parse.map(|parse| self.parse(py, parse)).transpose())
-            .collect()
+        self.optional_parses(py, best)
     }
 
     /// The most likely analysis of each word of a sentence that is already split into

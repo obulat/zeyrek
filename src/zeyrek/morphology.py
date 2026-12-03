@@ -700,8 +700,55 @@ class MorphAnalyzer:
             raise ValueError(f'Unknown dictionary item "{item_id}"')
         return self._generated(self._generator.generate_from_item(item, morphemes))
 
+    def to_formal(self, word: str) -> "list[Parse | None]":
+        """
+        Converts each analysis of an informal word to the formal word, as Zemberek's
+        `InformalAnalysisConverter` does. The informal morphemes are replaced by the
+        formal ones they stand for, and the analysis's dictionary item generates the
+        word from them:
+
+            >>> informal = MorphAnalyzer(informal=True)
+            >>> [parse.word for parse in informal.to_formal("yapıcam")]
+            ['yapacağım']
+            >>> informal.to_formal("geliyom")[0].formatted
+            '[gelmek:Verb] gel:Verb+iyor:Prog1+um:A1sg'
+
+        An analysis without informal morphemes, such as each analysis of a formal
+        word, stays as `analyze_word` returns it, with the word as it was written.
+        An analyzer made without `informal=True` gives no word informal morphemes,
+        so it returns the analyses of `analyze_word` unchanged.
+
+        Args:
+            word: The word to convert.
+
+        Returns:
+            One item for each parse that `analyze_word` returns, in its order: the
+            parse of the formal word, whose `word` is the formal word; the parse
+            itself, when the analysis has no informal morphemes; or `None`, when the
+            formal morphemes make no word.
+        """
+        if self._rust is not None:
+            return self._rust.to_formal(word)
+        analyses = self._parse(word)
+        if not analyses:
+            return [self._to_parse(word, None)]
+        result: list[Parse | None] = []
+        for analysis in analyses:
+            formal = self._generator.to_formal(analysis)
+            if formal is analysis:
+                result.append(self._to_parse(word, analysis))
+            elif formal is None:
+                result.append(None)
+            else:
+                result.append(self._generated_parse(formal))
+        return result
+
     def _generated(self, analyses: list[SingleAnalysis]) -> list[Parse]:
-        return [self._to_parse(a.stem + a.suffix, a) for a in analyses]
+        return [self._generated_parse(a) for a in analyses]
+
+    def _generated_parse(self, analysis: SingleAnalysis) -> Parse:
+        """The parse of a generated analysis, whose `word` is the generated word."""
+        return self._to_parse(analysis.stem + analysis.suffix, analysis)
 
     @staticmethod
     def filter_proper_nouns(word: str, analysis: Sequence[SingleAnalysis]):

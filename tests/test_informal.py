@@ -165,3 +165,85 @@ def test_informal_words_get_the_ud_features_of_formal_ones():
             informal.analyze_word(informal_word)[0].formatted
             == formal.analyze_word(formal_word)[0].formatted
         )
+
+
+# The lexicon and words of Zemberek's `testInformalSurfaceConversion`.
+CONVERSION_LEXICON = [
+    "yazmak",
+    "dinlenmek",
+    "demek",
+    "kalkmak",
+    "buluşmak",
+    "yapmak",
+    "gitmek [A:Voicing]",
+    "olmak [A:Aorist_I]",
+    "görmek [A:Aorist_I]",
+    "izlemek",
+    "beklemek",
+]
+
+
+@pytest.mark.parametrize(
+    ("ignore_diacritics", "word", "formal"),
+    [
+        (False, "yazıom", "yazıyorum"),
+        (False, "dinleniormuş", "dinleniyormuş"),
+        (False, "dio", "diyor"),
+        (False, "kalkcağını", "kalkacağını"),
+        (False, "buluşabilceğimiz", "buluşabileceğimiz"),
+        (False, "yapmıycağını", "yapmayacağını"),
+        (False, "olmucağını", "olmayacağını"),
+        (False, "gidiceğim", "gideceğim"),
+        (False, "diyceği", "diyeceği"),
+        (False, "olmucak", "olmayacak"),
+        (False, "olmıcak", "olmayacak"),
+        (False, "görmicek", "görmeyecek"),
+        (False, "görüceksin", "göreceksin"),
+        (False, "olucak", "olacak"),
+        (False, "izlemicek", "izlemeyecek"),
+        (False, "izlicek", "izleyecek"),
+        (False, "beklicem", "bekleyeceğim"),
+        (False, "yapmıcam", "yapmayacağım"),
+        (False, "yapamıcam", "yapamayacağım"),
+        (True, "olmucaksiniz", "olmayacaksınız"),
+        (True, "olmicak", "olmayacak"),
+        (True, "ızlemıcek", "izlemeyecek"),
+    ],
+)
+def test_an_analysis_of_an_informal_word_converts_to_the_formal_word(
+    ignore_diacritics, word, formal
+):
+    analyzer = MorphAnalyzer(
+        lexicon=RootLexicon.from_lines(CONVERSION_LEXICON),
+        informal=True,
+        ignore_diacritics=ignore_diacritics,
+    )
+    assert formal in [parse.word for parse in analyzer.to_formal(word) if parse]
+
+
+def test_converted_analyses_have_the_formal_morphemes(analyzer):
+    [parse] = analyzer.to_formal("yazmıycam")
+    assert parse.word == "yazmayacağım"
+    assert parse.morphemes == ["Verb", "Neg", "Fut", "A1sg"]
+    assert parse.formatted == "[yazmak:Verb] yaz:Verb+ma:Neg+yacağ:Fut+ım:A1sg"
+
+
+def test_formal_analyses_are_not_converted(analyzer):
+    # "Gidicem" also has the formal analysis "gidi-ce-m", which keeps its parse.
+    converted, formal = analyzer.to_formal("Gidicem")
+    assert converted.word == "gideceğim"
+    assert formal == analyzer.analyze_word("Gidicem")[1]
+    assert analyzer.to_formal("xqz") == analyzer.analyze_word("xqz")
+
+
+def test_an_analysis_whose_formal_morphemes_make_no_word_converts_to_none(analyzer):
+    # The participle "-iceğ" made a verb has no formal word, as in Zemberek.
+    assert analyzer.to_formal("gidiceğim")[2] is None
+    # Nor has a word whose item isn't in the lexicon.
+    assert analyzer.to_formal("Zorbex'leşiyom") == [None]
+
+
+def test_a_formal_analyzer_converts_nothing():
+    analyzer = MorphAnalyzer()
+    for word in ["yapıcam", "kitabı", "geliyorum"]:
+        assert analyzer.to_formal(word) == analyzer.analyze_word(word)

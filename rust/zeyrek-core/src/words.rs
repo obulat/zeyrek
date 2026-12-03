@@ -10,12 +10,14 @@
 //! Python: `MorphAnalyzer._analyze` in `zeyrek/morphology.py` and
 //! `UnknownTokenAnalyzer` in `zeyrek/unknown_tokens.py`.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use regex::Regex;
 
 use crate::data::{error, Error, Item};
+use crate::graph::formal_morpheme;
 use crate::turkish::{
     self, capitalize, contains_vowel, guess_for_abbreviation, is_digit, is_letter, is_vowel,
     is_word_char, letter_pronunciation, normalize_circumflex, numbers_to_string,
@@ -416,6 +418,42 @@ impl WordAnalyzer {
         }
     }
 
+    /// The analysis of the formal word of an analysis with informal morphemes, as
+    /// Zemberek's `InformalAnalysisConverter.convert` finds it: the first word that the
+    /// analysis's dictionary item makes with the formal morpheme in place of each
+    /// informal one. "yapıcam", `yap:Verb+ıca:Fut_Informal+m:A1sg`, is "yapacağım".
+    ///
+    /// Returns the analysis itself, borrowed, when it has no informal morphemes, and
+    /// `None` when the formal morphemes make no word or the item isn't in the lexicon.
+    /// Python: `WordGenerator.to_formal`.
+    pub fn to_formal<'a>(
+        &self,
+        analysis: &'a WordAnalysis,
+    ) -> Result<Option<Cow<'a, WordAnalysis>>, Error> {
+        let formal: Vec<Option<&str>> = analysis
+            .morphemes
+            .iter()
+            .map(|morpheme| formal_morpheme(&morpheme.id))
+            .collect();
+        if formal.iter().all(Option::is_none) {
+            return Ok(Some(Cow::Borrowed(analysis)));
+        }
+        let item = &analysis.item.id;
+        if !self.analyzer.has_item(item) {
+            return Ok(None);
+        }
+        let morphemes: Vec<&str> = analysis
+            .morphemes
+            .iter()
+            .zip(formal)
+            .map(|(morpheme, formal)| formal.unwrap_or(&morpheme.id))
+            .collect();
+        let generated = self.analyzer.generate_from_item(item, &morphemes)?;
+        Ok(generated
+            .first()
+            .map(|formal| Cow::Owned(WordAnalysis::of(formal))))
+    }
+
     /// The analyses of any word or token. Returns an error for a number too large to
     /// read. Python: `MorphAnalyzer._analyze`.
     pub fn analyze(&self, word: &str) -> Result<Vec<WordAnalysis>, Error> {
@@ -805,6 +843,31 @@ mod tests {
     #[test]
     fn a_common_word_with_an_apostrophe_is_a_proper_noun_too() {
         assert_eq!(ids("Irak'ta"), ["ırak_Noun", "Irak_Noun_Prop"]);
+    }
+
+    #[test]
+    fn informal_analyses_convert_to_formal_words() {
+        let analyzer = WordAnalyzer::bundled(true).unwrap();
+        let formal = |word: &str| -> Vec<Option<String>> {
+            let analyses = analyzer.analyze(word).unwrap();
+            analyses
+                .iter()
+                .map(|analysis| match analyzer.to_formal(analysis).unwrap() {
+                    Some(Cow::Borrowed(_)) => Some("unchanged".to_owned()),
+                    Some(Cow::Owned(formal)) => Some(formal.stem + &formal.suffix),
+                    None => None,
+                })
+                .collect()
+        };
+        assert_eq!(formal("yapıcam"), [Some("yapacağım".into())]);
+        assert_eq!(
+            formal("gidicem"),
+            [Some("gideceğim".into()), Some("unchanged".into())]
+        );
+        // The participle "-iceğ" made a verb has no formal word, and neither has an
+        // item that isn't in the lexicon.
+        assert_eq!(formal("gidiceğim")[2], None);
+        assert_eq!(formal("Zorbex'leşiyom"), [None]);
     }
 
     #[test]

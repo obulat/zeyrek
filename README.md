@@ -198,6 +198,15 @@ Zemberek's word generator does:
 ['kitaplarımdan']
 ```
 
+With `informal=True`, the analyzer also reads spoken Turkish, and `to_formal` converts each
+analysis of an informal word to the formal word:
+
+```pycon
+>>> informal_analyzer = zeyrek.MorphAnalyzer(informal=True)
+>>> [parse.word for parse in informal_analyzer.to_formal("yapmıycam")]
+['yapmayacağım']
+```
+
 ## Credits
 
 This package is a Python port of part of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)

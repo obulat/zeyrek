@@ -140,6 +140,11 @@ class MorphAnalyzer:
         as parses whose `word` is the generated word. Raises `ValueError` for an
         unknown item id, or a morpheme the graph doesn't have. Python:
         `zeyrek.MorphAnalyzer.generate_from_item`."""
+    def to_formal(self, word: str) -> list[Parse | None]:
+        """One item for each parse of `analyze_word`, in its order: the parse of the
+        formal word, the parse itself for an analysis without informal morphemes, or
+        `None` when the formal morphemes make no word. Python:
+        `zeyrek.MorphAnalyzer.to_formal`."""
     def add_dictionary(self, path_to_dictionary: str | os.PathLike[str]) -> None: ...
     def _best_analyses(self, words: list[str]) -> list[Parse | None]:
         """The most likely analysis of each word of a sentence that is already split

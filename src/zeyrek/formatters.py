@@ -30,8 +30,7 @@ def formal(analysis: SingleAnalysis) -> SingleAnalysis:
     formal morpheme it stands for, so that it gets that morpheme's features."""
     return analysis._replace(
         morphemes=tuple(
-            (morpheme.mapped_morpheme or morpheme, surface)
-            for morpheme, surface in analysis.morphemes
+            (morpheme.formal, surface) for morpheme, surface in analysis.morphemes
         )
     )
 

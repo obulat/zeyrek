@@ -62,6 +62,9 @@ pub struct Analyzer {
     lexicon: Lexicon,
     ignore_diacritics: bool,
     ascii_index: OnceLock<HashMap<String, Vec<Arc<str>>>>,
+    /// The rows of each item's stems, by the item's row, made when generation first
+    /// needs it.
+    stems_by_item: OnceLock<HashMap<ItemRow, Vec<u32>>>,
 }
 
 /// One way a word goes through the graph.
@@ -88,6 +91,7 @@ impl Analyzer {
             lexicon,
             ignore_diacritics: false,
             ascii_index: OnceLock::new(),
+            stems_by_item: OnceLock::new(),
         })
     }
 
@@ -232,11 +236,15 @@ impl Analyzer {
             if let Some(index) = self.ascii_index.get_mut() {
                 search::add_ascii_key(index, &surface);
             }
+            let row = lexicon.stems.len() as u32;
             lexicon
                 .stems_by_surface
                 .entry(surface.clone())
                 .or_default()
-                .push(lexicon.stems.len() as u32);
+                .push(row);
+            if let Some(index) = self.stems_by_item.get_mut() {
+                index.entry(item).or_default().push(row);
+            }
             lexicon.stems.push(data::Stem {
                 surface,
                 item,
@@ -368,10 +376,18 @@ impl Analyzer {
             return data::error(format!("Unknown dictionary item {item_id:?}"));
         };
         let morphemes = self.morpheme_ids(morphemes)?;
-        let stems: Vec<u32> = (0..self.lexicon.stems.len() as u32)
-            .filter(|&row| self.lexicon.stems[row as usize].item == item)
-            .collect();
-        self.generate_from_stems(&stems, &morphemes)
+        let stems = self
+            .stems_by_item
+            .get_or_init(|| {
+                let mut index: HashMap<ItemRow, Vec<u32>> = HashMap::new();
+                for (row, stem) in self.lexicon.stems.iter().enumerate() {
+                    index.entry(stem.item).or_default().push(row as u32);
+                }
+                index
+            })
+            .get(&item)
+            .map_or(&[][..], Vec::as_slice);
+        self.generate_from_stems(stems, &morphemes)
     }
 
     /// The morphemes with these ids, without empty ids, or an error for an id that no

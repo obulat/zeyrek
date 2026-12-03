@@ -33,6 +33,11 @@ token gets a dictionary item that isn't in the lexicon, and
 `turkish-ordinal-numbers.txt` from `src/zeyrek/resources/tr`. Python:
 `MorphAnalyzer._analyze` and `UnknownTokenAnalyzer`.
 
+`WordAnalyzer::to_formal` converts an analysis with informal morphemes, such as
+`Prog1_Informal`, to the formal word, as Zemberek's `InformalAnalysisConverter` does: the
+analysis's dictionary item generates the word from the formal morphemes. Python:
+`WordGenerator.to_formal`.
+
 `Formatter` writes an analysis as a string, with the options of the formatters of
 `zeyrek/formatters.py`. It writes Zemberek's default format, the morphemes, Oflazer's
 format, the morphemes in sequence, the stem and ending, or the Universal Dependencies
@@ -42,7 +47,7 @@ Rules, Turkish school grammar or Russian Turkology, from `src/terms.rs`.
 
 `MorphAnalyzer` has the options and methods of `zeyrek.MorphAnalyzer`: `analyze_word`,
 `analyze`, `disambiguate`, `analyze_sentences`, `lemmatize`, `derived_lemmas`,
-`generate` and `generate_from_item`, which return the same results.
+`generate`, `generate_from_item` and `to_formal`, which return the same results.
 `Resources::from_folder` reads its files from a folder laid out as
 `src/zeyrek/resources`. The binding's `zeyrek_rs.MorphAnalyzer` returns named tuples
 with the fields of zeyrek's `Parse`, `WordAnalysis` and `SentenceAnalysis`.
