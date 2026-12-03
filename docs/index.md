@@ -542,6 +542,38 @@ either:
 (['türk', 'çe'], [])
 ```
 
+## Language identification
+
+`LanguageIdentifier` is a port of Zemberek's language identifier. Each language has a model of
+its three-letter sequences, and the language whose model gives the text's sequences the highest
+probability wins. Zeyrek comes with Zemberek's `tr_group` models: Turkish, Azerbaijani, German,
+English, Kurdish, Kyrgyz, Uzbek, and `unk` for the other languages together:
+
+```pycon
+>>> from zeyrek.langid import LanguageIdentifier
+>>> identifier = LanguageIdentifier()
+>>> identifier.identify("Merhaba dünya ve tüm gezegenler.")
+'tr'
+>>> identifier.identify("Bonjour le monde et toutes les planètes.")
+'unk'
+```
+
+For long texts, `identify(text, max_sample_count=50)` scores only 50 sequences spread over the
+text, and `identify_fast` drops the lower-scoring models every 20 sequences.
+`contains_language` checks whether any slice of a text is in a language:
+
+```pycon
+>>> text = "merhaba dünya ve tüm gezegenler Hola mundo y todos los planetas"
+>>> identifier.contains_language(text, "tr", slice_size=20)
+True
+```
+
+Zemberek has models of 61 languages, 5.6 MB together, which don't come with zeyrek. To use them,
+download the `lang-id/src/main/resources/models/compressed` folder of
+[Zemberek](https://github.com/ahmetaa/zemberek-nlp/tree/0.21.0/lang-id/src/main/resources/models/compressed)
+and pass its path: `LanguageIdentifier("path/to/compressed")`. These models have no `unk` model,
+so `unk` only comes back for a text too short to identify.
+
 ## Analyses in grammar terms
 
 `formatter="leipzig"`, `"turkish"` or `"russian"` writes each analysis in the terms of a grammar

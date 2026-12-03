@@ -13,11 +13,11 @@ import functools
 import itertools
 import re
 import struct
-from array import array
 from pathlib import Path
 from typing import NamedTuple
 
 from zeyrek.attributes import PrimaryPos, SecondaryPos
+from zeyrek.mphf import MultiLevelMphf, java_hash, read_ints, utf16_units
 from zeyrek.rulebasedanalyzer import SingleAnalysis
 
 MODEL_PATH = (
@@ -25,46 +25,6 @@ MODEL_PATH = (
 )
 
 _MAGIC = 0xCAFEBEEF
-_MPHF_SEED = 0x811C9DC5
-_MPHF_MULTIPLIER = 16777619
-
-
-def _utf16_units(text: str) -> tuple[int, ...]:
-    """Java strings are hashed by their UTF-16 code units."""
-    data = text.encode("utf-16-be")
-    return struct.unpack(f">{len(data) // 2}H", data)
-
-
-def _java_hash(units: tuple[int, ...]) -> int:
-    """`String.hashCode` in Java, as an unsigned 32-bit number."""
-    h = 0
-    for unit in units:
-        h = (31 * h + unit) & 0xFFFFFFFF
-    return h
-
-
-def _mphf_hash(units: tuple[int, ...], seed: int) -> int:
-    d = seed if seed > 0 else _MPHF_SEED
-    for unit in units:
-        d = ((d ^ unit) * _MPHF_MULTIPLIER) & 0xFFFFFFFF
-    return d & 0x7FFFFFFF
-
-
-class _HashLevel(NamedTuple):
-    key_count: int
-    bucket_count: int
-    seeds: bytes
-    failed_indexes: array
-
-
-def _read_ints(data: memoryview, offset: int, count: int) -> tuple[array, int]:
-    ints = array("i")
-    ints.frombytes(data[offset : offset + 4 * count])
-    if ints.itemsize != 4:
-        raise RuntimeError("32-bit integers are needed to read the model.")
-    if struct.pack("=i", 1) != struct.pack(">i", 1):
-        ints.byteswap()
-    return ints, offset + 4 * count
 
 
 class Weights:
@@ -79,36 +39,17 @@ class Weights:
         magic, length = struct.unpack_from(">Ii", data)
         if magic != _MAGIC:
             raise ValueError(f"{path} is not a Zemberek model file.")
-        self._data, offset = _read_ints(data, 8, length)
-        (level_count,) = struct.unpack_from(">i", data, offset)
-        offset += 4
-        self._levels = []
-        for _ in range(level_count):
-            key_count, bucket_count = struct.unpack_from(">ii", data, offset)
-            offset += 8
-            seeds = bytes(data[offset : offset + bucket_count])
-            offset += bucket_count
-            (failed_count,) = struct.unpack_from(">i", data, offset)
-            failed, offset = _read_ints(data, offset + 4, failed_count)
-            self._levels.append(_HashLevel(key_count, bucket_count, seeds, failed))
+        self._data, offset = read_ints(data, 8, length)
+        self._mphf, _ = MultiLevelMphf.read(data, offset)
         self.get = functools.lru_cache(maxsize=1_000_000)(self._get)
 
     def __len__(self):
         return len(self._data) // 2
 
-    def _index(self, units: tuple[int, ...]) -> int:
-        initial_hash = _mphf_hash(units, -1)
-        for i, level in enumerate(self._levels):
-            seed = level.seeds[initial_hash % level.bucket_count]
-            if seed:
-                index = _mphf_hash(units, seed) % level.key_count
-                return index if i == 0 else self._levels[i - 1].failed_indexes[index]
-        raise ValueError("The model's hash levels are broken.")
-
     def _get(self, feature: str) -> float:
-        units = _utf16_units(feature)
-        fingerprint = _java_hash(units) & 0x7FFFFFF
-        index = self._index(units) * 2
+        units = utf16_units(feature)
+        fingerprint = java_hash(units) & 0x7FFFFFF
+        index = self._mphf.index(units) * 2
         if self._data[index] != fingerprint:
             return 0.0
         return struct.unpack(">f", struct.pack(">i", self._data[index + 1]))[0]
