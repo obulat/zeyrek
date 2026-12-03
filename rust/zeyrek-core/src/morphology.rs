@@ -9,7 +9,9 @@
 //! their morphemes. [`MorphAnalyzer::analyze_sentences`] returns each [`Sentence`]
 //! of a text with its words. [`MorphAnalyzer::lemmatize`] returns the [`Lemmas`] of
 //! a text, and [`MorphAnalyzer::derived_lemmas`] the lemmas of each analysis of a
-//! word. [`MorphAnalyzer::add_dictionary`] adds words to the lexicon.
+//! word. [`MorphAnalyzer::generate`] and [`MorphAnalyzer::generate_from_item`]
+//! generate words from a stem or a dictionary item and a list of morphemes.
+//! [`MorphAnalyzer::add_dictionary`] adds words to the lexicon.
 //!
 //! Python: `zeyrek.MorphAnalyzer`.
 
@@ -21,7 +23,7 @@ use rayon::prelude::*;
 use crate::cache::Cache;
 use crate::data::{error, Error};
 use crate::words::WordAnalysis;
-use crate::{Analyzer, Formatter, Tokenizer, Weights, Word, WordAnalyzer};
+use crate::{Analysis, Analyzer, Formatter, Tokenizer, Weights, Word, WordAnalyzer};
 
 /// One analysis of a word. Python: `zeyrek.Parse`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -434,6 +436,37 @@ impl MorphAnalyzer {
             }
         }
         Ok(result)
+    }
+
+    /// The words that the morphemes make with each stem that `stem` starts with, as
+    /// [`Analyzer::generate`] finds them. The `word` of each parse is the generated
+    /// word.
+    pub fn generate(&self, stem: &str, morphemes: &[&str]) -> Result<Vec<Parse>, Error> {
+        let analyses = self.words.analyzer.generate(stem, morphemes)?;
+        Ok(self.generated(&analyses))
+    }
+
+    /// The words that the stems of the item with the id `item_id` make with the
+    /// morphemes, as [`Analyzer::generate_from_item`] finds them. The `word` of each
+    /// parse is the generated word.
+    pub fn generate_from_item(
+        &self,
+        item_id: &str,
+        morphemes: &[&str],
+    ) -> Result<Vec<Parse>, Error> {
+        let analyses = self.words.analyzer.generate_from_item(item_id, morphemes)?;
+        Ok(self.generated(&analyses))
+    }
+
+    fn generated(&self, analyses: &[Analysis]) -> Vec<Parse> {
+        analyses
+            .iter()
+            .map(|analysis| {
+                let analysis = WordAnalysis::of(analysis);
+                let word = format!("{}{}", analysis.stem, analysis.suffix);
+                self.to_parse(&word, Some(&analysis))
+            })
+            .collect()
     }
 
     /// Adds the words of a dictionary to the analyzer and empties the cache. The text

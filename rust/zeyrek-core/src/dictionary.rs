@@ -814,19 +814,19 @@ impl<'a> Stems<'a> {
         if SPECIAL_ROOTS.contains(&item.id.as_str()) {
             return self.special(item);
         }
+        let variant = self.unmodified_last_vowel_drop_variant(item, reference);
         let stems = if item.attributes & self.attributes.modifiers() != 0 {
-            self.modified(item)?
+            let mut stems = self.modified(item)?;
+            // The variant "avuç [Index:1; Ref:avuç_Noun]" keeps only its voiced stem
+            // "avuc": "avuç" is already a stem of avuç_Noun.
+            if variant && item.attributes & self.attributes.voicing != 0 && stems.len() == 2 {
+                stems.remove(0);
+            }
+            stems
         } else {
             let mut phonetic = phonetics::calculate(&item.pronunciation, 0);
-            if let Some(reference) = reference {
-                let reference = &reference.item;
-                let drops = self.attributes.last_vowel_drop;
-                if reference.attributes & drops != 0
-                    && item.attributes & drops == 0
-                    && item.root == reference.root
-                {
-                    phonetic |= EXPECTS_VOWEL | CANNOT_TERMINATE;
-                }
+            if variant {
+                phonetic |= EXPECTS_VOWEL | CANNOT_TERMINATE;
             }
             vec![NewStem {
                 surface: item.root.clone(),
@@ -835,6 +835,19 @@ impl<'a> Stems<'a> {
             }]
         };
         self.spelling_variants(parsed, stems)
+    }
+
+    /// Whether the item is the variant that keeps the vowel of a word that drops it,
+    /// such as "keşif [Index:1; Ref:keşif_Noun]", which makes "keşifi" beside "keşfi". Python:
+    /// `is_unmodified_last_vowel_drop_variant`.
+    fn unmodified_last_vowel_drop_variant(&self, item: &Item, reference: Option<&Parsed>) -> bool {
+        let drops = self.attributes.last_vowel_drop;
+        reference.is_some_and(|reference| {
+            let reference = &reference.item;
+            reference.attributes & drops != 0
+                && item.attributes & drops == 0
+                && item.root == reference.root
+        })
     }
 
     /// Returns `stems` with the stems of the item's other pronunciations added. For an

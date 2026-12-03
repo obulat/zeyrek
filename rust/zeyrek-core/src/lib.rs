@@ -325,6 +325,100 @@ impl Analyzer {
         }
         Ok(kept)
     }
+
+    /// The paths of the words that the morphemes make with each stem that `stem`
+    /// starts with, such as "el" and "elma" for "elma", as `WordGenerator.generate`
+    /// finds them. Suffixes without letters are passed
+    /// through whether `morphemes` has them or not, and `morphemes` can start with
+    /// the part of speech of the stem. Empty ids are skipped.
+    ///
+    /// Returns an error for a morpheme that no state of the graph has.
+    pub fn generate(&self, stem: &str, morphemes: &[&str]) -> Result<Vec<Analysis<'_>>, Error> {
+        let morphemes = self.morpheme_ids(morphemes)?;
+        if stem.is_empty() {
+            return Ok(Vec::new());
+        }
+        let prefixes = search::Search {
+            graph: &self.graph,
+            lexicon: &self.lexicon,
+            word: stem,
+            ascii_index: None,
+            temporary: None,
+        };
+        let stems: Vec<u32> = prefixes
+            .initial_paths()
+            .iter()
+            .map(|path| path.stem)
+            .collect();
+        self.generate_from_stems(&stems, &morphemes)
+    }
+
+    /// The paths of the words that the stems of the item with the id `item_id` make
+    /// with the morphemes, like [`Analyzer::generate`]. Python:
+    /// `WordGenerator.generate_from_item`.
+    ///
+    /// Returns an error when the lexicon has no item with that id, or for a morpheme
+    /// that no state of the graph has.
+    pub fn generate_from_item(
+        &self,
+        item_id: &str,
+        morphemes: &[&str],
+    ) -> Result<Vec<Analysis<'_>>, Error> {
+        let Some(&item) = self.lexicon.rows_by_id.get(item_id) else {
+            return data::error(format!("Unknown dictionary item {item_id:?}"));
+        };
+        let morphemes = self.morpheme_ids(morphemes)?;
+        let stems: Vec<u32> = (0..self.lexicon.stems.len() as u32)
+            .filter(|&row| self.lexicon.stems[row as usize].item == item)
+            .collect();
+        self.generate_from_stems(&stems, &morphemes)
+    }
+
+    /// The morphemes with these ids, without empty ids, or an error for an id that no
+    /// state of the graph has.
+    fn morpheme_ids(&self, ids: &[&str]) -> Result<Vec<MorphemeId>, Error> {
+        ids.iter()
+            .filter(|id| !id.is_empty())
+            .map(|&id| match self.graph.morpheme(id) {
+                Some(morpheme) => Ok(morpheme),
+                None => data::error(format!("Unknown morpheme {id:?}")),
+            })
+            .collect()
+    }
+
+    /// The paths that start at the stems in these rows and add the morphemes. When
+    /// the first morpheme is the stem's own, such as `Noun` for a noun, it counts as
+    /// added.
+    fn generate_from_stems(
+        &self,
+        stems: &[u32],
+        morphemes: &[MorphemeId],
+    ) -> Result<Vec<Analysis<'_>>, Error> {
+        let search = search::Search {
+            graph: &self.graph,
+            lexicon: &self.lexicon,
+            word: " ",
+            ascii_index: None,
+            temporary: None,
+        };
+        let paths = stems
+            .iter()
+            .map(|&row| {
+                let path = search.stem_path(row, 0);
+                let morpheme = self.graph.states[path.nodes[0].state as usize].morpheme;
+                (path, usize::from(morphemes.first() == Some(&morpheme)))
+            })
+            .collect();
+        Ok(search
+            .generate(paths, morphemes)?
+            .into_iter()
+            .map(|path| Analysis {
+                analyzer: self,
+                path,
+                temporary: None,
+            })
+            .collect())
+    }
 }
 
 /// The ids of the morphemes that give an inflectional group its part of speech. Each
@@ -663,6 +757,48 @@ mod tests {
         assert!(analyses.iter().any(|a| a.item_id() == "çocuk_Noun"));
         let morphemes: Vec<_> = analyses[0].morphemes().collect();
         assert_eq!(morphemes[0], ("Noun", "çocuk"));
+    }
+
+    /// The words of the analyses, as their morphemes' letters joined.
+    fn generated(analyses: Result<Vec<Analysis>, Error>) -> Vec<String> {
+        let analyses = analyses.unwrap();
+        analyses
+            .iter()
+            .map(|analysis| analysis.morphemes().map(|(_, letters)| letters).collect())
+            .collect()
+    }
+
+    #[test]
+    fn generation_adds_the_morphemes_to_each_stem() {
+        let analyzer = Analyzer::bundled(false).unwrap();
+        // Every stem that "elma" starts with, with or without its part of speech first.
+        for morphemes in [&["A3pl", "P1pl"][..], &["Noun", "A3pl", "P1pl"]] {
+            assert_eq!(
+                generated(analyzer.generate("elma", morphemes)),
+                ["ellerimiz", "elmalarımız"]
+            );
+        }
+        let from_item = |id, morphemes| generated(analyzer.generate_from_item(id, morphemes));
+        assert_eq!(
+            from_item("yapmak_Verb", &["Verb", "Opt", "A1pl"]),
+            ["yapalım"]
+        );
+        // Morphemes without letters are passed through, and empty ids skipped.
+        assert_eq!(from_item("elma_Noun", &["", "Dat"]), ["elmaya"]);
+        assert_eq!(from_item("kitap_Noun", &["P1sg", "Acc"]), ["kitabımı"]);
+        assert!(from_item("ev_Noun", &["Rel"]).is_empty());
+    }
+
+    #[test]
+    fn generation_needs_known_morphemes_and_items() {
+        let analyzer = Analyzer::bundled(false).unwrap();
+        let error = analyzer.generate("elma", &["Xyz"]).err().unwrap();
+        assert_eq!(error.to_string(), "Unknown morpheme \"Xyz\"");
+        let error = analyzer.generate_from_item("elma_Verb", &["Dat"]).err();
+        assert_eq!(
+            error.unwrap().to_string(),
+            "Unknown dictionary item \"elma_Verb\""
+        );
     }
 
     #[test]

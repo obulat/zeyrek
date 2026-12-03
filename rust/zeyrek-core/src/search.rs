@@ -154,7 +154,7 @@ impl Search<'_> {
         }
     }
 
-    fn stem_path(&self, row: u32, tail: usize) -> Path {
+    pub(crate) fn stem_path(&self, row: u32, tail: usize) -> Path {
         let stem = &self.lexicon.stems[row as usize];
         let state = self.graph.stem_states[row as usize];
         Path {
@@ -281,19 +281,81 @@ impl Search<'_> {
                 next.push(path.extend(self.graph, transition.to, "", path.tail, path.attributes));
                 continue;
             }
-            let mut attributes = if length == tail.len() {
+            let attributes = if length == tail.len() {
                 path.attributes
             } else {
                 phonetics::calculate(&surface, path.attributes)
             };
-            attributes &= !CANNOT_TERMINATE;
-            match transition.tokens.last() {
-                Some(Token::LastVoiced(_)) => attributes |= EXPECTS_CONSONANT,
-                Some(Token::LastNotVoiced(_)) => attributes |= EXPECTS_VOWEL | CANNOT_TERMINATE,
-                _ => {}
-            }
+            let attributes = mark_suffix_end(transition, attributes);
             let tail = path.tail + length;
             next.push(path.extend(self.graph, transition.to, &surface, tail, attributes));
+        }
+        Ok(())
+    }
+
+    /// The paths that add every morpheme of `morphemes` and can end there. Each
+    /// starting path comes with the number of morphemes it has added. Python:
+    /// `WordGenerator._search`.
+    ///
+    /// The paths never consume the search's word, so with a word of one letter,
+    /// conditions that need letters after the suffix, such as `HasTail`, pass.
+    pub fn generate(
+        &self,
+        mut paths: Vec<(Path, usize)>,
+        morphemes: &[MorphemeId],
+    ) -> Result<Vec<Path>, Error> {
+        let mut result = Vec::new();
+        while !paths.is_empty() {
+            let mut next = Vec::new();
+            for (path, done) in paths {
+                if done == morphemes.len()
+                    && path.terminal
+                    && path.attributes & CANNOT_TERMINATE == 0
+                {
+                    result.push(path);
+                } else {
+                    self.advance_generating(&path, done, morphemes, &mut next)?;
+                }
+            }
+            paths = next;
+        }
+        Ok(result)
+    }
+
+    /// Adds the paths after each suffix that can follow `path`, which has added
+    /// `morphemes[..done]`. A suffix with letters has to add the next morpheme. A
+    /// suffix without letters can be taken even when the list doesn't name it; when
+    /// it adds the next morpheme, that one is done. Python: `WordGenerator._advance`.
+    fn advance_generating(
+        &self,
+        path: &Path,
+        done: usize,
+        morphemes: &[MorphemeId],
+        next: &mut Vec<(Path, usize)>,
+    ) -> Result<(), Error> {
+        let mut surface = String::new();
+        for transition in &self.graph.states[path.state() as usize].outgoing {
+            let adds_next = morphemes.get(done) == Some(&self.morpheme(transition.to));
+            let has_surface_form = !transition.tokens.is_empty();
+            if has_surface_form && !adds_next {
+                continue;
+            }
+            if let Some(condition) = &transition.condition {
+                if !self.accepts(condition, path, self.item_row(path)) {
+                    continue;
+                }
+            }
+            let done = done + usize::from(adds_next);
+            if !has_surface_form {
+                let path = path.extend(self.graph, transition.to, "", path.tail, path.attributes);
+                next.push((path, done));
+                continue;
+            }
+            generate_surface(transition, path.attributes, &mut surface)?;
+            let attributes =
+                mark_suffix_end(transition, phonetics::calculate(&surface, path.attributes));
+            let path = path.extend(self.graph, transition.to, &surface, path.tail, attributes);
+            next.push((path, done));
         }
         Ok(())
     }
@@ -424,6 +486,19 @@ impl Search<'_> {
             }
         }
         false
+    }
+}
+
+/// The attributes of a path after a suffix with letters, from `attributes`, those
+/// of its letters. A suffix such as "cik", whose last consonant is voiced before a
+/// vowel, has to be followed by a consonant when it keeps it, and by a vowel when it
+/// voices it, as "ciğ" does. Python: `mark_suffix_end`.
+fn mark_suffix_end(transition: &Transition, attributes: u64) -> u64 {
+    let attributes = attributes & !CANNOT_TERMINATE;
+    match transition.tokens.last() {
+        Some(Token::LastVoiced(_)) => attributes | EXPECTS_CONSONANT,
+        Some(Token::LastNotVoiced(_)) => attributes | EXPECTS_VOWEL | CANNOT_TERMINATE,
+        _ => attributes,
     }
 }
 

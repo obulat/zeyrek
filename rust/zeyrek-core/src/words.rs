@@ -66,7 +66,7 @@ pub struct WordAnalysis {
 }
 
 impl WordAnalysis {
-    fn of(analysis: &Analysis) -> WordAnalysis {
+    pub(crate) fn of(analysis: &Analysis) -> WordAnalysis {
         let morphemes: Vec<Morpheme> = analysis
             .morpheme_parts()
             .into_iter()
