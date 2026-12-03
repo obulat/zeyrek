@@ -7,8 +7,8 @@
 //! - `MorphAnalyzer` analyzes, disambiguates and lemmatizes text, and returns `Parse`,
 //!   `WordAnalysis` and `SentenceAnalysis` named tuples. `Formatter` writes an
 //!   analysis as a string.
-//! - `deasciify` restores the Turkish letters of text typed without them, and
-//!   `SpellChecker` checks spelling and suggests corrections.
+//! - `deasciify` and `LatticeDeasciifier` restore the Turkish letters of text typed
+//!   without them, and `SpellChecker` checks spelling and suggests corrections.
 
 use std::ffi::CString;
 use std::path::PathBuf;
@@ -666,6 +666,71 @@ fn deasciify(py: Python<'_>, text: &str, context_size: usize) -> PyResult<String
     Ok(py.detach(|| deasciifier.deasciify(text, context_size)))
 }
 
+static LATTICE_DEASCIIFIER: OnceLock<zeyrek_core::LatticeDeasciifier> = OnceLock::new();
+
+/// Restores the Turkish letters of text word by word, with the analyses of each word
+/// and the words around it. Python: `zeyrek.LatticeDeasciifier`. Its files are read
+/// the first time it restores a text, and every instance shares them.
+#[pyclass(frozen, module = "zeyrek_rs")]
+struct LatticeDeasciifier;
+
+impl LatticeDeasciifier {
+    fn inner(py: Python<'_>) -> PyResult<&'static zeyrek_core::LatticeDeasciifier> {
+        if let Some(deasciifier) = LATTICE_DEASCIIFIER.get() {
+            return Ok(deasciifier);
+        }
+        let folder = zeyrek_resources(py)?;
+        let deasciifier = py.detach(|| -> PyResult<_> {
+            let lexicon_cache = std::fs::read(folder.join("tr/lexicon.cache"))?;
+            let graph = std::fs::read_to_string(folder.join("tr/morphotactics.txt"))?;
+            let informal_graph =
+                std::fs::read_to_string(folder.join("tr/morphotactics-informal.txt"))?;
+            let model = std::fs::read(folder.join("deasciifier/lattice_deasciifier.bin"))?;
+            let analyzer = zeyrek_core::Analyzer::new(
+                &lexicon_cache,
+                &[
+                    ("morphotactics.txt", &graph),
+                    ("morphotactics-informal.txt", &informal_graph),
+                ],
+            )
+            .map_err(value_error)?;
+            zeyrek_core::LatticeDeasciifier::new(analyzer, &model).map_err(value_error)
+        })?;
+        Ok(LATTICE_DEASCIIFIER.get_or_init(|| deasciifier))
+    }
+}
+
+#[pymethods]
+impl LatticeDeasciifier {
+    #[new]
+    fn new() -> Self {
+        LatticeDeasciifier
+    }
+
+    /// Returns the text with its Turkish letters restored. `circumflex` is the value
+    /// of a `zeyrek.lattice_deasciifier.CircumflexMode`.
+    #[pyo3(signature = (text, circumflex = "disambiguation_only"))]
+    fn deasciify(&self, py: Python<'_>, text: &str, circumflex: &str) -> PyResult<String> {
+        let mode = circumflex.parse().map_err(value_error)?;
+        let inner = Self::inner(py)?;
+        Ok(py.detach(|| inner.deasciify(text, mode)))
+    }
+
+    /// Returns the text with the Turkish letters of the words the dictionaries know
+    /// restored, and the other words as they are.
+    #[pyo3(signature = (text, circumflex = "disambiguation_only"))]
+    fn deasciify_known_words(
+        &self,
+        py: Python<'_>,
+        text: &str,
+        circumflex: &str,
+    ) -> PyResult<String> {
+        let mode = circumflex.parse().map_err(value_error)?;
+        let inner = Self::inner(py)?;
+        Ok(py.detach(|| inner.deasciify_known_words(text, mode)))
+    }
+}
+
 static UNIGRAM_MODEL: OnceLock<zeyrek_core::UnigramModel> = OnceLock::new();
 static ENDINGS: OnceLock<String> = OnceLock::new();
 
@@ -749,6 +814,7 @@ fn zeyrek_rs_module(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<MorphAnalyzer>()?;
     module.add_class::<SpellChecker>()?;
     module.add_class::<DependencyModel>()?;
+    module.add_class::<LatticeDeasciifier>()?;
     module.add_function(wrap_pyfunction!(deasciify, module)?)?;
     let py = module.py();
     let code = CString::new(RESULT_TYPES).expect("no NUL");

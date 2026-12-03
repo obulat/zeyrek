@@ -84,7 +84,7 @@ fn capitalize(word: &str) -> String {
     upper(&word[..split]) + &lower(&word[split..])
 }
 
-fn to_ascii(c: char) -> char {
+pub(crate) fn to_ascii(c: char) -> char {
     match c {
         'ç' => 'c',
         'Ç' => 'C',

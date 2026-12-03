@@ -27,6 +27,7 @@ mod dictionary;
 mod disambiguation;
 mod formatters;
 mod graph;
+mod lattice;
 mod morphology;
 mod phonetics;
 mod python_chars;
@@ -49,6 +50,7 @@ pub use deasciifier::Deasciifier;
 pub use dependency::{DependencyModel, UdWord};
 pub use disambiguation::{Weights, Word};
 pub use formatters::{Dialect, Formatter, Style};
+pub use lattice::{CircumflexMode, LatticeDeasciifier};
 pub use morphology::{Lemmas, MorphAnalyzer, Options, Parse, Resources, Sentence, WordInSentence};
 use search::Path;
 pub use search::Temporary;
@@ -127,12 +129,16 @@ impl Analyzer {
     /// all when none has the circumflexes: the dictionaries write many words without
     /// them, such as "usul" for "usûl". Ignoring diacritics, every path is kept.
     pub fn paths(&self, word: &str) -> Result<Vec<Analysis<'_>>, Error> {
+        self.paths_with(word, self.ignore_diacritics)
+    }
+
+    fn paths_with(&self, word: &str, ignore_diacritics: bool) -> Result<Vec<Analysis<'_>>, Error> {
         if word.is_empty() {
             return Ok(Vec::new());
         }
         let search_input = turkish::normalize_circumflex(word);
-        let check_circumflex = search_input != word && !self.ignore_diacritics;
-        let ascii_index = self.ignore_diacritics.then(|| {
+        let check_circumflex = search_input != word && !ignore_diacritics;
+        let ascii_index = ignore_diacritics.then(|| {
             self.ascii_index
                 .get_or_init(|| search::ascii_index(&self.lexicon))
         });
@@ -307,9 +313,19 @@ impl Analyzer {
     /// without voicing, it keeps the one whose item has the lowest index, in the
     /// place of the first of them.
     pub fn analyze(&self, word: &str) -> Result<Vec<Analysis<'_>>, Error> {
+        self.analyze_paths(word, self.ignore_diacritics)
+    }
+
+    /// The analyses of a word, as [`Analyzer::analyze`] returns them, ignoring
+    /// diacritics when `ignore_diacritics` is set.
+    fn analyze_paths(
+        &self,
+        word: &str,
+        ignore_diacritics: bool,
+    ) -> Result<Vec<Analysis<'_>>, Error> {
         let mut kept: Vec<Analysis> = Vec::new();
         let mut places: HashMap<Key, usize> = HashMap::new();
-        for analysis in self.paths(word)? {
+        for analysis in self.paths_with(word, ignore_diacritics)? {
             match places.entry(analysis.key()) {
                 Entry::Occupied(place) => {
                     let place = *place.get();

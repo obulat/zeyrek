@@ -30,3 +30,5 @@ pub(crate) const ABBREVIATIONS: &str = include_str!(resource!("tokenization/abbr
 pub(crate) const SENTENCE_BOUNDARY_MODEL: &[u8] =
     include_bytes!(resource!("tokenization/sentence-boundary-model.bin"));
 pub(crate) const DEASCIIFIER_PATTERNS: &str = include_str!(resource!("deasciifier/patterns.tsv"));
+pub(crate) const LATTICE_DEASCIIFIER_MODEL: &[u8] =
+    include_bytes!(resource!("deasciifier/lattice_deasciifier.bin"));
