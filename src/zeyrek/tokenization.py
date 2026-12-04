@@ -214,7 +214,9 @@ _RULES: list[tuple[TokenType, str, list[str]]] = [
 ]
 
 
-@functools.cache
+# Bounded, since every character a text has is a key: CJK text or emoji would
+# otherwise grow it for as long as the process runs.
+@functools.lru_cache(maxsize=1024)
 def _patterns_starting_with(char: str) -> tuple[tuple[TokenType, re.Pattern], ...]:
     """The patterns of the rules whose tokens can start with `char`, in order."""
     return tuple(

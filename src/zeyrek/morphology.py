@@ -1,5 +1,6 @@
 """Main module."""
 
+import copy
 import functools
 import itertools
 import os
@@ -298,25 +299,56 @@ class MorphAnalyzer:
         else:
             self._formatter = MorphAnalyzer.formatters[formatter]()
         self._return_all_lemmas = return_all_lemmas
+        self._cache_size = cache_size
         self._rust = None
         pure_python = pure_python or os.environ.get("ZEYREK_PURE_PYTHON") == "1"
         if zeyrek_rs is not None and not pure_python and lexicon is None:
             rust_formatter = _rust_formatter(self._formatter)
             if rust_formatter is not None:
-                self._rust = zeyrek_rs.MorphAnalyzer(
-                    rust_formatter,
-                    return_all_lemmas,
-                    cache_size,
-                    informal,
-                    ignore_diacritics,
-                    (Parse, WordAnalysis, SentenceAnalysis),
-                )
-        self._cached_analyses = functools.lru_cache(maxsize=cache_size)(
-            lambda word: tuple(self._analyze(word))
-        )
+                self._rust = self._make_rust_analyzer(rust_formatter)
+        self._cached_analyses = self._make_analysis_cache()
         self._disambiguator: Disambiguator | None = None
         if self._rust is None:
             self._make_python_analyzer()
+
+    def _make_rust_analyzer(
+        self, rust_formatter: "zeyrek_rs.Formatter"
+    ) -> "zeyrek_rs.MorphAnalyzer":
+        return zeyrek_rs.MorphAnalyzer(
+            rust_formatter,
+            self._return_all_lemmas,
+            self._cache_size,
+            self._informal,
+            self._ignore_diacritics,
+            (Parse, WordAnalysis, SentenceAnalysis),
+        )
+
+    def _make_analysis_cache(self) -> Callable[[str], tuple[SingleAnalysis, ...]]:
+        return functools.lru_cache(maxsize=self._cache_size)(
+            lambda word: tuple(self._analyze(word))
+        )
+
+    def __deepcopy__(self, memo: dict) -> "MorphAnalyzer":
+        """A copy that analyzes like this analyzer, with the same formatter and
+        dictionaries, and changes without it. With zeyrek-rs, the copy makes its own
+        analyzer in Rust and adds the dictionaries to it again."""
+        copied = object.__new__(type(self))
+        memo[id(self)] = copied
+        state = {
+            name: value
+            for name, value in vars(self).items()
+            if name not in ("_rust", "_cached_analyses")
+        }
+        vars(copied).update(copy.deepcopy(state, memo))
+        copied._cached_analyses = copied._make_analysis_cache()
+        copied._rust = None
+        if self._rust is not None:
+            copied._rust = copied._make_rust_analyzer(
+                _rust_formatter(copied._formatter)
+            )
+            for path in copied._dictionaries:
+                copied._rust.add_dictionary(path)
+        return copied
 
     def _make_python_analyzer(self):
         """Makes the analyzer in Python: its lexicon, morphotactics, search, word
