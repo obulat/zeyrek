@@ -5,6 +5,8 @@ do what it's asked.
 Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
+import copy
+import functools
 import random
 from concurrent.futures import ThreadPoolExecutor
 
@@ -35,6 +37,7 @@ def made_sentences(count: int, seed: int, words: list[str]) -> list[str]:
     return sentences
 
 
+@functools.cache
 def texts(seed: int) -> list[str]:
     gold = gold_sentences()
     rng = random.Random(seed)
@@ -51,10 +54,44 @@ def texts(seed: int) -> list[str]:
     ]
 
 
-def compare(options: dict, texts: list[str], words: list[str]):
-    python = zeyrek.MorphAnalyzer(pure_python=True, **options)
+@functools.cache
+def shared_python_analyzer(
+    informal: bool = False, ignore_diacritics: bool = False
+) -> zeyrek.MorphAnalyzer:
+    """One analyzer in Python for each set of the options that change how words are
+    analyzed. Analyzing in Python is slow, so the tests share its cache of analyses,
+    which keeps every word they analyze."""
+    return zeyrek.MorphAnalyzer(
+        cache_size=1_000_000,
+        pure_python=True,
+        informal=informal,
+        ignore_diacritics=ignore_diacritics,
+    )
+
+
+def analyzers(options: dict) -> tuple[zeyrek.MorphAnalyzer, zeyrek.MorphAnalyzer]:
+    """An analyzer in Python and one in Rust with `options`. The one in Python is a
+    copy of the shared analyzer for its `informal` and `ignore_diacritics`, given the
+    formatter and `return_all_lemmas` of the one in Rust, which only change how the
+    analyses are written. It keeps the shared cache whatever `cache_size` is: the
+    size only changes how many analyses are kept, and it's the analyzer in Rust that
+    is tested without a cache. The copy shares the lexicon too, so it mustn't add
+    dictionaries."""
     rust = zeyrek.MorphAnalyzer(**options)
+    analysis_options = {
+        name: value
+        for name, value in options.items()
+        if name in ("informal", "ignore_diacritics")
+    }
+    python = copy.copy(shared_python_analyzer(**analysis_options))
+    python.formatter = rust.formatter
+    python.return_all_lemmas = rust.return_all_lemmas
     assert rust.uses_rust and not python.uses_rust
+    return python, rust
+
+
+def compare(options: dict, texts: list[str], words: list[str]):
+    python, rust = analyzers(options)
     for text in texts:
         assert rust.analyze(text) == python.analyze(text), repr(text)
         assert rust.disambiguate(text) == python.disambiguate(text), repr(text)
@@ -96,8 +133,7 @@ def compare_generation(options: dict, words: list[str]):
     """Generates the words back from their analyses in Rust and in Python: from each
     analysis's item and morphemes, from the item and only the morphemes with letters,
     and from its stem and morphemes."""
-    python = zeyrek.MorphAnalyzer(pure_python=True, **options)
-    rust = zeyrek.MorphAnalyzer(**options)
+    python, rust = analyzers(options)
     for word in words:
         for analysis in python._parse(word):
             item_id = analysis.dict_item.id_
@@ -127,8 +163,7 @@ def test_rust_generates_informal_words_as_python():
 )
 def test_rust_converts_informal_words_to_formal_as_python(options):
     words = generated_words(2000, INFORMAL_SUFFIXES, seed=29, pos="Verb")
-    python = zeyrek.MorphAnalyzer(pure_python=True, **options)
-    rust = zeyrek.MorphAnalyzer(**options)
+    python, rust = analyzers(options)
     for word in [*words, *first_10k()[:500], "Zorbex'leşiyom"]:
         assert rust.to_formal(word) == python.to_formal(word), word
 
@@ -203,7 +238,7 @@ def test_the_python_analyzer_has_the_dictionaries_added_before_it(tmp_path):
 
 
 def test_rust_chooses_the_analyses_of_words_as_python():
-    python = zeyrek.MorphAnalyzer(pure_python=True)
+    python = shared_python_analyzer()
     rust = zeyrek_rs.MorphAnalyzer()
     words = first_10k() + made_tokens(seed=22)[:2000]
     rng = random.Random(22)
