@@ -1,9 +1,12 @@
 """Analysis of words written without Turkish letters, compared with Zemberek 0.20.1
 built with `ignoreDiacriticsInAnalysis`."""
 
+import itertools
+
 import pytest
 
 from zeyrek import tr
+from zeyrek.lexicon import RootLexicon
 from zeyrek.morphology import MorphAnalyzer
 
 
@@ -119,3 +122,52 @@ def test_starts_with_ignore_diacritics(word, prefix, expected):
 
 def test_to_ascii():
     assert tr.to_ascii("Çağrı ŞÜKRÜ öğün âşık") == "Cagri SUKRU ogun asik"
+
+
+def lemmas(analyzer, word):
+    return [parse.lemma for parse in analyzer.analyze_word(word)]
+
+
+def test_added_items_order_stems_as_an_analyzer_made_with_them(tmp_path):
+    # 20 items make Zemberek's stem map 64 entries wide, and 40 make it 128 wide,
+    # which orders "akşin" and "akşın" the other way.
+    words = (f"zab{c}ek" for c in "bdfhjklmnprtvyz")
+    lines = ["akşin", "akşın", "aksın", *words, "ev", "el"]
+    more = [f"zeb{c}ak" for c in "bdfhjklmnprtvyz"] + ["ad", "an", "ay", "at", "al"]
+    small = MorphAnalyzer(lexicon=RootLexicon.from_lines(lines), ignore_diacritics=True)
+    before = lemmas(small, "aksin")
+    dictionary = tmp_path / "more.dict"
+    dictionary.write_text("\n".join(more), encoding="utf8")
+    small.add_dictionary(str(dictionary))
+    made_with_all = MorphAnalyzer(
+        lexicon=RootLexicon.from_lines(lines + more), ignore_diacritics=True
+    )
+    assert lemmas(small, "aksin") == lemmas(made_with_all, "aksin") != before
+
+
+def test_rust_orders_added_stems_as_an_analyzer_made_with_them(tmp_path):
+    pytest.importorskip("zeyrek_rs")
+    # The bundled lexicon's 68,456 items and 62,700 more make Zemberek's stem map
+    # twice as wide, which orders "kaşık" and "kasık" the other way.
+    syllables = ["".join(s) for s in itertools.product("bdfhjklmnprtvyz", "ae")]
+    words = itertools.product(syllables, syllables, syllables, "bdfhjklmnprtvyz")
+    lines = ("zz" + "".join(word) for word in itertools.islice(words, 62_700))
+    dictionary = tmp_path / "many.dict"
+    dictionary.write_text("\n".join(lines), encoding="utf8")
+    analyzed_first = MorphAnalyzer(ignore_diacritics=True)
+    before = lemmas(analyzed_first, "kasik")
+    analyzed_first.add_dictionary(str(dictionary))
+    added_first = MorphAnalyzer(ignore_diacritics=True)
+    added_first.add_dictionary(str(dictionary))
+    assert lemmas(analyzed_first, "kasik") == lemmas(added_first, "kasik") != before
+
+
+def test_stems_are_ordered_by_the_lexicon_items_not_its_lemmas():
+    # 33 items make Zemberek's stem map 128 entries wide, and their 18 lemmas would
+    # make it 64 wide.
+    words = [f"zab{c}ek" for c in "bdfhjklmnprtvyz"]
+    lines = ["akşin", "akşın", "aksın", *words, *(f"{w} [P:Adj]" for w in words)]
+    analyzer = MorphAnalyzer(
+        lexicon=RootLexicon.from_lines(lines), ignore_diacritics=True
+    )
+    assert lemmas(analyzer, "aksin") == ["akşın", "akşin", "aksın"]

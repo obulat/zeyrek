@@ -234,11 +234,18 @@ impl Analyzer {
         let additions = dictionary::additions(text, &self.lexicon, &self.graph)?;
         let added = additions.items.len();
         let lexicon = &mut self.lexicon;
+        let size_before = lexicon.items.len();
         for item in additions.items {
             lexicon
                 .rows_by_id
                 .insert(item.id.clone(), lexicon.items.len() as ItemRow);
             lexicon.items.push(item);
+        }
+        if let Some(index) = self.ascii_index.get_mut() {
+            if search::stem_table_size(size_before) != search::stem_table_size(lexicon.items.len())
+            {
+                search::reorder_ascii_index(index, lexicon.items.len());
+            }
         }
         for (stem, item) in additions.stems {
             let surface: Arc<str> = Arc::from(stem.surface);

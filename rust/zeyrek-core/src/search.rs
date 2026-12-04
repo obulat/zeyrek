@@ -81,10 +81,24 @@ pub fn ascii_index(lexicon: &Lexicon) -> HashMap<String, Vec<Arc<str>>> {
                 .push(surface.clone());
         }
     }
-    for similar in index.values_mut() {
-        java_hash_set_order(similar, lexicon.items.len());
-    }
+    reorder_ascii_index(&mut index, lexicon.items.len());
     index
+}
+
+/// Sorts each entry of the index again for a lexicon of `lexicon_size` items. Once
+/// the lexicon grows into a bigger table of Zemberek's stem map, the entries already
+/// in the index give the order of an analyzer made with all the items only after
+/// they're sorted again.
+pub fn reorder_ascii_index(index: &mut HashMap<String, Vec<Arc<str>>>, lexicon_size: usize) {
+    for similar in index.values_mut() {
+        java_hash_set_order(similar, lexicon_size);
+    }
+}
+
+/// The table size of Zemberek's map of all stems, made with capacity twice the
+/// lexicon's items (at least 64).
+pub fn stem_table_size(lexicon_size: usize) -> u32 {
+    java_table_size(0, (lexicon_size * 2).max(64))
 }
 
 /// Adds a stem surface to the index under its ASCII form. A surface without letters
@@ -127,7 +141,7 @@ fn java_table_size(entries: usize, initial: usize) -> u32 {
 /// twice the lexicon's items (at least 64). Python: `java_hash_set_order`.
 fn java_hash_set_order(surfaces: &mut [Arc<str>], lexicon_size: usize) {
     let small = java_table_size(surfaces.len(), 2) - 1;
-    let big = java_table_size(0, (lexicon_size * 2).max(64)) - 1;
+    let big = stem_table_size(lexicon_size) - 1;
     surfaces.sort_by_cached_key(|surface| {
         let h = java_spread_hash(surface);
         (h & small, h & big, surface.clone())
