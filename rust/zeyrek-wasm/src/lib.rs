@@ -243,6 +243,21 @@ pub fn resource_files() -> Result<JsValue, JsError> {
     )
 }
 
+/// The bytes of a typed array, or `None` if `value` isn't one. `dyn_into` checks
+/// `instanceof`, which is false for an array made in another realm, such as the
+/// page of a browser extension's content script, so this reads the array through
+/// `ArrayBuffer.isView` and its properties instead.
+fn view_bytes(value: &JsValue) -> Option<Vec<u8>> {
+    if !js_sys::ArrayBuffer::is_view(value) {
+        return None;
+    }
+    let get = |key: &str| js_sys::Reflect::get(value, &JsValue::from_str(key)).ok();
+    let buffer = get("buffer")?;
+    let offset = get("byteOffset")?.as_f64()? as u32;
+    let length = get("byteLength")?.as_f64()? as u32;
+    Some(js_sys::Uint8Array::new_with_byte_offset_and_length(&buffer, offset, length).to_vec())
+}
+
 /// zeyrek's morphological analyzer of Turkish.
 #[wasm_bindgen]
 pub struct MorphAnalyzer(zeyrek_core::MorphAnalyzer);
@@ -262,13 +277,14 @@ impl MorphAnalyzer {
             .map(|(name, path)| {
                 js_sys::Reflect::get(files, &JsValue::from_str(name))
                     .ok()
-                    .and_then(|value| value.dyn_into::<js_sys::Uint8Array>().ok())
-                    .map(|bytes| bytes.to_vec())
+                    .and_then(|value| view_bytes(&value))
                     .ok_or_else(|| js_error(format!("files.{name} isn't a Uint8Array of {path}")))
             })
             .collect::<Result<Vec<_>, _>>()?;
         let options: JsOptions = if options.is_undefined() || options.is_null() {
             JsOptions::default()
+        } else if !options.is_object() {
+            return Err(js_error("options must be an object"));
         } else {
             // serde-wasm-bindgen reads only the fields it knows, so it can't reject
             // the others.

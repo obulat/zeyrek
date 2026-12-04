@@ -25,6 +25,8 @@ The analyzer reads zeyrek's data files from `src/zeyrek/resources`, about 10 MB.
 import init, { MorphAnalyzer, resourceFiles } from "./pkg/zeyrek_wasm.js";
 
 await init();
+// Where src/zeyrek/resources is served.
+const resourcesUrl = new URL("./resources/", location.href);
 const files = {};
 for (const [name, path] of Object.entries(resourceFiles())) {
   const response = await fetch(new URL(path, resourcesUrl));
@@ -36,6 +38,7 @@ analyzer.lemmatize("Kitaplarımızı okuyamadıklarından üzüldüler.");
 // ["kitap", "okumak", "üzülmek", "."]
 analyzer.analyzeWord("yazıldı");
 // [{ lemma: "yazmak", pos: "Verb", morphemes: [...], formatted: "..." }, ...]
+const text = "Kitapları okudum. Çocuklar elma yediler.";
 analyzer.analyzeSentences(text);
 // [{ text, start, end, words: [{ word, start, end, best, analyses }, ...] }, ...]
 ```

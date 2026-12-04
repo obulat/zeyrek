@@ -169,8 +169,10 @@ jobs:
     # wasm-bindgen-cli must be the version of the wasm-bindgen crate.
     - name: Read the version of wasm-bindgen
       id: wasm-bindgen
+      working-directory: rust
       run: >-
-        sed -n '/^name = "wasm-bindgen"$/{n;s/^version = "\(.*\)"$/version=\1/p;}' rust/Cargo.lock
+        cargo tree --locked -p zeyrek-wasm -e normal --depth 1 --prefix none -f '{p}'
+        | sed -n 's/^wasm-bindgen v\(.*\)$/version=\1/p'
         >> "$GITHUB_OUTPUT"
 
     - uses: taiki-e/install-action@v2

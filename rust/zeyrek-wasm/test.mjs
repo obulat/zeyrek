@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 
 import { initSync, MorphAnalyzer, resourceFiles } from "./pkg/zeyrek_wasm.js";
 
@@ -51,6 +52,23 @@ test("names a missing file", () => {
   const { graph, ...rest } = files;
   assert.throws(() => new MorphAnalyzer(rest), {
     message: "files.graph isn't a Uint8Array of tr/morphotactics.txt",
+  });
+});
+
+test("reads arrays made in another realm", () => {
+  const otherRealm = Object.fromEntries(
+    Object.entries(files).map(([name, bytes]) => [
+      name,
+      runInNewContext("new Uint8Array(bytes)", { bytes }),
+    ]),
+  );
+  assert.ok(!(otherRealm.graph instanceof Uint8Array));
+  assert.deepEqual(new MorphAnalyzer(otherRealm).lemmatize("kitaplar"), ["kitap"]);
+});
+
+test("rejects options that aren't an object", () => {
+  assert.throws(() => new MorphAnalyzer(files, "informal"), {
+    message: "options must be an object",
   });
 });
 
