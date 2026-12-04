@@ -4,6 +4,10 @@ name: Upload Python Package
 # zeyrek-rs on the platforms below, so each of them needs a wheel. zeyrek-rs's abi3
 # wheel covers every Python version zeyrek supports, except free-threaded Python,
 # which can't load abi3 wheels and gets a wheel for each version.
+#
+# It also publishes the model packages behind zeyrek's `langid` and `dependency`
+# extras. Their versions are the Zemberek release the models come from, so most
+# releases find them on PyPI already and skip them.
 on:
   release:
     types: [published]
@@ -70,10 +74,28 @@ jobs:
         name: zeyrek
         path: dist
 
-  # zeyrek-rs goes first, so that zeyrek's dependency on it can be installed as soon
-  # as zeyrek is on PyPI.
+  models:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10.4.2
+
+    - name: Build
+      run: |
+        uv build --out-dir dist data-packages/zeyrek-langid-models
+        uv build --out-dir dist data-packages/zeyrek-dependency-model
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: models
+        path: dist
+
+  # zeyrek goes last, so that zeyrek-rs and the packages of its extras can be
+  # installed as soon as zeyrek is on PyPI.
   deploy:
-    needs: [zeyrek-rs, zeyrek]
+    needs: [zeyrek-rs, models, zeyrek]
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -93,4 +115,7 @@ jobs:
     - name: Publish to PyPI
       run: |
         uv publish dist/zeyrek_rs-*
+        # --check-url skips the files that PyPI already has.
+        uv publish --check-url https://pypi.org/simple/ dist/zeyrek_langid_models-*
+        uv publish --check-url https://pypi.org/simple/ dist/zeyrek_dependency_model-*
         uv publish dist/zeyrek-*
