@@ -1,5 +1,8 @@
 """Tests for `zeyrek` package."""
 
+import copy
+import importlib.util
+
 import pytest
 
 from zeyrek.attributes import (
@@ -122,3 +125,54 @@ def test_single_lemma():
     analyzer = MorphAnalyzer()
     res = analyzer.lemmatize("Şu dünyadaki sevilen kişi sevmeyi bilendir.")
     assert res == ["şu", "dünya", "sevmek", "kişi", "sevmek", "bilmek", "."]
+
+
+@pytest.mark.parametrize(
+    "pure_python",
+    [
+        True,
+        pytest.param(
+            False,
+            marks=pytest.mark.skipif(
+                importlib.util.find_spec("zeyrek_rs") is None,
+                reason="needs zeyrek-rs",
+            ),
+        ),
+    ],
+)
+def test_deepcopy_analyzes_like_the_analyzer_and_changes_on_its_own(
+    pure_python, tmp_path
+):
+    added, added_to_copy = tmp_path / "added.txt", tmp_path / "added_to_copy.txt"
+    added.write_text("blorgat\n", encoding="utf8")
+    added_to_copy.write_text("zıpzıplamak\n", encoding="utf8")
+    analyzer = MorphAnalyzer(pure_python=pure_python)
+    analyzer.add_dictionary(str(added))
+
+    copied = copy.deepcopy(analyzer)
+    copied.add_dictionary(str(added_to_copy))
+
+    assert copied.uses_rust == analyzer.uses_rust == (not pure_python)
+    assert copied.analyze_word("blorgatta") == analyzer.analyze_word("blorgatta")
+    assert copied.analyze_word("zıpzıpladı")[0].lemma == "zıpzıplamak"
+    assert analyzer.analyze_word("zıpzıpladı")[0].lemma == "Unk"
+
+
+def test_removing_an_item_removes_its_stems():
+    lexicon = RootLexicon.from_lines(["yüz [P:Num]", "yüz", "yüzmek", "elma"])
+    stems = TurkishMorphotactics(lexicon=lexicon).stem_transitions
+    number, noun = lexicon.get_matching_items("yüz")[:2]
+    apple = lexicon.get_matching_items("elma")[0]
+
+    stems.remove_dict_item(number)
+    stems.remove_dict_item(apple)
+
+    assert [t.dict_item for t in stems.transitions_from_stem("yüz")] == [
+        noun,
+        lexicon.get_matching_items("yüzmek")[0],
+    ]
+    assert stems.transitions_from_stem("elma") == []
+
+    stems.remove_dict_item(noun)
+    stems.remove_dict_item(lexicon.get_matching_items("yüzmek")[0])
+    assert stems.transitions_from_stem("yüz") == []
