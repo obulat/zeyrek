@@ -522,6 +522,18 @@ pair, so about one pair in 65,000 that the model doesn’t have matches the fing
 of one it has, and gets its probability. Zeyrek’s copy of the model has those pairs
 too, so that it ranks every pair as Zemberek does.</p>
 </section>
+<section id="restoring-turkish-letters">
+<h2>Restoring Turkish letters<a class="headerlink" href="#restoring-turkish-letters" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code> scores words with Zemberek’s model and gets their candidate
+spellings from zeyrek’s analyses. It was compared with Zemberek’s <code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code>
+on 868 texts: news paragraphs, sentences with and without their Turkish letters and in
+uppercase, and random strings of letters, digits, emoji and punctuation. Each text was
+restored with <code class="docutils literal notranslate"><span class="pre">deasciify</span></code> in each circumflex mode and with <code class="docutils literal notranslate"><span class="pre">deasciify_known_words</span></code>, and
+zeyrek gives Zemberek’s text every time, in Python and in Rust. The tests check 194 of
+those texts, in <code class="docutils literal notranslate"><span class="pre">tests/data/lattice-deasciifier-zemberek.tsv</span></code>. Restoring the words
+above that the two analyze differently, such as <em>içişleri</em>, <em>onsuz</em> and <em>usul</em>, gives
+Zemberek’s text too.</p>
+</section>
 </section>
 
         </article>
@@ -597,6 +609,7 @@ too, so that it ranks every pair as Zemberek does.</p>
 <li><a class="reference internal" href="#formats">Formats</a></li>
 <li><a class="reference internal" href="#circumflexes">Circumflexes</a></li>
 <li><a class="reference internal" href="#spelling-suggestions">Spelling suggestions</a></li>
+<li><a class="reference internal" href="#restoring-turkish-letters">Restoring Turkish letters</a></li>
 </ul>
 </li>
 </ul>

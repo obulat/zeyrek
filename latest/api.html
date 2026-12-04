@@ -1560,6 +1560,74 @@ it. The text isn’t checked against a dictionary, so a word can come out wrong.
 </dl>
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.LatticeDeasciifier">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.</span></span><span class="sig-name descname"><span class="pre">LatticeDeasciifier</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pure_python</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.LatticeDeasciifier" title="Link to this definition">¶</a></dt>
+<dd><p>Restores the Turkish letters of text typed without them, word by word, with
+the analyses of each word and the words around it.</p>
+<p>It gives the text Zemberek’s <a class="reference internal" href="#zeyrek.LatticeDeasciifier" title="zeyrek.LatticeDeasciifier"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code></a> gives. It’s more accurate than
+<a class="reference internal" href="#zeyrek.deasciifier.deasciify" title="zeyrek.deasciifier.deasciify"><code class="xref py py-obj docutils literal notranslate"><span class="pre">zeyrek.deasciifier.deasciify</span></code></a>, but slower. It runs in Rust when zeyrek-rs is
+installed, and in Python otherwise, with <code class="xref py py-obj docutils literal notranslate"><span class="pre">pure_python=True</span></code> or with the
+environment variable <code class="xref py py-obj docutils literal notranslate"><span class="pre">ZEYREK_PURE_PYTHON=1</span></code>. Its model and dictionaries are read
+the first time a deasciifier restores a text, and every deasciifier shares them.</p>
+<p>Letters that are already Turkish stay as they are, and so do URLs, e-mail
+addresses, mentions, and words with digits and no apostrophe, such as “covid19”.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek</span><span class="w"> </span><span class="kn">import</span> <span class="n">LatticeDeasciifier</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span> <span class="o">=</span> <span class="n">LatticeDeasciifier</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span><span class="o">.</span><span class="n">deasciify</span><span class="p">(</span><span class="s2">"Ruzgar sert esiyor ama hala disarida yuruyus yapan insanlar var."</span><span class="p">)</span>
+<span class="go">'Rüzgar sert esiyor ama hâlâ dışarıda yürüyüş yapan insanlar var.'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.LatticeDeasciifier.deasciify">
+<span class="sig-name descname"><span class="pre">deasciify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">circumflex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">CircumflexMode.DISAMBIGUATION_ONLY</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.LatticeDeasciifier.deasciify" title="Link to this definition">¶</a></dt>
+<dd><p>Restores the Turkish letters of a text.</p>
+<p>Words the dictionaries don’t have get the spelling that the model of letters
+and vowel harmony finds most likely.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>text</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The text, typed with or without Turkish letters.</p></li>
+<li><p><strong>circumflex</strong> (<a class="reference internal" href="#zeyrek.CircumflexMode" title="zeyrek.lattice_deasciifier.CircumflexMode"><em>CircumflexMode</em></a>) – Which circumflexes to write.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.LatticeDeasciifier.deasciify_known_words">
+<span class="sig-name descname"><span class="pre">deasciify_known_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">circumflex</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">CircumflexMode.DISAMBIGUATION_ONLY</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.LatticeDeasciifier.deasciify_known_words" title="Link to this definition">¶</a></dt>
+<dd><p>Restores the Turkish letters of the words the dictionaries know, and leaves
+the others as they are, for a spell checker to correct their typos or to keep
+foreign names.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span> <span class="o">=</span> <span class="n">LatticeDeasciifier</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span><span class="o">.</span><span class="n">deasciify</span><span class="p">(</span><span class="s2">"gelemiyom bugun, yapcam yarin, napiyosun"</span><span class="p">)</span>
+<span class="go">'gelemiyom bugün, yapcam yarın, napıyosun'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span><span class="o">.</span><span class="n">deasciify_known_words</span><span class="p">(</span><span class="s2">"gelemiyom bugun, yapcam yarin, napiyosun"</span><span class="p">)</span>
+<span class="go">'gelemiyom bugün, yapcam yarın, napiyosun'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zeyrek.LatticeDeasciifier.uses_rust">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">uses_rust</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#zeyrek.LatticeDeasciifier.uses_rust" title="Link to this definition">¶</a></dt>
+<dd><p>Whether the deasciifier runs in Rust, with zeyrek-rs.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.CircumflexMode">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.</span></span><span class="sig-name descname"><span class="pre">CircumflexMode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.CircumflexMode" title="Link to this definition">¶</a></dt>
+<dd><p>Which circumflexes (â, î, û) the deasciifier writes. Circumflexes already in the
+text are always kept.</p>
+</dd></dl>
+
 </section>
 <section id="module-zeyrek.hyphenation">
 <span id="syllables-and-hyphenation"></span><h2>Syllables and hyphenation<a class="headerlink" href="#module-zeyrek.hyphenation" title="Link to this heading">¶</a></h2>
@@ -2460,6 +2528,13 @@ starts.</p>
 </li>
 <li><a class="reference internal" href="#restoring-turkish-letters">Restoring Turkish letters</a><ul>
 <li><a class="reference internal" href="#zeyrek.deasciifier.deasciify"><code class="docutils literal notranslate"><span class="pre">deasciify()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.LatticeDeasciifier"><code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code></a><ul>
+<li><a class="reference internal" href="#zeyrek.LatticeDeasciifier.deasciify"><code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier.deasciify()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.LatticeDeasciifier.deasciify_known_words"><code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier.deasciify_known_words()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.LatticeDeasciifier.uses_rust"><code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier.uses_rust</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#zeyrek.CircumflexMode"><code class="docutils literal notranslate"><span class="pre">CircumflexMode</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-zeyrek.hyphenation">Syllables and hyphenation</a><ul>

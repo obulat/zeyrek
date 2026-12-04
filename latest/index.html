@@ -456,6 +456,23 @@ patterns learned from a corpus:</p>
 </div>
 <p>It doesn’t use a dictionary, so it is fast, but it can get a word wrong. On 21,000 words of news
 text, it restored 98.6% of them. It leaves <code class="docutils literal notranslate"><span class="pre">Isik</span> <span class="pre">sondu</span></code> as <code class="docutils literal notranslate"><span class="pre">Isik</span> <span class="pre">söndü</span></code>, for one.</p>
+<p><code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code>, Zemberek’s newer deasciifier, restores whole words. Each word’s spellings
+come from its analyses, informal ones included, and from the spellings a corpus has for it, and
+the words around it choose one. A word the dictionaries don’t have gets the spelling a model of
+letters and vowel harmony finds most likely. It’s slower, and gets more words right:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek</span><span class="w"> </span><span class="kn">import</span> <span class="n">CircumflexMode</span><span class="p">,</span> <span class="n">LatticeDeasciifier</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span> <span class="o">=</span> <span class="n">LatticeDeasciifier</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span><span class="o">.</span><span class="n">deasciify</span><span class="p">(</span><span class="s2">"Isik sondu, hala gelmedi."</span><span class="p">)</span>
+<span class="go">'Işık söndü, hâlâ gelmedi.'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span><span class="o">.</span><span class="n">deasciify</span><span class="p">(</span><span class="s2">"Isik sondu, hala gelmedi."</span><span class="p">,</span> <span class="n">CircumflexMode</span><span class="o">.</span><span class="n">NONE</span><span class="p">)</span>
+<span class="go">'Işık söndü, hala gelmedi.'</span>
+</pre></div>
+</div>
+<p>It writes only the circumflexes that tell words apart, as in <code class="docutils literal notranslate"><span class="pre">hâlâ</span></code>, still, and <code class="docutils literal notranslate"><span class="pre">hala</span></code>, aunt.
+<code class="docutils literal notranslate"><span class="pre">CircumflexMode.NONE</span></code> writes none and <code class="docutils literal notranslate"><span class="pre">CircumflexMode.FULL</span></code> writes all the dictionaries and the
+corpus have. <code class="docutils literal notranslate"><span class="pre">deasciify_known_words</span></code> leaves the words the dictionaries don’t have as they are,
+for a spell checker to correct. URLs, e-mail addresses, mentions, and words with digits and no
+apostrophe keep their letters.</p>
 </section>
 </section>
 <section id="formatters">
