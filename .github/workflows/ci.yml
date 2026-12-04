@@ -68,6 +68,24 @@ jobs:
     - name: Test zeyrek with zeyrek-rs
       run: uv run --locked --no-group docs pytest --no-cov -n auto
 
+  # Builds the crates with the oldest Rust that rust/Cargo.toml says they need. A
+  # dependency update that needs a newer Rust fails here, so the same pull request
+  # raises rust-version.
+  rust-version:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Install the Rust of rust-version
+      run: |
+        version=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' rust/Cargo.toml)
+        rustup toolchain install "$version" --profile minimal
+        echo "RUSTUP_TOOLCHAIN=$version" >> "$GITHUB_ENV"
+
+    - name: Build
+      working-directory: rust
+      run: cargo check --locked --workspace --all-targets
+
   # Runs the tests on free-threaded Python, which runs threads in parallel without
   # the GIL, with zeyrek-rs built for it. Of the test_rust_* modules, which compare
   # zeyrek-rs with the analyzer in Python on thousands of words, only the test that
