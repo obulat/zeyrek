@@ -255,3 +255,15 @@ Zemberek's bigram model keeps a 16-bit fingerprint of each word pair instead of 
 pair, so about one pair in 65,000 that the model doesn't have matches the fingerprint
 of one it has, and gets its probability. Zeyrek's copy of the model has those pairs
 too, so that it ranks every pair as Zemberek does.
+
+## Restoring Turkish letters
+
+`LatticeDeasciifier` scores words with Zemberek's model and gets their candidate
+spellings from zeyrek's analyses. It was compared with Zemberek's `LatticeDeasciifier`
+on 868 texts: news paragraphs, sentences with and without their Turkish letters and in
+uppercase, and random strings of letters, digits, emoji and punctuation. Each text was
+restored with `deasciify` in each circumflex mode and with `deasciify_known_words`, and
+zeyrek gives Zemberek's text every time, in Python and in Rust. The tests check 194 of
+those texts, in `tests/data/lattice-deasciifier-zemberek.tsv`. Restoring the words
+above that the two analyze differently, such as *içişleri*, *onsuz* and *usul*, gives
+Zemberek's text too.

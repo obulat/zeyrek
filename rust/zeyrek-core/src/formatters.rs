@@ -1705,7 +1705,7 @@ fn unimorph_lemma(analysis: &WordAnalysis) -> String {
         .chars()
         .rev()
         .find(|&c| is_vowel(c))
-        .map_or(true, is_back);
+        .is_none_or(is_back);
     lemma + if back { "mak" } else { "mek" }
 }
 

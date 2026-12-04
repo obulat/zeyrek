@@ -6,11 +6,14 @@ from importlib.metadata import version
 
 __version__ = version("zeyrek")
 
+from .lattice_deasciifier import CircumflexMode, LatticeDeasciifier
 from .morphology import MorphAnalyzer, Parse, SentenceAnalysis, WordAnalysis
 from .spelling import SpellChecker
 
 __all__ = [
+    "CircumflexMode",
     "DependencyParser",
+    "LatticeDeasciifier",
     "MorphAnalyzer",
     "Parse",
     "SentenceAnalysis",
