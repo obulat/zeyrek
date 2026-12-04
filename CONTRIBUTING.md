@@ -172,7 +172,19 @@ git push --follow-tags
 ```
 
 Then create a GitHub release from the tag, with "Generate release notes". Publishing
-the release uploads the package to PyPI.
+the release runs `.github/workflows/publish_to_pypi.yml`, which uploads four packages
+to PyPI:
+
+- zeyrek and zeyrek-rs, at the version in `pyproject.toml`;
+- zeyrek-langid-models and zeyrek-dependency-model, the models that the `langid` and
+  `dependency` extras install, from `data-packages/`. Their version is the Zemberek
+  release the models come from, so they are uploaded only when PyPI doesn't have that
+  version yet. To publish new models, change the version in the package's
+  `pyproject.toml` and the range of its extra in zeyrek's.
+
+Each of the four needs a trusted publisher on PyPI (a pending one before its first
+upload) for the repository `obulat/zeyrek`, the workflow `publish_to_pypi.yml` and
+the environment `pypi`.
 
 The docs are on GitHub Pages, built by `.github/workflows/docs.yml` into the `gh-pages`
 branch. Each push to `main` updates `latest/`, and each tag gets its own folder, such as
