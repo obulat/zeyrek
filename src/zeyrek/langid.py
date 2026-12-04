@@ -18,12 +18,18 @@ folder of `.clm` models.
 
 import functools
 import re
-import struct
 from importlib import resources
 from importlib.resources.abc import Traversable
 from pathlib import Path
 
-from zeyrek.mphf import MultiLevelMphf, java_hash, mphf_hash, utf16_units
+from zeyrek.binary import (
+    Mphf,
+    Reader,
+    java_spread_hash,
+    java_table_size,
+    mphf_hash,
+    utf16_units,
+)
 
 UNKNOWN = "unk"
 
@@ -53,24 +59,16 @@ class _Model:
     """A language's character n-gram model, read from Zemberek's `.clm` format."""
 
     def __init__(self, data: bytes):
-        view = memoryview(data)
-        self.order, id_length = struct.unpack_from(">iH", view)
-        offset = 6 + id_length
-        self.id = bytes(view[6:offset]).decode()
+        reader = Reader(data, "language model")
+        self.order = reader.int()
+        self.id = reader.bytes(reader.short()).decode()
         self._lookups: list[tuple[float, ...]] = [()]
         self._data: list[bytes] = [b""]
-        self._mphfs: list[MultiLevelMphf | None] = [None]
+        self._mphfs: list[Mphf] = [Mphf()]
         for _ in range(self.order):
-            (size,) = struct.unpack_from(">i", view, offset)
-            offset += 4
-            self._lookups.append(struct.unpack_from(f">{size}d", view, offset))
-            offset += 8 * size
-            (count,) = struct.unpack_from(">i", view, offset)
-            offset += 4
-            self._data.append(bytes(view[offset : offset + 3 * count]))
-            offset += 3 * count
-            mphf, offset = MultiLevelMphf.read(view, offset)
-            self._mphfs.append(mphf)
+            self._lookups.append(reader.unpack(f">{reader.count()}d"))
+            self._data.append(reader.bytes(3 * reader.count()))
+            self._mphfs.append(Mphf(reader))
         self.probability = functools.lru_cache(maxsize=100_000)(self._probability)
 
     def _probability(self, gram: tuple[int, ...]) -> float:
@@ -79,9 +77,13 @@ class _Model:
         if not gram:
             return _UNKNOWN_CHAR_PENALTY
         fingerprint = mphf_hash(gram)
-        index = 3 * self._mphfs[len(gram)].index(gram, fingerprint)
+        slot = self._mphfs[len(gram)].find(gram, fingerprint)
+        index = 3 * (slot or 0)
         data = self._data[len(gram)]
-        if fingerprint & 0xFFFF == data[index] << 8 | data[index + 1]:
+        if (
+            slot is not None
+            and fingerprint & 0xFFFF == data[index] << 8 | data[index + 1]
+        ):
             return self._lookups[len(gram)][data[index + 2]]
         return _BACK_OFF + self.probability(gram[:-1])
 
@@ -92,13 +94,10 @@ def _java_hash_map_order(keys: list[str]) -> list[str]:
     Zemberek keeps the models in a `HashMap`, and when models score the same, as they all
     do for a text with no trigram to score, the first one in the map wins.
     """
-    capacity = 16
-    while len(keys) > capacity * 3 // 4:
-        capacity *= 2
+    mask = java_table_size(len(keys), 16) - 1
 
     def bucket(key: str) -> int:
-        h = java_hash(utf16_units(key))
-        return (h ^ (h >> 16)) & (capacity - 1)
+        return java_spread_hash(key) & mask
 
     return sorted(keys, key=bucket)
 

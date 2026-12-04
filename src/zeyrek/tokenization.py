@@ -11,13 +11,13 @@ sentence ends there, with a few rules and Zemberek's trained model,
 
 import functools
 import re
-import struct
 from collections.abc import Iterable
 from enum import Enum
 from importlib import resources
 from typing import NamedTuple
 
 from zeyrek import tr
+from zeyrek.binary import Reader
 
 _RESOURCES = resources.files("zeyrek") / "resources" / "tokenization"
 
@@ -229,13 +229,14 @@ def _patterns_starting_with(char: str) -> tuple[tuple[TokenType, re.Pattern], ..
 
 @functools.cache
 def _lexer_abbreviations() -> frozenset[str]:
-    """The abbreviations a word and a dot after it make, such as "Prof."."""
+    """The abbreviations a word and a dot after it make, such as "Prof.". An abbreviation
+    without a vowel in either case, such as "Dr.", is added in lowercase too."""
     result = set()
     for line in (_RESOURCES / "abbreviations.txt").read_text("utf8").splitlines():
         for part in line.split():
             if part.endswith("."):
                 result.add(part)
-                if not tr.contains_vowel(part):
+                if not any(map(tr.is_vowel, part)):
                     result.add(tr.lower(part))
     return frozenset(result)
 
@@ -469,26 +470,13 @@ def _segmenter_abbreviations() -> frozenset[str]:
     return frozenset(result)
 
 
-def _read_java_utf(data: bytes, offset: int) -> tuple[str, int]:
-    """A string written by Java's `DataOutputStream.writeUTF`."""
-    (length,) = struct.unpack_from(">H", data, offset)
-    raw = data[offset + 2 : offset + 2 + length].replace(b"\xc0\x80", b"\x00")
-    text = raw.decode("utf-8", "surrogatepass")
-    text = text.encode("utf-16", "surrogatepass").decode("utf-16")
-    return text, offset + 2 + length
-
-
 @functools.cache
 def _boundary_weights() -> dict[str, float]:
+    """The weights of the sentence boundary model: a count, then each feature's name,
+    written by Java's `DataOutputStream.writeUTF`, and its weight."""
     data = (_RESOURCES / "sentence-boundary-model.bin").read_bytes()
-    (count,) = struct.unpack_from(">i", data)
-    offset = 4
-    weights = {}
-    for _ in range(count):
-        feature, offset = _read_java_utf(data, offset)
-        (weights[feature],) = struct.unpack_from(">f", data, offset)
-        offset += 4
-    return weights
+    reader = Reader(data, "sentence boundary model")
+    return {reader.utf(): reader.float() for _ in range(reader.count())}
 
 
 def _is_space(char: str) -> bool:

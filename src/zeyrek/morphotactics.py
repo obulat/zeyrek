@@ -11,6 +11,7 @@ from zeyrek.attributes import (
     _cached_phonetic_attributes,
     calculate_phonetic_attributes,
 )
+from zeyrek.binary import java_spread_hash, java_table_size
 from zeyrek.conditions import (
     Condition,
     not_have,
@@ -41,6 +42,12 @@ class Morpheme(NamedTuple):
 
     def __eq__(self, other):
         return self.id_ == other.id_
+
+    @property
+    def formal(self) -> "Morpheme":
+        """The formal morpheme that an informal morpheme stands for, such as `Prog1`
+        for `Prog1_Informal`, or the morpheme itself."""
+        return self.mapped_morpheme or self
 
 
 class MorphemeState:
@@ -335,6 +342,27 @@ neces = add_morpheme("Necessity", "Neces", None, False, False)
 root_S = MorphemeState("root_S", root, False, False, False)
 
 
+def stem_table_size(lexicon_size: int) -> int:
+    """The table size of Zemberek's map of all stems, made with capacity twice the
+    lexicon's items (at least 64)."""
+    return java_table_size(0, max(64, lexicon_size * 2))
+
+
+def java_hash_set_order(surfaces: list[str], lexicon_size: int) -> list[str]:
+    """Stem surfaces in the order Zemberek's `StemTransitionsMapBased` gives the
+    stems with the same ASCII spelling: the order of a `HashSet` made with capacity
+    2 that they were added to, in the order of the map of all stems, made with
+    capacity twice the lexicon's items (at least 64)."""
+    small = java_table_size(len(surfaces), 2) - 1
+    big = stem_table_size(lexicon_size) - 1
+
+    def key(surface):
+        h = java_spread_hash(surface)
+        return h & small, h & big, surface
+
+    return sorted(surfaces, key=key)
+
+
 class StemTransitionsMapBased:
     """
     Generates StemTransition objects from the dictionary item.
@@ -380,9 +408,12 @@ class StemTransitionsMapBased:
         # Stem surfaces by their spelling without diacritics: "cocuk" gives "çocuk"
         # and "çoçuk". Built on the first analysis that ignores diacritics.
         self.ascii_keys: dict[str, dict[str, None]] | None = None
+        self.ascii_table_size = 0
         self.add_lexicon_items(self.lexicon.items)
 
     def add_lexicon_items(self, items: list[DictionaryItem]):
+        if self.ascii_keys is not None:
+            self.reorder_ascii_keys()
         for dict_item in items:
             if dict_item is not None:
                 self.add_dict_item(dict_item)
@@ -683,15 +714,30 @@ class StemTransitionsMapBased:
 
     def generate_ascii_keys(self):
         self.ascii_keys = {}
-        # Sorted, so the stems come in the same order whether they were generated
-        # or read from the lexicon cache.
-        for surface_form in sorted(self.surfaces()):
+        self.ascii_table_size = stem_table_size(len(self.lexicon))
+        for surface_form in self.surfaces():
             self.add_ascii_key(surface_form)
+
+    def reorder_ascii_keys(self):
+        """Sorts each entry of the ASCII keys again once the lexicon has grown into a
+        bigger table of Zemberek's stem map, so that they give the order of an
+        analyzer made with all the items."""
+        table_size = stem_table_size(len(self.lexicon))
+        if table_size != self.ascii_table_size:
+            self.ascii_table_size = table_size
+            lexicon_size = len(self.lexicon)
+            for ascii_form, similar in self.ascii_keys.items():
+                ordered = java_hash_set_order(list(similar), lexicon_size)
+                self.ascii_keys[ascii_form] = dict.fromkeys(ordered)
 
     def add_ascii_key(self, surface_form: str):
         if tr.contains_ascii_related(surface_form):
             ascii_form = tr.to_ascii(surface_form)
-            self.ascii_keys.setdefault(ascii_form, {})[surface_form] = None
+            similar = self.ascii_keys.setdefault(ascii_form, {})
+            if surface_form not in similar:
+                similar[surface_form] = None
+                ordered = java_hash_set_order(list(similar), len(self.lexicon))
+                self.ascii_keys[ascii_form] = dict.fromkeys(ordered)
 
     def remove_stem_node(self, stem_transition: "StemTransition"):
         surface_form = stem_transition.surface

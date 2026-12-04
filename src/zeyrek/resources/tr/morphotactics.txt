@@ -1783,6 +1783,20 @@ from verbRoot_S
       and not LastDerivationIsAny(vCausTir_S, vPass_S, vAble_S)
   )
 
+# The suffixes of a verb come in the order of Zemberek 0.21.0, which the order of the
+# analyses follows: voice and ability, then the tenses, then negation, the
+# infinitives and the participles.
+from verbRoot_S
+  -> vPass_S "In" if Passive_In and not ContainsMorpheme(Pass)
+  -> vPass_S "InIl" if Passive_In and not ContainsMorpheme(Pass)
+  -> vPass_S "+nIl" if (
+      (PreviousStateIsAny(vCausT_S, vCausTir_S) or not Passive_In)
+      and not ContainsMorpheme(Pass)
+  )
+
+from verbRoot_S
+  -> vAble_S "+yAbil" if not LastDerivationIs(vAble_S)
+
 from vCausT_S
   -> verbRoot_S
 
@@ -1836,6 +1850,25 @@ from vProgMakta_S
 from verbRoot_S
   -> vAor_S "Ir" if Aorist_I or HasAnySuffixSurface
   -> vAor_S "Ar" if Aorist_A and not HasAnySuffixSurface
+
+from verbRoot_S
+  -> vPast_S ">dI"
+
+from verbRoot_S
+  -> vNarr_S "mIş"
+
+from verbRoot_S
+  -> vFut_S "+yAcA~k"
+  -> vFut_S "+yAcA!ğ"
+
+from verbRoot_S
+  -> vOpt_S "+yA"
+
+from verbRoot_S
+  -> vDesr_S "sA"
+
+from verbRoot_S
+  -> vNeces_S "mAlI"
 
 from vAor_S
   -> vA1sg_ST "Im"
@@ -1923,9 +1956,6 @@ from vAorPartNeg_S
 
 # Positive Ability.
 # This makes a Verb-Verb derivation.
-from verbRoot_S
-  -> vAble_S "+yAbil" if not LastDerivationIs(vAble_S)
-
 from vAble_S
   -> verbRoot_S
 
@@ -2079,14 +2109,6 @@ from vReflex_S
 # 2- If Verb ends with letter 'l' : "InIl"
 # 3- If Verb ends with other consonants: "nIl"
 # When loading dictionary, first and second case items are marked with Passive_In
-from verbRoot_S
-  -> vPass_S "In" if Passive_In and not ContainsMorpheme(Pass)
-  -> vPass_S "InIl" if Passive_In and not ContainsMorpheme(Pass)
-  -> vPass_S "+nIl" if (
-      (PreviousStateIsAny(vCausT_S, vCausTir_S) or not Passive_In)
-      and not ContainsMorpheme(Pass)
-  )
-
 from vPass_S
   -> verbRoot_S
 
@@ -2100,9 +2122,6 @@ from vCond_S
   -> vA3pl_ST "lAr"
 
 # Past "oku-du"
-from verbRoot_S
-  -> vPast_S ">dI"
-
 from vPast_S
   -> vA1sg_ST "m"
   -> vA2sg_ST "n"
@@ -2114,9 +2133,6 @@ from vPast_S
   -> vCond_S "ysA"
 
 # Narrative "oku-muş"
-from verbRoot_S
-  -> vNarr_S "mIş"
-
 from vNarr_S
   -> vA1sg_ST "Im"
   -> vA2sg_ST "sIn"
@@ -2154,10 +2170,6 @@ from vNarrAfterTense_S
   -> vCopBeforeA3pl_S "tIr"
 
 # Future "oku-yacak"
-from verbRoot_S
-  -> vFut_S "+yAcA~k"
-  -> vFut_S "+yAcA!ğ"
-
 from vFut_S
   -> vA1sg_ST "Im"
   -> vA2sg_ST "sIn"
@@ -2250,9 +2262,6 @@ from vImpYemekYe_S
   -> vA3pl_ST "sinler"
 
 # Optative (gel-e, gel-eyim gel-me-ye-yim)
-from verbRoot_S
-  -> vOpt_S "+yA"
-
 from vOpt_S
   -> vA1sg_ST "yIm"
   -> vA2sg_ST "sIn"
@@ -2264,9 +2273,6 @@ from vOpt_S
   -> vNarrAfterTense_S "ymIş"
 
 # Desire (gel-se, gel-se-m gel-me-se-m)
-from verbRoot_S
-  -> vDesr_S "sA"
-
 from vDesr_S
   -> vA1sg_ST "m"
   -> vA2sg_ST "n"
@@ -2276,9 +2282,6 @@ from vDesr_S
   -> vA3pl_ST "lAr"
   -> vPastAfterTense_S "ydI"
   -> vNarrAfterTense_S "ymIş"
-
-from verbRoot_S
-  -> vNeces_S "mAlI"
 
 from vNeces_S
   -> vA1sg_ST "yIm"

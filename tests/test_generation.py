@@ -108,6 +108,8 @@ def test_words_of_added_dictionaries_are_generated(tmp_path):
     path = tmp_path / "words.dict"
     path.write_text("pırtıbık\n", encoding="utf8")
     analyzer = MorphAnalyzer()
+    # Words of items added after a first generation are generated too.
+    assert words(analyzer.generate_from_item("kitap_Noun", ["Dat"])) == ["kitaba"]
     analyzer.add_dictionary(str(path))
     parses = analyzer.generate_from_item("pırtıbık_Noun", ["A3pl", "Dat"])
     assert words(parses) == ["pırtıbıklara"]

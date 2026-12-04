@@ -349,7 +349,8 @@ class RootLexicon:
         del self.item_set[item]
 
     def __len__(self):
-        return len(self.item_dict)
+        """The number of items, as Zemberek's `RootLexicon.size` counts them."""
+        return len(self.id_dict)
 
     @property
     def items(self) -> list[DictionaryItem]:

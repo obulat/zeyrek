@@ -230,6 +230,27 @@ The shortened suffixes get their own morphemes, such as `Prog1_Informal` for `Pr
 listed in [Tags](tags.md#informal-morphemes). The UD formatter writes them with the features of
 the formal morphemes.
 
+`to_formal` converts each analysis of an informal word to the formal word, as Zemberek's
+`InformalAnalysisConverter` does. Each informal morpheme is replaced by the formal one it stands
+for, and the analysis's dictionary item [generates](#generating-words) the word from them. It
+returns one item for each analysis that `analyze_word` returns, in the same order:
+
+```pycon
+>>> for parse in informal_analyzer.to_formal("gidicem"):
+...     print(parse.word, parse.formatted)
+gideceğim [gitmek:Verb] gid:Verb+eceğ:Fut+im:A1sg
+gidicem [gidi:Adj] gidi:Adj|ce:AsIf→Adj|Zero→Noun+A3sg+m:P1sg
+```
+
+An analysis without informal morphemes, like the second one, keeps its parse, with the word as
+it was written. A converted word is written as `generate` writes it, in lowercase and without an
+apostrophe, as Zemberek's converter writes it, so `to_formal("Gidicem")` gives `gideceğim` and
+`Gidicem`. An analysis whose formal morphemes make no word is `None`, where Zemberek's
+converter returns null. The formal morphemes of `gidiceğim` read as "I am the one who will go",
+`Verb|FutPart→Noun+A3sg|Zero→Verb+Pres+A1sg`, make no word, so that analysis is `None`. An
+analyzer made without `informal=True` gives no word informal morphemes, so its `to_formal`
+returns the analyses of `analyze_word` unchanged.
+
 Some formal words get informal analyses too: `ancak`, "but", can also be `an-cak`, "will
 remember". Use `informal=True` for texts that need it, so that formal texts don't get the
 extra analyses.
@@ -637,6 +658,36 @@ as Zemberek does. `digits_to_words` reads each leading zero, as in a phone numbe
 `"007"` is `'sıfır sıfır yedi'`. `ordinal_to_words` raises `ValueError` for a number that
 ends in "milyon", since Zemberek's table has no ordinal for it.
 
+## Normalizing noisy text
+
+`SentenceNormalizer` rewrites a noisy sentence, as people type in messages and on social media,
+in standard Turkish. It is a port of Zemberek's `TurkishSentenceNormalizer`, and gives the same
+sentences, except where zeyrek's analyzer reads a word differently, as
+[Zeyrek and Zemberek](zemberek.md#normalizing-noisy-text) describes. It restores Turkish
+letters, corrects typos, turns informal and shorthand words into formal ones, splits words
+written together and joins words written apart, and fixes the casing and the apostrophes of
+proper nouns and numbers:
+
+```pycon
+>>> normalizer = zeyrek.SentenceNormalizer()
+>>> normalizer.normalize("Tmm, yarin havuza giricem ve aksama kadar yaticam :)")
+'Tamam, yarın havuza gireceğim ve akşama kadar yatacağım :)'
+>>> normalizer.normalize("yarın bende gelicem ama saat 7 de orda olurmusun bilmiyom")
+"yarın ben de geleceğim ama saat 7'de orada olur musun bilmiyorum"
+>>> normalizer.normalize("urun harika. cok begendim.")
+'Ürün harika. Çok beğendim.'
+```
+
+Each word gets candidates from the analyzer, the deasciifier, the spell checker, and the
+rewrites, splits and merges Zemberek learned from a corpus of noisy and clean sentences. A model
+trained on that corpus chooses one candidate for each word, with the words around it. Emoji,
+emoticons, URLs and mentions stay as they are, and a word that is right already stays too.
+
+It reads about 8 MB of models and builds analyzers of its own the first time it normalizes a
+sentence. With zeyrek-rs, that takes about half a second and 320 MB of memory, and then a
+sentence takes 1 to 2 ms. Without it, it takes about 5 seconds and 350 MB, and a sentence takes
+about 30 ms. Every `SentenceNormalizer` shares them, so creating more than one costs nothing.
+
 ## Generating words
 
 `generate_from_item` goes the other way from analysis: it builds a word from a dictionary item
@@ -785,13 +836,15 @@ corpora support.
 ## Limitations
 
 Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
-disambiguation, tokenization, spell checking and word generation, but not yet the
-normalization of noisy text, such as restoring Turkish letters.
+disambiguation, tokenization, spell checking, word generation, deasciification, the conversion
+of informal words to formal ones and the normalization of noisy text. Zemberek's other tools,
+such as named entity recognition and text classification, aren't
+ported.
 
 ## API reference
 
 The [API reference](api.md) lists the analyzer's methods, the spell checker's methods, the
-tokenizer's functions and the formatter classes, with their arguments.
+normalizer's methods, the tokenizer's functions and the formatter classes, with their arguments.
 
 ```{toctree}
 :hidden:

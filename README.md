@@ -208,6 +208,15 @@ Zemberek's word generator does:
 ['kitaplarımdan']
 ```
 
+With `informal=True`, the analyzer also reads spoken Turkish, and `to_formal` converts each
+analysis of an informal word to the formal word:
+
+```pycon
+>>> informal_analyzer = zeyrek.MorphAnalyzer(informal=True)
+>>> [parse.word for parse in informal_analyzer.to_formal("yapmıycam")]
+['yapmayacağım']
+```
+
 `LatticeDeasciifier` restores the Turkish letters of text typed without them, choosing each
 word's spelling by the words around it:
 
@@ -216,9 +225,20 @@ word's spelling by the words around it:
 'Işık söndü, hâlâ gelmedi.'
 ```
 
+`SentenceNormalizer` rewrites a noisy sentence in standard Turkish: it restores Turkish
+letters, corrects typos, turns informal and shorthand words into formal ones, splits and
+joins words, and fixes casing and apostrophes:
+
+```pycon
+>>> zeyrek.SentenceNormalizer().normalize(
+...     "Tmm, yarin havuza giricem ve aksama kadar yaticam :)"
+... )
+'Tamam, yarın havuza gireceğim ve akşama kadar yatacağım :)'
+```
+
 ## Credits
 
 This package is a Python port of part of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)
-and Mehmet D. Akın. Its dictionaries, disambiguation model, deasciifier models and dependency parser model come from Zemberek, which is under the Apache License 2.0.
+and Mehmet D. Akın. Its dictionaries, disambiguation model, deasciifier models, normalization models and dependency parser model come from Zemberek, which is under the Apache License 2.0.
 See [LICENSE-zemberek](LICENSE-zemberek), and for the dependency parser model,
 [its package's license](data-packages/zeyrek-dependency-model/LICENSE).

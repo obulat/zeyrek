@@ -4,7 +4,7 @@
 
 ```{eval-rst}
 .. autoclass:: zeyrek.MorphAnalyzer
-   :members: analyze, analyze_word, disambiguate, analyze_sentences, lemmatize, derived_lemmas, generate, generate_from_item, add_dictionary
+   :members: analyze, analyze_word, disambiguate, analyze_sentences, lemmatize, derived_lemmas, generate, generate_from_item, to_formal, add_dictionary
 
 .. autoclass:: zeyrek.Parse
    :exclude-members: word, lemma, pos, morphemes, formatted
@@ -117,6 +117,13 @@
 .. autofunction:: zeyrek.numbers.has_number
 .. autofunction:: zeyrek.numbers.has_only_number
 .. autofunction:: zeyrek.numbers.roman_to_decimal
+```
+
+## Normalizing noisy text
+
+```{eval-rst}
+.. autoclass:: zeyrek.SentenceNormalizer
+   :members: normalize, uses_rust
 ```
 
 ## Formatters

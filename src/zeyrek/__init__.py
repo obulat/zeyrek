@@ -8,6 +8,7 @@ __version__ = version("zeyrek")
 
 from .lattice_deasciifier import CircumflexMode, LatticeDeasciifier
 from .morphology import MorphAnalyzer, Parse, SentenceAnalysis, WordAnalysis
+from .normalization import SentenceNormalizer
 from .spelling import SpellChecker
 
 __all__ = [
@@ -17,6 +18,7 @@ __all__ = [
     "MorphAnalyzer",
     "Parse",
     "SentenceAnalysis",
+    "SentenceNormalizer",
     "SpellChecker",
     "WordAnalysis",
 ]

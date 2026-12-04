@@ -184,8 +184,8 @@ Zeyrek's dictionaries add a few words and readings that Zemberek doesn't have:
 - *içişleri*, internal affairs, as in "İçişleri Bakanı'nın imzasıyla". Zemberek reads
   it as a form of the verb *içmek*, drinking.
 - *içeri* as a postposition, as in "kapıdan içeri girdi", as *dışarı* already is.
-- *yapıştırıcı*, as in "etiket yapıştırıcısı", and a reading of *müteahhit* without
-  voicing, *müteahhiti*.
+- *yapıştırıcı*, as in "etiket yapıştırıcısı", and readings without voicing of
+  *müteahhit*, *beraat*, *emlak* and *istirahat*: *müteahhiti*, *beraatı*.
 - *öbürü* and *umum* as quantifying pronouns, as in "öbürü de" and "umumun
   menfaati".
 
@@ -230,6 +230,13 @@ Zemberek's CoNLL-U formatter also writes whole sentences, splitting a copula or
 sentence as a stream of `^word/analysis$` units. Zeyrek's formatters write one
 analysis at a time, as its other formatters do.
 
+## Ottoman compounds
+
+Ottoman Turkish joins nouns with the Persian izafet, as in "bakiye-i ömür", and with
+the Arabic article, as in "Şeyh-ül İslam", written after a hyphen. Zemberek has no
+analysis for such a word. Zeyrek analyzes the noun before the hyphen, so *bakiye-i*
+and *devlet-i* get the analyses of *bakiye* and *devlet*.
+
 ## Circumflexes
 
 A circumflex tells apart words that are otherwise spelled the same: *hâlâ*, still, and
@@ -242,6 +249,18 @@ without their circumflex, so a correctly written word can go without an analysis
 keeps every analysis then. Of the 40 TrMor2018 words with a circumflex that the two
 analyze differently, zeyrek's way chooses the right analysis for 27, and Zemberek's
 for 18.
+
+## Restoring Turkish letters
+
+`LatticeDeasciifier` scores words with Zemberek's model and gets their candidate
+spellings from zeyrek's analyses. It was compared with Zemberek's `LatticeDeasciifier`
+on 871 texts: news paragraphs, sentences with and without their Turkish letters and in
+uppercase, and random strings of letters, digits, emoji and punctuation. Each text was
+restored with `deasciify` in each circumflex mode and with `deasciify_known_words`, and
+zeyrek gives Zemberek's text every time, in Python and in Rust. The tests check 197 of
+those texts, in `tests/data/lattice-deasciifier-zemberek.tsv`. Restoring the words
+above that the two analyze differently, such as *içişleri*, *onsuz* and *usul*, gives
+Zemberek's text too.
 
 ## Spelling suggestions
 
@@ -256,14 +275,26 @@ pair, so about one pair in 65,000 that the model doesn't have matches the finger
 of one it has, and gets its probability. Zeyrek's copy of the model has those pairs
 too, so that it ranks every pair as Zemberek does.
 
-## Restoring Turkish letters
+## Normalizing noisy text
 
-`LatticeDeasciifier` scores words with Zemberek's model and gets their candidate
-spellings from zeyrek's analyses. It was compared with Zemberek's `LatticeDeasciifier`
-on 868 texts: news paragraphs, sentences with and without their Turkish letters and in
-uppercase, and random strings of letters, digits, emoji and punctuation. Each text was
-restored with `deasciify` in each circumflex mode and with `deasciify_known_words`, and
-zeyrek gives Zemberek's text every time, in Python and in Rust. The tests check 194 of
-those texts, in `tests/data/lattice-deasciifier-zemberek.tsv`. Restoring the words
-above that the two analyze differently, such as *içişleri*, *onsuz* and *usul*, gives
-Zemberek's text too.
+`SentenceNormalizer` builds each sentence's candidates with zeyrek's analyzer,
+tokenizer, `LatticeDeasciifier` and bigram model, and chooses among them with
+Zemberek's model. It was compared with Zemberek's `TurkishSentenceNormalizer` on
+56,316 sentences: the sentences of Zemberek's sentence boundary test text and of its
+normalizer tests and examples, each as it is and typed without Turkish letters,
+informally, with typos, with words split and joined, in other casings and as on social
+media. Zeyrek gives Zemberek's sentence for all but 11 of them, in Python and in Rust.
+The tests check 468 of them, in `tests/data/sentence-normalizer-zemberek.tsv`.
+
+The other 11 differ because zeyrek's analyzer does, as described above:
+
+- zeyrek's dictionary has the pronoun *öbürü*, which changes the candidates of
+  "oburu": "ne o ne oburu" stays as it is, where Zemberek writes "ne o ne öbürü".
+- zeyrek's dictionary has a variant of *beraat*, acquittal, without voicing, as it
+  has for *emlak* and *istirahat*, so "beraatina" becomes "beraatına", where Zemberek
+  writes "beraatine".
+- zeyrek analyzes the noun of an Ottoman compound such as *devlet-i*, so it keeps
+  "devlet-i Aliyye", where Zemberek, with no analysis, writes "devleti Aliyye". For
+  the same reason it writes the title "Âfâk-ı Irak" as "âfâk-ı Irak".
+- zeyrek keeps the analyses of a word whose circumflex no stem has, so it knows the
+  names in "ebû tâlib" and "fâtıma", and capitalizes them.

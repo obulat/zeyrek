@@ -25,8 +25,6 @@ import itertools
 import math
 import os
 import re
-import struct
-from array import array
 from collections import OrderedDict
 from enum import Enum, IntEnum
 from importlib import resources
@@ -34,6 +32,8 @@ from typing import NamedTuple
 
 from zeyrek import tr
 from zeyrek.attributes import PrimaryPos, RootAttribute, SecondaryPos
+from zeyrek.binary import M64, Reader, WeightTable, f32, fnv1a64, mix64
+from zeyrek.generator import WordGenerator
 from zeyrek.informal_morphotactics import InformalTurkishMorphotactics
 from zeyrek.lexicon import DictionaryItem
 from zeyrek.lexicon_cache import CachedLexicon
@@ -72,15 +72,6 @@ _BEAM_WIDTH = 4
 _PLAIN_TOKEN_CACHE = 1024
 _VULGAR_SURFACE_CACHE = 4096
 
-# Java's float, int and long arithmetic.
-_FLOAT = struct.Struct("f")
-_M32 = 0xFFFFFFFF
-_M64 = 0xFFFFFFFFFFFFFFFF
-
-
-def _f32(x: float) -> float:
-    return _FLOAT.unpack(_FLOAT.pack(x))[0]
-
 
 def _round(x: float) -> int:
     """Java's `Math.round` of a float."""
@@ -93,32 +84,23 @@ _NEG_INF = float("-inf")
 _GOLDEN_GAMMA = 0x9E3779B97F4A7C15
 
 
-def _mix64(z: int) -> int:
-    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & _M64
-    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & _M64
-    return z ^ (z >> 31)
-
-
 def _hash1(namespace: int, a: int) -> int:
-    return _mix64(((namespace * _GOLDEN_GAMMA) & _M64) ^ _mix64(a & _M64))
+    return mix64(((namespace * _GOLDEN_GAMMA) & M64) ^ mix64(a & M64))
 
 
 def _hash2(namespace: int, a: int, b: int) -> int:
-    h = _mix64(((namespace * _GOLDEN_GAMMA) & _M64) ^ (a & _M64))
-    return _mix64(h ^ ((b * _GOLDEN_GAMMA) & _M64))
+    h = mix64(((namespace * _GOLDEN_GAMMA) & M64) ^ (a & M64))
+    return mix64(h ^ ((b * _GOLDEN_GAMMA) & M64))
 
 
 def _hash3(namespace: int, a: int, b: int, c: int) -> int:
-    h = _mix64(((namespace * _GOLDEN_GAMMA) & _M64) ^ (a & _M64))
-    h = _mix64(h ^ ((b * _GOLDEN_GAMMA) & _M64))
-    return _mix64(h ^ (c & _M64))
+    h = mix64(((namespace * _GOLDEN_GAMMA) & M64) ^ (a & M64))
+    h = mix64(h ^ ((b * _GOLDEN_GAMMA) & M64))
+    return mix64(h ^ (c & M64))
 
 
 def _hash_string(text: str) -> int:
-    h = 0xCBF29CE484222325
-    for c in text:
-        h = ((h ^ ord(c)) * 0x100000001B3) & _M64
-    return _mix64(h)
+    return mix64(fnv1a64(map(ord, text)))
 
 
 def _hash_prefix(text: str, size: int) -> int:
@@ -127,99 +109,6 @@ def _hash_prefix(text: str, size: int) -> int:
 
 def _hash_suffix(text: str, size: int) -> int:
     return _hash_string(text[max(0, len(text) - size) :])
-
-
-class _Reader:
-    """Reads the values Java's `DataOutputStream` writes."""
-
-    def __init__(self, data: bytes):
-        self.data = data
-        self.offset = 0
-
-    def unpack(self, fmt: str):
-        values = struct.unpack_from(fmt, self.data, self.offset)
-        self.offset += struct.calcsize(fmt)
-        return values
-
-    def int(self) -> int:
-        return self.unpack(">i")[0]
-
-    def bytes(self, size: int) -> bytes:
-        value = self.data[self.offset : self.offset + size]
-        self.offset += size
-        return value
-
-    def array(self, typecode: str, count: int) -> array:
-        values = array(typecode)
-        values.frombytes(self.bytes(count * values.itemsize))
-        if struct.pack("=H", 1) != struct.pack(">H", 1):
-            values.byteswap()
-        return values
-
-    def utf(self) -> str:
-        (size,) = self.unpack(">H")
-        return self.bytes(size).decode("utf-8")
-
-    def expect(self, magic: int, version: int, name: str):
-        if self.int() != magic or self.int() != version:
-            raise ValueError(f"Not a {name} of the lattice deasciifier model")
-
-
-class _WeightTable:
-    """The weights of hashed features, found with Zemberek's `MultiLevelMphf`, a
-    minimal perfect hash, and checked with a 16-bit fingerprint of the feature. A
-    feature that isn't in the table weighs 0."""
-
-    def __init__(self, reader: _Reader):
-        reader.expect(0x5A4C5754, 1, "weight table")
-        count = reader.int()
-        self.size = count
-        self.levels: list[tuple[int, int, bytes, array]] = []
-        if count == 0:
-            return
-        for _ in range(reader.int()):
-            key_count = reader.int()
-            bucket_count = reader.int()
-            seeds = reader.bytes(bucket_count)
-            failed = reader.array("i", reader.int())
-            self.levels.append((key_count, bucket_count, seeds, failed))
-        self.fingerprints = reader.array("H", count)
-        self.codes = reader.bytes(count)
-        self.codebook = list(reader.array("f", 256))
-
-    def get(self, key: int) -> float:
-        if not self.levels:
-            return 0.0
-        k0 = key & _M32
-        k1 = (key >> 32) & _M32
-        initial = _mphf_hash(k0, k1, 0)
-        slot = 0
-        for level, (key_count, bucket_count, seeds, _) in enumerate(self.levels):
-            seed = seeds[initial % bucket_count]
-            if seed:
-                slot = _mphf_hash(k0, k1, seed) % key_count
-                if level:
-                    slot = self.levels[level - 1][3][slot]
-                break
-        fingerprint = ((key >> 48) ^ (key >> 32) ^ (key >> 16)) & 0xFFFF
-        if self.fingerprints[slot] != (fingerprint or 1):
-            return 0.0
-        return self.codebook[self.codes[slot]]
-
-    def sum(self, keys: list[int]) -> float:
-        total = 0.0
-        for key in keys:
-            weight = self.get(key)
-            if weight:
-                total = _f32(total + weight)
-        return total
-
-
-def _mphf_hash(k0: int, k1: int, seed: int) -> int:
-    d = seed if seed > 0 else 0x811C9DC5
-    d = ((d ^ k0) * 16777619) & _M32
-    d = ((d ^ k1) * 16777619) & _M32
-    return d & 0x7FFFFFFF
 
 
 class _ConfusionSet(NamedTuple):
@@ -298,7 +187,7 @@ class _LexiconPriors:
     and, in the middle of a sentence, for proper nouns; words to keep in ASCII, such as
     "windows"; and how often each lemma is seen."""
 
-    def __init__(self, reader: _Reader):
+    def __init__(self, reader: Reader):
         reader.expect(0x5A4C5052, 2, "lexicon prior table")
         self.foreign_keep = _SEED_FOREIGN_KEEP | {
             reader.utf() for _ in range(reader.int())
@@ -307,10 +196,10 @@ class _LexiconPriors:
         for ascii_word, surface in _SEED_UNLISTED_TURKISH.items():
             self.confusions.setdefault(ascii_word, _ConfusionSet((surface,), (0.0,)))
         self.proper_confusions = self._read_confusions(reader)
-        self.lemma_counts = _WeightTable(reader)
+        self.lemma_counts = WeightTable(reader)
 
     @staticmethod
-    def _read_confusions(reader: _Reader) -> dict[str, _ConfusionSet]:
+    def _read_confusions(reader: Reader) -> dict[str, _ConfusionSet]:
         confusions = {}
         for _ in range(reader.int()):
             key = reader.utf()
@@ -354,15 +243,15 @@ class _LexiconPriors:
 
 class _Model(NamedTuple):
     priors: _LexiconPriors
-    letters: _WeightTable
-    sentences: _WeightTable
+    letters: WeightTable
+    sentences: WeightTable
 
 
 @functools.cache
 def _model() -> _Model:
-    reader = _Reader(_MODEL.read_bytes())
+    reader = Reader(_MODEL.read_bytes(), "lattice deasciifier model")
     reader.expect(0x5A4C444D, 1, "model")
-    return _Model(_LexiconPriors(reader), _WeightTable(reader), _WeightTable(reader))
+    return _Model(_LexiconPriors(reader), WeightTable(reader), WeightTable(reader))
 
 
 _TURKISH_SPECIFIC = frozenset("çÇğĞıİöÖşŞüÜâîûÂÎÛ")
@@ -1252,7 +1141,7 @@ def _transition_features(
 
 
 def _letter_scores(
-    weights: _WeightTable, text: str, token: _Token, candidates: list[_Candidate]
+    weights: WeightTable, text: str, token: _Token, candidates: list[_Candidate]
 ) -> list[float]:
     """The letter model's score of each candidate, relative to the best one and at
     least -6, from the letters where the candidates differ."""
@@ -1282,14 +1171,14 @@ def _letter_scores(
                 window, prefix, suffix, vowels, pos, length, c
             )
             features += _transition_features(harmony[i], c, following, pos, length)
-            raw[i] = _f32(raw[i] + weights.sum(features))
+            raw[i] = f32(raw[i] + weights.sum(features))
             harmony[i] = following
     best = max(raw)
-    return [min(0.0, max(-6.0, _f32(score - best))) for score in raw]
+    return [min(0.0, max(-6.0, f32(score - best))) for score in raw]
 
 
 def _decode_letters(
-    weights: _WeightTable, text: str, token: _Token, max_candidates: int
+    weights: WeightTable, text: str, token: _Token, max_candidates: int
 ) -> list[tuple[str, float]]:
     """The most likely spellings of a word by the letter model, with their scores: the
     best one by Viterbi search over the vowel harmony states, then the best one with
@@ -1328,7 +1217,7 @@ def _decode_letters(
                 transition = weights.sum(
                     _transition_features(previous, c, following, pos, length)
                 )
-                total = _f32(_f32(score + emissions[i]) + transition)
+                total = f32(f32(score + emissions[i]) + transition)
                 if total > dp[pos + 1][following]:
                     dp[pos + 1][following] = total
                     back_state[pos][following] = previous
@@ -1366,7 +1255,7 @@ def _decode_letters(
 
 
 def _path_score(
-    weights: _WeightTable,
+    weights: WeightTable,
     path: list[str],
     options_at: list[str],
     emissions_at: list[list[float]],
@@ -1377,9 +1266,9 @@ def _path_score(
     for pos, c in enumerate(path):
         index = options_at[pos].find(c)
         if index >= 0:
-            total = _f32(total + emissions_at[pos][index])
+            total = f32(total + emissions_at[pos][index])
         following = _advance_harmony(previous, c)
-        total = _f32(
+        total = f32(
             total
             + weights.sum(_transition_features(previous, c, following, pos, length))
         )
@@ -1654,6 +1543,7 @@ class _Morphology:
         self.ascii_analyzer = RuleBasedAnalyzer(morphotactics, ignore_diacritics=True)
         self.analyzer = RuleBasedAnalyzer(morphotactics)
         self._vulgar_surfaces = _LruCache(_VULGAR_SURFACE_CACHE)
+        self.generator = WordGenerator(morphotactics)
 
     def generate(self, token: _Token, priors: _LexiconPriors) -> list[_Candidate]:
         if token.immutable:
@@ -1768,6 +1658,16 @@ class _Morphology:
             return []
         return self.ascii_analyzer.analyze(word.replace(".", "") or word)
 
+    def _generated(self, analysis: SingleAnalysis) -> list[str]:
+        """The words that the dictionary item of an analysis makes with its
+        morphemes. Candidates take their letters from these, as in Zemberek, and not
+        from the analysis: "isadamlari" is `işadam:Noun+lar:A3pl+ı:P3sg`, but
+        "işadamı" makes no word with these morphemes."""
+        generated = self.generator.generate_from_item(
+            analysis.dict_item, _morpheme_ids(analysis)
+        )
+        return [_surface(word) for word in generated]
+
     def plain(self, ascii_lower: str) -> list[_Candidate]:
         """The candidates of an ASCII word from its analyses, those with the
         fewest inflectional groups and the formal ones first."""
@@ -1776,18 +1676,21 @@ class _Morphology:
             item = analysis.dict_item
             if _is_vulgar_item(item) or _is_false_friend(analysis):
                 continue
-            surface = _surface(analysis)
-            if (
-                len(surface) != len(ascii_lower)
-                or _to_ascii_lower(surface) != ascii_lower
-            ):
-                continue
-            if _is_informal(analysis) and self.is_vulgar_surface(surface):
-                continue
-            collector.add(surface, analysis, False, 0)
-            circumflex = _project_circumflex(surface, item)
-            if circumflex is not None and _to_ascii_lower(circumflex) == ascii_lower:
-                collector.add(circumflex, analysis, True, 0)
+            for surface in self._generated(analysis):
+                if (
+                    len(surface) != len(ascii_lower)
+                    or _to_ascii_lower(surface) != ascii_lower
+                ):
+                    continue
+                if _is_informal(analysis) and self.is_vulgar_surface(surface):
+                    continue
+                collector.add(surface, analysis, False, 0)
+                circumflex = _project_circumflex(surface, item)
+                if (
+                    circumflex is not None
+                    and _to_ascii_lower(circumflex) == ascii_lower
+                ):
+                    collector.add(circumflex, analysis, True, 0)
         candidates = collector.candidates()
         candidates.sort(key=lambda c: (c.group_count, c.informal))
         return candidates
@@ -1812,11 +1715,11 @@ class _Morphology:
             for analysis in self._analyze_ascii(probe):
                 if _to_ascii_lower(analysis.stem) != _to_ascii_lower(prototype):
                     continue
-                surface = _surface(analysis)
-                if len(surface) == len(probe) and surface.startswith(prototype):
-                    full = stem + apostrophe + surface[len(prototype) :]
-                    if _is_compatible(original, full, pin_dotless_i):
-                        collector.add(full, analysis, False, foreign_stem)
+                for surface in self._generated(analysis):
+                    if len(surface) == len(probe) and surface.startswith(prototype):
+                        full = stem + apostrophe + surface[len(prototype) :]
+                        if _is_compatible(original, full, pin_dotless_i):
+                            collector.add(full, analysis, False, foreign_stem)
             if collector.by_surface:
                 return collector.candidates()
         return []
@@ -1878,17 +1781,19 @@ class _Morphology:
                 continue
             if _is_corrupted_dotless_proper_noun(item):
                 continue
-            surface = _surface(analysis)
-            if len(surface) != len(joined):
-                continue
-            with_apostrophe = surface[:index] + apostrophe + surface[index:]
-            if _is_compatible(token.original, with_apostrophe, pin):
-                collector.add(with_apostrophe, analysis, False, 0)
-            circumflex = _project_circumflex(surface, item)
-            if circumflex is not None:
-                with_apostrophe = circumflex[:index] + apostrophe + circumflex[index:]
+            for surface in self._generated(analysis):
+                if len(surface) != len(joined):
+                    continue
+                with_apostrophe = surface[:index] + apostrophe + surface[index:]
                 if _is_compatible(token.original, with_apostrophe, pin):
-                    collector.add(with_apostrophe, analysis, True, 0)
+                    collector.add(with_apostrophe, analysis, False, 0)
+                circumflex = _project_circumflex(surface, item)
+                if circumflex is not None:
+                    with_apostrophe = (
+                        circumflex[:index] + apostrophe + circumflex[index:]
+                    )
+                    if _is_compatible(token.original, with_apostrophe, pin):
+                        collector.add(with_apostrophe, analysis, True, 0)
         if collector.by_surface:
             return collector.candidates()
 
@@ -1975,20 +1880,20 @@ def _morphology() -> _Morphology:
     return _Morphology()
 
 
-_C075 = _f32(0.75)
-_C025 = _f32(0.25)
-_C014 = _f32(0.14)
-_C028 = _f32(0.28)
-_C160 = _f32(1.6)
-_C018 = _f32(0.18)
-_C035 = _f32(0.35)
-_C220 = _f32(2.2)
-_C125 = _f32(1.25)
-_C065 = _f32(0.65)
-_C045 = _f32(0.45)
-_C450 = _f32(4.5)
+_C075 = f32(0.75)
+_C025 = f32(0.25)
+_C014 = f32(0.14)
+_C028 = f32(0.28)
+_C160 = f32(1.6)
+_C018 = f32(0.18)
+_C035 = f32(0.35)
+_C220 = f32(2.2)
+_C125 = f32(1.25)
+_C065 = f32(0.65)
+_C045 = f32(0.45)
+_C450 = f32(4.5)
 _UNSEEN_OOV = -6.0
-_UNSEEN = _f32(-4.2)
+_UNSEEN = f32(-4.2)
 
 
 def _prior_score(
@@ -2003,50 +1908,50 @@ def _prior_score(
     """The score of a candidate from its corpus prior, the letter model and rules about
     its analysis, before the weights of its features."""
     token = tokens[index]
-    s = _f32(_f32(_C075 * empirical) + _f32(_C025 * letters))
+    s = f32(f32(_C075 * empirical) + f32(_C025 * letters))
     if not candidate.oov and empirical == 0.0 and priors.lemma_counts.size > 0:
         count = priors.lemma_log_count(candidate)
         if count > 0.0:
-            s = _f32(s + _f32(_C014 * _f32(count - 4.0)))
+            s = f32(s + f32(_C014 * f32(count - 4.0)))
         else:
-            s = _f32(s - _C028)
+            s = f32(s - _C028)
     if candidate.oov:
-        s = _f32(s - _C160)
+        s = f32(s - _C160)
     else:
-        s = _f32(s - _f32(_C018 * max(0, candidate.group_count - 1)))
+        s = f32(s - f32(_C018 * max(0, candidate.group_count - 1)))
         if candidate.informal:
-            s = _f32(s - _C035)
+            s = f32(s - _C035)
         if (
             candidate.secondary_pos == SecondaryPos.Abbreviation
             and token.casing != _Casing.UPPER
         ):
-            s = _f32(s - _C220)
+            s = f32(s - _C220)
         proper = candidate.secondary_pos == SecondaryPos.ProperNoun
         if token.casing == _Casing.TITLE and token.has_apostrophe:
-            s = _f32(s + (_C125 if proper else -_C035))
+            s = f32(s + (_C125 if proper else -_C035))
         elif not token.sentence_start and token.casing == _Casing.TITLE:
             if proper and candidate.case == "Nom" and candidate.possessive == "Pnon":
-                s = _f32(s + _C065)
+                s = f32(s + _C065)
         elif token.casing == _Casing.LOWER and proper:
             penalty = (
                 _C125 if sentence_capitalized and not token.sentence_start else _C045
             )
-            s = _f32(s - penalty)
+            s = f32(s - penalty)
         if candidate.pos == PrimaryPos.Duplicator:
             ascii_lower = token.ascii_lower
             if (index > 0 and tokens[index - 1].ascii_lower == ascii_lower) or (
                 index + 1 < len(tokens) and tokens[index + 1].ascii_lower == ascii_lower
             ):
-                s = _f32(s + _C160)
+                s = f32(s + _C160)
         if (
             candidate.pos == PrimaryPos.Noun
             and candidate.last_group_pos == PrimaryPos.Verb
             and candidate.possessive != "Pnon"
             and candidate.surface.endswith(("sın", "sin", "sun", "sün"))
         ):
-            s = _f32(s - _C160)
+            s = f32(s - _C160)
     if candidate.surface in _TABOO_SURFACES and token.original != candidate.surface:
-        s = _f32(s - _C450)
+        s = f32(s - _C450)
     return s
 
 
@@ -2538,7 +2443,7 @@ class LatticeDeasciifier:
             if not column.ambiguous:
                 continue
             column.unary = [
-                _f32(
+                f32(
                     _prior_score(
                         i,
                         tokens,
@@ -2585,7 +2490,7 @@ class LatticeDeasciifier:
                             hypothesis.previous, hypothesis.current, candidate
                         )
                     )
-                    score = _f32(_f32(hypothesis.score + unary) + transition)
+                    score = f32(f32(hypothesis.score + unary) + transition)
                     _insert(
                         next_beam,
                         _Hypothesis(hypothesis.current, candidate, score, hypothesis),
@@ -2627,13 +2532,13 @@ class LatticeDeasciifier:
 
 
 def _collapse(
-    beam: list[_Hypothesis], candidate: _Candidate, weights: _WeightTable
+    beam: list[_Hypothesis], candidate: _Candidate, weights: WeightTable
 ) -> _Hypothesis:
     """The one hypothesis kept at an unambiguous token after another unambiguous one."""
     best_parent = beam[0]
     best_score = _NEG_INF
     for hypothesis in beam:
-        score = _f32(
+        score = f32(
             hypothesis.score
             + weights.sum(
                 _trigram_features(hypothesis.previous, hypothesis.current, candidate)
@@ -2660,28 +2565,28 @@ def _score_in_sequence(
     sequence: list[_Candidate],
     candidate: _Candidate,
     unary: float,
-    weights: _WeightTable,
+    weights: WeightTable,
 ) -> float:
     n = len(sequence)
     previous2 = sequence[index - 2] if index >= 2 else _BOUNDARY
     previous = sequence[index - 1] if index >= 1 else _BOUNDARY
-    score = _f32(
+    score = f32(
         unary + weights.sum(_transition_scores_features(previous2, previous, candidate))
     )
     if index + 1 < n:
         following = sequence[index + 1]
-        score = _f32(
+        score = f32(
             score
             + weights.sum(_transition_scores_features(previous, candidate, following))
         )
         if index + 2 < n:
-            score = _f32(
+            score = f32(
                 score
                 + weights.sum(
                     _trigram_features(candidate, following, sequence[index + 2])
                 )
             )
-    return _f32(score + weights.sum(_wide_context_features(index, sequence, candidate)))
+    return f32(score + weights.sum(_wide_context_features(index, sequence, candidate)))
 
 
 def _empirical_priors(

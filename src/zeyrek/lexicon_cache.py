@@ -274,8 +274,7 @@ class CachedLexicon(RootLexicon):
         super().remove(item)
 
     def __len__(self):
-        cached = self.cache.rows_by_lemma
-        return len(cached) + sum(1 for lemma in self.item_dict if lemma not in cached)
+        return len(self.cache.rows_by_id) + len(self.id_dict)
 
     @property
     def items(self) -> list[DictionaryItem]:
@@ -298,6 +297,7 @@ class CachedStemTransitions(StemTransitionsMapBased):
         self.single_stems: dict[str, StemTransition] = {}
         self.different_stem_items: dict[DictionaryItem, list[StemTransition]] = {}
         self.ascii_keys: dict[str, dict[str, None]] | None = None
+        self.ascii_table_size = 0
         self.cache = self.lexicon.cache
         self._states = {state.id_: state for state in morphotactics.states()}
         self._cached_transitions: dict[int, StemTransition] = {}

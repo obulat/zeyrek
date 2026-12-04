@@ -10,11 +10,14 @@
 //! of a text with its words. [`MorphAnalyzer::lemmatize`] returns the [`Lemmas`] of
 //! a text, and [`MorphAnalyzer::derived_lemmas`] the lemmas of each analysis of a
 //! word. [`MorphAnalyzer::generate`] and [`MorphAnalyzer::generate_from_item`]
-//! generate words from a stem or a dictionary item and a list of morphemes.
+//! generate words from a stem or a dictionary item and a list of morphemes, and
+//! [`MorphAnalyzer::to_formal`] converts the analyses of an informal word to the
+//! formal word.
 //! [`MorphAnalyzer::add_dictionary`] adds words to the lexicon.
 //!
 //! Python: `zeyrek.MorphAnalyzer`.
 
+use std::borrow::Cow;
 use std::path::Path;
 use std::sync::{Arc, PoisonError, RwLock};
 
@@ -458,15 +461,40 @@ impl MorphAnalyzer {
         Ok(self.generated(&analyses))
     }
 
+    /// Converts each analysis of an informal word to the formal word, as
+    /// [`WordAnalyzer::to_formal`] does: one item for each parse that
+    /// [`MorphAnalyzer::analyze_word`] returns, in its order. An analysis without
+    /// informal morphemes keeps its parse, and the `word` of a converted one is the
+    /// formal word, as generation writes it: in lowercase, without an apostrophe. An
+    /// item is `None` when the formal morphemes make no word.
+    pub fn to_formal(&self, word: &str) -> Result<Vec<Option<Parse>>, Error> {
+        let analyses = self.parse(word)?;
+        if analyses.is_empty() {
+            return Ok(vec![Some(self.to_parse(word, None))]);
+        }
+        analyses
+            .iter()
+            .map(|analyzed| {
+                Ok(match self.words.to_formal(&analyzed.analysis)? {
+                    None => None,
+                    Some(Cow::Borrowed(analysis)) => Some(self.to_parse(word, Some(analysis))),
+                    Some(Cow::Owned(formal)) => Some(self.generated_parse(&formal)),
+                })
+            })
+            .collect()
+    }
+
     fn generated(&self, analyses: &[Analysis]) -> Vec<Parse> {
         analyses
             .iter()
-            .map(|analysis| {
-                let analysis = WordAnalysis::of(analysis);
-                let word = format!("{}{}", analysis.stem, analysis.suffix);
-                self.to_parse(&word, Some(&analysis))
-            })
+            .map(|analysis| self.generated_parse(&WordAnalysis::of(analysis)))
             .collect()
+    }
+
+    /// The parse of a generated analysis, whose `word` is the generated word.
+    fn generated_parse(&self, analysis: &WordAnalysis) -> Parse {
+        let word = format!("{}{}", analysis.stem, analysis.suffix);
+        self.to_parse(&word, Some(analysis))
     }
 
     /// Adds the words of a dictionary to the analyzer and empties the cache. The text
