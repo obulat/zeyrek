@@ -183,6 +183,18 @@ with `None` for the start or end of a sentence:
 5
 ```
 
+`LanguageIdentifier` finds the language of a text, with the models that
+`pip install "zeyrek[langid]"` installs:
+
+```pycon
+>>> from zeyrek.langid import LanguageIdentifier
+>>> identifier = LanguageIdentifier()
+>>> identifier.identify("Merhaba dünya ve tüm gezegenler.")
+'tr'
+>>> identifier.identify("Hello world and all the planets.")
+'en'
+```
+
 `DependencyParser` finds the head of each word of a sentence and its relation to it, with
 Zemberek's dependency parser model, which `pip install "zeyrek[dependency]"` installs. The
 [documentation](https://obulat.github.io/zeyrek/latest/#dependency-parsing) shows its CoNLL-U output:
@@ -239,6 +251,7 @@ joins words, and fixes casing and apostrophes:
 ## Credits
 
 This package is a Python port of part of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)
-and Mehmet D. Akın. Its dictionaries, disambiguation model, deasciifier models, normalization models and dependency parser model come from Zemberek, which is under the Apache License 2.0.
-See [LICENSE-zemberek](LICENSE-zemberek), and for the dependency parser model,
-[its package's license](data-packages/zeyrek-dependency-model/LICENSE).
+and Mehmet D. Akın. Its dictionaries, disambiguation model, deasciifier models, normalization models, language identification models and dependency parser model come from Zemberek, which is under the Apache License 2.0.
+See [LICENSE-zemberek](LICENSE-zemberek), and for the models of the extras, the license of
+[the language identification models](data-packages/zeyrek-langid-models/LICENSE) and of
+[the dependency parser model](data-packages/zeyrek-dependency-model/LICENSE).

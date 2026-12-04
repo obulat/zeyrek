@@ -48,11 +48,10 @@ from zeyrek.normalization.types import (
     is_personal_initial,
     is_upper,
     span_tokenize,
-    to_ascii,
     tr_lower,
 )
-from zeyrek.spelling import _to_ascii
 from zeyrek.tokenization import TokenType
+from zeyrek.tr import to_ascii
 
 if TYPE_CHECKING:
     from zeyrek.normalization.knowledge import Knowledge, RewriteEntry
@@ -1599,7 +1598,7 @@ def count_diacritic_diffs(a: str, b: str) -> int:
     if len(a) != len(b):
         return 0
     return sum(
-        1 for x, y in zip(a, b, strict=True) if x != y and _to_ascii(x) == _to_ascii(y)
+        1 for x, y in zip(a, b, strict=True) if x != y and to_ascii(x) == to_ascii(y)
     )
 
 
@@ -1638,7 +1637,7 @@ def weighted_edit_cost(a: str, b: str) -> float:
 def _char_substitution_cost(ca: str, cb: str) -> float:
     if ca == cb:
         return 0.0
-    if _to_ascii(ca) == _to_ascii(cb):
+    if to_ascii(ca) == to_ascii(cb):
         return _F32_0_15
     if cb == "'" or cb == " ":
         return _F32_0_25

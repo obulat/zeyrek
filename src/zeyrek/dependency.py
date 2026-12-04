@@ -15,7 +15,6 @@ them.
 """
 
 import functools
-import importlib.resources
 import os
 from collections.abc import Iterator
 from pathlib import Path
@@ -23,6 +22,7 @@ from typing import NamedTuple
 
 from zeyrek import tokenization, ud, unknown_tokens
 from zeyrek.biaffine import BiaffineModel
+from zeyrek.extras import extra_files
 from zeyrek.morphology import MorphAnalyzer
 
 try:
@@ -41,14 +41,11 @@ def default_model() -> Path:
     Raises:
         ImportError: If the package isn't installed.
     """
-    try:
-        files = importlib.resources.files("zeyrek_dependency_model")
-    except ModuleNotFoundError as error:
-        raise ImportError(
-            "DependencyParser needs the model of Zemberek's dependency parser: "
-            'install it with `pip install "zeyrek[dependency]"`, or pass the path of '
-            "a model file as DependencyParser(model=...)"
-        ) from error
+    files = extra_files(
+        "zeyrek_dependency_model",
+        "dependency",
+        "pass the path of a model file as DependencyParser(model=...)",
+    )
     return Path(str(files / MODEL_FILE))
 
 

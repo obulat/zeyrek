@@ -23,6 +23,7 @@ from enum import Enum, auto
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple, TypeVar
 
+from zeyrek import tr
 from zeyrek.attributes import PrimaryPos, RootAttribute, SecondaryPos
 from zeyrek.binary import f32
 from zeyrek.rulebasedanalyzer import SingleAnalysis
@@ -43,7 +44,6 @@ MAX_PENALTY = 1.0
 
 APOSTROPHES = "′´`’‘'"
 LETTERS = "abcçdefgğhıijklmnoöprsştuüvyzxwqâîû"
-_TURKISH_TO_ASCII = str.maketrans("çÇğĞıİöÖşŞüÜâîûÂÎÛ", "cCgGiIoOsSuUaiuAIU")
 _STRIP_APOSTROPHES = str.maketrans("", "", APOSTROPHES)
 _STRAIGHTEN_APOSTROPHES = str.maketrans(APOSTROPHES, "'" * len(APOSTROPHES))
 _DOTTED_LOWER = str.maketrans("Iİ", "ıi")
@@ -373,10 +373,6 @@ def _apostrophe_of(word: str) -> "str | None":
     return None
 
 
-def _to_ascii(letter: str) -> str:
-    return letter.translate(_TURKISH_TO_ASCII)
-
-
 def _diacritic_differences(source: str, target: str) -> int:
     """The letters that differ only in their marks, like "ı" and "i", in the parts of
     the two words that match apart from those marks."""
@@ -384,19 +380,20 @@ def _diacritic_differences(source: str, target: str) -> int:
     b = _lower(target.translate(_STRIP_APOSTROPHES))
     if len(a) == len(b):
         return sum(
-            x != y and _to_ascii(x) == _to_ascii(y) for x, y in zip(a, b, strict=True)
+            x != y and tr.to_ascii(x) == tr.to_ascii(y)
+            for x, y in zip(a, b, strict=True)
         )
     differences = 0
     left = 0
     for x, y in zip(a, b, strict=False):
-        if _to_ascii(x) != _to_ascii(y):
+        if tr.to_ascii(x) != tr.to_ascii(y):
             break
         differences += x != y
         left += 1
     right_a, right_b = len(a), len(b)
     while right_a > left and right_b > left:
         x, y = a[right_a - 1], b[right_b - 1]
-        if _to_ascii(x) != _to_ascii(y):
+        if tr.to_ascii(x) != tr.to_ascii(y):
             break
         differences += x != y
         right_a -= 1

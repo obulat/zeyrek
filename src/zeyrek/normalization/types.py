@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from zeyrek import tr
-from zeyrek.spelling import _lower, _to_ascii, _upper
+from zeyrek.spelling import _lower, _upper
 from zeyrek.tokenization import TokenType
 
 
@@ -87,12 +87,6 @@ def tr_capitalize(s: str) -> str:
     """The word with its first character uppercase by the Turkish rules, and the rest
     as it is."""
     return _upper(s[:1]) + s[1:]
-
-
-def to_ascii(s: str) -> str:
-    """The word with each Turkish letter replaced by its ASCII letter: Zemberek's
-    `TurkishAlphabet.toAscii`."""
-    return _to_ascii(s)
 
 
 def contains_digit(s: str) -> bool:
@@ -418,7 +412,7 @@ def span_tokenize(tokenizer, sentence: str) -> list[SpanToken]:
             SpanToken(
                 surface=surface,
                 lower=lower,
-                ascii=to_ascii(lower),
+                ascii=tr.to_ascii(lower),
                 kind=token.type,
                 shape=detect_shape(surface),
                 adjacent_to_prev=prev_end == token.start,

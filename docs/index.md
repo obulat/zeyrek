@@ -836,15 +836,18 @@ corpora support.
 ## Limitations
 
 Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
-disambiguation, tokenization, spell checking, word generation, deasciification, the conversion
-of informal words to formal ones and the normalization of noisy text. Zemberek's other tools,
-such as named entity recognition and text classification, aren't
+disambiguation, tokenization and detokenization, spell checking, word generation,
+deasciification, the conversion of informal words to formal ones, the normalization of noisy
+text, syllables and hyphenation, number words, language identification and dependency parsing.
+Zemberek's other tools, such as named entity recognition and text classification, aren't
 ported.
 
 ## API reference
 
-The [API reference](api.md) lists the analyzer's methods, the spell checker's methods, the
-normalizer's methods, the tokenizer's functions and the formatter classes, with their arguments.
+The [API reference](api.md) lists the methods of the analyzer, the spell checker, the
+dependency parser, the language identifier and the normalizer, the functions for tokenizing,
+restoring Turkish letters, syllables and numbers, and the formatter classes, with their
+arguments.
 
 ```{toctree}
 :hidden:

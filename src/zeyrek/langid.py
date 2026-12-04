@@ -18,8 +18,6 @@ folder of `.clm` models.
 
 import functools
 import re
-from importlib import resources
-from importlib.resources.abc import Traversable
 from pathlib import Path
 
 from zeyrek.binary import (
@@ -30,6 +28,7 @@ from zeyrek.binary import (
     mphf_hash,
     utf16_units,
 )
+from zeyrek.extras import extra_files
 
 UNKNOWN = "unk"
 
@@ -102,17 +101,6 @@ def _java_hash_map_order(keys: list[str]) -> list[str]:
     return sorted(keys, key=bucket)
 
 
-def _tr_group() -> Traversable:
-    try:
-        return resources.files("zeyrek_langid_models") / "tr_group"
-    except ModuleNotFoundError as error:
-        raise ImportError(
-            "The language identification models aren't installed. Install them with "
-            '`pip install "zeyrek[langid]"`, or pass a folder of .clm models to '
-            "LanguageIdentifier."
-        ) from error
-
-
 _Scores = list[tuple[str, float]]
 
 
@@ -140,7 +128,14 @@ class LanguageIdentifier:
 
     def __init__(self, models_dir: str | Path | None = None):
         if models_dir is None:
-            tr_group = _tr_group()
+            tr_group = (
+                extra_files(
+                    "zeyrek_langid_models",
+                    "langid",
+                    "pass a folder of .clm models to LanguageIdentifier",
+                )
+                / "tr_group"
+            )
             names = (tr_group / "langs.txt").read_text(encoding="utf-8").split(",")
             languages = [name.strip() for name in names if name.strip()]
             files = [

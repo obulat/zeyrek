@@ -21,12 +21,12 @@ from zeyrek.normalization.types import (
     SRC_FORMAL_MORPH,
     SRC_INFORMAL_EXACT,
     SRC_INFORMAL_MORPH,
-    to_ascii,
     tr_capitalize,
     tr_lower,
 )
 from zeyrek.rulebasedanalyzer import SingleAnalysis
 from zeyrek.spelling import _is_vulgar, _upper
+from zeyrek.tr import to_ascii
 
 if TYPE_CHECKING:
     from zeyrek.lexicon import DictionaryItem

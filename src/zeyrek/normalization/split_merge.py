@@ -42,12 +42,12 @@ from zeyrek.normalization.types import (
     is_lower,
     is_upper,
     is_voiceless_consonant,
-    to_ascii,
     tr_capitalize,
     tr_lower,
     tr_upper,
 )
 from zeyrek.tokenization import TokenType
+from zeyrek.tr import to_ascii
 
 if TYPE_CHECKING:
     from zeyrek.normalization.generator import Generator, SlotDraftBuilder
