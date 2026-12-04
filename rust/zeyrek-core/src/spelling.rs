@@ -21,7 +21,7 @@
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
 
-use crate::data::{error, Error, Item};
+use crate::data::{Error, Item, error};
 use crate::morphology::MorphAnalyzer;
 use crate::python_chars;
 use crate::turkish;
@@ -185,11 +185,7 @@ impl UnigramModel {
 
 /// Converts a natural logarithm to the base of a model's logarithms.
 fn log_scale(base: f64) -> f64 {
-    if base > 1.0001 {
-        1.0 / base.ln()
-    } else {
-        1.0
-    }
+    if base > 1.0001 { 1.0 / base.ln() } else { 1.0 }
 }
 
 /// A word's entry in a language model's vocabulary. A word with an apostrophe after

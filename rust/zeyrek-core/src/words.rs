@@ -15,13 +15,13 @@ use std::sync::Arc;
 
 use regex::Regex;
 
-use crate::data::{error, Error, Item};
+use crate::data::{Error, Item, error};
 use crate::turkish::{
-    self, capitalize, contains_vowel, guess_for_abbreviation, is_digit, is_letter, is_vowel,
-    is_word_char, letter_pronunciation, normalize_circumflex, numbers_to_string,
-    replace_english_letters, NumberTooLarge,
+    self, NumberTooLarge, capitalize, contains_vowel, guess_for_abbreviation, is_digit, is_letter,
+    is_vowel, is_word_char, letter_pronunciation, normalize_circumflex, numbers_to_string,
+    replace_english_letters,
 };
-use crate::{Analysis, Analyzer, TokenType, Tokenizer, Word, POS_MORPHEMES};
+use crate::{Analysis, Analyzer, POS_MORPHEMES, TokenType, Tokenizer, Word};
 
 const PROPER: [&str; 2] = ["Prop", "Abbrv"];
 const UNITS: [&str; 10] = [

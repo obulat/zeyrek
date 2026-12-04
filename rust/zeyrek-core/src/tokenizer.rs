@@ -29,9 +29,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use regex::Regex;
 use rustc_hash::FxHashMap;
 
-use crate::data::{error, Error};
+use crate::data::{Error, error};
 use crate::turkish::{
-    contains_vowel, is_digit, is_python_space, lower as turkish_lower, LOWER_VOWELS, UPPER_VOWELS,
+    LOWER_VOWELS, UPPER_VOWELS, contains_vowel, is_digit, is_python_space, lower as turkish_lower,
 };
 
 /// The kind of a token. Each kind is named after a rule of Zemberek's lexer grammar.
@@ -565,17 +565,9 @@ fn is_space(c: char) -> bool {
 
 fn meta_char(c: char) -> char {
     if c.is_uppercase() {
-        if UPPER_VOWELS.contains(c) {
-            'V'
-        } else {
-            'C'
-        }
+        if UPPER_VOWELS.contains(c) { 'V' } else { 'C' }
     } else if c.is_lowercase() {
-        if LOWER_VOWELS.contains(c) {
-            'v'
-        } else {
-            'c'
-        }
+        if LOWER_VOWELS.contains(c) { 'v' } else { 'c' }
     } else if is_digit(c) {
         'd'
     } else if is_space(c) {

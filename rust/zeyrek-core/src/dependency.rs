@@ -13,7 +13,7 @@
 
 use std::collections::HashMap;
 
-use crate::data::{error, Error};
+use crate::data::{Error, error};
 use crate::disambiguation::Reader;
 use crate::spelling::{gunzip_bytes, lower};
 
@@ -470,11 +470,7 @@ impl DependencyModel {
             .zip(&self.beta)
             .map(|((&v, &g), &b)| {
                 let norm = (v - mean) * scale * g + b;
-                if norm > 0.0 {
-                    norm
-                } else {
-                    0.0
-                }
+                if norm > 0.0 { norm } else { 0.0 }
             })
             .collect()
     }

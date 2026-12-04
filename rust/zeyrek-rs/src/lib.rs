@@ -185,7 +185,7 @@ impl Formatter {
             _ => {
                 return Err(PyValueError::new_err(format!(
                     "Unknown dialect {dialect:?}"
-                )))
+                )));
             }
         };
         Ok(Formatter(match kind {
@@ -199,7 +199,7 @@ impl Formatter {
             "Sequence" => {
                 return Err(PyValueError::new_err(
                     "A SequenceFormatter needs surfaces, morphemes or both",
-                ))
+                ));
             }
             "StemEnding" => F::StemEnding,
             "UD" => F::Ud { add_surface },

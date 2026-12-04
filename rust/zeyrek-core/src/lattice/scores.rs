@@ -3,7 +3,7 @@
 
 use super::candidates::{Candidate, Pos};
 use super::model::{LexiconPriors, WeightTable};
-use super::text::{ends_with, is_apostrophe, Casing, Token};
+use super::text::{Casing, Token, ends_with, is_apostrophe};
 
 const GOLDEN_GAMMA: u64 = 0x9E37_79B9_7F4A_7C15;
 

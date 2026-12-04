@@ -8,7 +8,7 @@ use std::sync::{Mutex, PoisonError};
 
 use rustc_hash::FxHashMap;
 
-use crate::data::{error, Error};
+use crate::data::{Error, error};
 use crate::rules;
 
 const MAGIC: u32 = 0xCAFE_BEEF;

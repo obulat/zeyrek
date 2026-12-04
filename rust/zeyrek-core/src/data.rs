@@ -319,7 +319,7 @@ impl Lexicon {
                 r => {
                     return error(format!(
                         "Item {row} refers to item {r}, which doesn't exist"
-                    ))
+                    ));
                 }
             };
             items.push(Item {
