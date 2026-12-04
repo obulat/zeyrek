@@ -287,6 +287,11 @@ impl Builder<'_> {
 }
 
 impl Graph {
+    /// The morpheme with this id, if a state of the graph has it.
+    pub fn morpheme(&self, id: &str) -> Option<MorphemeId> {
+        self.morpheme_ids.get(id).copied()
+    }
+
     /// Builds the graph from the files, each a name and its text, and finds the state
     /// of each stem, from the state ids of the lexicon cache. The informal graph is
     /// the formal file and then the informal one.
@@ -431,10 +436,14 @@ impl Graph {
             .map(|id| builder.morpheme(id).map_err(Error))
             .collect::<Result<_, _>>()?;
         let Builder {
-            states, morphemes, ..
+            states,
+            morphemes,
+            morpheme_ids,
+            ..
         } = builder;
         Ok(Graph {
             morphemes,
+            morpheme_ids,
             states,
             stem_states,
             skipped_morphemes,

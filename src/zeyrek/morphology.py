@@ -24,6 +24,7 @@ from zeyrek.formatters import (
     UDFormatter,
     UniMorphFormatter,
 )
+from zeyrek.generator import WordGenerator
 from zeyrek.informal_morphotactics import InformalTurkishMorphotactics
 from zeyrek.lexicon import RootLexicon
 from zeyrek.lexicon_cache import CachedLexicon
@@ -227,7 +228,7 @@ class MorphAnalyzer:
     Turkish letters, so "cocuk" is also "çocuk", as with Zemberek's
     `ignoreDiacriticsInAnalysis`.
 
-    MorphAnalyzer can analyze or lemmatize words and sentences.
+    MorphAnalyzer can analyze or lemmatize words and sentences, and generate words.
 
         >>> lemmer.lemmatize('beyazlaştırmak')
         ['beyaz']
@@ -318,9 +319,9 @@ class MorphAnalyzer:
             self._make_python_analyzer()
 
     def _make_python_analyzer(self):
-        """Makes the analyzer in Python: its lexicon, morphotactics, search and
-        analyzer of unknown tokens. With zeyrek-rs, they're made only when something
-        uses them, such as `_parse` or `SpellChecker`."""
+        """Makes the analyzer in Python: its lexicon, morphotactics, search, word
+        generator and analyzer of unknown tokens. With zeyrek-rs, they're made only
+        when something uses them, such as `_parse` or `SpellChecker`."""
         self.lexicon = self._lexicon or CachedLexicon()
         morphotactics = (
             InformalTurkishMorphotactics if self._informal else TurkishMorphotactics
@@ -330,12 +331,19 @@ class MorphAnalyzer:
         self.unknown_tokens = unknown_tokens.UnknownTokenAnalyzer(
             self.analyzer, self.morphotactics, self.lexicon
         )
+        self._generator = WordGenerator(self.morphotactics)
         for path in self._dictionaries:
             self._add_dictionary(path)
 
     def __getattr__(self, name: str):
         # Called only for an attribute the analyzer doesn't have yet.
-        if name in ("lexicon", "morphotactics", "analyzer", "unknown_tokens"):
+        if name in (
+            "lexicon",
+            "morphotactics",
+            "analyzer",
+            "unknown_tokens",
+            "_generator",
+        ):
             self._make_python_analyzer()
             return getattr(self, name)
         raise AttributeError(
@@ -625,6 +633,75 @@ class MorphAnalyzer:
             if lemmas not in result:
                 result.append(lemmas)
         return result
+
+    def generate(self, stem: str, morphemes: Sequence[str]) -> list[Parse]:
+        """
+        Generates the words that a list of morphemes makes with each stem that `stem`
+        starts with, as Zemberek's `WordGenerator` does. Each result is a `Parse` whose
+        `word` is the generated word.
+
+        The morphemes are their short names, as in `Parse.morphemes`. Morphemes
+        without letters, such as `A3sg`, `Pnon` and `Nom`, can be left out, and the
+        list can start with the part of speech of the stem, such as `Noun`. "elma"
+        starts with the stems "el" and "elma":
+
+            >>> [parse.word for parse in analyzer.generate("elma", ["A3pl", "P1pl"])]
+            ['ellerimiz', 'elmalarımız']
+            >>> analyzer.generate("elma", ["Dat"])[-1].formatted
+            '[elma:Noun] elma:Noun+A3sg+ya:Dat'
+
+        A stem is written as in the word, so "kitabımı" comes from "kitab", not
+        "kitap". `generate_from_item` generates from the stems of one dictionary
+        item.
+
+        Args:
+            stem: The stem, such as `kitab`, or `oku` for the verb `okumak`.
+            morphemes: The ids of the morphemes, in order. Empty ids are skipped.
+
+        Returns:
+            The analysis of each word generated, or an empty list if the morphemes
+            make no word.
+
+        Raises:
+            ValueError: If a morpheme isn't one of the analyzer's.
+        """
+        if self._rust is not None:
+            return self._rust.generate(stem, list(morphemes))
+        return self._generated(self._generator.generate(stem, morphemes))
+
+    def generate_from_item(self, item_id: str, morphemes: Sequence[str]) -> list[Parse]:
+        """
+        Generates the words that a dictionary item makes with a list of morphemes,
+        like `generate`, but only from the stems of that item.
+
+            >>> [p.word for p in analyzer.generate_from_item("yapmak_Verb", ["Opt", "A1pl"])]
+            ['yapalım']
+            >>> [p.word for p in analyzer.generate_from_item("kitap_Noun", ["P1sg", "Acc"])]
+            ['kitabımı']
+
+        Args:
+            item_id: The id of the item, as in Zemberek: the lemma, the part of
+                speech and, for some items, a secondary part of speech or an index,
+                such as `kitap_Noun`, `ben_Pron_Pers` or `avuç_Noun_1`.
+            morphemes: The ids of the morphemes, in order. Empty ids are skipped.
+
+        Returns:
+            The analysis of each word generated, or an empty list if the morphemes
+            make no word.
+
+        Raises:
+            ValueError: If the lexicon has no item with that id, or a morpheme isn't
+                one of the analyzer's.
+        """
+        if self._rust is not None:
+            return self._rust.generate_from_item(item_id, list(morphemes))
+        item = self.lexicon.get_item_by_id(item_id)
+        if item is None:
+            raise ValueError(f'Unknown dictionary item "{item_id}"')
+        return self._generated(self._generator.generate_from_item(item, morphemes))
+
+    def _generated(self, analyses: list[SingleAnalysis]) -> list[Parse]:
+        return [self._to_parse(a.stem + a.suffix, a) for a in analyses]
 
     @staticmethod
     def filter_proper_nouns(word: str, analysis: Sequence[SingleAnalysis]):

@@ -197,6 +197,17 @@ Zemberek's dependency parser model, which `pip install "zeyrek[dependency]"` ins
 4 . 3 punct
 ```
 
+`generate_from_item` builds words from a dictionary item and a list of morphemes, as
+Zemberek's word generator does:
+
+```pycon
+>>> [
+...     parse.word
+...     for parse in analyzer.generate_from_item("kitap_Noun", ["A3pl", "P1sg", "Abl"])
+... ]
+['kitaplarımdan']
+```
+
 ## Credits
 
 This package is a Python port of part of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)

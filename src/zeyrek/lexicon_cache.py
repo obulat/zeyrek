@@ -43,7 +43,6 @@ from pathlib import Path
 from zeyrek.attributes import PhoneticAttribute, PrimaryPos, RootAttribute, SecondaryPos
 from zeyrek.lexicon import DictionaryItem, RootLexicon
 from zeyrek.morphotactics import (
-    MorphemeState,
     StemTransition,
     StemTransitionsMapBased,
     TurkishMorphotactics,
@@ -300,11 +299,7 @@ class CachedStemTransitions(StemTransitionsMapBased):
         self.different_stem_items: dict[DictionaryItem, list[StemTransition]] = {}
         self.ascii_keys: dict[str, dict[str, None]] | None = None
         self.cache = self.lexicon.cache
-        self._states = {
-            state.id_: state
-            for state in vars(morphotactics).values()
-            if isinstance(state, MorphemeState)
-        }
+        self._states = {state.id_: state for state in morphotactics.states()}
         self._cached_transitions: dict[int, StemTransition] = {}
 
     def cached_transition(self, row: int) -> StemTransition:
