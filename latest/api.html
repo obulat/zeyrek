@@ -2285,6 +2285,51 @@ features. Without them, the format is <code class="xref py py-obj docutils liter
 </dl>
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.formatters.StrictOflazerFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">StrictOflazerFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dialect</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'metu_sabanci'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.formatters.StrictOflazerFormatter" title="Link to this definition">¶</a></dt>
+<dd><p>Writes an analysis as Kemal Oflazer’s analyzer and the treebanks that use its
+tags do, as Zemberek’s <a class="reference internal" href="#zeyrek.formatters.OflazerFormatter" title="zeyrek.formatters.OflazerFormatter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OflazerFormatter</span></code></a> does.</p>
+<p>For example, <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap+Noun+A3pl+P1pl+Abl</span></code> for “kitaplarımızdan” and
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">git+Verb+Pos+Prog1+A3sg</span></code> for “gidiyor”. Unlike <a class="reference internal" href="#zeyrek.formatters.OflazerFormatter" title="zeyrek.formatters.OflazerFormatter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OflazerFormatter</span></code></a>, it starts
+with the lemma, writes <code class="xref py py-obj docutils literal notranslate"><span class="pre">Pnon</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">Nom</span></code> on nouns without a possessive or a case
+suffix and <code class="xref py py-obj docutils literal notranslate"><span class="pre">Pos</span></code> on verbs that aren’t negative, and writes <code class="xref py py-obj docutils literal notranslate"><span class="pre">Unable</span></code> as
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">^DB+Verb+Able+Neg</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dialect</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – <p>The tagset to write:</p>
+<ul class="simple">
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;metu_sabanci&quot;</span></code>: the METU-Sabancı treebank.</p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;oflazer94&quot;</span></code>: Oflazer’s analyzer of 1994, with <code class="xref py py-obj docutils literal notranslate"><span class="pre">Adverb</span></code> for <code class="xref py py-obj docutils literal notranslate"><span class="pre">Adv</span></code>,
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">PastPart</span></code> for <code class="xref py py-obj docutils literal notranslate"><span class="pre">NarrPart</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">PresPart</span></code> for <code class="xref py py-obj docutils literal notranslate"><span class="pre">AorPart</span></code>.</p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;sak2008&quot;</span></code>: Haşim Sak’s analyzer, which starts with the root as the
+dictionary has it and doesn’t split a second tense off the verb.</p></li>
+<li><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;starlang&quot;</span></code>: Starlang and KeNet, with the tags in capital letters,
+as in <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap+NOUN+A3PL+P1PL+ABL</span></code>.</p></li>
+</ul>
+<p>The first two put a second tense, such as the past in “geliyordu”, in a
+group of its own: <code class="xref py py-obj docutils literal notranslate"><span class="pre">gel+Verb+Pos+Prog1^DB+Verb+Zero+Past+A3sg</span></code>.</p>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.formatters.SegmentedFormatter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.formatters.</span></span><span class="sig-name descname"><span class="pre">SegmentedFormatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">separator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'</span> <span class="pre">'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.formatters.SegmentedFormatter" title="Link to this definition">¶</a></dt>
+<dd><p>Writes the lemma and the letters of each suffix, as Zemberek’s
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">SegmentedSurfaceFormatter</span></code> does.</p>
+<p>For example, <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap</span> <span class="pre">ımız</span> <span class="pre">dan</span></code> for “kitabımızdan” and <code class="xref py py-obj docutils literal notranslate"><span class="pre">git</span> <span class="pre">iyor</span></code> for “gidiyor”.
+The root is written as its lemma has it, without the sound changes of the word,
+so that every form of a word starts with the same letters. <a class="reference internal" href="#zeyrek.formatters.SequenceFormatter" title="zeyrek.formatters.SequenceFormatter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SequenceFormatter</span></code></a>
+writes the root as it is in the word: <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitab</span> <span class="pre">ımız</span> <span class="pre">dan</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>separator</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – What to write between the parts: <code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;</span> <span class="pre">&quot;</span></code> or <code class="xref py py-obj docutils literal notranslate"><span class="pre">&quot;</span> <span class="pre">+</span> <span class="pre">&quot;</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
+
 <p>A formatter gets each analysis as a <code class="docutils literal notranslate"><span class="pre">SingleAnalysis</span></code>:</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="zeyrek.rulebasedanalyzer.SingleAnalysis">
@@ -2688,6 +2733,8 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.formatters.ConlluFormatter"><code class="docutils literal notranslate"><span class="pre">ConlluFormatter</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.formatters.ApertiumFormatter"><code class="docutils literal notranslate"><span class="pre">ApertiumFormatter</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.formatters.UniMorphFormatter"><code class="docutils literal notranslate"><span class="pre">UniMorphFormatter</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.formatters.StrictOflazerFormatter"><code class="docutils literal notranslate"><span class="pre">StrictOflazerFormatter</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.formatters.SegmentedFormatter"><code class="docutils literal notranslate"><span class="pre">SegmentedFormatter</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.rulebasedanalyzer.SingleAnalysis"><code class="docutils literal notranslate"><span class="pre">SingleAnalysis</span></code></a><ul>
 <li><a class="reference internal" href="#zeyrek.rulebasedanalyzer.SingleAnalysis.dict_item"><code class="docutils literal notranslate"><span class="pre">SingleAnalysis.dict_item</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.rulebasedanalyzer.SingleAnalysis.stem"><code class="docutils literal notranslate"><span class="pre">SingleAnalysis.stem</span></code></a></li>

@@ -679,6 +679,69 @@ dictionaries don’t say whether a verb is transitive.</p>
 such as <code class="docutils literal notranslate"><span class="pre">İstanbul'daydı</span></code> split into <code class="docutils literal notranslate"><span class="pre">İstanbul'da</span></code> and <code class="docutils literal notranslate"><span class="pre">ydı</span></code>, are left to the program that writes the
 sentence.</p>
 </section>
+<section id="oflazer-s-tags-and-segmented-words">
+<span id="oflazers-tags-and-segmented-words"></span><h3>Oflazer’s tags and segmented words<a class="headerlink" href="#oflazer-s-tags-and-segmented-words" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;oflazer_strict&quot;</span></code> writes an analysis as Kemal Oflazer’s analyzer and the treebanks that use its
+tags do, as Zemberek’s <code class="docutils literal notranslate"><span class="pre">OflazerFormatter</span></code> does. Unlike <code class="docutils literal notranslate"><span class="pre">&quot;oflazer&quot;</span></code>, it starts with the lemma, writes
+<code class="docutils literal notranslate"><span class="pre">Pnon</span></code> and <code class="docutils literal notranslate"><span class="pre">Nom</span></code> on nouns without a possessive or a case suffix and <code class="docutils literal notranslate"><span class="pre">Pos</span></code> on verbs that aren’t
+negative, and writes <code class="docutils literal notranslate"><span class="pre">Unable</span></code> as <code class="docutils literal notranslate"><span class="pre">^DB+Verb+Able+Neg</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrictOflazerFormatter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">StrictOflazerFormatter</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitabımız"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'kitap+Noun+A3sg+P1pl+Nom'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"gelemedi"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'gel+Verb^DB+Verb+Able+Neg+Past+A3sg'</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">StrictOflazerFormatter</span></code> takes the tagset to write:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Dialect</p></th>
+<th class="head"><p>Tagset</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">geliyordu</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;metu_sabanci&quot;</span></code></p></td>
+<td><p>The METU-Sabancı treebank, the default</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gel+Verb+Pos+Prog1^DB+Verb+Zero+Past+A3sg</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;oflazer94&quot;</span></code></p></td>
+<td><p>Oflazer’s analyzer of 1994, with <code class="docutils literal notranslate"><span class="pre">Adverb</span></code> for <code class="docutils literal notranslate"><span class="pre">Adv</span></code>, <code class="docutils literal notranslate"><span class="pre">PastPart</span></code> for <code class="docutils literal notranslate"><span class="pre">NarrPart</span></code> and <code class="docutils literal notranslate"><span class="pre">PresPart</span></code> for <code class="docutils literal notranslate"><span class="pre">AorPart</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gel+Verb+Pos+Prog1^DB+Verb+Zero+Past+A3sg</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;sak2008&quot;</span></code></p></td>
+<td><p>Haşim Sak’s analyzer, which doesn’t split a second tense off the verb</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gel+Verb+Pos+Prog1+Past+A3sg</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;starlang&quot;</span></code></p></td>
+<td><p>Starlang and KeNet, with the tags in capital letters</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gel+VERB+POS+PROG1+PAST+A3SG</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">StrictOflazerFormatter</span><span class="p">(</span><span class="s2">"starlang"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"geliyordu"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'gel+VERB+POS+PROG1+PAST+A3SG'</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;canonical_surface_sequence&quot;</span></code> writes the lemma and the letters of each suffix, as Zemberek’s
+<code class="docutils literal notranslate"><span class="pre">SegmentedSurfaceFormatter</span></code> does. The root is written as its lemma has it, without the sound
+changes of the word, so every form of a word starts with the same letters, where
+<code class="docutils literal notranslate"><span class="pre">&quot;surface_sequence&quot;</span></code> writes <code class="docutils literal notranslate"><span class="pre">kitab</span> <span class="pre">ımız</span> <span class="pre">dan</span></code>. <code class="docutils literal notranslate"><span class="pre">SegmentedFormatter(&quot;</span> <span class="pre">+</span> <span class="pre">&quot;)</span></code> puts <code class="docutils literal notranslate"><span class="pre">+</span></code> between
+the parts:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">SegmentedFormatter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">SegmentedFormatter</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitabımızdan"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'kitap ımız dan'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">SegmentedFormatter</span><span class="p">(</span><span class="s2">" + "</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"gidiyor"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'git + iyor'</span>
+</pre></div>
+</div>
+</section>
 <section id="writing-your-own-formatter">
 <h3>Writing your own formatter<a class="headerlink" href="#writing-your-own-formatter" title="Link to this heading">¶</a></h3>
 <p>A formatter is a subclass of <code class="docutils literal notranslate"><span class="pre">zeyrek.formatters.Formatter</span></code> with a <code class="docutils literal notranslate"><span class="pre">format</span></code> method that takes an analysis
@@ -1092,6 +1155,7 @@ The dependency parser model’s package, zeyrek-dependency-model, has its own li
 <li><a class="reference internal" href="#zemberek-s-other-formats">Zemberek’s other formats</a></li>
 <li><a class="reference internal" href="#universal-dependencies-formatter">Universal Dependencies formatter</a></li>
 <li><a class="reference internal" href="#conll-u-apertium-and-unimorph">CoNLL-U, Apertium and UniMorph</a></li>
+<li><a class="reference internal" href="#oflazer-s-tags-and-segmented-words">Oflazer’s tags and segmented words</a></li>
 <li><a class="reference internal" href="#writing-your-own-formatter">Writing your own formatter</a></li>
 </ul>
 </li>

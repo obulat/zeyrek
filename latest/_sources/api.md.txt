@@ -151,6 +151,10 @@
 .. autoclass:: zeyrek.formatters.ApertiumFormatter
 
 .. autoclass:: zeyrek.formatters.UniMorphFormatter
+
+.. autoclass:: zeyrek.formatters.StrictOflazerFormatter
+
+.. autoclass:: zeyrek.formatters.SegmentedFormatter
 ```
 
 A formatter gets each analysis as a `SingleAnalysis`:
