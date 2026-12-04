@@ -243,7 +243,9 @@ gidicem [gidi:Adj] gidi:Adj|ce:AsIf→Adj|Zero→Noun+A3sg+m:P1sg
 ```
 
 An analysis without informal morphemes, like the second one, keeps its parse, with the word as
-it was written. An analysis whose formal morphemes make no word is `None`, where Zemberek's
+it was written. A converted word is written as `generate` writes it, in lowercase and without an
+apostrophe, as Zemberek's converter writes it, so `to_formal("Gidicem")` gives `gideceğim` and
+`Gidicem`. An analysis whose formal morphemes make no word is `None`, where Zemberek's
 converter returns null. The formal morphemes of `gidiceğim` read as "I am the one who will go",
 `Verb|FutPart→Noun+A3sg|Zero→Verb+Pres+A1sg`, make no word, so that analysis is `None`. An
 analyzer made without `informal=True` gives no word informal morphemes, so its `to_formal`

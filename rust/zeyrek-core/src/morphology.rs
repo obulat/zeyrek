@@ -465,7 +465,8 @@ impl MorphAnalyzer {
     /// [`WordAnalyzer::to_formal`] does: one item for each parse that
     /// [`MorphAnalyzer::analyze_word`] returns, in its order. An analysis without
     /// informal morphemes keeps its parse, and the `word` of a converted one is the
-    /// formal word. An item is `None` when the formal morphemes make no word.
+    /// formal word, as generation writes it: in lowercase, without an apostrophe. An
+    /// item is `None` when the formal morphemes make no word.
     pub fn to_formal(&self, word: &str) -> Result<Vec<Option<Parse>>, Error> {
         let analyses = self.parse(word)?;
         if analyses.is_empty() {

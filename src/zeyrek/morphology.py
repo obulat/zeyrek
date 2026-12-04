@@ -747,6 +747,12 @@ class MorphAnalyzer:
 
         An analysis without informal morphemes, such as each analysis of a formal
         word, stays as `analyze_word` returns it, with the word as it was written.
+        A converted word is written as `generate` writes it, in lowercase and without
+        an apostrophe, as in Zemberek, so one result can mix both:
+
+            >>> [parse.word for parse in informal.to_formal("Gidicem")]
+            ['gideceğim', 'Gidicem']
+
         An analyzer made without `informal=True` gives no word informal morphemes,
         so it returns the analyses of `analyze_word` unchanged.
 

@@ -627,8 +627,8 @@ impl MorphAnalyzer {
     }
 
     /// One item for each parse of `analyze_word`, in its order: the parse of the formal
-    /// word, the parse itself for an analysis without informal morphemes, or `None`
-    /// when the formal morphemes make no word.
+    /// word, written in lowercase, the parse itself for an analysis without informal
+    /// morphemes, or `None` when the formal morphemes make no word.
     fn to_formal<'py>(
         &self,
         py: Python<'py>,
