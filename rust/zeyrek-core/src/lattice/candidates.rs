@@ -523,6 +523,7 @@ fn last_vowel_is(word: &str, test: fn(u16) -> bool, default: bool) -> bool {
 }
 
 const UPPERCASE_YOK: &str = "yök";
+const MAX_VULGAR_SURFACE_CACHE: usize = 4096;
 
 pub(super) struct Morphology {
     analyzer: Analyzer,
@@ -1010,10 +1011,11 @@ impl Morphology {
             return known;
         }
         let vulgar = self.find_vulgar_surface(surface);
-        self.vulgar_surfaces
-            .lock()
-            .expect("a cache")
-            .insert(surface.to_vec(), vulgar);
+        let mut cache = self.vulgar_surfaces.lock().expect("a cache");
+        if cache.len() >= MAX_VULGAR_SURFACE_CACHE {
+            cache.clear();
+        }
+        cache.insert(surface.to_vec(), vulgar);
         vulgar
     }
 

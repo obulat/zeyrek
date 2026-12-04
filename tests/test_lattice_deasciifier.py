@@ -99,3 +99,9 @@ def test_deasciify_rejects_an_unknown_circumflex_mode(deasciifier):
 def test_pure_python_environment_variable_turns_rust_off(monkeypatch):
     monkeypatch.setenv("ZEYREK_PURE_PYTHON", "1")
     assert not LatticeDeasciifier().uses_rust
+
+
+@pytest.mark.parametrize("text", ["cok \ud800 guzel", "cok \ud800 guzel 😀"])
+def test_deasciify_rejects_a_lone_surrogate(deasciifier, text):
+    with pytest.raises(UnicodeEncodeError):
+        deasciifier.deasciify(text)

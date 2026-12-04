@@ -261,7 +261,10 @@ impl LatticeDeasciifier {
         };
         let plain = Arc::new(plain);
         let mut cache = self.plain_tokens.lock().expect("a cache");
-        if cache.len() < MAX_PLAIN_TOKEN_CACHE && ascii.len() <= 24 {
+        if ascii.len() <= 24 {
+            if cache.len() >= MAX_PLAIN_TOKEN_CACHE {
+                cache.clear();
+            }
             cache.insert(ascii.to_vec(), plain.clone());
         }
         plain

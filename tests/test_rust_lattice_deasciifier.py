@@ -45,3 +45,9 @@ def test_rust_deasciifies_as_python(deasciifier):
 def test_rust_rejects_an_unknown_circumflex_mode():
     with pytest.raises(ValueError, match="FULL"):
         zeyrek_rs.LatticeDeasciifier().deasciify("hala", "FULL")
+
+
+@pytest.mark.parametrize("text", ["cok \ud800 guzel", "cok \ud800 guzel 😀"])
+def test_rust_rejects_a_lone_surrogate(deasciifier, text):
+    with pytest.raises(UnicodeEncodeError):
+        deasciifier.deasciify(text)

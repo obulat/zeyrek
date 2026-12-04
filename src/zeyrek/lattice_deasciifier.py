@@ -69,6 +69,7 @@ _DISAMBIGUATING_CIRCUMFLEX_LEMMAS = frozenset([
 ])  # fmt: skip
 _BEAM_WIDTH = 4
 _MAX_PLAIN_TOKEN_CACHE = 1024
+_MAX_VULGAR_SURFACE_CACHE = 4096
 
 # Java's float, int and long arithmetic.
 _FLOAT = struct.Struct("f")
@@ -1631,6 +1632,7 @@ class _Morphology:
         morphotactics = InformalTurkishMorphotactics(CachedLexicon())
         self.ascii_analyzer = RuleBasedAnalyzer(morphotactics, ignore_diacritics=True)
         self.analyzer = RuleBasedAnalyzer(morphotactics)
+        self._vulgar_surfaces: dict[str, bool] = {}
 
     def generate(self, token: _Token, priors: _LexiconPriors) -> list[_Candidate]:
         if token.immutable:
@@ -1912,12 +1914,21 @@ class _Morphology:
             if added:
                 return
 
-    @functools.lru_cache(maxsize=4096)  # noqa: B019
     def is_vulgar_surface(self, surface: str) -> bool:
         """Whether a word is vulgar in all its formal analyses, or in its informal ones
         when it has no formal one."""
         if len(surface) < 2:
             return False
+        known = self._vulgar_surfaces.get(surface)
+        if known is not None:
+            return known
+        if len(self._vulgar_surfaces) >= _MAX_VULGAR_SURFACE_CACHE:
+            self._vulgar_surfaces.clear()
+        vulgar = self._find_vulgar_surface(surface)
+        self._vulgar_surfaces[surface] = vulgar
+        return vulgar
+
+    def _find_vulgar_surface(self, surface: str) -> bool:
         query = turkish_lower(surface)
         query = tr.normalize_circumflex(
             normalize_apostrophes(query.replace(".", "") or query)
@@ -1938,6 +1949,11 @@ class _Morphology:
             else:
                 informal_clean = True
         return formal_vulgar or (informal_vulgar and not informal_clean)
+
+
+@functools.cache
+def _morphology() -> _Morphology:
+    return _Morphology()
 
 
 _C075 = _f32(0.75)
@@ -2156,8 +2172,9 @@ class _Hypothesis(NamedTuple):
 def _to_utf16_units(text: str) -> str:
     """The text with each character outside the Basic Multilingual Plane as its two
     surrogates, so that indexes are Java's."""
-    if all(ord(c) < 0x10000 for c in text):
+    if all(ord(c) < 0xD800 or 0xE000 <= ord(c) < 0x10000 for c in text):
         return text
+    # Raises UnicodeEncodeError for a lone surrogate, as zeyrek-rs does.
     data = text.encode("utf-16-le")
     return "".join(chr(data[i] | data[i + 1] << 8) for i in range(0, len(data), 2))
 
@@ -2170,7 +2187,7 @@ class LatticeDeasciifier:
     `zeyrek.deasciifier.deasciify`, but slower. It runs in Rust when zeyrek-rs is
     installed, and in Python otherwise, with `pure_python=True` or with the
     environment variable `ZEYREK_PURE_PYTHON=1`. Its model and dictionaries are read
-    the first time it restores a text.
+    the first time a deasciifier restores a text, and every deasciifier shares them.
 
     Letters that are already Turkish stay as they are, and so do URLs, e-mail
     addresses, mentions, and words with digits and no apostrophe, such as "covid19".
@@ -2238,7 +2255,7 @@ class LatticeDeasciifier:
             return text
         if self._model is None:
             self._model = _model()
-            self._morphology = _Morphology()
+            self._morphology = _morphology()
         lattice = self._lattice(units, tokens)
         chosen = self._decode(tokens, lattice)
 
@@ -2329,7 +2346,9 @@ class LatticeDeasciifier:
                     result = (base, merged, _empirical_priors(merged, confusion))
                 else:
                     result = (base, None, [0.0])
-        if len(self._plain_tokens) < _MAX_PLAIN_TOKEN_CACHE and len(ascii_lower) <= 24:
+        if len(ascii_lower) <= 24:
+            if len(self._plain_tokens) >= _MAX_PLAIN_TOKEN_CACHE:
+                self._plain_tokens.clear()
             self._plain_tokens[ascii_lower] = result
         return result
 
