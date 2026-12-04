@@ -103,3 +103,7 @@ ENV/
 
 # Rust
 rust/target/
+
+# Benchmarks: downloaded corpora and outputs
+benchmarks/data/
+benchmarks/out/

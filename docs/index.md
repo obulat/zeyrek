@@ -855,6 +855,7 @@ arguments.
 zemberek
 tags
 api
+benchmarks
 ```
 
 ## Changelog
