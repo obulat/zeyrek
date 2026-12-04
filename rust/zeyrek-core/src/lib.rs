@@ -51,7 +51,7 @@ use data::{Graph, ItemRow, Lexicon, MorphemeId, StateId};
 pub use deasciifier::Deasciifier;
 pub use dependency::{DependencyModel, UdWord};
 pub use disambiguation::{Weights, Word};
-pub use formatters::{Dialect, Formatter, Style};
+pub use formatters::{Dialect, Formatter, OflazerDialect, Style};
 pub use lattice::{CircumflexMode, LatticeDeasciifier};
 pub use morphology::{Lemmas, MorphAnalyzer, Options, Parse, Resources, Sentence, WordInSentence};
 pub use normalization::SentenceNormalizer;
