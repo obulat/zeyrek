@@ -86,7 +86,9 @@ Each table is followed by the speed of each system on that corpus:
   sentence on each line, which each system analyzes as an application would: zeyrek
   with `MorphAnalyzer.disambiguate`, and Zemberek by splitting it into sentences
   with `TurkishSentenceExtractor` and calling `analyzeAndDisambiguate` on each. It
-  runs after the passes below, with a new analyzer. zeyrek in Rust analyzes the
+  gets a new analyzer: zeyrek after the passes below, with its caches emptied, and
+  Zemberek in a JVM of its own, which hasn't compiled Zemberek's code yet, as in one
+  run of an application. zeyrek in Rust analyzes the
   sentences of a text in parallel, so this is the speed it gets on many cores. The
   text is split into sentences and words again, so its words can differ from the
   corpus's; the scores come from the passes below.

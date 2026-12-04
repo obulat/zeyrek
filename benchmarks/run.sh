@@ -9,7 +9,8 @@
 #
 # * `run:COMMAND`: any other analyzer, such as Zemberek. COMMAND is run with the
 #   sentences file and the output file, and writes the output in the format of
-#   run_zeyrek.py.
+#   run_zeyrek.py. It times the whole text in a new process, such as a JVM that
+#   hasn't compiled its code yet. If it fails, run.sh shows its output and stops.
 # * `.`: zeyrek from this checkout, which analyzes in Rust, with zeyrek-rs.
 #   Building it needs Rust.
 # * `python`: zeyrek from this checkout, analyzing in Python.
@@ -56,7 +57,15 @@ for dataset in $DATASETS; do
     spec=${system#*=}
     case $spec in
       run:*)
-        ${spec#run:} "$out/sentences.txt" "$out/$name.jsonl" 2>&1 | grep "words in" ;;
+        # The command's own output, such as a build's, is kept in a log, and shown
+        # only if it fails.
+        log=$out/$name.log
+        if ! ${spec#run:} "$out/sentences.txt" "$out/$name.jsonl" > "$log" 2>&1; then
+          cat "$log" >&2
+          echo "$name failed on $dataset; its output is in $log" >&2
+          exit 1
+        fi
+        grep "words in" "$log" >&2 || true ;;
       .)
         uv run --quiet python benchmarks/run_zeyrek.py --passes "$PASSES" "$out/sentences.txt" "$out/$name.jsonl" ;;
       python)

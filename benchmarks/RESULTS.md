@@ -27,7 +27,10 @@ on macOS.
 
 "Whole text" is the main measure. Each system gets the whole corpus as one text,
 as an application passes it, and splits it into sentences and words itself.
-zeyrek 0.2.0 has no `disambiguate`, so it has no whole-text figure.
+zeyrek 0.2.0 has no `disambiguate`, so it has no whole-text figure. Zemberek's
+whole-text figures here were measured in the JVM that had run the three passes
+below, so they are those of a JVM that has compiled Zemberek's code. `run.sh` now
+measures them in a JVM of their own, which is slower at first.
 
 The scores can't come from that pass: splitting the joined text again gives other
 words in some sentences, which then don't line up with the annotated ones. So each
