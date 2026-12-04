@@ -9,7 +9,6 @@ license-files = ["LICENSE"]
 requires-python = ">=3.11"
 keywords = ["turkish", "nlp", "language-identification", "zemberek"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Natural Language :: Turkish",

@@ -160,15 +160,27 @@ If you are proposing a feature:
 
 ## Releasing
 
-The version lives only in `pyproject.toml`; the package and the docs read it
-from there. Bump it with `uv version --bump` (`patch`, `minor`, `major`,
-`alpha`, `beta`, `rc` or `stable`), then commit, tag and push:
+zeyrek and zeyrek-rs are released together, at the same version. The version is in
+three places: zeyrek's `pyproject.toml`, the `zeyrek-rs==` requirement in the same file,
+and `rust/zeyrek-rs/pyproject.toml`. The package and the docs read it from the first, and
+`tests/test_packaging.py` fails when the three differ.
+
+Bump the two versions with `uv version --bump` (`patch`, `minor`, `major`, `alpha`, `beta`,
+`rc` or `stable`), change the requirement by hand, and update the lockfile. Open a pull
+request with the change, and tag `main` once it's merged:
 
 ```shell
-uv version --bump patch
+uv version --frozen --bump patch
+uv version --frozen --project rust/zeyrek-rs "$(uv version --short)"
+# Change the version in "zeyrek-rs==..." in pyproject.toml, then:
+uv lock
 git commit -am "Release $(uv version --short)"
+```
+
+```shell
+git switch main && git pull
 git tag "v$(uv version --short)"
-git push --follow-tags
+git push origin "v$(uv version --short)"
 ```
 
 Then create a GitHub release from the tag, with "Generate release notes". Publishing

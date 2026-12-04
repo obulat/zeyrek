@@ -1,4 +1,4 @@
-"""Top-level package for Turkish Lemmatizer."""
+"""Turkish natural language processing, ported from Zemberek."""
 
 __author__ = """Olga Bulat"""
 __email__ = "obulat@gmail.com"

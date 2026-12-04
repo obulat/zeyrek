@@ -1,19 +1,20 @@
-# Zeyrek: Morphological Analyzer and Lemmatizer
+# Zeyrek: Turkish natural language processing in Python
 
 ![PyPI - Version](https://img.shields.io/pypi/v/zeyrek)
 
-Zeyrek is a partial port of the [Zemberek library](https://github.com/ahmetaa/zemberek-nlp) to Python for lemmatizing
-and analyzing Turkish language words. It is in alpha stage, and the API
-will probably change.
-
+Zeyrek is a Python port of [Zemberek](https://github.com/ahmetaa/zemberek-nlp), the Java
+library for Turkish. It analyzes the morphology of words, chooses the analysis that fits the
+sentence and lemmatizes. It also tokenizes, checks spelling, restores Turkish letters,
+normalizes noisy text, hyphenates, writes numbers in words, identifies languages and parses
+dependencies.
 
 * Free software: MIT license
 * Documentation: https://obulat.github.io/zeyrek/
 
 
-## Basic Usage
+## Installation
 
-Install Zeyrek:
+Zeyrek supports Python 3.11 and later:
 
 ```shell
 pip install zeyrek
@@ -44,6 +45,8 @@ exclude-dependencies = ["zeyrek-rs"]
 
 With zeyrek-rs installed, `MorphAnalyzer(pure_python=True)` or the environment variable
 `ZEYREK_PURE_PYTHON=1` makes the analyzer run in Python.
+
+## Usage
 
 To use Zeyrek, first create an instance of `MorphAnalyzer` class:
 
@@ -251,7 +254,7 @@ joins words, and fixes casing and apostrophes:
 
 ## Credits
 
-This package is a Python port of part of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)
+This package is a Python port of the [Zemberek](https://github.com/ahmetaa/zemberek-nlp) package by [Ahmet A. Akın](https://github.com/ahmetaa)
 and Mehmet D. Akın. Its dictionaries, disambiguation model, deasciifier models, normalization models, language identification models and dependency parser model come from Zemberek, which is under the Apache License 2.0.
 See [LICENSE-zemberek](LICENSE-zemberek), and for the models of the extras, the license of
 [the language identification models](data-packages/zeyrek-langid-models/LICENSE) and of

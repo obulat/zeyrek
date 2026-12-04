@@ -1,10 +1,26 @@
 # Zeyrek
 
-Zeyrek is a Python morphological analyzer and lemmatizer for Turkish.
-It is a partial port of the [Zemberek-NLP Tools (Morphology)](https://github.com/ahmetaa/zemberek-nlp).
-Zeyrek can perform morphological analysis of Turkish text, returning all
-possible parses for each word, and lemmatize words, returning all possible
-base (non-inflected) forms of words.
+Zeyrek is a Python library for Turkish natural language processing. It is a port of
+[Zemberek](https://github.com/ahmetaa/zemberek-nlp) 0.21.0, the Java library, and uses its
+dictionaries and models. It has:
+
+- [morphological analysis](#morphological-analysis), with disambiguation and lemmatization,
+  of formal and [informal Turkish](#informal-turkish);
+- [formatters](#formatters) that write an analysis in Zemberek's formats, as Universal
+  Dependencies features, in CoNLL-U, Apertium and UniMorph, and in grammar terms;
+- [word generation](#generating-words);
+- [tokenization](#tokenization), detokenization and sentence splitting;
+- [spell checking](#spell-checking);
+- [deasciification](#restoring-turkish-letters), which restores the Turkish letters of text
+  typed without them;
+- [normalization of noisy text](#normalizing-noisy-text);
+- [syllables and hyphenation](#syllables-and-hyphenation);
+- [numbers in words](#numbers);
+- [language identification](#language-identification);
+- [dependency parsing](#dependency-parsing).
+
+Zemberek's named entity recognition, text classification, language model compression,
+console applications and gRPC server aren't ported.
 
 ## Installation
 
@@ -40,7 +56,15 @@ exclude-dependencies = ["zeyrek-rs"]
 With zeyrek-rs installed, `MorphAnalyzer(pure_python=True)` or the environment variable
 `ZEYREK_PURE_PYTHON=1` makes the analyzer run in Python.
 
-## Usage
+The models for [language identification](#language-identification) and
+[dependency parsing](#dependency-parsing) come in packages of their own, which the `langid`
+and `dependency` extras install:
+
+```shell
+pip install "zeyrek[langid,dependency]"
+```
+
+## Morphological analysis
 
 To use Zeyrek, first create an instance of MorphAnalyzer class:
 
@@ -143,7 +167,7 @@ are analyzed once. Set the size with `cache_size`, or turn the cache off with `c
 >>> analyzer = zeyrek.MorphAnalyzer(cache_size=50_000)
 ```
 
-## User Guide
+### The fields of an analysis
 
 The analyzer returns each analysis as a `Parse`, a named tuple with these fields:
 
@@ -197,6 +221,8 @@ Attributes go in brackets after the word, separated by semicolons:
 - `Roots:` gives the parts of a compound, with `A:CompoundP3sg`: `[A:CompoundP3sg; Roots:göl-baş]`.
 
 A word that is already in the dictionaries can be added again: its analyses aren't repeated.
+
+### Words the dictionaries don't have
 
 Words missing from the dictionaries are analyzed as Zemberek does: proper nouns and
 abbreviations written with an apostrophe, numbers, dates, clock times, percentages, Roman
@@ -273,38 +299,8 @@ Turkish letters:
 A word gets the analyses of every word it can be read as, so `isik` is both `ışık` and the name
 `Işık`, and analysis is about twice as slow.
 
-To get the text itself with its Turkish letters back, use `deasciify`, a port of Zemberek's
-`Deasciifier`. It decides each c, g, i, o, s and u from the letters around it, with a table of
-patterns learned from a corpus:
-
-```pycon
->>> from zeyrek.deasciifier import deasciify
->>> deasciify("Ogretmenlerimizden ogrendiklerimizi unutmayacagiz.")
-'Öğretmenlerimizden öğrendiklerimizi unutmayacağız.'
-```
-
-It doesn't use a dictionary, so it is fast, but it can get a word wrong. On 21,000 words of news
-text, it restored 98.6% of them. It leaves `Isik sondu` as `Isik söndü`, for one.
-
-`LatticeDeasciifier`, Zemberek's newer deasciifier, restores whole words. Each word's spellings
-come from its analyses, informal ones included, and from the spellings a corpus has for it, and
-the words around it choose one. A word the dictionaries don't have gets the spelling a model of
-letters and vowel harmony finds most likely. It's slower, and gets more words right:
-
-```pycon
->>> from zeyrek import CircumflexMode, LatticeDeasciifier
->>> deasciifier = LatticeDeasciifier()
->>> deasciifier.deasciify("Isik sondu, hala gelmedi.")
-'Işık söndü, hâlâ gelmedi.'
->>> deasciifier.deasciify("Isik sondu, hala gelmedi.", CircumflexMode.NONE)
-'Işık söndü, hala gelmedi.'
-```
-
-It writes only the circumflexes that tell words apart, as in `hâlâ`, still, and `hala`, aunt.
-`CircumflexMode.NONE` writes none and `CircumflexMode.FULL` writes all the dictionaries and the
-corpus have. `deasciify_known_words` leaves the words the dictionaries don't have as they are,
-for a spell checker to correct. URLs, e-mail addresses, mentions, and words with digits and no
-apostrophe keep their letters.
+To get the text itself with its Turkish letters back, see
+[Restoring Turkish letters](#restoring-turkish-letters).
 
 ## Formatters
 
@@ -511,6 +507,48 @@ the parts:
 'git + iyor'
 ```
 
+### Analyses in grammar terms
+
+`formatter="leipzig"`, `"turkish"` or `"russian"` writes each analysis in the terms of a grammar
+tradition, for people to read. Morphemes with no letters that the tradition leaves out, such as
+the nominative or the third person singular, are not written.
+
+`"leipzig"` follows the [Leipzig Glossing Rules](https://www.eva.mpg.de/lingua/resources/glossing-rules.php).
+The first line splits the word into morphemes, and the second glosses each of them. The stem keeps
+its Turkish lemma, since the dictionary has no English translations. Where the rules have no
+abbreviation, the gloss is one common in glossed Turkish examples, such as AOR, EVID, ABIL, NEC
+and EQU.
+
+```pycon
+>>> analyzer = zeyrek.MorphAnalyzer(formatter="leipzig")
+>>> print(analyzer.analyze_word("kitaplarımdan")[0].formatted)
+kitap-lar-ım-dan
+kitap-PL-1SG.POSS-ABL
+>>> print(analyzer.analyze_word("güzeldi")[0].formatted)
+güzel-di
+güzel-PST
+```
+
+`"turkish"` uses the terms of Turkish school grammar and the Türk Dil Kurumu, and `"russian"` the terms
+of Russian Turkology, after A. N. Kononov's «Грамматика современного турецкого литературного языка»
+and I. V. Shcheka's «Практическая грамматика турецкого языка». An arrow shows a new part of speech:
+
+```pycon
+>>> for parse in zeyrek.MorphAnalyzer(formatter="turkish").analyze_word("evdekiler"):
+...     print(parse.formatted)
+ev (isim) + -de bulunma hâli eki + -ki aitlik eki → sıfat + ek-fiil + -ler 3. çoğul kişi eki
+ev (isim) + -de bulunma hâli eki + -ki aitlik eki → sıfat → isim + -ler çokluk eki
+>>> zeyrek.MorphAnalyzer(formatter="russian").analyze_word("kitaplarımdan")[0].formatted
+'kitap (сущ.) + -lar аффикс мн. ч. + -ım аффикс принадлежности 1 л. ед. ч. + -dan исходный падеж'
+```
+
+To change the style of an analyzer you have, set its formatter:
+
+```pycon
+>>> from zeyrek.formatters import ReadableFormatter
+>>> analyzer.formatter = ReadableFormatter("russian")
+```
+
 ### Writing your own formatter
 
 A formatter is a subclass of `zeyrek.formatters.Formatter` with a `format` method that takes an analysis
@@ -526,6 +564,40 @@ and the morphemes with their surfaces in `morphemes`:
 >>> analyzer.analyze_word("kitaplarımdan")[0].formatted
 'Noun A3pl P1sg Abl'
 ```
+
+## Generating words
+
+`generate_from_item` goes the other way from analysis: it builds a word from a dictionary item
+and a list of morphemes, as Zemberek's `WordGenerator` does. The item is named by its id, as in
+Zemberek, such as `kitap_Noun` or `avuç_Noun_1`, and the morphemes by their names in
+`Parse.morphemes`. Morphemes without letters, such as `A3sg`, `Pnon` and `Nom`, can be left
+out. Each result is a `Parse` whose `word` is the generated word:
+
+```pycon
+>>> analyzer = zeyrek.MorphAnalyzer()
+>>> analyzer.generate_from_item("kitap_Noun", ["A3pl", "P1sg", "Abl"])[0]
+Parse(word='kitaplarımdan', lemma='kitap', pos='Noun', morphemes=['Noun', 'A3pl', 'P1sg', 'Abl'], formatted='[kitap:Noun] kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl')
+>>> [
+...     parse.word
+...     for parse in analyzer.generate_from_item("okumak_Verb", ["Neg", "Prog1", "A1pl"])
+... ]
+['okumuyoruz']
+>>> [parse.word for parse in analyzer.generate_from_item("çocuk_Noun", ["Dim", "P1sg"])]
+['çocukçuğum', 'çocukcağızım']
+```
+
+`generate` starts from a stem instead, and tries every stem the string starts with, so `elma`
+also gives the words of `el`:
+
+```pycon
+>>> [parse.word for parse in analyzer.generate("elma", ["A3pl", "P1pl"])]
+['ellerimiz', 'elmalarımız']
+```
+
+A suffix with letters is only added when the list names its morpheme, so `ev` with `["Rel"]`
+makes nothing: "evdeki" needs `["Loc", "Rel"]`. A morpheme the analyzer doesn't know, or an
+item id the lexicon doesn't have, raises `ValueError`.
+The suffixes of informal Turkish, such as `Prog1_Informal`, need `informal=True`.
 
 ## Tokenization
 
@@ -609,6 +681,71 @@ A `SpellChecker` takes under a second to create and about 100 MB of memory once 
 suggestions, and 20 MB more once it has ranked them in context (35 MB without zeyrek-rs), so
 create one and reuse it.
 
+## Restoring Turkish letters
+
+Text typed on a keyboard without Turkish letters writes `çocuk` as `cocuk` and `ışık` as `isik`.
+`deasciify`, a port of Zemberek's `Deasciifier`, puts the Turkish letters back. It decides each
+c, g, i, o, s and u from the letters around it, with a table of patterns learned from a corpus:
+
+```pycon
+>>> from zeyrek.deasciifier import deasciify
+>>> deasciify("Ogretmenlerimizden ogrendiklerimizi unutmayacagiz.")
+'Öğretmenlerimizden öğrendiklerimizi unutmayacağız.'
+```
+
+It doesn't use a dictionary, so it is fast, but it can get a word wrong. On 21,000 words of news
+text, it restored 98.6% of them. It leaves `Isik sondu` as `Isik söndü`, for one.
+
+`LatticeDeasciifier`, Zemberek's newer deasciifier, restores whole words. Each word's spellings
+come from its analyses, informal ones included, and from the spellings a corpus has for it, and
+the words around it choose one. A word the dictionaries don't have gets the spelling a model of
+letters and vowel harmony finds most likely. It's slower, and gets more words right:
+
+```pycon
+>>> from zeyrek import CircumflexMode, LatticeDeasciifier
+>>> deasciifier = LatticeDeasciifier()
+>>> deasciifier.deasciify("Isik sondu, hala gelmedi.")
+'Işık söndü, hâlâ gelmedi.'
+>>> deasciifier.deasciify("Isik sondu, hala gelmedi.", CircumflexMode.NONE)
+'Işık söndü, hala gelmedi.'
+```
+
+It writes only the circumflexes that tell words apart, as in `hâlâ`, still, and `hala`, aunt.
+`CircumflexMode.NONE` writes none and `CircumflexMode.FULL` writes all the dictionaries and the
+corpus have. `deasciify_known_words` leaves the words the dictionaries don't have as they are,
+for a spell checker to correct. URLs, e-mail addresses, mentions, and words with digits and no
+apostrophe keep their letters.
+
+## Normalizing noisy text
+
+`SentenceNormalizer` rewrites a noisy sentence, as people type in messages and on social media,
+in standard Turkish. It is a port of Zemberek's `TurkishSentenceNormalizer`, and gives the same
+sentences, except where zeyrek's analyzer reads a word differently, as
+[Zeyrek and Zemberek](zemberek.md#normalizing-noisy-text) describes. It restores Turkish
+letters, corrects typos, turns informal and shorthand words into formal ones, splits words
+written together and joins words written apart, and fixes the casing and the apostrophes of
+proper nouns and numbers:
+
+```pycon
+>>> normalizer = zeyrek.SentenceNormalizer()
+>>> normalizer.normalize("Tmm, yarin havuza giricem ve aksama kadar yaticam :)")
+'Tamam, yarın havuza gireceğim ve akşama kadar yatacağım :)'
+>>> normalizer.normalize("yarın bende gelicem ama saat 7 de orda olurmusun bilmiyom")
+"yarın ben de geleceğim ama saat 7'de orada olur musun bilmiyorum"
+>>> normalizer.normalize("urun harika. cok begendim.")
+'Ürün harika. Çok beğendim.'
+```
+
+Each word gets candidates from the analyzer, the deasciifier, the spell checker, and the
+rewrites, splits and merges Zemberek learned from a corpus of noisy and clean sentences. A model
+trained on that corpus chooses one candidate for each word, with the words around it. Emoji,
+emoticons, URLs and mentions stay as they are, and a word that is right already stays too.
+
+It reads about 8 MB of models and builds analyzers of its own the first time it normalizes a
+sentence. With zeyrek-rs, that takes about half a second and 320 MB of memory, and then a
+sentence takes 1 to 2 ms. Without it, it takes about 5 seconds and 350 MB, and a sentence takes
+about 30 ms. Every `SentenceNormalizer` shares them, so creating more than one costs nothing.
+
 ## Syllables and hyphenation
 
 `zeyrek.hyphenation` splits words into syllables and finds where to hyphenate them, as
@@ -644,6 +781,29 @@ either:
 >>> syllables("türkçe"), syllables("türkçe", strict=True)
 (['türk', 'çe'], [])
 ```
+
+## Numbers
+
+`zeyrek.numbers` writes numbers in Turkish words and reads them back, as Zemberek's
+`TurkishNumbers` does:
+
+```pycon
+>>> from zeyrek import numbers
+>>> numbers.to_words(1_234_567)
+'bir milyon iki yüz otuz dört bin beş yüz altmış yedi'
+>>> numbers.ordinal_to_words("101.")
+'yüz birinci'
+>>> numbers.to_number("iki bin üç yüz kırk beş")
+2345
+>>> numbers.separate_connected_numbers("onikibin")
+['on', 'iki', 'bin']
+```
+
+`to_number` returns -1 for words that aren't a number, or don't make one as Turkish
+writes it, such as "bir bin". The functions read numbers up to 999,999,999,999,999,999,
+as Zemberek does. `digits_to_words` reads each leading zero, as in a phone number:
+`"007"` is `'sıfır sıfır yedi'`. `ordinal_to_words` raises `ValueError` for a number that
+ends in "milyon", since Zemberek's table has no ordinal for it.
 
 ## Language identification
 
@@ -681,135 +841,6 @@ use them, download the `lang-id/src/main/resources/models/compressed` folder of
 [Zemberek](https://github.com/ahmetaa/zemberek-nlp/tree/0.21.0/lang-id/src/main/resources/models/compressed)
 and pass its path: `LanguageIdentifier("path/to/compressed")`. These models have no `unk` model,
 so `unk` only comes back for a text too short to identify.
-
-## Numbers
-
-`zeyrek.numbers` writes numbers in Turkish words and reads them back, as Zemberek's
-`TurkishNumbers` does:
-
-```pycon
->>> from zeyrek import numbers
->>> numbers.to_words(1_234_567)
-'bir milyon iki yüz otuz dört bin beş yüz altmış yedi'
->>> numbers.ordinal_to_words("101.")
-'yüz birinci'
->>> numbers.to_number("iki bin üç yüz kırk beş")
-2345
->>> numbers.separate_connected_numbers("onikibin")
-['on', 'iki', 'bin']
-```
-
-`to_number` returns -1 for words that aren't a number, or don't make one as Turkish
-writes it, such as "bir bin". The functions read numbers up to 999,999,999,999,999,999,
-as Zemberek does. `digits_to_words` reads each leading zero, as in a phone number:
-`"007"` is `'sıfır sıfır yedi'`. `ordinal_to_words` raises `ValueError` for a number that
-ends in "milyon", since Zemberek's table has no ordinal for it.
-
-## Normalizing noisy text
-
-`SentenceNormalizer` rewrites a noisy sentence, as people type in messages and on social media,
-in standard Turkish. It is a port of Zemberek's `TurkishSentenceNormalizer`, and gives the same
-sentences, except where zeyrek's analyzer reads a word differently, as
-[Zeyrek and Zemberek](zemberek.md#normalizing-noisy-text) describes. It restores Turkish
-letters, corrects typos, turns informal and shorthand words into formal ones, splits words
-written together and joins words written apart, and fixes the casing and the apostrophes of
-proper nouns and numbers:
-
-```pycon
->>> normalizer = zeyrek.SentenceNormalizer()
->>> normalizer.normalize("Tmm, yarin havuza giricem ve aksama kadar yaticam :)")
-'Tamam, yarın havuza gireceğim ve akşama kadar yatacağım :)'
->>> normalizer.normalize("yarın bende gelicem ama saat 7 de orda olurmusun bilmiyom")
-"yarın ben de geleceğim ama saat 7'de orada olur musun bilmiyorum"
->>> normalizer.normalize("urun harika. cok begendim.")
-'Ürün harika. Çok beğendim.'
-```
-
-Each word gets candidates from the analyzer, the deasciifier, the spell checker, and the
-rewrites, splits and merges Zemberek learned from a corpus of noisy and clean sentences. A model
-trained on that corpus chooses one candidate for each word, with the words around it. Emoji,
-emoticons, URLs and mentions stay as they are, and a word that is right already stays too.
-
-It reads about 8 MB of models and builds analyzers of its own the first time it normalizes a
-sentence. With zeyrek-rs, that takes about half a second and 320 MB of memory, and then a
-sentence takes 1 to 2 ms. Without it, it takes about 5 seconds and 350 MB, and a sentence takes
-about 30 ms. Every `SentenceNormalizer` shares them, so creating more than one costs nothing.
-
-## Generating words
-
-`generate_from_item` goes the other way from analysis: it builds a word from a dictionary item
-and a list of morphemes, as Zemberek's `WordGenerator` does. The item is named by its id, as in
-Zemberek, such as `kitap_Noun` or `avuç_Noun_1`, and the morphemes by their names in
-`Parse.morphemes`. Morphemes without letters, such as `A3sg`, `Pnon` and `Nom`, can be left
-out. Each result is a `Parse` whose `word` is the generated word:
-
-```pycon
->>> analyzer = zeyrek.MorphAnalyzer()
->>> analyzer.generate_from_item("kitap_Noun", ["A3pl", "P1sg", "Abl"])[0]
-Parse(word='kitaplarımdan', lemma='kitap', pos='Noun', morphemes=['Noun', 'A3pl', 'P1sg', 'Abl'], formatted='[kitap:Noun] kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl')
->>> [
-...     parse.word
-...     for parse in analyzer.generate_from_item("okumak_Verb", ["Neg", "Prog1", "A1pl"])
-... ]
-['okumuyoruz']
->>> [parse.word for parse in analyzer.generate_from_item("çocuk_Noun", ["Dim", "P1sg"])]
-['çocukçuğum', 'çocukcağızım']
-```
-
-`generate` starts from a stem instead, and tries every stem the string starts with, so `elma`
-also gives the words of `el`:
-
-```pycon
->>> [parse.word for parse in analyzer.generate("elma", ["A3pl", "P1pl"])]
-['ellerimiz', 'elmalarımız']
-```
-
-A suffix with letters is only added when the list names its morpheme, so `ev` with `["Rel"]`
-makes nothing: "evdeki" needs `["Loc", "Rel"]`. A morpheme the analyzer doesn't know, or an
-item id the lexicon doesn't have, raises `ValueError`.
-The suffixes of informal Turkish, such as `Prog1_Informal`, need `informal=True`.
-
-## Analyses in grammar terms
-
-`formatter="leipzig"`, `"turkish"` or `"russian"` writes each analysis in the terms of a grammar
-tradition, for people to read. Morphemes with no letters that the tradition leaves out, such as
-the nominative or the third person singular, are not written.
-
-`"leipzig"` follows the [Leipzig Glossing Rules](https://www.eva.mpg.de/lingua/resources/glossing-rules.php).
-The first line splits the word into morphemes, and the second glosses each of them. The stem keeps
-its Turkish lemma, since the dictionary has no English translations. Where the rules have no
-abbreviation, the gloss is one common in glossed Turkish examples, such as AOR, EVID, ABIL, NEC
-and EQU.
-
-```pycon
->>> analyzer = zeyrek.MorphAnalyzer(formatter="leipzig")
->>> print(analyzer.analyze_word("kitaplarımdan")[0].formatted)
-kitap-lar-ım-dan
-kitap-PL-1SG.POSS-ABL
->>> print(analyzer.analyze_word("güzeldi")[0].formatted)
-güzel-di
-güzel-PST
-```
-
-`"turkish"` uses the terms of Turkish school grammar and the Türk Dil Kurumu, and `"russian"` the terms
-of Russian Turkology, after A. N. Kononov's «Грамматика современного турецкого литературного языка»
-and I. V. Shcheka's «Практическая грамматика турецкого языка». An arrow shows a new part of speech:
-
-```pycon
->>> for parse in zeyrek.MorphAnalyzer(formatter="turkish").analyze_word("evdekiler"):
-...     print(parse.formatted)
-ev (isim) + -de bulunma hâli eki + -ki aitlik eki → sıfat + ek-fiil + -ler 3. çoğul kişi eki
-ev (isim) + -de bulunma hâli eki + -ki aitlik eki → sıfat → isim + -ler çokluk eki
->>> zeyrek.MorphAnalyzer(formatter="russian").analyze_word("kitaplarımdan")[0].formatted
-'kitap (сущ.) + -lar аффикс мн. ч. + -ım аффикс принадлежности 1 л. ед. ч. + -dan исходный падеж'
-```
-
-To change the style of an analyzer you have, set its formatter:
-
-```pycon
->>> from zeyrek.formatters import ReadableFormatter
->>> analyzer.formatter = ReadableFormatter("russian")
-```
 
 ## Dependency parsing
 
@@ -880,15 +911,6 @@ and it reads numbers such as `1.000` as cardinals. [Zeyrek and Zemberek](zembere
 lists every difference, with example sentences, and says which answer the annotated
 corpora support.
 
-## Limitations
-
-Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
-disambiguation, tokenization and detokenization, spell checking, word generation,
-deasciification, the conversion of informal words to formal ones, the normalization of noisy
-text, syllables and hyphenation, number words, language identification and dependency parsing.
-Zemberek's other tools, such as named entity recognition and text classification, aren't
-ported.
-
 ## API reference
 
 The [API reference](api.md) lists the methods of the analyzer, the spell checker, the
@@ -911,7 +933,8 @@ The changes in each version are in the [GitHub releases](https://github.com/obul
 
 ## License
 
-Licensed under MIT License.
-Zemberek, from parts of which Zeyrek was ported, is under Apache License, Version 2.0. Zeyrek's dictionaries,
-disambiguation model and dependency parser model come from Zemberek, and `LICENSE-zemberek` in the repository has Zemberek's license.
-The dependency parser model's package, zeyrek-dependency-model, has its own license and provenance note.
+Zeyrek is under the MIT License. Zemberek, from which it was ported, is under the Apache
+License, Version 2.0. Zeyrek's dictionaries and models come from Zemberek, and
+`LICENSE-zemberek` in the repository has Zemberek's license. The packages of the extras,
+zeyrek-langid-models and zeyrek-dependency-model, have their own license files and say where
+their models come from.
