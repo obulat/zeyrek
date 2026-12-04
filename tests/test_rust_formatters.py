@@ -5,6 +5,8 @@ lexicon doesn't have.
 Runs when zeyrek-rs is installed, as `uv sync` installs it.
 """
 
+import functools
+
 import pytest
 
 from tests.test_rust_core import INFORMAL_SUFFIXES, first_10k, generated_words
@@ -58,49 +60,48 @@ FORMATTERS = [
 FORMATTER_IDS = [repr(arguments) for _, arguments in FORMATTERS]
 
 
-def check(analyzer: MorphAnalyzer, core, words: list[str], formatter, rust_formatter):
+@functools.cache
+def python_analyses(informal: bool) -> list[tuple[str, list]]:
+    """Each word the analyzer in Python can analyze, with its analyses. Analyzing in
+    Python is slow and formatting isn't, so every formatter writes the same ones."""
+    if informal:
+        words = generated_words(3000, INFORMAL_SUFFIXES, seed=18, pos="Verb")
+    else:
+        words = first_10k() + made_tokens(seed=17)
+    analyzer = MorphAnalyzer(informal=informal, pure_python=True)
+    analyses = []
     for word in words:
         try:
-            analyses = analyzer._analyze(word)
+            analyses.append((word, analyzer._analyze(word)))
         except ValueError:
             continue
-        expected = [formatter.format(a) for a in analyses]
+    return analyses
+
+
+def check(core, analyses: list[tuple[str, list]], formatter, rust_formatter):
+    for word, word_analyses in analyses:
+        expected = [formatter.format(a) for a in word_analyses]
         assert core.formatted(word, rust_formatter) == expected, repr(word)
 
 
 @pytest.mark.parametrize(("formatter", "arguments"), FORMATTERS, ids=FORMATTER_IDS)
 def test_rust_formatters_write_what_python_does(formatter, arguments):
-    words = first_10k() + made_tokens(seed=17)
     rust_formatter = zeyrek_rs.Formatter(*arguments)
-    check(
-        MorphAnalyzer(pure_python=True),
-        core_analyzer(),
-        words,
-        formatter,
-        rust_formatter,
-    )
+    check(core_analyzer(), python_analyses(False), formatter, rust_formatter)
 
 
 @pytest.mark.parametrize(("formatter", "arguments"), FORMATTERS, ids=FORMATTER_IDS)
 def test_rust_formatters_write_informal_words_as_python(formatter, arguments):
-    words = generated_words(3000, INFORMAL_SUFFIXES, seed=18, pos="Verb")
     rust_formatter = zeyrek_rs.Formatter(*arguments)
-    analyzer = MorphAnalyzer(informal=True, pure_python=True)
-    check(analyzer, core_analyzer(informal=True), words, formatter, rust_formatter)
+    analyses = python_analyses(True)
+    check(core_analyzer(informal=True), analyses, formatter, rust_formatter)
 
 
 @pytest.mark.parametrize("name", [*MorphAnalyzer.formatters, "default"])
 def test_rust_formatters_have_the_names_python_has(name):
-    words = first_10k()[:2000]
     if name == "default":
         formatter = DefaultFormatter()
     else:
         formatter = MorphAnalyzer.formatters[name]()
     rust_formatter = zeyrek_rs.Formatter.named(name)
-    check(
-        MorphAnalyzer(pure_python=True),
-        core_analyzer(),
-        words,
-        formatter,
-        rust_formatter,
-    )
+    check(core_analyzer(), python_analyses(False), formatter, rust_formatter)
