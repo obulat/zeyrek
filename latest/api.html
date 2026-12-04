@@ -526,6 +526,46 @@ make no word.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.MorphAnalyzer.to_formal">
+<span class="sig-name descname"><span class="pre">to_formal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">word</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.MorphAnalyzer.to_formal" title="Link to this definition">¶</a></dt>
+<dd><p>Converts each analysis of an informal word to the formal word, as Zemberek’s
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">InformalAnalysisConverter</span></code> does. The informal morphemes are replaced by the
+formal ones they stand for, and the analysis’s dictionary item generates the
+word from them:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">informal</span> <span class="o">=</span> <span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">informal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">informal</span><span class="o">.</span><span class="n">to_formal</span><span class="p">(</span><span class="s2">"yapıcam"</span><span class="p">)]</span>
+<span class="go">['yapacağım']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">informal</span><span class="o">.</span><span class="n">to_formal</span><span class="p">(</span><span class="s2">"geliyom"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'[gelmek:Verb] gel:Verb+iyor:Prog1+um:A1sg'</span>
+</pre></div>
+</div>
+<p>An analysis without informal morphemes, such as each analysis of a formal
+word, stays as <a class="reference internal" href="#zeyrek.MorphAnalyzer.analyze_word" title="zeyrek.MorphAnalyzer.analyze_word"><code class="xref py py-obj docutils literal notranslate"><span class="pre">analyze_word</span></code></a> returns it, with the word as it was written.
+A converted word is written as <a class="reference internal" href="#zeyrek.MorphAnalyzer.generate" title="zeyrek.MorphAnalyzer.generate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate</span></code></a> writes it, in lowercase and without
+an apostrophe, as in Zemberek, so one result can mix both:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">informal</span><span class="o">.</span><span class="n">to_formal</span><span class="p">(</span><span class="s2">"Gidicem"</span><span class="p">)]</span>
+<span class="go">['gideceğim', 'Gidicem']</span>
+</pre></div>
+</div>
+<p>An analyzer made without <code class="xref py py-obj docutils literal notranslate"><span class="pre">informal=True</span></code> gives no word informal morphemes,
+so it returns the analyses of <a class="reference internal" href="#zeyrek.MorphAnalyzer.analyze_word" title="zeyrek.MorphAnalyzer.analyze_word"><code class="xref py py-obj docutils literal notranslate"><span class="pre">analyze_word</span></code></a> unchanged.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>word</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The word to convert.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the
+parse of the formal word, whose <code class="xref py py-obj docutils literal notranslate"><span class="pre">word</span></code> is the formal word; the parse
+itself, when the analysis has no informal morphemes; or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a>, when the
+formal morphemes make no word.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>One item for each parse that <a class="reference internal" href="#zeyrek.MorphAnalyzer.analyze_word" title="zeyrek.MorphAnalyzer.analyze_word"><code class="xref py py-obj docutils literal notranslate"><span class="pre">analyze_word</span></code></a> returns, in its order</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="zeyrek.MorphAnalyzer.add_dictionary">
 <span class="sig-name descname"><span class="pre">add_dictionary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path_to_dictionary</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.MorphAnalyzer.add_dictionary" title="Link to this definition">¶</a></dt>
 <dd><p>Adds the words of a dictionary file to the analyzer.</p>
@@ -2026,6 +2066,50 @@ Zemberek does.</p>
 </dd></dl>
 
 </section>
+<section id="normalizing-noisy-text">
+<h2>Normalizing noisy text<a class="headerlink" href="#normalizing-noisy-text" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.SentenceNormalizer">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.</span></span><span class="sig-name descname"><span class="pre">SentenceNormalizer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pure_python</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.SentenceNormalizer" title="Link to this definition">¶</a></dt>
+<dd><p>Rewrites noisy Turkish sentences in standard Turkish, as Zemberek’s
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">TurkishSentenceNormalizer</span></code> does. It restores the Turkish letters of words typed
+without them, corrects misspellings, turns informal and shorthand words into
+formal ones, splits words written together and joins words written apart, and
+fixes casing and apostrophes. A model trained on noisy and clean sentences
+chooses among the candidates of the words, with the words around them.</p>
+<p>It runs in Rust when zeyrek-rs is installed, and in Python when it isn’t, when
+made with <code class="xref py py-obj docutils literal notranslate"><span class="pre">pure_python=True</span></code>, or when the environment variable
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">ZEYREK_PURE_PYTHON</span></code> is <code class="xref py py-obj docutils literal notranslate"><span class="pre">1</span></code>. Its models and dictionaries are read the first time
+a sentence is normalized, and every instance shares them.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceNormalizer</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">normalizer</span> <span class="o">=</span> <span class="n">SentenceNormalizer</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">normalizer</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"Tmm, yarin havuza giricem ve aksama kadar yaticam :)"</span><span class="p">)</span>
+<span class="go">'Tamam, yarın havuza gireceğim ve akşama kadar yatacağım :)'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="zeyrek.SentenceNormalizer.uses_rust">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">uses_rust</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#zeyrek.SentenceNormalizer.uses_rust" title="Link to this definition">¶</a></dt>
+<dd><p>Whether the normalizer runs in Rust, with zeyrek-rs.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.SentenceNormalizer.normalize">
+<span class="sig-name descname"><span class="pre">normalize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sentence</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.SentenceNormalizer.normalize" title="Link to this definition">¶</a></dt>
+<dd><p>Returns the sentence in standard Turkish. An empty sentence stays empty.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">SentenceNormalizer</span><span class="p">()</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"saat 3te geliyomusun"</span><span class="p">)</span>
+<span class="go">"saat 3'te geliyor musun"</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
 <section id="formatters">
 <h2>Formatters<a class="headerlink" href="#formatters" title="Link to this heading">¶</a></h2>
 <dl class="py class">
@@ -2405,6 +2489,7 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.MorphAnalyzer.derived_lemmas"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.derived_lemmas()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.MorphAnalyzer.generate"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.generate()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.MorphAnalyzer.generate_from_item"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.generate_from_item()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.MorphAnalyzer.to_formal"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.to_formal()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.MorphAnalyzer.add_dictionary"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.add_dictionary()</span></code></a></li>
 </ul>
 </li>
@@ -2569,6 +2654,14 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.numbers.has_number"><code class="docutils literal notranslate"><span class="pre">has_number()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.numbers.has_only_number"><code class="docutils literal notranslate"><span class="pre">has_only_number()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.numbers.roman_to_decimal"><code class="docutils literal notranslate"><span class="pre">roman_to_decimal()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#normalizing-noisy-text">Normalizing noisy text</a><ul>
+<li><a class="reference internal" href="#zeyrek.SentenceNormalizer"><code class="docutils literal notranslate"><span class="pre">SentenceNormalizer</span></code></a><ul>
+<li><a class="reference internal" href="#zeyrek.SentenceNormalizer.uses_rust"><code class="docutils literal notranslate"><span class="pre">SentenceNormalizer.uses_rust</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.SentenceNormalizer.normalize"><code class="docutils literal notranslate"><span class="pre">SentenceNormalizer.normalize()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li><a class="reference internal" href="#formatters">Formatters</a><ul>

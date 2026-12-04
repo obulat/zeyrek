@@ -427,6 +427,24 @@ numerals, URLs, emails, hashtags and mentions.</p>
 <p>The shortened suffixes get their own morphemes, such as <code class="docutils literal notranslate"><span class="pre">Prog1_Informal</span></code> for <code class="docutils literal notranslate"><span class="pre">Prog1</span></code>. They are
 listed in <a class="reference internal" href="tags.html#informal-morphemes"><span class="std std-ref">Tags</span></a>. The UD formatter writes them with the features of
 the formal morphemes.</p>
+<p><code class="docutils literal notranslate"><span class="pre">to_formal</span></code> converts each analysis of an informal word to the formal word, as Zemberek’s
+<code class="docutils literal notranslate"><span class="pre">InformalAnalysisConverter</span></code> does. Each informal morpheme is replaced by the formal one it stands
+for, and the analysis’s dictionary item <a class="reference internal" href="#generating-words">generates</a> the word from them. It
+returns one item for each analysis that <code class="docutils literal notranslate"><span class="pre">analyze_word</span></code> returns, in the same order:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">informal_analyzer</span><span class="o">.</span><span class="n">to_formal</span><span class="p">(</span><span class="s2">"gidicem"</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span><span class="p">,</span> <span class="n">parse</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">gideceğim [gitmek:Verb] gid:Verb+eceğ:Fut+im:A1sg</span>
+<span class="go">gidicem [gidi:Adj] gidi:Adj|ce:AsIf→Adj|Zero→Noun+A3sg+m:P1sg</span>
+</pre></div>
+</div>
+<p>An analysis without informal morphemes, like the second one, keeps its parse, with the word as
+it was written. A converted word is written as <code class="docutils literal notranslate"><span class="pre">generate</span></code> writes it, in lowercase and without an
+apostrophe, as Zemberek’s converter writes it, so <code class="docutils literal notranslate"><span class="pre">to_formal(&quot;Gidicem&quot;)</span></code> gives <code class="docutils literal notranslate"><span class="pre">gideceğim</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Gidicem</span></code>. An analysis whose formal morphemes make no word is <code class="docutils literal notranslate"><span class="pre">None</span></code>, where Zemberek’s
+converter returns null. The formal morphemes of <code class="docutils literal notranslate"><span class="pre">gidiceğim</span></code> read as “I am the one who will go”,
+<code class="docutils literal notranslate"><span class="pre">Verb|FutPart→Noun+A3sg|Zero→Verb+Pres+A1sg</span></code>, make no word, so that analysis is <code class="docutils literal notranslate"><span class="pre">None</span></code>. An
+analyzer made without <code class="docutils literal notranslate"><span class="pre">informal=True</span></code> gives no word informal morphemes, so its <code class="docutils literal notranslate"><span class="pre">to_formal</span></code>
+returns the analyses of <code class="docutils literal notranslate"><span class="pre">analyze_word</span></code> unchanged.</p>
 <p>Some formal words get informal analyses too: <code class="docutils literal notranslate"><span class="pre">ancak</span></code>, “but”, can also be <code class="docutils literal notranslate"><span class="pre">an-cak</span></code>, “will
 remember”. Use <code class="docutils literal notranslate"><span class="pre">informal=True</span></code> for texts that need it, so that formal texts don’t get the
 extra analyses.</p>
@@ -829,6 +847,33 @@ as Zemberek does. <code class="docutils literal notranslate"><span class="pre">d
 <code class="docutils literal notranslate"><span class="pre">&quot;007&quot;</span></code> is <code class="docutils literal notranslate"><span class="pre">'sıfır</span> <span class="pre">sıfır</span> <span class="pre">yedi'</span></code>. <code class="docutils literal notranslate"><span class="pre">ordinal_to_words</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a number that
 ends in “milyon”, since Zemberek’s table has no ordinal for it.</p>
 </section>
+<section id="normalizing-noisy-text">
+<h2>Normalizing noisy text<a class="headerlink" href="#normalizing-noisy-text" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SentenceNormalizer</span></code> rewrites a noisy sentence, as people type in messages and on social media,
+in standard Turkish. It is a port of Zemberek’s <code class="docutils literal notranslate"><span class="pre">TurkishSentenceNormalizer</span></code>, and gives the same
+sentences, except where zeyrek’s analyzer reads a word differently, as
+<a class="reference internal" href="zemberek.html#normalizing-noisy-text"><span class="std std-ref">Zeyrek and Zemberek</span></a> describes. It restores Turkish
+letters, corrects typos, turns informal and shorthand words into formal ones, splits words
+written together and joins words written apart, and fixes the casing and the apostrophes of
+proper nouns and numbers:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">normalizer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">SentenceNormalizer</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">normalizer</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"Tmm, yarin havuza giricem ve aksama kadar yaticam :)"</span><span class="p">)</span>
+<span class="go">'Tamam, yarın havuza gireceğim ve akşama kadar yatacağım :)'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">normalizer</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"yarın bende gelicem ama saat 7 de orda olurmusun bilmiyom"</span><span class="p">)</span>
+<span class="go">"yarın ben de geleceğim ama saat 7'de orada olur musun bilmiyorum"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">normalizer</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"urun harika. cok begendim."</span><span class="p">)</span>
+<span class="go">'Ürün harika. Çok beğendim.'</span>
+</pre></div>
+</div>
+<p>Each word gets candidates from the analyzer, the deasciifier, the spell checker, and the
+rewrites, splits and merges Zemberek learned from a corpus of noisy and clean sentences. A model
+trained on that corpus chooses one candidate for each word, with the words around it. Emoji,
+emoticons, URLs and mentions stay as they are, and a word that is right already stays too.</p>
+<p>It reads about 8 MB of models and builds analyzers of its own the first time it normalizes a
+sentence. With zeyrek-rs, that takes about half a second and 320 MB of memory, and then a
+sentence takes 1 to 2 ms. Without it, it takes about 5 seconds and 350 MB, and a sentence takes
+about 30 ms. Every <code class="docutils literal notranslate"><span class="pre">SentenceNormalizer</span></code> shares them, so creating more than one costs nothing.</p>
+</section>
 <section id="generating-words">
 <h2>Generating words<a class="headerlink" href="#generating-words" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">generate_from_item</span></code> goes the other way from analysis: it builds a word from a dictionary item
@@ -959,13 +1004,15 @@ corpora support.</p>
 <section id="limitations">
 <h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h2>
 <p>Zeyrek is in alpha, and its API can still change. It ports Zemberek’s morphological analysis,
-disambiguation, tokenization, spell checking and word generation, but not yet the
-normalization of noisy text, such as restoring Turkish letters.</p>
+disambiguation, tokenization, spell checking, word generation, deasciification, the conversion
+of informal words to formal ones and the normalization of noisy text. Zemberek’s other tools,
+such as named entity recognition and text classification, aren’t
+ported.</p>
 </section>
 <section id="api-reference">
 <h2>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">¶</a></h2>
 <p>The <a class="reference internal" href="api.html"><span class="std std-doc">API reference</span></a> lists the analyzer’s methods, the spell checker’s methods, the
-tokenizer’s functions and the formatter classes, with their arguments.</p>
+normalizer’s methods, the tokenizer’s functions and the formatter classes, with their arguments.</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
@@ -1049,6 +1096,7 @@ The dependency parser model’s package, zeyrek-dependency-model, has its own li
 <li><a class="reference internal" href="#syllables-and-hyphenation">Syllables and hyphenation</a></li>
 <li><a class="reference internal" href="#language-identification">Language identification</a></li>
 <li><a class="reference internal" href="#numbers">Numbers</a></li>
+<li><a class="reference internal" href="#normalizing-noisy-text">Normalizing noisy text</a></li>
 <li><a class="reference internal" href="#generating-words">Generating words</a></li>
 <li><a class="reference internal" href="#analyses-in-grammar-terms">Analyses in grammar terms</a></li>
 <li><a class="reference internal" href="#dependency-parsing">Dependency parsing</a></li>

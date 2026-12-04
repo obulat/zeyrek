@@ -454,8 +454,8 @@ mu?”, where zeyrek’s noun is the grammatical reading.</p>
 <li><p><em>içişleri</em>, internal affairs, as in “İçişleri Bakanı’nın imzasıyla”. Zemberek reads
 it as a form of the verb <em>içmek</em>, drinking.</p></li>
 <li><p><em>içeri</em> as a postposition, as in “kapıdan içeri girdi”, as <em>dışarı</em> already is.</p></li>
-<li><p><em>yapıştırıcı</em>, as in “etiket yapıştırıcısı”, and a reading of <em>müteahhit</em> without
-voicing, <em>müteahhiti</em>.</p></li>
+<li><p><em>yapıştırıcı</em>, as in “etiket yapıştırıcısı”, and readings without voicing of
+<em>müteahhit</em>, <em>beraat</em>, <em>emlak</em> and <em>istirahat</em>: <em>müteahhiti</em>, <em>beraatı</em>.</p></li>
 <li><p><em>öbürü</em> and <em>umum</em> as quantifying pronouns, as in “öbürü de” and “umumun
 menfaati”.</p></li>
 </ul>
@@ -498,6 +498,13 @@ out their tense and person.</p>
 sentence as a stream of <code class="docutils literal notranslate"><span class="pre">^word/analysis$</span></code> units. Zeyrek’s formatters write one
 analysis at a time, as its other formatters do.</p>
 </section>
+<section id="ottoman-compounds">
+<h2>Ottoman compounds<a class="headerlink" href="#ottoman-compounds" title="Link to this heading">¶</a></h2>
+<p>Ottoman Turkish joins nouns with the Persian izafet, as in “bakiye-i ömür”, and with
+the Arabic article, as in “Şeyh-ül İslam”, written after a hyphen. Zemberek has no
+analysis for such a word. Zeyrek analyzes the noun before the hyphen, so <em>bakiye-i</em>
+and <em>devlet-i</em> get the analyses of <em>bakiye</em> and <em>devlet</em>.</p>
+</section>
 <section id="circumflexes">
 <h2>Circumflexes<a class="headerlink" href="#circumflexes" title="Link to this heading">¶</a></h2>
 <p>A circumflex tells apart words that are otherwise spelled the same: <em>hâlâ</em>, still, and
@@ -509,6 +516,18 @@ without their circumflex, so a correctly written word can go without an analysis
 keeps every analysis then. Of the 40 TrMor2018 words with a circumflex that the two
 analyze differently, zeyrek’s way chooses the right analysis for 27, and Zemberek’s
 for 18.</p>
+</section>
+<section id="restoring-turkish-letters">
+<h2>Restoring Turkish letters<a class="headerlink" href="#restoring-turkish-letters" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code> scores words with Zemberek’s model and gets their candidate
+spellings from zeyrek’s analyses. It was compared with Zemberek’s <code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code>
+on 871 texts: news paragraphs, sentences with and without their Turkish letters and in
+uppercase, and random strings of letters, digits, emoji and punctuation. Each text was
+restored with <code class="docutils literal notranslate"><span class="pre">deasciify</span></code> in each circumflex mode and with <code class="docutils literal notranslate"><span class="pre">deasciify_known_words</span></code>, and
+zeyrek gives Zemberek’s text every time, in Python and in Rust. The tests check 197 of
+those texts, in <code class="docutils literal notranslate"><span class="pre">tests/data/lattice-deasciifier-zemberek.tsv</span></code>. Restoring the words
+above that the two analyze differently, such as <em>içişleri</em>, <em>onsuz</em> and <em>usul</em>, gives
+Zemberek’s text too.</p>
 </section>
 <section id="spelling-suggestions">
 <h2>Spelling suggestions<a class="headerlink" href="#spelling-suggestions" title="Link to this heading">¶</a></h2>
@@ -522,17 +541,29 @@ pair, so about one pair in 65,000 that the model doesn’t have matches the fing
 of one it has, and gets its probability. Zeyrek’s copy of the model has those pairs
 too, so that it ranks every pair as Zemberek does.</p>
 </section>
-<section id="restoring-turkish-letters">
-<h2>Restoring Turkish letters<a class="headerlink" href="#restoring-turkish-letters" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code> scores words with Zemberek’s model and gets their candidate
-spellings from zeyrek’s analyses. It was compared with Zemberek’s <code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code>
-on 868 texts: news paragraphs, sentences with and without their Turkish letters and in
-uppercase, and random strings of letters, digits, emoji and punctuation. Each text was
-restored with <code class="docutils literal notranslate"><span class="pre">deasciify</span></code> in each circumflex mode and with <code class="docutils literal notranslate"><span class="pre">deasciify_known_words</span></code>, and
-zeyrek gives Zemberek’s text every time, in Python and in Rust. The tests check 194 of
-those texts, in <code class="docutils literal notranslate"><span class="pre">tests/data/lattice-deasciifier-zemberek.tsv</span></code>. Restoring the words
-above that the two analyze differently, such as <em>içişleri</em>, <em>onsuz</em> and <em>usul</em>, gives
-Zemberek’s text too.</p>
+<section id="normalizing-noisy-text">
+<h2>Normalizing noisy text<a class="headerlink" href="#normalizing-noisy-text" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SentenceNormalizer</span></code> builds each sentence’s candidates with zeyrek’s analyzer,
+tokenizer, <code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code> and bigram model, and chooses among them with
+Zemberek’s model. It was compared with Zemberek’s <code class="docutils literal notranslate"><span class="pre">TurkishSentenceNormalizer</span></code> on
+56,316 sentences: the sentences of Zemberek’s sentence boundary test text and of its
+normalizer tests and examples, each as it is and typed without Turkish letters,
+informally, with typos, with words split and joined, in other casings and as on social
+media. Zeyrek gives Zemberek’s sentence for all but 11 of them, in Python and in Rust.
+The tests check 468 of them, in <code class="docutils literal notranslate"><span class="pre">tests/data/sentence-normalizer-zemberek.tsv</span></code>.</p>
+<p>The other 11 differ because zeyrek’s analyzer does, as described above:</p>
+<ul class="simple">
+<li><p>zeyrek’s dictionary has the pronoun <em>öbürü</em>, which changes the candidates of
+“oburu”: “ne o ne oburu” stays as it is, where Zemberek writes “ne o ne öbürü”.</p></li>
+<li><p>zeyrek’s dictionary has a variant of <em>beraat</em>, acquittal, without voicing, as it
+has for <em>emlak</em> and <em>istirahat</em>, so “beraatina” becomes “beraatına”, where Zemberek
+writes “beraatine”.</p></li>
+<li><p>zeyrek analyzes the noun of an Ottoman compound such as <em>devlet-i</em>, so it keeps
+“devlet-i Aliyye”, where Zemberek, with no analysis, writes “devleti Aliyye”. For
+the same reason it writes the title “Âfâk-ı Irak” as “âfâk-ı Irak”.</p></li>
+<li><p>zeyrek keeps the analyses of a word whose circumflex no stem has, so it knows the
+names in “ebû tâlib” and “fâtıma”, and capitalizes them.</p></li>
+</ul>
 </section>
 </section>
 
@@ -607,9 +638,11 @@ Zemberek’s text too.</p>
 <li><a class="reference internal" href="#numbers">Numbers</a></li>
 <li><a class="reference internal" href="#apostrophes-inside-words">Apostrophes inside words</a></li>
 <li><a class="reference internal" href="#formats">Formats</a></li>
+<li><a class="reference internal" href="#ottoman-compounds">Ottoman compounds</a></li>
 <li><a class="reference internal" href="#circumflexes">Circumflexes</a></li>
-<li><a class="reference internal" href="#spelling-suggestions">Spelling suggestions</a></li>
 <li><a class="reference internal" href="#restoring-turkish-letters">Restoring Turkish letters</a></li>
+<li><a class="reference internal" href="#spelling-suggestions">Spelling suggestions</a></li>
+<li><a class="reference internal" href="#normalizing-noisy-text">Normalizing noisy text</a></li>
 </ul>
 </li>
 </ul>
