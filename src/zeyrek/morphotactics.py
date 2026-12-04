@@ -696,10 +696,14 @@ class StemTransitionsMapBased:
     def remove_stem_node(self, stem_transition: "StemTransition"):
         surface_form = stem_transition.surface
         if surface_form in self.multi_stems:
-            self.multi_stems["surface_form"].remove(stem_transition)
+            stems = self.multi_stems[surface_form]
+            if stem_transition in stems:
+                stems.remove(stem_transition)
+            if not stems:
+                self.multi_stems.pop(surface_form)
         elif (
             surface_form in self.single_stems
-            and self.single_stems["surface_form"].dict_item == stem_transition.dict_item
+            and self.single_stems[surface_form].dict_item == stem_transition.dict_item
         ):
             self.single_stems.pop(surface_form)
 
