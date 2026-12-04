@@ -11,9 +11,11 @@ mod model;
 mod scores;
 mod text;
 
-use std::collections::HashMap;
+use std::num::NonZeroUsize;
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
+
+use lru::LruCache;
 
 use candidates::{add_if_new, is_obscure_only, Candidate, Morphology};
 use model::{ConfusionSet, Model};
@@ -56,7 +58,7 @@ const DISAMBIGUATING_CIRCUMFLEX_LEMMAS: [&str; 20] = [
     "kâr", "hâlâ", "âdet", "âmâ", "dâhi", "dâhice", "âşık", "hâkim", "âlem", "yâr", "şûra", "tâbi",
     "vâris", "resmî", "askerî", "millî", "tarihî", "dinî", "ilmî", "edebî",
 ];
-const MAX_PLAIN_TOKEN_CACHE: usize = 1024;
+const PLAIN_TOKEN_CACHE: NonZeroUsize = NonZeroUsize::new(1024).unwrap();
 const BEAM_WIDTH: usize = 4;
 
 /// The candidates of a token, with their corpus priors and letter model scores.
@@ -107,7 +109,7 @@ pub struct LatticeDeasciifier {
     model: Model,
     morphology: Morphology,
     boundary: Candidate,
-    plain_tokens: Mutex<HashMap<JString, Arc<PlainToken>>>,
+    plain_tokens: Mutex<LruCache<JString, Arc<PlainToken>>>,
 }
 
 impl LatticeDeasciifier {
@@ -118,7 +120,7 @@ impl LatticeDeasciifier {
             model: Model::read(model)?,
             morphology: Morphology::new(analyzer),
             boundary: Candidate::boundary(),
-            plain_tokens: Mutex::new(HashMap::new()),
+            plain_tokens: Mutex::new(LruCache::new(PLAIN_TOKEN_CACHE)),
         })
     }
 
@@ -260,12 +262,11 @@ impl LatticeDeasciifier {
             PlainToken { base, resolved }
         };
         let plain = Arc::new(plain);
-        let mut cache = self.plain_tokens.lock().expect("a cache");
         if ascii.len() <= 24 {
-            if cache.len() >= MAX_PLAIN_TOKEN_CACHE {
-                cache.clear();
-            }
-            cache.insert(ascii.to_vec(), plain.clone());
+            self.plain_tokens
+                .lock()
+                .expect("a cache")
+                .put(ascii.to_vec(), plain.clone());
         }
         plain
     }

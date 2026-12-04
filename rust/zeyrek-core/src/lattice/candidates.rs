@@ -3,8 +3,11 @@
 //! `zeyrek/lattice_deasciifier.py`.
 
 use std::collections::HashMap;
+use std::num::NonZeroUsize;
 use std::ops::Deref;
 use std::sync::Mutex;
+
+use lru::LruCache;
 
 use super::model::LexiconPriors;
 use super::scores::hash_string;
@@ -523,14 +526,14 @@ fn last_vowel_is(word: &str, test: fn(u16) -> bool, default: bool) -> bool {
 }
 
 const UPPERCASE_YOK: &str = "yök";
-const MAX_VULGAR_SURFACE_CACHE: usize = 4096;
+const VULGAR_SURFACE_CACHE: NonZeroUsize = NonZeroUsize::new(4096).unwrap();
 
 pub(super) struct Morphology {
     analyzer: Analyzer,
     vulgar: u64,
     runtime: u64,
     ext: u64,
-    vulgar_surfaces: Mutex<HashMap<JString, bool>>,
+    vulgar_surfaces: Mutex<LruCache<JString, bool>>,
 }
 
 impl Morphology {
@@ -541,7 +544,7 @@ impl Morphology {
             runtime: analyzer.root_attribute("Runtime"),
             ext: analyzer.root_attribute("Ext"),
             analyzer,
-            vulgar_surfaces: Mutex::new(HashMap::new()),
+            vulgar_surfaces: Mutex::new(LruCache::new(VULGAR_SURFACE_CACHE)),
         }
     }
 
@@ -742,7 +745,7 @@ impl Morphology {
         {
             return base;
         }
-        let fits = |surface: &[u16]| pins.map_or(true, |pins| is_compatible(pins, surface, true));
+        let fits = |surface: &[u16]| pins.is_none_or(|pins| is_compatible(pins, surface, true));
         let mut out = base;
         if out.is_empty() && has_letter_elongation(ascii) {
             for max_run in [1, 2] {
@@ -989,7 +992,7 @@ impl Morphology {
                 let rounded = last_vowel_is(prototype, is_rounded_vowel, false);
                 let mut full = stem.surface.clone();
                 full.extend(harmonize_clitic(clitic, front, rounded));
-                if pins.map_or(true, |pins| is_compatible(pins, &full, true))
+                if pins.is_none_or(|pins| is_compatible(pins, &full, true))
                     && add_if_new(out, stem.with_surface(full, true, clitic.starts_with('m')))
                 {
                     added = true;
@@ -1011,11 +1014,10 @@ impl Morphology {
             return known;
         }
         let vulgar = self.find_vulgar_surface(surface);
-        let mut cache = self.vulgar_surfaces.lock().expect("a cache");
-        if cache.len() >= MAX_VULGAR_SURFACE_CACHE {
-            cache.clear();
-        }
-        cache.insert(surface.to_vec(), vulgar);
+        self.vulgar_surfaces
+            .lock()
+            .expect("a cache")
+            .put(surface.to_vec(), vulgar);
         vulgar
     }
 

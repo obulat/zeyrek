@@ -27,6 +27,7 @@ import os
 import re
 import struct
 from array import array
+from collections import OrderedDict
 from enum import Enum, IntEnum
 from importlib import resources
 from typing import NamedTuple
@@ -68,8 +69,8 @@ _DISAMBIGUATING_CIRCUMFLEX_LEMMAS = frozenset([
     "edebî",
 ])  # fmt: skip
 _BEAM_WIDTH = 4
-_MAX_PLAIN_TOKEN_CACHE = 1024
-_MAX_VULGAR_SURFACE_CACHE = 4096
+_PLAIN_TOKEN_CACHE = 1024
+_VULGAR_SURFACE_CACHE = 4096
 
 # Java's float, int and long arithmetic.
 _FLOAT = struct.Struct("f")
@@ -1624,6 +1625,26 @@ def _last_vowel_is(word: str, test, default: bool) -> bool:
     return default
 
 
+class _LruCache:
+    """A mapping that keeps the entries used last, at most `size` of them."""
+
+    def __init__(self, size: int):
+        self._size = size
+        self._entries: OrderedDict = OrderedDict()
+
+    def get(self, key):
+        value = self._entries.get(key)
+        if value is not None:
+            self._entries.move_to_end(key)
+        return value
+
+    def put(self, key, value) -> None:
+        self._entries[key] = value
+        self._entries.move_to_end(key)
+        if len(self._entries) > self._size:
+            self._entries.popitem(last=False)
+
+
 class _Morphology:
     """The candidates of a token from its analyses, by an analyzer of informal Turkish
     that ignores diacritics."""
@@ -1632,7 +1653,7 @@ class _Morphology:
         morphotactics = InformalTurkishMorphotactics(CachedLexicon())
         self.ascii_analyzer = RuleBasedAnalyzer(morphotactics, ignore_diacritics=True)
         self.analyzer = RuleBasedAnalyzer(morphotactics)
-        self._vulgar_surfaces: dict[str, bool] = {}
+        self._vulgar_surfaces = _LruCache(_VULGAR_SURFACE_CACHE)
 
     def generate(self, token: _Token, priors: _LexiconPriors) -> list[_Candidate]:
         if token.immutable:
@@ -1922,10 +1943,8 @@ class _Morphology:
         known = self._vulgar_surfaces.get(surface)
         if known is not None:
             return known
-        if len(self._vulgar_surfaces) >= _MAX_VULGAR_SURFACE_CACHE:
-            self._vulgar_surfaces.clear()
         vulgar = self._find_vulgar_surface(surface)
-        self._vulgar_surfaces[surface] = vulgar
+        self._vulgar_surfaces.put(surface, vulgar)
         return vulgar
 
     def _find_vulgar_surface(self, surface: str) -> bool:
@@ -2205,7 +2224,7 @@ class LatticeDeasciifier:
             self._rust = zeyrek_rs.LatticeDeasciifier()
         self._model = None
         self._morphology = None
-        self._plain_tokens: dict[str, tuple] = {}
+        self._plain_tokens = _LruCache(_PLAIN_TOKEN_CACHE)
 
     @property
     def uses_rust(self) -> bool:
@@ -2347,9 +2366,7 @@ class LatticeDeasciifier:
                 else:
                     result = (base, None, [0.0])
         if len(ascii_lower) <= 24:
-            if len(self._plain_tokens) >= _MAX_PLAIN_TOKEN_CACHE:
-                self._plain_tokens.clear()
-            self._plain_tokens[ascii_lower] = result
+            self._plain_tokens.put(ascii_lower, result)
         return result
 
     def _column(
