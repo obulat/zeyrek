@@ -185,8 +185,15 @@ jobs:
     - name: Install dependencies
       run: uv sync --locked --no-group docs --no-install-package zeyrek-rs
 
+    # Codecov gets the coverage of 3.13 only, so the other Pythons run without it.
+    # On 3.13 coverage measures through sys.monitoring: the tests take less than
+    # half the time they take with its default trace function.
     - name: Test with pytest
-      run: uv run --no-sync pytest
+      env:
+        COVERAGE_CORE: sysmon
+      run: >-
+        uv run --no-sync pytest -n auto
+        ${{ matrix.python-version != '3.13' && '--no-cov' || '' }}
 
     - name: Upload coverage to Codecov
       if: matrix.python-version == '3.13'
