@@ -5,8 +5,8 @@
 use std::collections::{HashMap, HashSet};
 
 use super::candidates::Candidate;
-use super::text::{is, Casing, JString};
-use crate::data::{error, Error};
+use super::text::{Casing, JString, is};
+use crate::data::{Error, error};
 
 /// Reads the values Java's `DataOutputStream` writes.
 struct Reader<'a> {

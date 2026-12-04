@@ -17,15 +17,16 @@ use std::sync::{Arc, Mutex};
 
 use lru::LruCache;
 
-use candidates::{add_if_new, is_obscure_only, Candidate, Morphology};
+use candidates::{Candidate, Morphology, add_if_new, is_obscure_only};
 use model::{ConfusionSet, Model};
 use text::{
-    apply_casing_and_pins, contains_non_dotless_diacritic, contains_pinned, is, is_compatible,
-    strip_circumflex, tokenize, turkish_lower, Casing, JString, Token, APOSTROPHE, DOTLESS_I,
+    APOSTROPHE, Casing, DOTLESS_I, JString, Token, apply_casing_and_pins,
+    contains_non_dotless_diacritic, contains_pinned, is, is_compatible, strip_circumflex, tokenize,
+    turkish_lower,
 };
 
-use crate::data::{error, Error};
 use crate::Analyzer;
+use crate::data::{Error, error};
 
 /// Which circumflexes (â, î, û) the deasciifier writes. Circumflexes already in the
 /// text are always kept.

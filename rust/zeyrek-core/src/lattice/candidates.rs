@@ -12,12 +12,12 @@ use lru::LruCache;
 use super::model::LexiconPriors;
 use super::scores::hash_string;
 use super::text::{
-    ascii_lower, contains_circumflex, detect_casing, has_letter_elongation, high_vowel, is,
-    is_camel_case, is_compatible, is_digit, is_front_vowel, is_rounded_vowel, is_vowel, j,
-    restore_numeral_apostrophe, spoken_number_stem, squeeze_elongations, to_string, unsqueeze,
-    vowel_index, Casing, JString, Token,
+    Casing, JString, Token, ascii_lower, contains_circumflex, detect_casing, has_letter_elongation,
+    high_vowel, is, is_camel_case, is_compatible, is_digit, is_front_vowel, is_rounded_vowel,
+    is_vowel, j, restore_numeral_apostrophe, spoken_number_stem, squeeze_elongations, to_string,
+    unsqueeze, vowel_index,
 };
-use crate::{spelling, turkish, words, Analysis, Analyzer, Item, POS_MORPHEMES};
+use crate::{Analysis, Analyzer, Item, POS_MORPHEMES, spelling, turkish, words};
 
 /// Zemberek's `PrimaryPos`, in its order, which the features use.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

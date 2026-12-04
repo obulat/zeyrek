@@ -249,7 +249,7 @@ impl Builder<'_> {
             "PreviousMorphemeIsAny" => C::PreviousMorphemeIsAny(morphemes()?),
             "PreviousGroupContainsMorpheme" => C::PreviousGroupContainsMorpheme(morphemes()?),
             "HasTail" | "HasAnySuffixSurface" | "HasDerivation" | "NoSurfaceAfterDerivation" => {
-                return Err(format!("{name} takes none"))
+                return Err(format!("{name} takes none"));
             }
             _ => return Err(format!("unknown condition class {name:?}")),
         })

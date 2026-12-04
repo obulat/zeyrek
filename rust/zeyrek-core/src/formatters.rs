@@ -12,7 +12,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 
 use crate::phonetics::{is_back, is_vowel};
 use crate::terms::{
-    self, Term, COPULA, COPULA_AFTER_NOUN, COPULA_AFTER_TENSE, NUMBER_TERMS, PROPER_NOUN, TERMS,
+    self, COPULA, COPULA_AFTER_NOUN, COPULA_AFTER_TENSE, NUMBER_TERMS, PROPER_NOUN, TERMS, Term,
 };
 use crate::turkish::lower;
 use crate::words::{Morpheme, WordAnalysis};

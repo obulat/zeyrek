@@ -13,7 +13,7 @@
 
 use std::collections::HashMap;
 
-use crate::data::{error, Error};
+use crate::data::{Error, error};
 
 pub struct Deasciifier {
     /// The rank of each pattern, by the lowercase ASCII letter it decides.
@@ -183,11 +183,7 @@ impl Deasciifier {
             None => false,
         };
         if ascii == 'I' {
-            if letter == ascii {
-                !matched
-            } else {
-                matched
-            }
+            if letter == ascii { !matched } else { matched }
         } else if letter == ascii {
             matched
         } else {

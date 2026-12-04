@@ -11,7 +11,7 @@
 
 use std::collections::HashMap;
 
-use crate::data::{error, Error, Graph, Item, ItemRow, Lexicon, StateId};
+use crate::data::{Error, Graph, Item, ItemRow, Lexicon, StateId, error};
 use crate::phonetics::{
     self, CANNOT_TERMINATE, EXPECTS_CONSONANT, EXPECTS_VOWEL, LAST_LETTER_VOICELESS_STOP,
     LAST_VOWEL_BACK, LAST_VOWEL_FRONTAL,
@@ -183,7 +183,7 @@ impl RootAttributes {
                 None => {
                     return error(format!(
                         "Unrecognized attribute data {name} in data chunk:{data}"
-                    ))
+                    ));
                 }
             }
         }

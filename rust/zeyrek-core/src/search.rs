@@ -8,9 +8,9 @@ use crate::data::{
     Condition, Error, Graph, Item, ItemRow, Lexicon, MorphemeId, StateId, Token, Transition,
 };
 use crate::phonetics::{
-    self, ascii_counterpart, devoice, is_vowel, to_ascii, CANNOT_TERMINATE, EXPECTS_CONSONANT,
-    EXPECTS_VOWEL, LAST_LETTER_VOICELESS, LAST_LETTER_VOWEL, LAST_VOWEL_BACK, LAST_VOWEL_FRONTAL,
-    LAST_VOWEL_UNROUNDED,
+    self, CANNOT_TERMINATE, EXPECTS_CONSONANT, EXPECTS_VOWEL, LAST_LETTER_VOICELESS,
+    LAST_LETTER_VOWEL, LAST_VOWEL_BACK, LAST_VOWEL_FRONTAL, LAST_VOWEL_UNROUNDED,
+    ascii_counterpart, devoice, is_vowel, to_ascii,
 };
 
 /// A morpheme of a path: the state it reaches and the letters it adds. Ignoring

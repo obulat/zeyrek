@@ -21,7 +21,7 @@ use std::sync::{Arc, PoisonError, RwLock};
 use rayon::prelude::*;
 
 use crate::cache::Cache;
-use crate::data::{error, Error};
+use crate::data::{Error, error};
 use crate::words::WordAnalysis;
 use crate::{Analysis, Analyzer, Formatter, Tokenizer, Weights, Word, WordAnalyzer};
 
