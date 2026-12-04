@@ -155,4 +155,4 @@ zeyrek-rs has wheels only, so pip never builds it from source.
 
 Each platform gets an abi3 wheel, which works on every Python version, and a wheel for
 each free-threaded version, because free-threaded Python can't load abi3 wheels. PyO3
-builds the module to run without the GIL, and CI runs the tests on Python 3.14t.
+builds the module to run without the GIL, and CI runs the tests on Python 3.14t and 3.15t.

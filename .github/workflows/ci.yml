@@ -46,9 +46,6 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Set up uv
-      uses: astral-sh/setup-uv@v10.4.2
-
     - name: Check formatting
       working-directory: rust
       run: cargo fmt --check
@@ -63,27 +60,49 @@ jobs:
       working-directory: rust
       run: cargo test --locked
 
-    # Runs every test with the analyzer in Rust, including the tests that compare it
-    # with the analyzer in Python.
+  # Runs every test with the analyzer in Rust, including the tests that compare it
+  # with the analyzer in Python. zeyrek-rs's abi3 wheel is one build for every
+  # Python zeyrek supports, so this runs on the oldest of them, the default one and
+  # the newest.
+  zeyrek-rs:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.14', '3.15']
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10.4.2
+      with:
+        python-version: ${{ matrix.python-version }}
+
     - name: Test zeyrek with zeyrek-rs
       run: uv run --locked --no-group docs pytest --no-cov -n auto
 
   # Runs the tests on free-threaded Python, which runs threads in parallel without
   # the GIL, with zeyrek-rs built for it. Of the test_rust_* modules, which compare
   # zeyrek-rs with the analyzer in Python on thousands of words, only the test that
-  # shares an analyzer between threads runs here: the rust job runs the others.
+  # shares an analyzer between threads runs here: the zeyrek-rs job runs the others.
   free-threaded:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.14t', '3.15t']
+
     steps:
     - uses: actions/checkout@v7
 
     - name: Set up uv
       uses: astral-sh/setup-uv@v10.4.2
+      with:
+        python-version: ${{ matrix.python-version }}
 
     - name: Test zeyrek with zeyrek-rs on free-threaded Python
       run: |
-        uv run --python 3.14t --locked --no-group docs pytest --no-cov -n auto --ignore-glob='tests/test_rust_*.py'
-        uv run --python 3.14t --locked --no-group docs pytest --no-cov tests/test_rust_api.py::test_threads_share_an_analyzer
+        uv run --locked --no-group docs pytest --no-cov -n auto --ignore-glob='tests/test_rust_*.py'
+        uv run --locked --no-group docs pytest --no-cov tests/test_rust_api.py::test_threads_share_an_analyzer
 
   # zeyrek-core is plain Rust, so it can run in a browser through WebAssembly. This
   # checks that it still compiles for it, with and without the bundled files.
