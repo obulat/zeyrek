@@ -63,12 +63,21 @@ jobs:
   # Runs every test with the analyzer in Rust, including the tests that compare it
   # with the analyzer in Python. zeyrek-rs's abi3 wheel is one build for every
   # Python zeyrek supports, so this runs on the oldest of them, the default one and
-  # the newest.
+  # the newest. The comparisons with Python take most of the time, so each Python's
+  # tests are split between two runners.
   zeyrek-rs:
+    name: zeyrek-rs (${{ matrix.python-version }}, ${{ matrix.tests.name }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ['3.11', '3.14', '3.15']
+        tests:
+          - name: api, spelling and core
+            args: tests/test_rust_api.py tests/test_rust_spelling.py tests/test_rust_core.py
+          - name: the rest
+            args: >-
+              --ignore=tests/test_rust_api.py --ignore=tests/test_rust_spelling.py
+              --ignore=tests/test_rust_core.py
 
     steps:
     - uses: actions/checkout@v7
@@ -78,8 +87,27 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
 
+    # The wheel is built from rust/ and the files of src/zeyrek/resources that
+    # zeyrek-core bundles, and is the same for every Python, so a wheel built from
+    # the same files is reused.
+    - name: Restore the zeyrek-rs wheel
+      id: wheel
+      uses: actions/cache@v6
+      with:
+        path: wheel
+        key: zeyrek-rs-${{ runner.os }}-${{ hashFiles('rust/**', 'src/zeyrek/resources/**') }}
+
+    - name: Build the zeyrek-rs wheel
+      if: steps.wheel.outputs.cache-hit != 'true'
+      run: uv build --wheel --out-dir wheel rust/zeyrek-rs
+
+    - name: Install dependencies and the zeyrek-rs wheel
+      run: |
+        uv sync --locked --no-group docs --no-install-package zeyrek-rs
+        uv pip install --python .venv wheel/*-abi3-*.whl
+
     - name: Test zeyrek with zeyrek-rs
-      run: uv run --locked --no-group docs pytest --no-cov -n auto
+      run: uv run --no-sync pytest --no-cov -n auto ${{ matrix.tests.args }}
 
   # Builds the crates with the oldest Rust that rust/Cargo.toml says they need. A
   # dependency update that needs a newer Rust fails here, so the same pull request
