@@ -2,6 +2,7 @@
 
 import gzip
 import os
+import threading
 from importlib import resources
 
 try:
@@ -90,6 +91,7 @@ class SentenceNormalizer:
     """
 
     _python: "_Normalizer | None" = None
+    _python_lock = threading.Lock()
 
     def __init__(self, pure_python: bool = False):
         self._rust = None
@@ -110,6 +112,14 @@ class SentenceNormalizer:
         """
         if self._rust is not None:
             return self._rust.normalize(sentence)
+        return SentenceNormalizer._python_normalizer().normalize(sentence)
+
+    @staticmethod
+    def _python_normalizer() -> "_Normalizer":
+        """The normalizer in Python, which loads its models the first time any
+        thread needs it."""
         if SentenceNormalizer._python is None:
-            SentenceNormalizer._python = _Normalizer()
-        return SentenceNormalizer._python.normalize(sentence)
+            with SentenceNormalizer._python_lock:
+                if SentenceNormalizer._python is None:
+                    SentenceNormalizer._python = _Normalizer()
+        return SentenceNormalizer._python

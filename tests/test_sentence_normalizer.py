@@ -8,11 +8,13 @@ typed without Turkish letters, informally, with typos, with words split and join
 in other casings and as on social media.
 """
 
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 
-from zeyrek import SentenceNormalizer
+from zeyrek import SentenceNormalizer, normalization
 
 ZEMBEREK_OUTPUT = Path(__file__).parent / "data" / "sentence-normalizer-zemberek.tsv"
 
@@ -119,3 +121,22 @@ def test_normalize_writes_no_vulgar_word_that_isnt_there(normalizer):
 def test_pure_python_environment_variable_turns_rust_off(monkeypatch):
     monkeypatch.setenv("ZEYREK_PURE_PYTHON", "1")
     assert not SentenceNormalizer().uses_rust
+
+
+def test_threads_load_the_python_models_once(monkeypatch):
+    loads = []
+
+    class Normalizer:
+        def __init__(self):
+            loads.append(self)
+            time.sleep(0.05)
+
+        def normalize(self, sentence):
+            return sentence
+
+    monkeypatch.setattr(normalization, "_Normalizer", Normalizer)
+    monkeypatch.setattr(SentenceNormalizer, "_python", None)
+    normalizer = SentenceNormalizer(pure_python=True)
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(normalizer.normalize, ["bir", "iki"] * 4))
+    assert len(loads) == 1
