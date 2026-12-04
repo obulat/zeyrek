@@ -166,6 +166,29 @@ jobs:
         cargo build --locked -p zeyrek-core --lib --target wasm32-unknown-unknown
         cargo build --locked -p zeyrek-core --lib --no-default-features --target wasm32-unknown-unknown
 
+    # wasm-bindgen-cli must be the version of the wasm-bindgen crate.
+    - name: Read the version of wasm-bindgen
+      id: wasm-bindgen
+      working-directory: rust
+      run: >-
+        cargo tree --locked -p zeyrek-wasm -e normal --depth 1 --prefix none -f '{p}'
+        | sed -n 's/^wasm-bindgen v\(.*\)$/version=\1/p'
+        >> "$GITHUB_OUTPUT"
+
+    - uses: taiki-e/install-action@v2
+      with:
+        tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: lts/*
+
+    - name: Build zeyrek-wasm and test it in Node
+      working-directory: rust/zeyrek-wasm
+      run: |
+        ./build.sh
+        node --test test.mjs
+
   build:
     runs-on: ubuntu-latest
     strategy:
