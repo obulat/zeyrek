@@ -19,12 +19,11 @@ from zeyrek.normalization.types import (
     SRC_FORMAL_MORPH,
     SRC_SHORTHAND,
     is_upper,
-    to_ascii,
     tr_capitalize,
     tr_lower,
     tr_upper,
 )
-from zeyrek.tr import is_vowel
+from zeyrek.tr import is_vowel, to_ascii
 
 if TYPE_CHECKING:
     from zeyrek.normalization.generator import Generator, SlotDraftBuilder

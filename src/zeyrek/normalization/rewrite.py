@@ -26,11 +26,11 @@ from zeyrek.normalization.types import (
     is_digits_or_punct_only,
     is_letter,
     is_voiceless_consonant,
-    to_ascii,
     tr_capitalize,
     tr_lower,
     tr_upper,
 )
+from zeyrek.tr import to_ascii
 
 if TYPE_CHECKING:
     from zeyrek.normalization.generator import Generator, SlotDraftBuilder
