@@ -19,7 +19,7 @@ jobs:
     - uses: actions/checkout@v7
 
     - name: Set up uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@v10.4.2
 
     - name: Check formatting
       run: uv run --only-group dev ruff format --check
@@ -33,7 +33,7 @@ jobs:
     - uses: actions/checkout@v7
 
     - name: Set up uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@v10.4.2
 
     - name: Install dependencies
       run: uv sync --locked --no-dev --group docs --no-install-package zeyrek-rs
@@ -47,7 +47,7 @@ jobs:
     - uses: actions/checkout@v7
 
     - name: Set up uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@v10.4.2
 
     - name: Check formatting
       working-directory: rust
@@ -78,7 +78,7 @@ jobs:
     - uses: actions/checkout@v7
 
     - name: Set up uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@v10.4.2
 
     - name: Test zeyrek with zeyrek-rs on free-threaded Python
       run: |
@@ -111,7 +111,7 @@ jobs:
     - uses: actions/checkout@v7
 
     - name: Set up uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@v10.4.2
       with:
         python-version: ${{ matrix.python-version }}
 
