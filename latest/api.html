@@ -266,7 +266,7 @@ for “geliyorum”, as Zemberek does with <code class="xref py py-obj docutils 
 <p>With <code class="xref py py-obj docutils literal notranslate"><span class="pre">ignore_diacritics=True</span></code>, words are analyzed with or without the marks of
 Turkish letters, so “cocuk” is also “çocuk”, as with Zemberek’s
 <code class="xref py py-obj docutils literal notranslate"><span class="pre">ignoreDiacriticsInAnalysis</span></code>.</p>
-<p>MorphAnalyzer can analyze or lemmatize words and sentences.</p>
+<p>MorphAnalyzer can analyze or lemmatize words and sentences, and generate words.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">lemmer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s1">'beyazlaştırmak'</span><span class="p">)</span>
 <span class="go">['beyaz']</span>
 </pre></div>
@@ -448,6 +448,79 @@ inflectional suffixes, so it keeps the word’s meaning.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.MorphAnalyzer.generate">
+<span class="sig-name descname"><span class="pre">generate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stem</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">morphemes</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.MorphAnalyzer.generate" title="Link to this definition">¶</a></dt>
+<dd><p>Generates the words that a list of morphemes makes with each stem that <code class="xref py py-obj docutils literal notranslate"><span class="pre">stem</span></code>
+starts with, as Zemberek’s <code class="xref py py-obj docutils literal notranslate"><span class="pre">WordGenerator</span></code> does. Each result is a <a class="reference internal" href="#zeyrek.Parse" title="zeyrek.Parse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Parse</span></code></a> whose
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">word</span></code> is the generated word.</p>
+<p>The morphemes are their short names, as in <a class="reference internal" href="#zeyrek.Parse.morphemes" title="zeyrek.Parse.morphemes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Parse.morphemes</span></code></a>. Morphemes
+without letters, such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">A3sg</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">Pnon</span></code> and <code class="xref py py-obj docutils literal notranslate"><span class="pre">Nom</span></code>, can be left out, and the
+list can start with the part of speech of the stem, such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">Noun</span></code>. “elma”
+starts with the stems “el” and “elma”:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"elma"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"A3pl"</span><span class="p">,</span> <span class="s2">"P1pl"</span><span class="p">])]</span>
+<span class="go">['ellerimiz', 'elmalarımız']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"elma"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Dat"</span><span class="p">])[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'[elma:Noun] elma:Noun+A3sg+ya:Dat'</span>
+</pre></div>
+</div>
+<p>A stem is written as in the word, so “kitabımı” comes from “kitab”, not
+“kitap”. <a class="reference internal" href="#zeyrek.MorphAnalyzer.generate_from_item" title="zeyrek.MorphAnalyzer.generate_from_item"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_from_item</span></code></a> generates from the stems of one dictionary
+item.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stem</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The stem, such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitab</span></code>, or <code class="xref py py-obj docutils literal notranslate"><span class="pre">oku</span></code> for the verb <code class="xref py py-obj docutils literal notranslate"><span class="pre">okumak</span></code>.</p></li>
+<li><p><strong>morphemes</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><em>Sequence</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – The ids of the morphemes, in order. Empty ids are skipped.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The analysis of each word generated, or an empty list if the morphemes
+make no word.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a morpheme isn’t one of the analyzer’s.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#zeyrek.Parse" title="zeyrek.morphology.Parse"><em>Parse</em></a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.MorphAnalyzer.generate_from_item">
+<span class="sig-name descname"><span class="pre">generate_from_item</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">item_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">morphemes</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.MorphAnalyzer.generate_from_item" title="Link to this definition">¶</a></dt>
+<dd><p>Generates the words that a dictionary item makes with a list of morphemes,
+like <a class="reference internal" href="#zeyrek.MorphAnalyzer.generate" title="zeyrek.MorphAnalyzer.generate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate</span></code></a>, but only from the stems of that item.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate_from_item</span><span class="p">(</span><span class="s2">"yapmak_Verb"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Opt"</span><span class="p">,</span> <span class="s2">"A1pl"</span><span class="p">])]</span>
+<span class="go">['yapalım']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate_from_item</span><span class="p">(</span><span class="s2">"kitap_Noun"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"P1sg"</span><span class="p">,</span> <span class="s2">"Acc"</span><span class="p">])]</span>
+<span class="go">['kitabımı']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>item_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The id of the item, as in Zemberek: the lemma, the part of
+speech and, for some items, a secondary part of speech or an index,
+such as <code class="xref py py-obj docutils literal notranslate"><span class="pre">kitap_Noun</span></code>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">ben_Pron_Pers</span></code> or <code class="xref py py-obj docutils literal notranslate"><span class="pre">avuç_Noun_1</span></code>.</p></li>
+<li><p><strong>morphemes</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><em>Sequence</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – The ids of the morphemes, in order. Empty ids are skipped.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The analysis of each word generated, or an empty list if the morphemes
+make no word.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the lexicon has no item with that id, or a morpheme isn’t
+    one of the analyzer’s.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#zeyrek.Parse" title="zeyrek.morphology.Parse"><em>Parse</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -2262,6 +2335,8 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.MorphAnalyzer.analyze_sentences"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.analyze_sentences()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.MorphAnalyzer.lemmatize"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.lemmatize()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.MorphAnalyzer.derived_lemmas"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.derived_lemmas()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.MorphAnalyzer.generate"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.generate()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.MorphAnalyzer.generate_from_item"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.generate_from_item()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.MorphAnalyzer.add_dictionary"><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer.add_dictionary()</span></code></a></li>
 </ul>
 </li>

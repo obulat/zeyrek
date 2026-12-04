@@ -812,6 +812,36 @@ as Zemberek does. <code class="docutils literal notranslate"><span class="pre">d
 <code class="docutils literal notranslate"><span class="pre">&quot;007&quot;</span></code> is <code class="docutils literal notranslate"><span class="pre">'sıfır</span> <span class="pre">sıfır</span> <span class="pre">yedi'</span></code>. <code class="docutils literal notranslate"><span class="pre">ordinal_to_words</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a number that
 ends in “milyon”, since Zemberek’s table has no ordinal for it.</p>
 </section>
+<section id="generating-words">
+<h2>Generating words<a class="headerlink" href="#generating-words" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">generate_from_item</span></code> goes the other way from analysis: it builds a word from a dictionary item
+and a list of morphemes, as Zemberek’s <code class="docutils literal notranslate"><span class="pre">WordGenerator</span></code> does. The item is named by its id, as in
+Zemberek, such as <code class="docutils literal notranslate"><span class="pre">kitap_Noun</span></code> or <code class="docutils literal notranslate"><span class="pre">avuç_Noun_1</span></code>, and the morphemes by their names in
+<code class="docutils literal notranslate"><span class="pre">Parse.morphemes</span></code>. Morphemes without letters, such as <code class="docutils literal notranslate"><span class="pre">A3sg</span></code>, <code class="docutils literal notranslate"><span class="pre">Pnon</span></code> and <code class="docutils literal notranslate"><span class="pre">Nom</span></code>, can be left
+out. Each result is a <code class="docutils literal notranslate"><span class="pre">Parse</span></code> whose <code class="docutils literal notranslate"><span class="pre">word</span></code> is the generated word:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">generate_from_item</span><span class="p">(</span><span class="s2">"kitap_Noun"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"A3pl"</span><span class="p">,</span> <span class="s2">"P1sg"</span><span class="p">,</span> <span class="s2">"Abl"</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">Parse(word='kitaplarımdan', lemma='kitap', pos='Noun', morphemes=['Noun', 'A3pl', 'P1sg', 'Abl'], formatted='[kitap:Noun] kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span>
+<span class="gp">... </span>    <span class="n">parse</span><span class="o">.</span><span class="n">word</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate_from_item</span><span class="p">(</span><span class="s2">"okumak_Verb"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Neg"</span><span class="p">,</span> <span class="s2">"Prog1"</span><span class="p">,</span> <span class="s2">"A1pl"</span><span class="p">])</span>
+<span class="gp">... </span><span class="p">]</span>
+<span class="go">['okumuyoruz']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate_from_item</span><span class="p">(</span><span class="s2">"çocuk_Noun"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Dim"</span><span class="p">,</span> <span class="s2">"P1sg"</span><span class="p">])]</span>
+<span class="go">['çocukçuğum', 'çocukcağızım']</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">generate</span></code> starts from a stem instead, and tries every stem the string starts with, so <code class="docutils literal notranslate"><span class="pre">elma</span></code>
+also gives the words of <code class="docutils literal notranslate"><span class="pre">el</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"elma"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"A3pl"</span><span class="p">,</span> <span class="s2">"P1pl"</span><span class="p">])]</span>
+<span class="go">['ellerimiz', 'elmalarımız']</span>
+</pre></div>
+</div>
+<p>A suffix with letters is only added when the list names its morpheme, so <code class="docutils literal notranslate"><span class="pre">ev</span></code> with <code class="docutils literal notranslate"><span class="pre">[&quot;Rel&quot;]</span></code>
+makes nothing: “evdeki” needs <code class="docutils literal notranslate"><span class="pre">[&quot;Loc&quot;,</span> <span class="pre">&quot;Rel&quot;]</span></code>. A morpheme the analyzer doesn’t know, or an
+item id the lexicon doesn’t have, raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.
+The suffixes of informal Turkish, such as <code class="docutils literal notranslate"><span class="pre">Prog1_Informal</span></code>, need <code class="docutils literal notranslate"><span class="pre">informal=True</span></code>.</p>
+</section>
 <section id="analyses-in-grammar-terms">
 <h2>Analyses in grammar terms<a class="headerlink" href="#analyses-in-grammar-terms" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">formatter=&quot;leipzig&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;turkish&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;russian&quot;</span></code> writes each analysis in the terms of a grammar
@@ -912,11 +942,8 @@ corpora support.</p>
 <section id="limitations">
 <h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h2>
 <p>Zeyrek is in alpha, and its API can still change. It ports Zemberek’s morphological analysis,
-disambiguation, tokenization and spell checking, but not yet:</p>
-<ul class="simple">
-<li><p>normalization of noisy text, such as restoring Turkish letters;</p></li>
-<li><p>generating words from a lemma and morphemes.</p></li>
-</ul>
+disambiguation, tokenization, spell checking and word generation, but not yet the
+normalization of noisy text, such as restoring Turkish letters.</p>
 </section>
 <section id="api-reference">
 <h2>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">¶</a></h2>
@@ -1005,6 +1032,7 @@ The dependency parser model’s package, zeyrek-dependency-model, has its own li
 <li><a class="reference internal" href="#syllables-and-hyphenation">Syllables and hyphenation</a></li>
 <li><a class="reference internal" href="#language-identification">Language identification</a></li>
 <li><a class="reference internal" href="#numbers">Numbers</a></li>
+<li><a class="reference internal" href="#generating-words">Generating words</a></li>
 <li><a class="reference internal" href="#analyses-in-grammar-terms">Analyses in grammar terms</a></li>
 <li><a class="reference internal" href="#dependency-parsing">Dependency parsing</a></li>
 <li><a class="reference internal" href="#differences-from-zemberek">Differences from Zemberek</a></li>
