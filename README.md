@@ -116,7 +116,8 @@ A formatter writes the `formatted` string of a `Parse`. The default one follows 
 'Case=Abl|Number=Plur|Number[psor]=Sing|Person=3|Person[psor]=1'
 ```
 
-Zemberek's other formats, such as the Oflazer style (`formatter="oflazer"`), the stem and ending
+Zemberek's other formats, such as the Oflazer style (`formatter="oflazer"`), Oflazer's tags as
+the treebanks write them (`formatter="oflazer_strict"`), the stem and ending
 (`formatter="stem_ending"`), CoNLL-U (`formatter="conllu"`), Apertium (`formatter="apertium"`) and
 UniMorph (`formatter="unimorph"`), are there too. The [documentation](https://obulat.github.io/zeyrek/latest/#formatters)
 explains each format and how to write your own formatter.

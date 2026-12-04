@@ -74,6 +74,25 @@ pub enum Formatter {
     /// The UniMorph features, as in `N;ABL;PL;PSS1P`, after the lemma and the word
     /// with `add_lemma_and_surface`. Python: `UniMorphFormatter`.
     UniMorph { add_lemma_and_surface: bool },
+    /// Oflazer's notation as his analyzer and the treebanks write it, as in
+    /// `kitap+Noun+A3pl+P1pl+Abl`. Python: `StrictOflazerFormatter`.
+    StrictOflazer(OflazerDialect),
+    /// The lemma and the letters of each suffix, as in `kitap ımız dan`, with ` + `
+    /// between them with `plus`. Python: `SegmentedFormatter`.
+    Segmented { plus: bool },
+}
+
+/// The tagset that the strict Oflazer formatter writes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OflazerDialect {
+    /// The METU-Sabancı treebank.
+    MetuSabanci,
+    /// Oflazer's analyzer of 1994.
+    Oflazer94,
+    /// Haşim Sak's analyzer.
+    Sak2008,
+    /// Starlang and KeNet, with the tags in capital letters.
+    Starlang,
 }
 
 /// The Turkish UD treebank whose annotation the CoNLL-U formatter follows.
@@ -117,6 +136,8 @@ impl Formatter {
             "unimorph" => Formatter::UniMorph {
                 add_lemma_and_surface: true,
             },
+            "oflazer_strict" => Formatter::StrictOflazer(OflazerDialect::MetuSabanci),
+            "canonical_surface_sequence" => Formatter::Segmented { plus: false },
             _ => return None,
         })
     }
@@ -141,6 +162,10 @@ impl Formatter {
             Formatter::UniMorph {
                 add_lemma_and_surface,
             } => unimorph(&formal_analysis(analysis), add_lemma_and_surface),
+            Formatter::StrictOflazer(dialect) => {
+                StrictOflazer(dialect).format(&formal_analysis(analysis))
+            }
+            Formatter::Segmented { plus } => segmented(analysis, plus),
         }
     }
 }
@@ -1960,4 +1985,308 @@ fn unimorph_verb(item: &Item, ids: &[&str], nominal: bool) -> String {
         push(tag);
     }
     tags.join(";")
+}
+
+// ------------------------------------------------------------- Strict Oflazer
+
+const POSSESSIVES: [&str; 7] = ["Pnon", "P1sg", "P2sg", "P3sg", "P1pl", "P2pl", "P3pl"];
+/// Derivations that keep building the verb stem, so the verb before them has no
+/// polarity of its own: "yaptırmadı" is negative once, after the causative.
+const VERB_STEM_DERIVATIONS: [&str; 11] = [
+    "Pass",
+    "Caus",
+    "Reflex",
+    "Recip",
+    "Able",
+    "EverSince",
+    "Repeat",
+    "Almost",
+    "Hastily",
+    "Stay",
+    "Start",
+];
+const SECOND_TENSES: [&str; 3] = ["Past", "Narr", "Cond"];
+
+/// Python: `StrictOflazerFormatter`.
+struct StrictOflazer(OflazerDialect);
+
+impl StrictOflazer {
+    fn format(&self, analysis: &WordAnalysis) -> String {
+        let item = &analysis.item;
+        if item.primary_pos == "Punc" {
+            return format!(
+                "{}{}{}",
+                analysis.stem,
+                analysis.suffix,
+                self.tags(&["Punc"])
+            );
+        }
+        let mut result = if self.0 == OflazerDialect::Sak2008 {
+            item.root.clone()
+        } else {
+            root_lemma(analysis)
+        };
+        let groups = groups(analysis);
+        for (g, group) in groups.iter().enumerate() {
+            let next_derivation = groups.get(g + 1).map(|next| next[0].id.as_str());
+            self.add_group(&mut result, item, g, group, next_derivation);
+        }
+        result
+    }
+
+    fn tags(&self, tags: &[&str]) -> String {
+        let mut result = String::new();
+        for tag in tags {
+            result.push('+');
+            if self.0 == OflazerDialect::Starlang {
+                result.push_str(&tag.to_uppercase());
+            } else {
+                result.push_str(tag);
+            }
+        }
+        result
+    }
+
+    fn pos_name<'a>(&self, pos: &'a str) -> &'a str {
+        if pos == "Adv" && self.0 == OflazerDialect::Oflazer94 {
+            "Adverb"
+        } else {
+            pos
+        }
+    }
+
+    /// Whether the dialect is one of the two that split inflectional groups as the
+    /// METU-Sabancı treebank does.
+    fn treebank(&self) -> bool {
+        matches!(
+            self.0,
+            OflazerDialect::Oflazer94 | OflazerDialect::MetuSabanci
+        )
+    }
+
+    fn secondary_pos<'a>(&self, item: &'a Item) -> Option<&'a str> {
+        let starlang = self.0 == OflazerDialect::Starlang;
+        Some(match item.secondary_pos.as_str() {
+            "" | "Unk" => return None,
+            "Pers" if starlang => "Pers",
+            "Demons" => "DemonsP",
+            "Pers" => "PersP",
+            "Ques" => "QuesP",
+            "Reflex" => "ReflexP",
+            "Quant" => "QuantP",
+            "Dist" => "Distrib",
+            "RomanNumeral" => "Card",
+            "Abbrv" | "RegAbbrv" if item.primary_pos == "Noun" => "Prop",
+            "Abbrv" | "RegAbbrv" => return None,
+            "Time" if self.0 != OflazerDialect::Oflazer94 => return None,
+            "Email" | "Url" | "Mention" | "HashTag" | "Emoticon" | "Clock" | "Date"
+                if !starlang =>
+            {
+                return None;
+            }
+            secondary => secondary,
+        })
+    }
+
+    fn derivation<'a>(&self, id: &'a str) -> &'a str {
+        match (self.0, id) {
+            (OflazerDialect::Oflazer94, "NarrPart") => "PastPart",
+            (OflazerDialect::Oflazer94, "AorPart") => "PresPart",
+            (OflazerDialect::Starlang, "NotState") => "NotAbleState",
+            _ => id,
+        }
+    }
+
+    fn add_group(
+        &self,
+        result: &mut String,
+        item: &Item,
+        index: usize,
+        group: &[Morpheme],
+        next_derivation: Option<&str>,
+    ) {
+        let mut derivation = None;
+        let pos;
+        let ids;
+        if index == 0 {
+            pos = Some(item.primary_pos.as_str());
+            ids = self::ids(&group[1..]);
+            result.push_str(&self.tags(&[self.pos_name(&item.primary_pos)]));
+            if let Some(secondary) = self.secondary_pos(item) {
+                result.push_str(&self.tags(&[secondary]));
+            }
+        } else {
+            let id = group[0].id.as_str();
+            derivation = Some(id);
+            let target = group.get(1).and_then(pos_of);
+            ids = self::ids(&group[if target.is_some() { 2 } else { 1 }..]);
+            if id == "WithoutBeingAbleToHaveDoneSo" && self.0 != OflazerDialect::Starlang {
+                result.push_str("^DB");
+                result.push_str(&self.tags(&["Verb", "Able", "Neg"]));
+                result.push_str("^DB");
+                result.push_str(&self.tags(&[self.pos_name("Adv"), "WithoutHavingDoneSo"]));
+                return;
+            }
+            pos = self.add_derivation(result, id, target);
+        }
+        match pos {
+            Some("Noun" | "Pron") => self.add_nominal(result, &ids),
+            Some("Verb") => self.add_verbal(result, item, index, derivation, &ids, next_derivation),
+            _ => result.push_str(&self.tags(&ids)),
+        }
+    }
+
+    /// Writes the start of a derived group, and returns the part of speech whose
+    /// suffixes the rest of the group has.
+    fn add_derivation<'a>(
+        &self,
+        result: &mut String,
+        derivation: &str,
+        pos: Option<&'a str>,
+    ) -> Option<&'a str> {
+        let name = self.derivation(derivation);
+        result.push_str("^DB");
+        if self.treebank() {
+            // A participle used as a noun, as in "gelenler", is an adjective first.
+            if pos == Some("Noun") && matches!(derivation, "PresPart" | "NarrPart") {
+                result.push_str(&self.tags(&["Adj", name]));
+                result.push_str("^DB");
+                result.push_str(&self.tags(&["Noun", "Zero"]));
+                return pos;
+            }
+            // "-ki" makes a noun, as in "evdekiler", not a pronoun.
+            if pos == Some("Pron") && derivation == "Rel" {
+                result.push_str(&self.tags(&["Noun", "Rel"]));
+                return Some("Noun");
+            }
+        }
+        match pos {
+            Some(pos) => result.push_str(&self.tags(&[self.pos_name(pos), name])),
+            None => result.push_str(&self.tags(&[name])),
+        }
+        pos
+    }
+
+    /// Writes the agreement, possessive and case of a noun, with `Pnon` and `Nom` for
+    /// the ones the word has no suffix for.
+    fn add_nominal(&self, result: &mut String, ids: &[&str]) {
+        let Some(agreement) = ids.iter().position(|id| AGREEMENT.contains(id)) else {
+            result.push_str(&self.tags(ids));
+            return;
+        };
+        let mut i = agreement + 1;
+        let mut tags = ids[..i].to_vec();
+        for (slot, missing) in [(&POSSESSIVES[..], "Pnon"), (&CASES[..], "Nom")] {
+            match ids.get(i) {
+                Some(id) if slot.contains(id) => {
+                    tags.push(id);
+                    i += 1;
+                }
+                _ => tags.push(missing),
+            }
+        }
+        tags.extend_from_slice(&ids[i..]);
+        result.push_str(&self.tags(&tags));
+    }
+
+    /// Writes the polarity, tenses and person of a verb.
+    fn add_verbal(
+        &self,
+        result: &mut String,
+        item: &Item,
+        index: usize,
+        derivation: Option<&str>,
+        ids: &[&str],
+        next_derivation: Option<&str>,
+    ) {
+        let starlang = self.0 == OflazerDialect::Starlang;
+        let negative_verb = index == 0 && item.root == "değil";
+        let copula = index == 0 && item.lemma == "imek";
+        let mut ids = ids;
+        match ids.first() {
+            Some(&"Unable") => {
+                result.push_str("^DB");
+                result.push_str(&self.tags(&["Verb", "Able", "Neg"]));
+                ids = &ids[1..];
+            }
+            Some(&"Neg") => {
+                // "değil" is negative without a suffix, which only Starlang writes.
+                if !negative_verb || starlang {
+                    result.push_str(&self.tags(&["Neg"]));
+                }
+                ids = &ids[1..];
+            }
+            _ if !(negative_verb || copula || derivation == Some("Zero")) => {
+                let continues_stem = next_derivation.is_some_and(|next| {
+                    VERB_STEM_DERIVATIONS.contains(&next)
+                        || (next == "WithoutBeingAbleToHaveDoneSo" && !starlang)
+                });
+                if !continues_stem {
+                    result.push_str(&self.tags(&["Pos"]));
+                }
+            }
+            _ => {}
+        }
+
+        let split = if self.treebank() {
+            second_tense(ids)
+        } else {
+            None
+        };
+        if let Some(split) = split {
+            let mut second = ids[split..].to_vec();
+            if !second.iter().any(|id| AGREEMENT.contains(id)) {
+                second.push("A3sg");
+            }
+            result.push_str(&self.verb_tags(&ids[..split]));
+            result.push_str("^DB");
+            result.push_str(&self.tags(&["Verb", "Zero"]));
+            result.push_str(&self.verb_tags(&second));
+            return;
+        }
+        result.push_str(&self.verb_tags(ids));
+    }
+
+    /// The tags of a verb's suffixes, with "-dir" before the third person it follows:
+    /// `Cop+A3sg`.
+    fn verb_tags(&self, ids: &[&str]) -> String {
+        let mut tags = Vec::with_capacity(ids.len());
+        let mut i = 0;
+        while i < ids.len() {
+            if ids[i] == "A3sg" && ids.get(i + 1) == Some(&"Cop") {
+                tags.extend(["Cop", "A3sg"]);
+                i += 2;
+            } else {
+                tags.push(ids[i]);
+                i += 1;
+            }
+        }
+        self.tags(&tags)
+    }
+}
+
+/// The index of the tense that follows another one, such as the past in "geliyordu".
+fn second_tense(ids: &[&str]) -> Option<usize> {
+    let first = ids.iter().position(|id| TENSES.contains(id))?;
+    ids[first + 1..]
+        .iter()
+        .position(|id| SECOND_TENSES.contains(id))
+        .map(|i| first + 1 + i)
+}
+
+/// Python: `SegmentedFormatter.format`.
+fn segmented(analysis: &WordAnalysis, plus: bool) -> String {
+    let lemma = if analysis.item.primary_pos == "Punc" {
+        format!("{}{}", analysis.stem, analysis.suffix)
+    } else {
+        root_lemma(analysis)
+    };
+    let mut parts = vec![lemma.as_str()];
+    parts.extend(
+        analysis.morphemes[1..]
+            .iter()
+            .filter(|m| !m.surface.is_empty())
+            .map(|m| m.surface.as_str()),
+    );
+    parts.join(if plus { " + " } else { " " })
 }

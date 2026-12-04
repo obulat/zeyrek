@@ -20,8 +20,10 @@ from zeyrek.formatters import (
     MorphemesFormatter,
     OflazerFormatter,
     ReadableFormatter,
+    SegmentedFormatter,
     SequenceFormatter,
     StemEndingFormatter,
+    StrictOflazerFormatter,
     UDFormatter,
     UniMorphFormatter,
 )
@@ -192,6 +194,10 @@ def _rust_formatter(formatter: Formatter) -> "zeyrek_rs.Formatter | None":
         return zeyrek_rs.Formatter(
             "UniMorph", add_lemma_and_surface=formatter.add_lemma_and_surface
         )
+    if kind is StrictOflazerFormatter:
+        return zeyrek_rs.Formatter("StrictOflazer", dialect=formatter.dialect)
+    if kind is SegmentedFormatter:
+        return zeyrek_rs.Formatter("Segmented", separator=formatter.separator)
     return None
 
 
@@ -274,6 +280,8 @@ class MorphAnalyzer:
         "conllu": ConlluFormatter,
         "apertium": ApertiumFormatter,
         "unimorph": UniMorphFormatter,
+        "oflazer_strict": StrictOflazerFormatter,
+        "canonical_surface_sequence": SegmentedFormatter,
     }
 
     def __init__(
