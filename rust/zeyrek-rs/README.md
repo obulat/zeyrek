@@ -1,10 +1,10 @@
 # zeyrek-rs
 
-The Rust version of [zeyrek](https://github.com/obulat/zeyrek), the morphological
-analyzer and lemmatizer of Turkish. zeyrek installs it on the platforms it has wheels
-for, and `zeyrek.MorphAnalyzer` and `zeyrek.SpellChecker` run in it there. The results
-are the same as in Python, and come faster. It's released with zeyrek, at the same
-version, and reads its data files from the installed zeyrek package.
+The Rust version of [zeyrek](https://github.com/obulat/zeyrek), the Turkish natural
+language processing library. zeyrek installs it on the platforms it has wheels for, and
+its analyzer, spell checker, deasciifier, normalizer and dependency parser run in it
+there. The results are the same as in Python, and come faster. It's released with
+zeyrek, at the same version, and reads its data files from the installed zeyrek package.
 
 Use it through zeyrek:
 

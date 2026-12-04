@@ -1,7 +1,7 @@
 [project]
 name = "zeyrek"
 version = "1.0.0"
-description = "Python morphological analyzer and lemmatizer for Turkish"
+description = "Turkish natural language processing in Python, ported from Zemberek: morphological analysis, lemmatization, spell checking, normalization and more"
 authors = [
     {name = "Olga Bulat", email = "obulat@gmail.com"},
 ]
@@ -27,7 +27,7 @@ classifiers = [
     "Topic :: Text Processing :: Linguistic",
 ]
 # The analyzer in Rust, released with zeyrek at the same version. It's installed only
-# on the platforms it has wheels for: MorphAnalyzer and SpellChecker run in it there,
+# on the platforms it has wheels for: the analyzer and the tools built on it run in it there,
 # and in Python elsewhere.
 dependencies = [
     "zeyrek-rs==1.0.0; platform_python_implementation == 'CPython' and (sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64') or sys_platform == 'darwin' and (platform_machine == 'x86_64' or platform_machine == 'arm64') or sys_platform == 'win32' and platform_machine == 'AMD64')",

@@ -165,7 +165,7 @@ three places: zeyrek's `pyproject.toml`, the `zeyrek-rs==` requirement in the sa
 and `rust/zeyrek-rs/pyproject.toml`. The package and the docs read it from the first, and
 `tests/test_packaging.py` fails when the three differ.
 
-Bump the first two with `uv version --bump` (`patch`, `minor`, `major`, `alpha`, `beta`,
+Bump the two versions with `uv version --bump` (`patch`, `minor`, `major`, `alpha`, `beta`,
 `rc` or `stable`), change the requirement by hand, and update the lockfile. Open a pull
 request with the change, and tag `main` once it's merged:
 
