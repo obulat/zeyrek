@@ -3,8 +3,7 @@
 ![PyPI - Version](https://img.shields.io/pypi/v/zeyrek)
 
 Zeyrek is a partial port of the [Zemberek library](https://github.com/ahmetaa/zemberek-nlp) to Python for lemmatizing
-and analyzing Turkish language words. It is in alpha stage, and the API
-will probably change.
+and analyzing Turkish language words.
 
 
 * Free software: MIT license

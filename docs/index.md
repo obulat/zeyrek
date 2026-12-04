@@ -835,7 +835,7 @@ corpora support.
 
 ## Limitations
 
-Zeyrek is in alpha, and its API can still change. It ports Zemberek's morphological analysis,
+Zeyrek ports Zemberek's morphological analysis,
 disambiguation, tokenization and detokenization, spell checking, word generation,
 deasciification, the conversion of informal words to formal ones, the normalization of noisy
 text, syllables and hyphenation, number words, language identification and dependency parsing.
