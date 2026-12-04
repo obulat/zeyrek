@@ -1572,3 +1572,289 @@ def _unimorph_verb(item, ids: list[str], nominal: bool) -> str:
             tags.append(mood)
     tags += [tag for tag in (tense, aspect) if tag is not None]
     return ";".join([*tags, person, number, polarity, "DECL"])
+
+
+OFLAZER_DIALECTS = ("metu_sabanci", "oflazer94", "sak2008", "starlang")
+POSSESSIVES = {"Pnon", "P1sg", "P2sg", "P3sg", "P1pl", "P2pl", "P3pl"}
+# Derivations that keep building the verb stem, so the verb before them has no
+# polarity of its own: "yaptırmadı" is negative once, after the causative.
+VERB_STEM_DERIVATIONS = {
+    "Pass", "Caus", "Reflex", "Recip", "Able", "EverSince", "Repeat", "Almost",
+    "Hastily", "Stay", "Start",
+}  # fmt: skip
+SECOND_TENSES = {"Past", "Narr", "Cond"}
+OFLAZER_SECONDARY_POS = {
+    SecondaryPos.DemonstrativePron: "DemonsP",
+    SecondaryPos.PersonalPron: "PersP",
+    SecondaryPos.QuestionPron: "QuesP",
+    SecondaryPos.ReflexivePron: "ReflexP",
+    SecondaryPos.QuantitivePron: "QuantP",
+    SecondaryPos.Distribution: "Distrib",
+    SecondaryPos.RomanNumeral: "Card",
+}
+# The kinds of token that only Starlang tags.
+STARLANG_SECONDARY_POS = {
+    SecondaryPos.Email, SecondaryPos.Url, SecondaryPos.Mention, SecondaryPos.HashTag,
+    SecondaryPos.Emoticon, SecondaryPos.Clock, SecondaryPos.Date,
+}  # fmt: skip
+
+
+class StrictOflazerFormatter(Formatter):
+    """Writes an analysis as Kemal Oflazer's analyzer and the treebanks that use its
+    tags do, as Zemberek's `OflazerFormatter` does.
+
+    For example, `kitap+Noun+A3pl+P1pl+Abl` for "kitaplarımızdan" and
+    `git+Verb+Pos+Prog1+A3sg` for "gidiyor". Unlike `OflazerFormatter`, it starts
+    with the lemma, writes `Pnon` and `Nom` on nouns without a possessive or a case
+    suffix and `Pos` on verbs that aren't negative, and writes `Unable` as
+    `^DB+Verb+Able+Neg`.
+
+    Args:
+        dialect: The tagset to write:
+
+            - `"metu_sabanci"`: the METU-Sabancı treebank.
+            - `"oflazer94"`: Oflazer's analyzer of 1994, with `Adverb` for `Adv`,
+              `PastPart` for `NarrPart` and `PresPart` for `AorPart`.
+            - `"sak2008"`: Haşim Sak's analyzer, which starts with the root as the
+              dictionary has it and doesn't split a second tense off the verb.
+            - `"starlang"`: Starlang and KeNet, with the tags in capital letters,
+              as in `kitap+NOUN+A3PL+P1PL+ABL`.
+
+            The first two put a second tense, such as the past in "geliyordu", in a
+            group of its own: `gel+Verb+Pos+Prog1^DB+Verb+Zero+Past+A3sg`.
+    """
+
+    def __init__(self, dialect: str = "metu_sabanci"):
+        if dialect not in OFLAZER_DIALECTS:
+            raise ValueError(
+                f"Unknown dialect {dialect!r}, expected one of {OFLAZER_DIALECTS}"
+            )
+        self.dialect = dialect
+
+    def format(self, analysis: SingleAnalysis) -> str:
+        analysis = formal(analysis)
+        item = analysis.dict_item
+        if item.primary_pos == PrimaryPos.Punctuation:
+            return f"{analysis.stem}{analysis.suffix}+{self._tag('Punc')}"
+        parts = [item.root if self.dialect == "sak2008" else _root_lemma(analysis)]
+        groups = _groups(analysis)
+        for g, group in enumerate(groups):
+            next_derivation = groups[g + 1][0][0].id_ if g + 1 < len(groups) else None
+            self._add_group(parts, item, g, group, next_derivation)
+        return "".join(parts)
+
+    def _tag(self, tag: str) -> str:
+        return tag.upper() if self.dialect == "starlang" else tag
+
+    def _tags(self, *tags: str) -> str:
+        return "".join(f"+{self._tag(tag)}" for tag in tags)
+
+    def _pos_name(self, pos: PrimaryPos) -> str:
+        if pos == PrimaryPos.Adverb and self.dialect == "oflazer94":
+            return "Adverb"
+        return pos.value
+
+    def _treebank(self) -> bool:
+        """Whether the dialect is one of the two that split inflectional groups as
+        the METU-Sabancı treebank does."""
+        return self.dialect in ("oflazer94", "metu_sabanci")
+
+    def _secondary_pos(self, item) -> "str | None":
+        secondary = item.secondary_pos
+        if secondary in (SecondaryPos.NONE, SecondaryPos.UnknownSec):
+            return None
+        if secondary == SecondaryPos.PersonalPron and self.dialect == "starlang":
+            return "Pers"
+        if secondary in OFLAZER_SECONDARY_POS:
+            return OFLAZER_SECONDARY_POS[secondary]
+        if secondary in ABBREVIATIONS:
+            return "Prop" if item.primary_pos == PrimaryPos.Noun else None
+        if secondary == SecondaryPos.Time and self.dialect != "oflazer94":
+            return None
+        if secondary in STARLANG_SECONDARY_POS and self.dialect != "starlang":
+            return None
+        return secondary.value
+
+    def _derivation(self, id_: str) -> str:
+        if self.dialect == "oflazer94":
+            return {"NarrPart": "PastPart", "AorPart": "PresPart"}.get(id_, id_)
+        if self.dialect == "starlang" and id_ == "NotState":
+            return "NotAbleState"
+        return id_
+
+    def _add_group(
+        self,
+        parts: list[str],
+        item,
+        index: int,
+        group: tuple[tuple[Morpheme, str], ...],
+        next_derivation: "str | None",
+    ) -> None:
+        derivation = None
+        if index == 0:
+            pos = item.primary_pos
+            ids = [m.id_ for m, _ in group[1:]]
+            parts.append(self._tags(self._pos_name(pos)))
+            secondary = self._secondary_pos(item)
+            if secondary is not None:
+                parts.append(self._tags(secondary))
+        else:
+            derivation = group[0][0].id_
+            pos = group[1][0].pos if len(group) > 1 else None
+            ids = [m.id_ for m, _ in group[1 if pos is None else 2 :]]
+            if (
+                derivation == "WithoutBeingAbleToHaveDoneSo"
+                and self.dialect != "starlang"
+            ):
+                adverb = self._pos_name(PrimaryPos.Adverb)
+                parts.append(
+                    f"^DB{self._tags('Verb', 'Able', 'Neg')}"
+                    f"^DB{self._tags(adverb, 'WithoutHavingDoneSo')}"
+                )
+                return
+            pos = self._add_derivation(parts, derivation, pos)
+
+        if pos in (PrimaryPos.Noun, PrimaryPos.Pronoun):
+            self._add_nominal(parts, ids)
+        elif pos == PrimaryPos.Verb:
+            self._add_verbal(parts, item, index, derivation, ids, next_derivation)
+        else:
+            parts.append(self._tags(*ids))
+
+    def _add_derivation(
+        self, parts: list[str], derivation: str, pos: "PrimaryPos | None"
+    ) -> "PrimaryPos | None":
+        """Writes the start of a derived group, and returns the part of speech
+        whose suffixes the rest of the group has."""
+        name = self._derivation(derivation)
+        if self._treebank():
+            # A participle used as a noun, as in "gelenler", is an adjective first.
+            if pos == PrimaryPos.Noun and derivation in ("PresPart", "NarrPart"):
+                parts.append(
+                    f"^DB{self._tags('Adj', name)}^DB{self._tags('Noun', 'Zero')}"
+                )
+                return pos
+            # "-ki" makes a noun, as in "evdekiler", not a pronoun.
+            if pos == PrimaryPos.Pronoun and derivation == "Rel":
+                parts.append(f"^DB{self._tags('Noun', 'Rel')}")
+                return PrimaryPos.Noun
+        if pos is None:
+            parts.append(f"^DB{self._tags(name)}")
+        else:
+            parts.append(f"^DB{self._tags(self._pos_name(pos), name)}")
+        return pos
+
+    def _add_nominal(self, parts: list[str], ids: list[str]) -> None:
+        """Writes the agreement, possessive and case of a noun, with `Pnon` and
+        `Nom` for the ones the word has no suffix for."""
+        agreement = next((i for i, id_ in enumerate(ids) if id_ in AGREEMENT), None)
+        if agreement is None:
+            parts.append(self._tags(*ids))
+            return
+        i = agreement + 1
+        tags = ids[:i]
+        for slot, missing in ((POSSESSIVES, "Pnon"), (cases, "Nom")):
+            if i < len(ids) and ids[i] in slot:
+                tags.append(ids[i])
+                i += 1
+            else:
+                tags.append(missing)
+        parts.append(self._tags(*tags, *ids[i:]))
+
+    def _add_verbal(
+        self,
+        parts: list[str],
+        item,
+        index: int,
+        derivation: "str | None",
+        ids: list[str],
+        next_derivation: "str | None",
+    ) -> None:
+        """Writes the polarity, tenses and person of a verb."""
+        negative_verb = index == 0 and item.root == "değil"
+        copula = index == 0 and item.lemma == "imek"
+        if ids and ids[0] == "Unable":
+            parts.append(f"^DB{self._tags('Verb', 'Able', 'Neg')}")
+            ids = ids[1:]
+        elif ids and ids[0] == "Neg":
+            # "değil" is negative without a suffix, which only Starlang writes.
+            if not negative_verb or self.dialect == "starlang":
+                parts.append(self._tags("Neg"))
+            ids = ids[1:]
+        elif not (negative_verb or copula or derivation == "Zero"):
+            continues_stem = next_derivation in VERB_STEM_DERIVATIONS or (
+                next_derivation == "WithoutBeingAbleToHaveDoneSo"
+                and self.dialect != "starlang"
+            )
+            if not continues_stem:
+                parts.append(self._tags("Pos"))
+
+        if self._treebank():
+            split = self._second_tense(ids)
+            if split > 0:
+                second = ids[split:]
+                if not AGREEMENT.intersection(second):
+                    second.append("A3sg")
+                parts.append(
+                    f"{self._verb_tags(ids[:split])}"
+                    f"^DB{self._tags('Verb', 'Zero')}{self._verb_tags(second)}"
+                )
+                return
+        parts.append(self._verb_tags(ids))
+
+    @staticmethod
+    def _second_tense(ids: list[str]) -> int:
+        """The index of the tense that follows another one, such as the past in
+        "geliyordu", or -1 if there is none."""
+        has_tense = False
+        for i, id_ in enumerate(ids):
+            if not has_tense:
+                has_tense = id_ in TENSES
+            elif id_ in SECOND_TENSES:
+                return i
+        return -1
+
+    def _verb_tags(self, ids: list[str]) -> str:
+        """The tags of a verb's suffixes, with "-dir" before the third person it
+        follows: `Cop+A3sg`."""
+        tags = []
+        i = 0
+        while i < len(ids):
+            if ids[i] == "A3sg" and i + 1 < len(ids) and ids[i + 1] == "Cop":
+                tags += ["Cop", "A3sg"]
+                i += 2
+            else:
+                tags.append(ids[i])
+                i += 1
+        return self._tags(*tags)
+
+
+class SegmentedFormatter(Formatter):
+    """Writes the lemma and the letters of each suffix, as Zemberek's
+    `SegmentedSurfaceFormatter` does.
+
+    For example, `kitap ımız dan` for "kitabımızdan" and `git iyor` for "gidiyor".
+    The root is written as its lemma has it, without the sound changes of the word,
+    so that every form of a word starts with the same letters. `SequenceFormatter`
+    writes the root as it is in the word: `kitab ımız dan`.
+
+    Args:
+        separator: What to write between the parts: `" "` or `" + "`.
+    """
+
+    separators = (" ", " + ")
+
+    def __init__(self, separator: str = " "):
+        if separator not in self.separators:
+            raise ValueError(
+                f"Unknown separator {separator!r}, expected one of {self.separators}"
+            )
+        self.separator = separator
+
+    def format(self, analysis: SingleAnalysis) -> str:
+        if analysis.dict_item.primary_pos == PrimaryPos.Punctuation:
+            lemma = analysis.stem + analysis.suffix
+        else:
+            lemma = _root_lemma(analysis)
+        suffixes = [surface for _, surface in analysis.morphemes[1:] if surface]
+        return self.separator.join([lemma, *suffixes])

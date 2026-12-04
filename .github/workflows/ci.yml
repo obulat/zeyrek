@@ -166,6 +166,29 @@ jobs:
         cargo build --locked -p zeyrek-core --lib --target wasm32-unknown-unknown
         cargo build --locked -p zeyrek-core --lib --no-default-features --target wasm32-unknown-unknown
 
+    # wasm-bindgen-cli must be the version of the wasm-bindgen crate.
+    - name: Read the version of wasm-bindgen
+      id: wasm-bindgen
+      working-directory: rust
+      run: >-
+        cargo tree --locked -p zeyrek-wasm -e normal --depth 1 --prefix none -f '{p}'
+        | sed -n 's/^wasm-bindgen v\(.*\)$/version=\1/p'
+        >> "$GITHUB_OUTPUT"
+
+    - uses: taiki-e/install-action@v2
+      with:
+        tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: lts/*
+
+    - name: Build zeyrek-wasm and test it in Node
+      working-directory: rust/zeyrek-wasm
+      run: |
+        ./build.sh
+        node --test test.mjs
+
   build:
     runs-on: ubuntu-latest
     strategy:
@@ -185,8 +208,15 @@ jobs:
     - name: Install dependencies
       run: uv sync --locked --no-group docs --no-install-package zeyrek-rs
 
+    # Codecov gets the coverage of 3.13 only, so the other Pythons run without it.
+    # On 3.13 coverage measures through sys.monitoring: the tests take less than
+    # half the time they take with its default trace function.
     - name: Test with pytest
-      run: uv run --no-sync pytest
+      env:
+        COVERAGE_CORE: sysmon
+      run: >-
+        uv run --no-sync pytest -n auto
+        ${{ matrix.python-version != '3.13' && '--no-cov' || '' }}
 
     - name: Upload coverage to Codecov
       if: matrix.python-version == '3.13'

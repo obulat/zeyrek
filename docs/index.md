@@ -460,6 +460,53 @@ These formatters write a word at a time, so CoNLL-U's other columns and its mult
 such as `İstanbul'daydı` split into `İstanbul'da` and `ydı`, are left to the program that writes the
 sentence.
 
+### Oflazer's tags and segmented words
+
+`"oflazer_strict"` writes an analysis as Kemal Oflazer's analyzer and the treebanks that use its
+tags do, as Zemberek's `OflazerFormatter` does. Unlike `"oflazer"`, it starts with the lemma, writes
+`Pnon` and `Nom` on nouns without a possessive or a case suffix and `Pos` on verbs that aren't
+negative, and writes `Unable` as `^DB+Verb+Able+Neg`:
+
+```pycon
+>>> from zeyrek.formatters import StrictOflazerFormatter
+>>> analyzer.formatter = StrictOflazerFormatter()
+>>> analyzer.analyze_word("kitabımız")[0].formatted
+'kitap+Noun+A3sg+P1pl+Nom'
+>>> analyzer.analyze_word("gelemedi")[0].formatted
+'gel+Verb^DB+Verb+Able+Neg+Past+A3sg'
+```
+
+`StrictOflazerFormatter` takes the tagset to write:
+
+| Dialect | Tagset | `geliyordu` |
+|---|---|---|
+| `"metu_sabanci"` | The METU-Sabancı treebank, the default | `gel+Verb+Pos+Prog1^DB+Verb+Zero+Past+A3sg` |
+| `"oflazer94"` | Oflazer's analyzer of 1994, with `Adverb` for `Adv`, `PastPart` for `NarrPart` and `PresPart` for `AorPart` | `gel+Verb+Pos+Prog1^DB+Verb+Zero+Past+A3sg` |
+| `"sak2008"` | Haşim Sak's analyzer, which doesn't split a second tense off the verb | `gel+Verb+Pos+Prog1+Past+A3sg` |
+| `"starlang"` | Starlang and KeNet, with the tags in capital letters | `gel+VERB+POS+PROG1+PAST+A3SG` |
+
+```pycon
+>>> analyzer.formatter = StrictOflazerFormatter("starlang")
+>>> analyzer.analyze_word("geliyordu")[0].formatted
+'gel+VERB+POS+PROG1+PAST+A3SG'
+```
+
+`"canonical_surface_sequence"` writes the lemma and the letters of each suffix, as Zemberek's
+`SegmentedSurfaceFormatter` does. The root is written as its lemma has it, without the sound
+changes of the word, so every form of a word starts with the same letters, where
+`"surface_sequence"` writes `kitab ımız dan`. `SegmentedFormatter(" + ")` puts ` + ` between
+the parts:
+
+```pycon
+>>> from zeyrek.formatters import SegmentedFormatter
+>>> analyzer.formatter = SegmentedFormatter()
+>>> analyzer.analyze_word("kitabımızdan")[0].formatted
+'kitap ımız dan'
+>>> analyzer.formatter = SegmentedFormatter(" + ")
+>>> analyzer.analyze_word("gidiyor")[0].formatted
+'git + iyor'
+```
+
 ### Analyses in grammar terms
 
 `formatter="leipzig"`, `"turkish"` or `"russian"` writes each analysis in the terms of a grammar

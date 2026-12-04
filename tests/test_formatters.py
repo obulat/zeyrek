@@ -3,7 +3,13 @@ from pathlib import Path
 
 import pytest
 
-from zeyrek.formatters import ApertiumFormatter, ConlluFormatter, UniMorphFormatter
+from zeyrek.formatters import (
+    ApertiumFormatter,
+    ConlluFormatter,
+    SegmentedFormatter,
+    StrictOflazerFormatter,
+    UniMorphFormatter,
+)
 from zeyrek.morphology import MorphAnalyzer
 
 
@@ -136,6 +142,10 @@ def test_ud_future_tense_with_evidential(analyzer):
         ("apertium", "gidiyor", "git<v><prog><p3><sg>"),
         ("unimorph", "kitaplarımızdan", "kitap\tkitaplarımızdan\tN;ABL;PL;PSS1P"),
         ("unimorph", "gidiyor", "gitmek\tgidiyor\tV;IND;PRS;PROG;3;SG;POS;DECL"),
+        ("oflazer_strict", "kitaplarımızdan", "kitap+Noun+A3pl+P1pl+Abl"),
+        ("oflazer_strict", "gidiyor", "git+Verb+Pos+Prog1+A3sg"),
+        ("canonical_surface_sequence", "kitaplarımızdan", "kitap lar ımız dan"),
+        ("canonical_surface_sequence", "gidiyor", "git iyor"),
     ],
 )
 def test_zemberek_formats(formatter, word, formatted):
@@ -191,3 +201,45 @@ def test_unimorph_without_lemma_and_surface():
 def test_conllu_formatter_rejects_an_unknown_dialect():
     with pytest.raises(ValueError, match="dialect"):
         ConlluFormatter("ud")
+
+
+# Zemberek 0.21.0's output for every analysis of words that between them have every
+# tag and tag pair that its strict Oflazer formatter writes, in each dialect, for the
+# 10,000 most frequent words and for tokens such as emails, dates and numbers. Each
+# line is a word, the four dialects, then the two segmented formats.
+ZEMBEREK_OFLAZER = Path(__file__).parent / "data" / "oflazer-zemberek.tsv"
+OFLAZER_FORMATTERS = [
+    StrictOflazerFormatter("oflazer94"),
+    StrictOflazerFormatter("metu_sabanci"),
+    StrictOflazerFormatter("sak2008"),
+    StrictOflazerFormatter("starlang"),
+    SegmentedFormatter(),
+    SegmentedFormatter(" + "),
+]
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+@pytest.mark.parametrize(
+    ("column", "formatter"),
+    enumerate(OFLAZER_FORMATTERS, start=1),
+    ids=["oflazer94", "metu_sabanci", "sak2008", "starlang", "space", "plus"],
+)
+def test_oflazer_and_segmented_write_what_zemberek_does(column, formatter, pure_python):
+    expected = defaultdict(list)
+    for line in ZEMBEREK_OFLAZER.read_text("utf8").splitlines():
+        columns = line.split("\t")
+        expected[columns[0]].append(columns[column])
+    analyzer = MorphAnalyzer(formatter=formatter, pure_python=pure_python)
+    for word, formats in expected.items():
+        formatted = [parse.formatted for parse in analyzer.analyze_word(word)]
+        assert not Counter(formats) - Counter(formatted), word
+
+
+def test_strict_oflazer_formatter_rejects_an_unknown_dialect():
+    with pytest.raises(ValueError, match="dialect"):
+        StrictOflazerFormatter("boun")
+
+
+def test_segmented_formatter_rejects_an_unknown_separator():
+    with pytest.raises(ValueError, match="separator"):
+        SegmentedFormatter("-")

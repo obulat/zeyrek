@@ -1,5 +1,5 @@
 [workspace]
-members = ["zeyrek-core", "zeyrek-rs"]
+members = ["zeyrek-core", "zeyrek-rs", "zeyrek-wasm"]
 resolver = "2"
 
 [workspace.package]

@@ -152,8 +152,8 @@ struct Formatter(zeyrek_core::Formatter);
 impl Formatter {
     /// The formatter of a class of `zeyrek.formatters`, named without `Formatter`,
     /// such as `Oflazer`, with the arguments of that class. Raises `ValueError` for
-    /// an unknown name, style or dialect, or a `Sequence` without surfaces and
-    /// morphemes.
+    /// an unknown name, style, dialect or separator, or a `Sequence` without surfaces
+    /// and morphemes.
     #[new]
     #[pyo3(signature = (
         kind,
@@ -161,17 +161,20 @@ impl Formatter {
         use_root = false,
         add_morphemes = true,
         style = "leipzig",
-        dialect = "boun",
+        dialect = None,
         add_lemma_and_surface = true,
+        separator = " ",
     ))]
+    #[allow(clippy::too_many_arguments)]
     fn new(
         kind: &str,
         add_surface: bool,
         use_root: bool,
         add_morphemes: bool,
         style: &str,
-        dialect: &str,
+        dialect: Option<&str>,
         add_lemma_and_surface: bool,
+        separator: &str,
     ) -> PyResult<Self> {
         use zeyrek_core::Formatter as F;
         let style = match style {
@@ -180,15 +183,8 @@ impl Formatter {
             "russian" => zeyrek_core::Style::Russian,
             _ => return Err(PyValueError::new_err(format!("Unknown style {style:?}"))),
         };
-        let dialect = match dialect {
-            "boun" => zeyrek_core::Dialect::Boun,
-            "imst" => zeyrek_core::Dialect::Imst,
-            _ => {
-                return Err(PyValueError::new_err(format!(
-                    "Unknown dialect {dialect:?}"
-                )));
-            }
-        };
+        let unknown_dialect =
+            |dialect: &str| PyValueError::new_err(format!("Unknown dialect {dialect:?}"));
         Ok(Formatter(match kind {
             "Default" => F::Default { add_surface },
             "Morphemes" => F::Morphemes { add_surface },
@@ -205,10 +201,32 @@ impl Formatter {
             "StemEnding" => F::StemEnding,
             "UD" => F::Ud { add_surface },
             "Readable" => F::Readable(style),
-            "Conllu" => F::Conllu(dialect),
+            "Conllu" => F::Conllu(match dialect.unwrap_or("boun") {
+                "boun" => zeyrek_core::Dialect::Boun,
+                "imst" => zeyrek_core::Dialect::Imst,
+                dialect => return Err(unknown_dialect(dialect)),
+            }),
             "Apertium" => F::Apertium,
             "UniMorph" => F::UniMorph {
                 add_lemma_and_surface,
+            },
+            "StrictOflazer" => F::StrictOflazer(match dialect.unwrap_or("metu_sabanci") {
+                "metu_sabanci" => zeyrek_core::OflazerDialect::MetuSabanci,
+                "oflazer94" => zeyrek_core::OflazerDialect::Oflazer94,
+                "sak2008" => zeyrek_core::OflazerDialect::Sak2008,
+                "starlang" => zeyrek_core::OflazerDialect::Starlang,
+                dialect => return Err(unknown_dialect(dialect)),
+            }),
+            "Segmented" => F::Segmented {
+                plus: match separator {
+                    " " => false,
+                    " + " => true,
+                    _ => {
+                        return Err(PyValueError::new_err(format!(
+                            "Unknown separator {separator:?}"
+                        )));
+                    }
+                },
             },
             _ => return Err(PyValueError::new_err(format!("Unknown formatter {kind:?}"))),
         }))

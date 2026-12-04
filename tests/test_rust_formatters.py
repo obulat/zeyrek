@@ -19,8 +19,10 @@ from zeyrek.formatters import (
     MorphemesFormatter,
     OflazerFormatter,
     ReadableFormatter,
+    SegmentedFormatter,
     SequenceFormatter,
     StemEndingFormatter,
+    StrictOflazerFormatter,
     UDFormatter,
     UniMorphFormatter,
 )
@@ -50,7 +52,19 @@ FORMATTERS = [
     (UniMorphFormatter(), ("UniMorph",)),
     (
         UniMorphFormatter(add_lemma_and_surface=False),
-        ("UniMorph", True, False, True, "leipzig", "boun", False),
+        ("UniMorph", True, False, True, "leipzig", None, False),
+    ),
+    *[
+        (
+            StrictOflazerFormatter(dialect),
+            ("StrictOflazer", True, False, True, "leipzig", dialect),
+        )
+        for dialect in ("metu_sabanci", "oflazer94", "sak2008", "starlang")
+    ],
+    (SegmentedFormatter(), ("Segmented",)),
+    (
+        SegmentedFormatter(" + "),
+        ("Segmented", True, False, True, "leipzig", None, True, " + "),
     ),
 ]
 

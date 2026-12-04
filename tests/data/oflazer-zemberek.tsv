@@ -1,0 +1,431 @@
+bu	bu+Det	bu+Det	bu+Det	bu+DET	bu	bu
+bu	bu+Pron+DemonsP+A3sg+Pnon+Nom	bu+Pron+DemonsP+A3sg+Pnon+Nom	bu+Pron+DemonsP+A3sg+Pnon+Nom	bu+PRON+DEMONSP+A3SG+PNON+NOM	bu	bu
+için	için+Postp+PCNom	için+Postp+PCNom	için+Postp+PCNom	için+POSTP+PCNOM	için	için
+için	için+Postp+PCGen	için+Postp+PCGen	için+Postp+PCGen	için+POSTP+PCGEN	için	için
+için	iç+Verb+Pos+Imp+A2pl	iç+Verb+Pos+Imp+A2pl	iç+Verb+Pos+Imp+A2pl	iç+VERB+POS+IMP+A2PL	iç in	iç + in
+için	iç+Noun+A3sg+Pnon+Gen	iç+Noun+A3sg+Pnon+Gen	iç+Noun+A3sg+Pnon+Gen	iç+NOUN+A3SG+PNON+GEN	iç in	iç + in
+için	iç+Noun+A3sg+P2sg+Nom	iç+Noun+A3sg+P2sg+Nom	iç+Noun+A3sg+P2sg+Nom	iç+NOUN+A3SG+P2SG+NOM	iç in	iç + in
+için	iç+Adj^DB+Noun+Zero+A3sg+Pnon+Gen	iç+Adj^DB+Noun+Zero+A3sg+Pnon+Gen	iç+Adj^DB+Noun+Zero+A3sg+Pnon+Gen	iç+ADJ^DB+NOUN+ZERO+A3SG+PNON+GEN	iç in	iç + in
+için	iç+Adj^DB+Noun+Zero+A3sg+P2sg+Nom	iç+Adj^DB+Noun+Zero+A3sg+P2sg+Nom	iç+Adj^DB+Noun+Zero+A3sg+P2sg+Nom	iç+ADJ^DB+NOUN+ZERO+A3SG+P2SG+NOM	iç in	iç + in
+olarak	ol+Verb+Pos^DB+Adverb+ByDoingSo	ol+Verb+Pos^DB+Adv+ByDoingSo	ol+Verb+Pos^DB+Adv+ByDoingSo	ol+VERB+POS^DB+ADV+BYDOINGSO	ol arak	ol + arak
+ne	ne+Adj	ne+Adj	ne+Adj	ne+ADJ	ne	ne
+ne	ne+Adverb	ne+Adv	ne+Adv	ne+ADV	ne	ne
+ne	ne+Conj	ne+Conj	ne+Conj	ne+CONJ	ne	ne
+ne	ne+Interj	ne+Interj	ne+Interj	ne+INTERJ	ne	ne
+ne	ne+Pron+QuesP+A3sg+Pnon+Nom	ne+Pron+QuesP+A3sg+Pnon+Nom	ne+Pron+QuesP+A3sg+Pnon+Nom	ne+PRON+QUESP+A3SG+PNON+NOM	ne	ne
+ne	ne+Noun+A3sg+Pnon+Nom	ne+Noun+A3sg+Pnon+Nom	ne+Noun+A3sg+Pnon+Nom	ne+NOUN+A3SG+PNON+NOM	ne	ne
+ne	Ne+Noun+Prop+A3sg+Pnon+Nom	Ne+Noun+Prop+A3sg+Pnon+Nom	ne+Noun+Prop+A3sg+Pnon+Nom	Ne+NOUN+PROP+A3SG+PNON+NOM	Ne	Ne
+ise	ise+Adverb	ise+Adv	ise+Adv	ise+ADV	ise	ise
+ise	i+Verb+Cond+A3sg	i+Verb+Cond+A3sg	i+Verb+Cond+A3sg	i+VERB+COND+A3SG	i se	i + se
+ise	is+Noun+A3sg+Pnon+Dat	is+Noun+A3sg+Pnon+Dat	is+Noun+A3sg+Pnon+Dat	is+NOUN+A3SG+PNON+DAT	is e	is + e
+değil	değil+Conj	değil+Conj	değil+Conj	değil+CONJ	değil	değil
+değil	değil+Verb+Pres+A3sg	değil+Verb+Pres+A3sg	değil+Verb+Pres+A3sg	değil+VERB+NEG+PRES+A3SG	değil	değil
+değil	değ+Verb^DB+Verb+Pass+Pos+Imp+A2sg	değ+Verb^DB+Verb+Pass+Pos+Imp+A2sg	değ+Verb^DB+Verb+Pass+Pos+Imp+A2sg	değ+VERB^DB+VERB+PASS+POS+IMP+A2SG	değ il	değ + il
+olduğu	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+VERB+POS^DB+ADJ+PASTPART+P3SG	ol duğ u	ol + duğ + u
+olduğu	ol+Verb+Pos^DB+Noun+PastPart+A3sg+Pnon+Acc	ol+Verb+Pos^DB+Noun+PastPart+A3sg+Pnon+Acc	ol+Verb+Pos^DB+Noun+PastPart+A3sg+Pnon+Acc	ol+VERB+POS^DB+NOUN+PASTPART+A3SG+PNON+ACC	ol duğ u	ol + duğ + u
+olduğu	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	ol+VERB+POS^DB+NOUN+PASTPART+A3SG+P3SG+NOM	ol duğ u	ol + duğ + u
+önce	önce+Adverb	önce+Adv	önce+Adv	önce+ADV	önce	önce
+önce	önce+Postp+PCAbl	önce+Postp+PCAbl	önce+Postp+PCAbl	önce+POSTP+PCABL	önce	önce
+önce	ön+Adj^DB+Adverb+Ly	ön+Adj^DB+Adv+Ly	ön+Adj^DB+Adv+Ly	ön+ADJ^DB+ADV+LY	ön ce	ön + ce
+önce	ön+Adj^DB+Adj+AsIf	ön+Adj^DB+Adj+AsIf	ön+Adj^DB+Adj+AsIf	ön+ADJ^DB+ADJ+ASIF	ön ce	ön + ce
+önce	ön+Noun+A3sg+Pnon+Equ	ön+Noun+A3sg+Pnon+Equ	ön+Noun+A3sg+Pnon+Equ	ön+NOUN+A3SG+PNON+EQU	ön ce	ön + ce
+önce	önce+Noun+Time+A3sg+Pnon+Nom	önce+Noun+A3sg+Pnon+Nom	önce+Noun+A3sg+Pnon+Nom	önce+NOUN+A3SG+PNON+NOM	önce	önce
+Türkiye	Türki+Noun+Prop+A3sg+Pnon+Dat	Türki+Noun+Prop+A3sg+Pnon+Dat	türki+Noun+Prop+A3sg+Pnon+Dat	Türki+NOUN+PROP+A3SG+PNON+DAT	Türki ye	Türki + ye
+Türkiye	Türkiye+Noun+Prop+A3sg+Pnon+Nom	Türkiye+Noun+Prop+A3sg+Pnon+Nom	türkiye+Noun+Prop+A3sg+Pnon+Nom	Türkiye+NOUN+PROP+A3SG+PNON+NOM	Türkiye	Türkiye
+Türkiye	Türki+Adj+Prop^DB+Noun+Zero+A3sg+Pnon+Dat	Türki+Adj+Prop^DB+Noun+Zero+A3sg+Pnon+Dat	türki+Adj+Prop^DB+Noun+Zero+A3sg+Pnon+Dat	Türki+ADJ+PROP^DB+NOUN+ZERO+A3SG+PNON+DAT	Türki ye	Türki + ye
+üzerine	üzerine+Adverb	üzerine+Adv	üzerine+Adv	üzerine+ADV	üzerine	üzerine
+üzerine	Üzer+Noun+Prop+A3sg+P2sg+Dat	Üzer+Noun+Prop+A3sg+P2sg+Dat	üzer+Noun+Prop+A3sg+P2sg+Dat	Üzer+NOUN+PROP+A3SG+P2SG+DAT	Üzer in e	Üzer + in + e
+üzerine	Üzer+Noun+Prop+A3sg+P3sg+Dat	Üzer+Noun+Prop+A3sg+P3sg+Dat	üzer+Noun+Prop+A3sg+P3sg+Dat	Üzer+NOUN+PROP+A3SG+P3SG+DAT	Üzer i ne	Üzer + i + ne
+üzerine	üzeri+Noun+A3sg+Pnon+Dat	üzeri+Noun+A3sg+Pnon+Dat	üzeri+Noun+A3sg+Pnon+Dat	üzeri+NOUN+A3SG+PNON+DAT	üzeri ne	üzeri + ne
+üzerine	üzeri+Noun+A3sg+P2sg+Dat	üzeri+Noun+A3sg+P2sg+Dat	üzeri+Noun+A3sg+P2sg+Dat	üzeri+NOUN+A3SG+P2SG+DAT	üzeri n e	üzeri + n + e
+üzerine	üzeri+Noun+A3sg+P3sg+Dat	üzeri+Noun+A3sg+P3sg+Dat	üzeri+Noun+A3sg+P3sg+Dat	üzeri+NOUN+A3SG+P3SG+DAT	üzeri ne	üzeri + ne
+birlikte	birlikte+Postp+PCIns	birlikte+Postp+PCIns	birlikte+Postp+PCIns	birlikte+POSTP+PCINS	birlikte	birlikte
+birlikte	birlikte+Adverb	birlikte+Adv	birlikte+Adv	birlikte+ADV	birlikte	birlikte
+birlikte	birlik+Noun+A3sg+Pnon+Loc	birlik+Noun+A3sg+Pnon+Loc	birlik+Noun+A3sg+Pnon+Loc	birlik+NOUN+A3SG+PNON+LOC	birlik te	birlik + te
+birlikte	Birlik+Noun+Prop+A3sg+Pnon+Loc	Birlik+Noun+Prop+A3sg+Pnon+Loc	birlik+Noun+Prop+A3sg+Pnon+Loc	Birlik+NOUN+PROP+A3SG+PNON+LOC	Birlik te	Birlik + te
+birlikte	bir+Adj^DB+Noun+Ness+A3sg+Pnon+Loc	bir+Adj^DB+Noun+Ness+A3sg+Pnon+Loc	bir+Adj^DB+Noun+Ness+A3sg+Pnon+Loc	bir+ADJ^DB+NOUN+NESS+A3SG+PNON+LOC	bir lik te	bir + lik + te
+birlikte	bir+Num+Card^DB+Noun+Ness+A3sg+Pnon+Loc	bir+Num+Card^DB+Noun+Ness+A3sg+Pnon+Loc	bir+Num+Card^DB+Noun+Ness+A3sg+Pnon+Loc	bir+NUM+CARD^DB+NOUN+NESS+A3SG+PNON+LOC	bir lik te	bir + lik + te
+birlikte	birlik+Adj^DB+Noun+Zero+A3sg+Pnon+Loc	birlik+Adj^DB+Noun+Zero+A3sg+Pnon+Loc	birlik+Adj^DB+Noun+Zero+A3sg+Pnon+Loc	birlik+ADJ^DB+NOUN+ZERO+A3SG+PNON+LOC	birlik te	birlik + te
+birlikte	bir+Num+Card^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Noun+Ness+A3sg+Pnon+Loc	bir+Num+Card^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Noun+Ness+A3sg+Pnon+Loc	bir+Num+Card^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Noun+Ness+A3sg+Pnon+Loc	bir+NUM+CARD^DB+NOUN+ZERO+A3SG+PNON+NOM^DB+NOUN+NESS+A3SG+PNON+LOC	bir lik te	bir + lik + te
+biri	biri+Pron+QuantP+A3sg+P3sg+Nom	biri+Pron+QuantP+A3sg+P3sg+Nom	biri+Pron+QuantP+A3sg+P3sg+Nom	biri+PRON+QUANTP+A3SG+P3SG+NOM	biri	biri
+biri	bir+Adj^DB+Noun+Zero+A3sg+Pnon+Acc	bir+Adj^DB+Noun+Zero+A3sg+Pnon+Acc	bir+Adj^DB+Noun+Zero+A3sg+Pnon+Acc	bir+ADJ^DB+NOUN+ZERO+A3SG+PNON+ACC	bir i	bir + i
+biri	bir+Adj^DB+Noun+Zero+A3sg+P3sg+Nom	bir+Adj^DB+Noun+Zero+A3sg+P3sg+Nom	bir+Adj^DB+Noun+Zero+A3sg+P3sg+Nom	bir+ADJ^DB+NOUN+ZERO+A3SG+P3SG+NOM	bir i	bir + i
+biri	bir+Num+Card^DB+Noun+Zero+A3sg+Pnon+Acc	bir+Num+Card^DB+Noun+Zero+A3sg+Pnon+Acc	bir+Num+Card^DB+Noun+Zero+A3sg+Pnon+Acc	bir+NUM+CARD^DB+NOUN+ZERO+A3SG+PNON+ACC	bir i	bir + i
+biri	bir+Num+Card^DB+Noun+Zero+A3sg+P3sg+Nom	bir+Num+Card^DB+Noun+Zero+A3sg+P3sg+Nom	bir+Num+Card^DB+Noun+Zero+A3sg+P3sg+Nom	bir+NUM+CARD^DB+NOUN+ZERO+A3SG+P3SG+NOM	bir i	bir + i
+olsun	ol+Verb+Pos+Imp+A3sg	ol+Verb+Pos+Imp+A3sg	ol+Verb+Pos+Imp+A3sg	ol+VERB+POS+IMP+A3SG	ol sun	ol + sun
+biz	biz+Noun+A3sg+Pnon+Nom	biz+Noun+A3sg+Pnon+Nom	biz+Noun+A3sg+Pnon+Nom	biz+NOUN+A3SG+PNON+NOM	biz	biz
+biz	biz+Pron+PersP+A1pl+Pnon+Nom	biz+Pron+PersP+A1pl+Pnon+Nom	biz+Pron+PersP+A1pl+Pnon+Nom	biz+PRON+PERS+A1PL+PNON+NOM	biz	biz
+ediyor	et+Verb+Pos+Prog1+A3sg	et+Verb+Pos+Prog1+A3sg	et+Verb+Pos+Prog1+A3sg	et+VERB+POS+PROG1+A3SG	et iyor	et + iyor
+yüksek	yüksek+Adj	yüksek+Adj	yüksek+Adj	yüksek+ADJ	yüksek	yüksek
+yüksek	yüksek+Noun+A3sg+Pnon+Nom	yüksek+Noun+A3sg+Pnon+Nom	yüksek+Noun+A3sg+Pnon+Nom	yüksek+NOUN+A3SG+PNON+NOM	yüksek	yüksek
+yüksek	Yüksek+Noun+Prop+A3sg+Pnon+Nom	Yüksek+Noun+Prop+A3sg+Pnon+Nom	yüksek+Noun+Prop+A3sg+Pnon+Nom	Yüksek+NOUN+PROP+A3SG+PNON+NOM	Yüksek	Yüksek
+yüksek	yük+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Cond+A1pl	yük+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Cond+A1pl	yük+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Cond+A1pl	yük+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+COND+A1PL	yük se k	yük + se + k
+olabilir	ol+Verb^DB+Verb+Able+Pos+Aor+A3sg	ol+Verb^DB+Verb+Able+Pos+Aor+A3sg	ol+Verb^DB+Verb+Able+Pos+Aor+A3sg	ol+VERB^DB+VERB+ABLE+POS+AOR+A3SG	ol abil ir	ol + abil + ir
+olabilir	ol+Verb^DB+Verb+Able+Pos^DB+Adj+PresPart	ol+Verb^DB+Verb+Able+Pos^DB+Adj+AorPart	ol+Verb^DB+Verb+Able+Pos^DB+Adj+AorPart	ol+VERB^DB+VERB+ABLE+POS^DB+ADJ+AORPART	ol abil ir	ol + abil + ir
+hafta	hafta+Adverb+Time	hafta+Adv	hafta+Adv	hafta+ADV	hafta	hafta
+hafta	haf+Noun+A3sg+Pnon+Loc	haf+Noun+A3sg+Pnon+Loc	haf+Noun+A3sg+Pnon+Loc	haf+NOUN+A3SG+PNON+LOC	haf ta	haf + ta
+hafta	hafta+Noun+Time+A3sg+Pnon+Nom	hafta+Noun+A3sg+Pnon+Nom	hafta+Noun+A3sg+Pnon+Nom	hafta+NOUN+A3SG+PNON+NOM	hafta	hafta
+olup	ol+Verb+Pos^DB+Adverb+AfterDoingSo	ol+Verb+Pos^DB+Adv+AfterDoingSo	ol+Verb+Pos^DB+Adv+AfterDoingSo	ol+VERB+POS^DB+ADV+AFTERDOINGSO	ol up	ol + up
+durumda	durum+Noun+A3sg+Pnon+Loc	durum+Noun+A3sg+Pnon+Loc	durum+Noun+A3sg+Pnon+Loc	durum+NOUN+A3SG+PNON+LOC	durum da	durum + da
+durumda	duru+Adj^DB+Noun+Zero+A3sg+P1sg+Loc	duru+Adj^DB+Noun+Zero+A3sg+P1sg+Loc	duru+Adj^DB+Noun+Zero+A3sg+P1sg+Loc	duru+ADJ^DB+NOUN+ZERO+A3SG+P1SG+LOC	duru m da	duru + m + da
+yardım	yar+Verb+Pos+Past+A1sg	yar+Verb+Pos+Past+A1sg	yar+Verb+Pos+Past+A1sg	yar+VERB+POS+PAST+A1SG	yar dı m	yar + dı + m
+yardım	Yard+Noun+Prop+A3sg+P1sg+Nom	Yard+Noun+Prop+A3sg+P1sg+Nom	yard+Noun+Prop+A3sg+P1sg+Nom	Yard+NOUN+PROP+A3SG+P1SG+NOM	Yard ım	Yard + ım
+yardım	yardım+Noun+A3sg+Pnon+Nom	yardım+Noun+A3sg+Pnon+Nom	yardım+Noun+A3sg+Pnon+Nom	yardım+NOUN+A3SG+PNON+NOM	yardım	yardım
+yardım	yar+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A1sg	yar+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A1sg	yar+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A1sg	yar+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A1SG	yar dı m	yar + dı + m
+yardım	Yard+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	Yard+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	yard+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	Yard+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A1SG	Yard ım	Yard + ım
+sonunda	sonunda+Adverb	sonunda+Adv	sonunda+Adv	sonunda+ADV	sonunda	sonunda
+sonunda	son+Noun+A3sg+P2sg+Loc	son+Noun+A3sg+P2sg+Loc	son+Noun+A3sg+P2sg+Loc	son+NOUN+A3SG+P2SG+LOC	son un da	son + un + da
+sonunda	son+Noun+A3sg+P3sg+Loc	son+Noun+A3sg+P3sg+Loc	son+Noun+A3sg+P3sg+Loc	son+NOUN+A3SG+P3SG+LOC	son u nda	son + u + nda
+sonunda	son+Adj^DB+Noun+Zero+A3sg+P2sg+Loc	son+Adj^DB+Noun+Zero+A3sg+P2sg+Loc	son+Adj^DB+Noun+Zero+A3sg+P2sg+Loc	son+ADJ^DB+NOUN+ZERO+A3SG+P2SG+LOC	son un da	son + un + da
+sonunda	son+Adj^DB+Noun+Zero+A3sg+P3sg+Loc	son+Adj^DB+Noun+Zero+A3sg+P3sg+Loc	son+Adj^DB+Noun+Zero+A3sg+P3sg+Loc	son+ADJ^DB+NOUN+ZERO+A3SG+P3SG+LOC	son u nda	son + u + nda
+sonunda	son+Num^DB+Noun+Zero+A3sg+P2sg+Loc	son+Num^DB+Noun+Zero+A3sg+P2sg+Loc	son+Num^DB+Noun+Zero+A3sg+P2sg+Loc	son+NUM^DB+NOUN+ZERO+A3SG+P2SG+LOC	son un da	son + un + da
+sonunda	son+Num^DB+Noun+Zero+A3sg+P3sg+Loc	son+Num^DB+Noun+Zero+A3sg+P3sg+Loc	son+Num^DB+Noun+Zero+A3sg+P3sg+Loc	son+NUM^DB+NOUN+ZERO+A3SG+P3SG+LOC	son u nda	son + u + nda
+kendini	kendi+Pron+ReflexP+A2sg+P2sg+Acc	kendi+Pron+ReflexP+A2sg+P2sg+Acc	kendi+Pron+ReflexP+A2sg+P2sg+Acc	kendi+PRON+REFLEXP+A2SG+P2SG+ACC	kendi n i	kendi + n + i
+kendini	kendi+Pron+ReflexP+A3sg+P3sg+Acc	kendi+Pron+ReflexP+A3sg+P3sg+Acc	kendi+Pron+ReflexP+A3sg+P3sg+Acc	kendi+PRON+REFLEXP+A3SG+P3SG+ACC	kendi ni	kendi + ni
+siz	siz+Pron+PersP+A2pl+Pnon+Nom	siz+Pron+PersP+A2pl+Pnon+Nom	siz+Pron+PersP+A2pl+Pnon+Nom	siz+PRON+PERS+A2PL+PNON+NOM	siz	siz
+herkes	herkes+Pron+QuantP+A3pl+Pnon+Nom	herkes+Pron+QuantP+A3pl+Pnon+Nom	herkes+Pron+QuantP+A3pl+Pnon+Nom	herkes+PRON+QUANTP+A3PL+PNON+NOM	herkes	herkes
+sonrası	sonra+Noun+Time+A3sg+P3sg+Nom	sonra+Noun+A3sg+P3sg+Nom	sonra+Noun+A3sg+P3sg+Nom	sonra+NOUN+A3SG+P3SG+NOM	sonra sı	sonra + sı
+sonrası	sonra+Postp+PCAbl^DB+Noun+Zero+A3sg+P3sg+Nom	sonra+Postp+PCAbl^DB+Noun+Zero+A3sg+P3sg+Nom	sonra+Postp+PCAbl^DB+Noun+Zero+A3sg+P3sg+Nom	sonra+POSTP+PCABL^DB+NOUN+ZERO+A3SG+P3SG+NOM	sonra sı	sonra + sı
+oldukça	oldukça+Adverb	oldukça+Adv	oldukça+Adv	oldukça+ADV	oldukça	oldukça
+oldukça	ol+Verb+Pos^DB+Adverb+AsLongAs	ol+Verb+Pos^DB+Adv+AsLongAs	ol+Verb+Pos^DB+Adv+AsLongAs	ol+VERB+POS^DB+ADV+ASLONGAS	ol dukça	ol + dukça
+onlar	o+Pron+DemonsP+A3pl+Pnon+Nom	o+Pron+DemonsP+A3pl+Pnon+Nom	o+Pron+DemonsP+A3pl+Pnon+Nom	o+PRON+DEMONSP+A3PL+PNON+NOM	o nlar	o + nlar
+onlar	o+Pron+PersP+A3pl+Pnon+Nom	o+Pron+PersP+A3pl+Pnon+Nom	o+Pron+PersP+A3pl+Pnon+Nom	o+PRON+PERS+A3PL+PNON+NOM	o nlar	o + nlar
+onlar	on+Num+Card^DB+Verb+Zero+Pres+A3pl	on+Num+Card^DB+Verb+Zero+Pres+A3pl	on+Num+Card^DB+Verb+Zero+Pres+A3pl	on+NUM+CARD^DB+VERB+ZERO+PRES+A3PL	on lar	on + lar
+onlar	on+Num+Card^DB+Noun+Zero+A3pl+Pnon+Nom	on+Num+Card^DB+Noun+Zero+A3pl+Pnon+Nom	on+Num+Card^DB+Noun+Zero+A3pl+Pnon+Nom	on+NUM+CARD^DB+NOUN+ZERO+A3PL+PNON+NOM	on lar	on + lar
+onlar	on+Num+Card^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	on+Num+Card^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	on+Num+Card^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	on+NUM+CARD^DB+NOUN+ZERO+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A3PL	on lar	on + lar
+soruşturma	soruştur+Verb+Neg+Imp+A2sg	soruştur+Verb+Neg+Imp+A2sg	soruştur+Verb+Neg+Imp+A2sg	soruştur+VERB+NEG+IMP+A2SG	soruştur ma	soruştur + ma
+soruşturma	soruş+Verb^DB+Verb+Caus+Neg+Imp+A2sg	soruş+Verb^DB+Verb+Caus+Neg+Imp+A2sg	soruş+Verb^DB+Verb+Caus+Neg+Imp+A2sg	soruş+VERB^DB+VERB+CAUS+NEG+IMP+A2SG	soruş tur ma	soruş + tur + ma
+soruşturma	soruştur+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	soruştur+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	soruştur+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	soruştur+VERB+POS^DB+NOUN+INF2+A3SG+PNON+NOM	soruştur ma	soruştur + ma
+soruşturma	soruş+Verb^DB+Verb+Caus+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	soruş+Verb^DB+Verb+Caus+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	soruş+Verb^DB+Verb+Caus+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	soruş+VERB^DB+VERB+CAUS+POS^DB+NOUN+INF2+A3SG+PNON+NOM	soruş tur ma	soruş + tur + ma
+çalışmaları	çalış+Verb+Pos^DB+Noun+Inf2+A3sg+P3pl+Nom	çalış+Verb+Pos^DB+Noun+Inf2+A3sg+P3pl+Nom	çalış+Verb+Pos^DB+Noun+Inf2+A3sg+P3pl+Nom	çalış+VERB+POS^DB+NOUN+INF2+A3SG+P3PL+NOM	çalış ma ları	çalış + ma + ları
+çalışmaları	çalış+Verb+Pos^DB+Noun+Inf2+A3pl+Pnon+Acc	çalış+Verb+Pos^DB+Noun+Inf2+A3pl+Pnon+Acc	çalış+Verb+Pos^DB+Noun+Inf2+A3pl+Pnon+Acc	çalış+VERB+POS^DB+NOUN+INF2+A3PL+PNON+ACC	çalış ma lar ı	çalış + ma + lar + ı
+çalışmaları	çalış+Verb+Pos^DB+Noun+Inf2+A3pl+P3sg+Nom	çalış+Verb+Pos^DB+Noun+Inf2+A3pl+P3sg+Nom	çalış+Verb+Pos^DB+Noun+Inf2+A3pl+P3sg+Nom	çalış+VERB+POS^DB+NOUN+INF2+A3PL+P3SG+NOM	çalış ma lar ı	çalış + ma + lar + ı
+çalışmaları	çalış+Verb+Pos^DB+Noun+Inf2+A3pl+P3pl+Nom	çalış+Verb+Pos^DB+Noun+Inf2+A3pl+P3pl+Nom	çalış+Verb+Pos^DB+Noun+Inf2+A3pl+P3pl+Nom	çalış+VERB+POS^DB+NOUN+INF2+A3PL+P3PL+NOM	çalış ma lar ı	çalış + ma + lar + ı
+savaş	savaş+Noun+A3sg+Pnon+Nom	savaş+Noun+A3sg+Pnon+Nom	savaş+Noun+A3sg+Pnon+Nom	savaş+NOUN+A3SG+PNON+NOM	savaş	savaş
+savaş	savaş+Verb^DB+Verb+Recip+Pos+Imp+A2sg	savaş+Verb^DB+Verb+Recip+Pos+Imp+A2sg	savaş+Verb^DB+Verb+Recip+Pos+Imp+A2sg	savaş+VERB^DB+VERB+RECIP+POS+IMP+A2SG	savaş	savaş
+olacaktır	ol+Verb+Pos+Fut+Cop+A3sg	ol+Verb+Pos+Fut+Cop+A3sg	ol+Verb+Pos+Fut+Cop+A3sg	ol+VERB+POS+FUT+COP+A3SG	ol acak tır	ol + acak + tır
+olacaktır	ol+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+Cop+A3sg	ol+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+Cop+A3sg	ol+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+Cop+A3sg	ol+VERB+POS^DB+NOUN+FUTPART+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+COP+A3SG	ol acak tır	ol + acak + tır
+öncesi	önce+Noun+Time+A3sg+P3sg+Nom	önce+Noun+A3sg+P3sg+Nom	önce+Noun+A3sg+P3sg+Nom	önce+NOUN+A3SG+P3SG+NOM	önce si	önce + si
+öncesi	ön+Adj^DB+Adj+AsIf^DB+Noun+Zero+A3sg+P3sg+Nom	ön+Adj^DB+Adj+AsIf^DB+Noun+Zero+A3sg+P3sg+Nom	ön+Adj^DB+Adj+AsIf^DB+Noun+Zero+A3sg+P3sg+Nom	ön+ADJ^DB+ADJ+ASIF^DB+NOUN+ZERO+A3SG+P3SG+NOM	ön ce si	ön + ce + si
+neler	ne+Pron+QuesP+A3pl+Pnon+Nom	ne+Pron+QuesP+A3pl+Pnon+Nom	ne+Pron+QuesP+A3pl+Pnon+Nom	ne+PRON+QUESP+A3PL+PNON+NOM	ne ler	ne + ler
+neler	ne+Noun+A3pl+Pnon+Nom	ne+Noun+A3pl+Pnon+Nom	ne+Noun+A3pl+Pnon+Nom	ne+NOUN+A3PL+PNON+NOM	ne ler	ne + ler
+neler	Ne+Noun+Prop+A3pl+Pnon+Nom	Ne+Noun+Prop+A3pl+Pnon+Nom	ne+Noun+Prop+A3pl+Pnon+Nom	Ne+NOUN+PROP+A3PL+PNON+NOM	Ne ler	Ne + ler
+neler	neler+Noun+A3sg+Pnon+Nom	neler+Noun+A3sg+Pnon+Nom	neler+Noun+A3sg+Pnon+Nom	neler+NOUN+A3SG+PNON+NOM	neler	neler
+neler	ne+Adj^DB+Verb+Zero+Pres+A3pl	ne+Adj^DB+Verb+Zero+Pres+A3pl	ne+Adj^DB+Verb+Zero+Pres+A3pl	ne+ADJ^DB+VERB+ZERO+PRES+A3PL	ne ler	ne + ler
+neler	ne+Adj^DB+Noun+Zero+A3pl+Pnon+Nom	ne+Adj^DB+Noun+Zero+A3pl+Pnon+Nom	ne+Adj^DB+Noun+Zero+A3pl+Pnon+Nom	ne+ADJ^DB+NOUN+ZERO+A3PL+PNON+NOM	ne ler	ne + ler
+neler	ne+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	ne+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	ne+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	ne+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A3PL	ne ler	ne + ler
+neler	Ne+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	Ne+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	ne+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	Ne+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A3PL	Ne ler	Ne + ler
+olmadı	ol+Verb+Neg+Past+A3sg	ol+Verb+Neg+Past+A3sg	ol+Verb+Neg+Past+A3sg	ol+VERB+NEG+PAST+A3SG	ol ma dı	ol + ma + dı
+istiyoruz	iste+Verb+Pos+Prog1+A1pl	iste+Verb+Pos+Prog1+A1pl	iste+Verb+Pos+Prog1+A1pl	iste+VERB+POS+PROG1+A1PL	iste iyor uz	iste + iyor + uz
+ifadelerini	ifade+Noun+A3sg+P3pl+Acc	ifade+Noun+A3sg+P3pl+Acc	ifade+Noun+A3sg+P3pl+Acc	ifade+NOUN+A3SG+P3PL+ACC	ifade leri ni	ifade + leri + ni
+ifadelerini	ifade+Noun+A3pl+P2sg+Acc	ifade+Noun+A3pl+P2sg+Acc	ifade+Noun+A3pl+P2sg+Acc	ifade+NOUN+A3PL+P2SG+ACC	ifade ler in i	ifade + ler + in + i
+ifadelerini	ifade+Noun+A3pl+P3sg+Acc	ifade+Noun+A3pl+P3sg+Acc	ifade+Noun+A3pl+P3sg+Acc	ifade+NOUN+A3PL+P3SG+ACC	ifade ler i ni	ifade + ler + i + ni
+ifadelerini	ifade+Noun+A3pl+P3pl+Acc	ifade+Noun+A3pl+P3pl+Acc	ifade+Noun+A3pl+P3pl+Acc	ifade+NOUN+A3PL+P3PL+ACC	ifade ler i ni	ifade + ler + i + ni
+yapmaya	yap+Verb+Neg+Opt+A3sg	yap+Verb+Neg+Opt+A3sg	yap+Verb+Neg+Opt+A3sg	yap+VERB+NEG+OPT+A3SG	yap ma ya	yap + ma + ya
+yapmaya	yap+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Dat	yap+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Dat	yap+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Dat	yap+VERB+POS^DB+NOUN+INF2+A3SG+PNON+DAT	yap ma ya	yap + ma + ya
+kapalı	kapalı+Adj	kapalı+Adj	kapalı+Adj	kapalı+ADJ	kapalı	kapalı
+kapalı	kap+Verb+Pos^DB+Adverb+SinceDoingSo	kap+Verb+Pos^DB+Adv+SinceDoingSo	kap+Verb+Pos^DB+Adv+SinceDoingSo	kap+VERB+POS^DB+ADV+SINCEDOINGSO	kap alı	kap + alı
+bilmiyorum	bil+Verb+Neg+Prog1+A1sg	bil+Verb+Neg+Prog1+A1sg	bil+Verb+Neg+Prog1+A1sg	bil+VERB+NEG+PROG1+A1SG	bil m iyor um	bil + m + iyor + um
+saatlerinde	saat+Noun+A3sg+P3pl+Loc	saat+Noun+A3sg+P3pl+Loc	saat+Noun+A3sg+P3pl+Loc	saat+NOUN+A3SG+P3PL+LOC	saat leri nde	saat + leri + nde
+saatlerinde	saat+Noun+A3pl+P2sg+Loc	saat+Noun+A3pl+P2sg+Loc	saat+Noun+A3pl+P2sg+Loc	saat+NOUN+A3PL+P2SG+LOC	saat ler in de	saat + ler + in + de
+saatlerinde	saat+Noun+A3pl+P3sg+Loc	saat+Noun+A3pl+P3sg+Loc	saat+Noun+A3pl+P3sg+Loc	saat+NOUN+A3PL+P3SG+LOC	saat ler i nde	saat + ler + i + nde
+saatlerinde	saat+Noun+A3pl+P3pl+Loc	saat+Noun+A3pl+P3pl+Loc	saat+Noun+A3pl+P3pl+Loc	saat+NOUN+A3PL+P3PL+LOC	saat ler i nde	saat + ler + i + nde
+önümüzdeki	ön+Noun+A3sg+P1pl+Loc^DB+Adj+Rel	ön+Noun+A3sg+P1pl+Loc^DB+Adj+Rel	ön+Noun+A3sg+P1pl+Loc^DB+Adj+Rel	ön+NOUN+A3SG+P1PL+LOC^DB+ADJ+REL	ön ümüz de ki	ön + ümüz + de + ki
+önümüzdeki	ön+Adj^DB+Noun+Zero+A3sg+P1pl+Loc^DB+Adj+Rel	ön+Adj^DB+Noun+Zero+A3sg+P1pl+Loc^DB+Adj+Rel	ön+Adj^DB+Noun+Zero+A3sg+P1pl+Loc^DB+Adj+Rel	ön+ADJ^DB+NOUN+ZERO+A3SG+P1PL+LOC^DB+ADJ+REL	ön ümüz de ki	ön + ümüz + de + ki
+kendilerine	kendi+Pron+ReflexP+A3pl+P3pl+Dat	kendi+Pron+ReflexP+A3pl+P3pl+Dat	kendi+Pron+ReflexP+A3pl+P3pl+Dat	kendi+PRON+REFLEXP+A3PL+P3PL+DAT	kendi leri ne	kendi + leri + ne
+Aydın	aydın+Adj	aydın+Adj	aydın+Adj	aydın+ADJ	aydın	aydın
+Aydın	ay+Verb+Pos+Past+A2sg	ay+Verb+Pos+Past+A2sg	ay+Verb+Pos+Past+A2sg	ay+VERB+POS+PAST+A2SG	ay dı n	ay + dı + n
+Aydın	Aydın+Noun+Prop+A3sg+Pnon+Nom	Aydın+Noun+Prop+A3sg+Pnon+Nom	aydın+Noun+Prop+A3sg+Pnon+Nom	Aydın+NOUN+PROP+A3SG+PNON+NOM	Aydın	Aydın
+Aydın	A+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	A+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	a+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	A+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A2SG	A ydı n	A + ydı + n
+Aydın	ay+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	ay+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	ay+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	ay+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A2SG	ay dı n	ay + dı + n
+Aydın	ay+Noun+Time+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	ay+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	ay+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	ay+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A2SG	ay dı n	ay + dı + n
+Aydın	Ay+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	Ay+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	ay+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A2sg	Ay+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A2SG	Ay dı n	Ay + dı + n
+yaptıkları	yap+Verb+Pos^DB+Adj+PastPart+P3pl	yap+Verb+Pos^DB+Adj+PastPart+P3pl	yap+Verb+Pos^DB+Adj+PastPart+P3pl	yap+VERB+POS^DB+ADJ+PASTPART+P3PL	yap tık ları	yap + tık + ları
+yaptıkları	yap+Verb+Pos^DB+Noun+PastPart+A3sg+P3pl+Nom	yap+Verb+Pos^DB+Noun+PastPart+A3sg+P3pl+Nom	yap+Verb+Pos^DB+Noun+PastPart+A3sg+P3pl+Nom	yap+VERB+POS^DB+NOUN+PASTPART+A3SG+P3PL+NOM	yap tık ları	yap + tık + ları
+yaptıkları	yap+Verb+Pos^DB+Noun+PastPart+A3pl+Pnon+Acc	yap+Verb+Pos^DB+Noun+PastPart+A3pl+Pnon+Acc	yap+Verb+Pos^DB+Noun+PastPart+A3pl+Pnon+Acc	yap+VERB+POS^DB+NOUN+PASTPART+A3PL+PNON+ACC	yap tık lar ı	yap + tık + lar + ı
+yaptıkları	yap+Verb+Pos^DB+Noun+PastPart+A3pl+P3sg+Nom	yap+Verb+Pos^DB+Noun+PastPart+A3pl+P3sg+Nom	yap+Verb+Pos^DB+Noun+PastPart+A3pl+P3sg+Nom	yap+VERB+POS^DB+NOUN+PASTPART+A3PL+P3SG+NOM	yap tık lar ı	yap + tık + lar + ı
+yaptıkları	yap+Verb+Pos^DB+Noun+PastPart+A3pl+P3pl+Nom	yap+Verb+Pos^DB+Noun+PastPart+A3pl+P3pl+Nom	yap+Verb+Pos^DB+Noun+PastPart+A3pl+P3pl+Nom	yap+VERB+POS^DB+NOUN+PASTPART+A3PL+P3PL+NOM	yap tık lar ı	yap + tık + lar + ı
+mahkeme	Mahke+Noun+Prop+A3sg+P1sg+Dat	Mahke+Noun+Prop+A3sg+P1sg+Dat	mahke+Noun+Prop+A3sg+P1sg+Dat	Mahke+NOUN+PROP+A3SG+P1SG+DAT	Mahke m e	Mahke + m + e
+mahkeme	mahkeme+Noun+A3sg+Pnon+Nom	mahkeme+Noun+A3sg+Pnon+Nom	mahkeme+Noun+A3sg+Pnon+Nom	mahkeme+NOUN+A3SG+PNON+NOM	mahkeme	mahkeme
+kullanılan	kullan+Verb^DB+Verb+Pass+Pos^DB+Adj+PresPart	kullan+Verb^DB+Verb+Pass+Pos^DB+Adj+PresPart	kullan+Verb^DB+Verb+Pass+Pos^DB+Adj+PresPart	kullan+VERB^DB+VERB+PASS+POS^DB+ADJ+PRESPART	kullan ıl an	kullan + ıl + an
+kullanılan	kul+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire^DB+Verb+Pass+Pos^DB+Adj+PresPart	kul+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire^DB+Verb+Pass+Pos^DB+Adj+PresPart	kul+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire^DB+Verb+Pass+Pos^DB+Adj+PresPart	kul+NOUN+A3SG+PNON+NOM^DB+VERB+ACQUIRE^DB+VERB+PASS+POS^DB+ADJ+PRESPART	kul lan ıl an	kul + lan + ıl + an
+olmadan	ol+Verb+Pos^DB+Adverb+WithoutHavingDoneSo	ol+Verb+Pos^DB+Adv+WithoutHavingDoneSo	ol+Verb+Pos^DB+Adv+WithoutHavingDoneSo	ol+VERB+POS^DB+ADV+WITHOUTHAVINGDONESO	ol madan	ol + madan
+olmadan	ol+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Abl	ol+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Abl	ol+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Abl	ol+VERB+POS^DB+NOUN+INF2+A3SG+PNON+ABL	ol ma dan	ol + ma + dan
+olmuştur	ol+Verb+Pos+Narr+Cop+A3sg	ol+Verb+Pos+Narr+Cop+A3sg	ol+Verb+Pos+Narr+Cop+A3sg	ol+VERB+POS+NARR+COP+A3SG	ol muş tur	ol + muş + tur
+olmuştur	ol+Verb+Pos^DB+Adj+PastPart^DB+Verb+Zero+Pres+Cop+A3sg	ol+Verb+Pos^DB+Adj+NarrPart^DB+Verb+Zero+Pres+Cop+A3sg	ol+Verb+Pos^DB+Adj+NarrPart^DB+Verb+Zero+Pres+Cop+A3sg	ol+VERB+POS^DB+ADJ+NARRPART^DB+VERB+ZERO+PRES+COP+A3SG	ol muş tur	ol + muş + tur
+bakalım	bak+Verb+Pos+Opt+A1pl	bak+Verb+Pos+Opt+A1pl	bak+Verb+Pos+Opt+A1pl	bak+VERB+POS+OPT+A1PL	bak a lım	bak + a + lım
+bakalım	Bakal+Noun+Prop+A3sg+P1sg+Nom	Bakal+Noun+Prop+A3sg+P1sg+Nom	bakal+Noun+Prop+A3sg+P1sg+Nom	Bakal+NOUN+PROP+A3SG+P1SG+NOM	Bakal ım	Bakal + ım
+bakalım	Bakal+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	Bakal+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	bakal+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	Bakal+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A1SG	Bakal ım	Bakal + ım
+geçtiğimiz	geç+Verb+Pos^DB+Adj+PastPart+P1pl	geç+Verb+Pos^DB+Adj+PastPart+P1pl	geç+Verb+Pos^DB+Adj+PastPart+P1pl	geç+VERB+POS^DB+ADJ+PASTPART+P1PL	geç tiğ imiz	geç + tiğ + imiz
+geçtiğimiz	geç+Verb+Pos^DB+Noun+PastPart+A3sg+P1pl+Nom	geç+Verb+Pos^DB+Noun+PastPart+A3sg+P1pl+Nom	geç+Verb+Pos^DB+Noun+PastPart+A3sg+P1pl+Nom	geç+VERB+POS^DB+NOUN+PASTPART+A3SG+P1PL+NOM	geç tiğ imiz	geç + tiğ + imiz
+ederken	et+Verb+Pos+Aor^DB+Adverb+While	et+Verb+Pos+Aor^DB+Adv+While	et+Verb+Pos+Aor^DB+Adv+While	et+VERB+POS+AOR^DB+ADV+WHILE	et er ken	et + er + ken
+ederken	eder+Noun+A3sg+Pnon+Nom^DB+Verb+Zero^DB+Adverb+While	eder+Noun+A3sg+Pnon+Nom^DB+Verb+Zero^DB+Adv+While	eder+Noun+A3sg+Pnon+Nom^DB+Verb+Zero^DB+Adv+While	eder+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO^DB+ADV+WHILE	eder ken	eder + ken
+olacağı	ol+Verb+Pos^DB+Adj+FutPart+P3sg	ol+Verb+Pos^DB+Adj+FutPart+P3sg	ol+Verb+Pos^DB+Adj+FutPart+P3sg	ol+VERB+POS^DB+ADJ+FUTPART+P3SG	ol acağ ı	ol + acağ + ı
+olacağı	ol+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Acc	ol+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Acc	ol+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Acc	ol+VERB+POS^DB+NOUN+FUTPART+A3SG+PNON+ACC	ol acağ ı	ol + acağ + ı
+olacağı	ol+Verb+Pos^DB+Noun+FutPart+A3sg+P3sg+Nom	ol+Verb+Pos^DB+Noun+FutPart+A3sg+P3sg+Nom	ol+Verb+Pos^DB+Noun+FutPart+A3sg+P3sg+Nom	ol+VERB+POS^DB+NOUN+FUTPART+A3SG+P3SG+NOM	ol acağ ı	ol + acağ + ı
+takımın	tak+Noun+A3sg+P1sg+Gen	tak+Noun+A3sg+P1sg+Gen	tak+Noun+A3sg+P1sg+Gen	tak+NOUN+A3SG+P1SG+GEN	tak ım ın	tak + ım + ın
+takımın	takı+Noun+A3sg+P1sg+Gen	takı+Noun+A3sg+P1sg+Gen	takı+Noun+A3sg+P1sg+Gen	takı+NOUN+A3SG+P1SG+GEN	takı m ın	takı + m + ın
+takımın	takım+Noun+A3sg+Pnon+Gen	takım+Noun+A3sg+Pnon+Gen	takım+Noun+A3sg+Pnon+Gen	takım+NOUN+A3SG+PNON+GEN	takım ın	takım + ın
+takımın	takım+Noun+A3sg+P2sg+Nom	takım+Noun+A3sg+P2sg+Nom	takım+Noun+A3sg+P2sg+Nom	takım+NOUN+A3SG+P2SG+NOM	takım ın	takım + ın
+gerçekleştirilen	gerçek+Adj^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Adj+PresPart	gerçek+Adj^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Adj+PresPart	gerçek+Adj^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Adj+PresPart	gerçek+ADJ^DB+VERB+BECOME^DB+VERB+CAUS^DB+VERB+PASS+POS^DB+ADJ+PRESPART	gerçek leş tir il en	gerçek + leş + tir + il + en
+gerçekleştirilen	gerçek+Noun+A3sg+Pnon+Nom^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Adj+PresPart	gerçek+Noun+A3sg+Pnon+Nom^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Adj+PresPart	gerçek+Noun+A3sg+Pnon+Nom^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Adj+PresPart	gerçek+NOUN+A3SG+PNON+NOM^DB+VERB+BECOME^DB+VERB+CAUS^DB+VERB+PASS+POS^DB+ADJ+PRESPART	gerçek leş tir il en	gerçek + leş + tir + il + en
+gerçekleştirilen	Gerçek+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Adj+PresPart	Gerçek+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Adj+PresPart	gerçek+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Adj+PresPart	Gerçek+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+BECOME^DB+VERB+CAUS^DB+VERB+PASS+POS^DB+ADJ+PRESPART	Gerçek leş tir il en	Gerçek + leş + tir + il + en
+olunca	ol+Verb+Pos^DB+Adverb+When	ol+Verb+Pos^DB+Adv+When	ol+Verb+Pos^DB+Adv+When	ol+VERB+POS^DB+ADV+WHEN	ol unca	ol + unca
+yaptık	yap+Verb+Pos+Past+A1pl	yap+Verb+Pos+Past+A1pl	yap+Verb+Pos+Past+A1pl	yap+VERB+POS+PAST+A1PL	yap tı k	yap + tı + k
+yaptık	yap+Verb+Pos^DB+Adj+PastPart	yap+Verb+Pos^DB+Adj+PastPart	yap+Verb+Pos^DB+Adj+PastPart	yap+VERB+POS^DB+ADJ+PASTPART	yap tık	yap + tık
+yaptık	yap+Verb+Pos^DB+Noun+PastPart+A3sg+Pnon+Nom	yap+Verb+Pos^DB+Noun+PastPart+A3sg+Pnon+Nom	yap+Verb+Pos^DB+Noun+PastPart+A3sg+Pnon+Nom	yap+VERB+POS^DB+NOUN+PASTPART+A3SG+PNON+NOM	yap tık	yap + tık
+kendimi	kendi+Pron+ReflexP+A1sg+P1sg+Acc	kendi+Pron+ReflexP+A1sg+P1sg+Acc	kendi+Pron+ReflexP+A1sg+P1sg+Acc	kendi+PRON+REFLEXP+A1SG+P1SG+ACC	kendi m i	kendi + m + i
+olurdu	ol+Verb+Pos+Aor^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos+Aor^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos+Aor+Past+A3sg	ol+VERB+POS+AOR+PAST+A3SG	ol ur du	ol + ur + du
+olurdu	olur+Adj^DB+Verb+Zero+Past+A3sg	olur+Adj^DB+Verb+Zero+Past+A3sg	olur+Adj^DB+Verb+Zero+Past+A3sg	olur+ADJ^DB+VERB+ZERO+PAST+A3SG	olur du	olur + du
+olurdu	olur+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	olur+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	olur+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	olur+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A3SG	olur du	olur + du
+olurdu	Olur+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	Olur+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	olur+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	Olur+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A3SG	Olur du	Olur + du
+süresi	sür+Verb+Pos^DB+Adj+FeelLike	sür+Verb+Pos^DB+Adj+FeelLike	sür+Verb+Pos^DB+Adj+FeelLike	sür+VERB+POS^DB+ADJ+FEELLIKE	sür esi	sür + esi
+süresi	süre+Noun+A3sg+P3sg+Nom	süre+Noun+A3sg+P3sg+Nom	süre+Noun+A3sg+P3sg+Nom	süre+NOUN+A3SG+P3SG+NOM	süre si	süre + si
+geçici	geçici+Adj	geçici+Adj	geçici+Adj	geçici+ADJ	geçici	geçici
+geçici	geç+Verb+Pos^DB+Adj+Agt	geç+Verb+Pos^DB+Adj+Agt	geç+Verb+Pos^DB+Adj+Agt	geç+VERB+POS^DB+ADJ+AGT	geç ici	geç + ici
+geçici	geçici+Noun+A3sg+Pnon+Nom	geçici+Noun+A3sg+Pnon+Nom	geçici+Noun+A3sg+Pnon+Nom	geçici+NOUN+A3SG+PNON+NOM	geçici	geçici
+geçici	geç+Verb+Pos^DB+Noun+Agt+A3sg+Pnon+Nom	geç+Verb+Pos^DB+Noun+Agt+A3sg+Pnon+Nom	geç+Verb+Pos^DB+Noun+Agt+A3sg+Pnon+Nom	geç+VERB+POS^DB+NOUN+AGT+A3SG+PNON+NOM	geç ici	geç + ici
+olduğum	ol+Verb+Pos^DB+Adj+PastPart+P1sg	ol+Verb+Pos^DB+Adj+PastPart+P1sg	ol+Verb+Pos^DB+Adj+PastPart+P1sg	ol+VERB+POS^DB+ADJ+PASTPART+P1SG	ol duğ um	ol + duğ + um
+olduğum	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P1sg+Nom	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P1sg+Nom	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P1sg+Nom	ol+VERB+POS^DB+NOUN+PASTPART+A3SG+P1SG+NOM	ol duğ um	ol + duğ + um
+yıllardır	yılla+Verb+Pos+Aor+Cop+A3sg	yılla+Verb+Pos+Aor+Cop+A3sg	yılla+Verb+Pos+Aor+Cop+A3sg	yılla+VERB+POS+AOR+COP+A3SG	yılla r dır	yılla + r + dır
+yıllardır	yıl+Noun+Time+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl+Cop	yıl+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl+Cop	yıl+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl+Cop	yıl+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A3PL+COP	yıl lar dır	yıl + lar + dır
+yıllardır	yıl+Noun+Time+A3pl+Pnon+Nom^DB+Verb+Zero+Pres+Cop+A3sg	yıl+Noun+A3pl+Pnon+Nom^DB+Verb+Zero+Pres+Cop+A3sg	yıl+Noun+A3pl+Pnon+Nom^DB+Verb+Zero+Pres+Cop+A3sg	yıl+NOUN+A3PL+PNON+NOM^DB+VERB+ZERO+PRES+COP+A3SG	yıl lar dır	yıl + lar + dır
+olsaydı	ol+Verb+Pos+Desr^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos+Desr^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos+Desr+Past+A3sg	ol+VERB+POS+DESR+PAST+A3SG	ol sa ydı	ol + sa + ydı
+idi	i+Verb+Past+A3sg	i+Verb+Past+A3sg	i+Verb+Past+A3sg	i+VERB+PAST+A3SG	i di	i + di
+edeceğiz	et+Verb+Pos+Fut+A1pl	et+Verb+Pos+Fut+A1pl	et+Verb+Pos+Fut+A1pl	et+VERB+POS+FUT+A1PL	et eceğ iz	et + eceğ + iz
+edeceğiz	ede+Noun+A3sg+Pnon+Nom^DB+Noun+Dim+A3sg+Pnon+Nom	ede+Noun+A3sg+Pnon+Nom^DB+Noun+Dim+A3sg+Pnon+Nom	ede+Noun+A3sg+Pnon+Nom^DB+Noun+Dim+A3sg+Pnon+Nom	ede+NOUN+A3SG+PNON+NOM^DB+NOUN+DIM+A3SG+PNON+NOM	ede ceğiz	ede + ceğiz
+olmasa	ol+Verb+Neg+Desr+A3sg	ol+Verb+Neg+Desr+A3sg	ol+Verb+Neg+Desr+A3sg	ol+VERB+NEG+DESR+A3SG	ol ma sa	ol + ma + sa
+İçişleri	iç+Verb+Pos^DB+Noun+Inf3+A3sg+P3pl+Nom	iç+Verb+Pos^DB+Noun+Inf3+A3sg+P3pl+Nom	iç+Verb+Pos^DB+Noun+Inf3+A3sg+P3pl+Nom	iç+VERB+POS^DB+NOUN+INF3+A3SG+P3PL+NOM	iç iş leri	iç + iş + leri
+İçişleri	iç+Verb+Pos^DB+Noun+Inf3+A3pl+Pnon+Acc	iç+Verb+Pos^DB+Noun+Inf3+A3pl+Pnon+Acc	iç+Verb+Pos^DB+Noun+Inf3+A3pl+Pnon+Acc	iç+VERB+POS^DB+NOUN+INF3+A3PL+PNON+ACC	iç iş ler i	iç + iş + ler + i
+İçişleri	iç+Verb+Pos^DB+Noun+Inf3+A3pl+P3sg+Nom	iç+Verb+Pos^DB+Noun+Inf3+A3pl+P3sg+Nom	iç+Verb+Pos^DB+Noun+Inf3+A3pl+P3sg+Nom	iç+VERB+POS^DB+NOUN+INF3+A3PL+P3SG+NOM	iç iş ler i	iç + iş + ler + i
+İçişleri	iç+Verb+Pos^DB+Noun+Inf3+A3pl+P3pl+Nom	iç+Verb+Pos^DB+Noun+Inf3+A3pl+P3pl+Nom	iç+Verb+Pos^DB+Noun+Inf3+A3pl+P3pl+Nom	iç+VERB+POS^DB+NOUN+INF3+A3PL+P3PL+NOM	iç iş ler i	iç + iş + ler + i
++	++Punc	++Punc	++Punc	++PUNC	+	+
+sözleşme	sözleş+Verb+Neg+Imp+A2sg	sözleş+Verb+Neg+Imp+A2sg	sözleş+Verb+Neg+Imp+A2sg	sözleş+VERB+NEG+IMP+A2SG	sözleş me	sözleş + me
+sözleşme	sözleşme+Noun+A3sg+Pnon+Nom	sözleşme+Noun+A3sg+Pnon+Nom	sözleşme+Noun+A3sg+Pnon+Nom	sözleşme+NOUN+A3SG+PNON+NOM	sözleşme	sözleşme
+sözleşme	sözleş+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	sözleş+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	sözleş+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	sözleş+VERB+POS^DB+NOUN+INF2+A3SG+PNON+NOM	sözleş me	sözleş + me
+sözleşme	söz+Noun+A3sg+Pnon+Nom^DB+Verb+Become+Neg+Imp+A2sg	söz+Noun+A3sg+Pnon+Nom^DB+Verb+Become+Neg+Imp+A2sg	söz+Noun+A3sg+Pnon+Nom^DB+Verb+Become+Neg+Imp+A2sg	söz+NOUN+A3SG+PNON+NOM^DB+VERB+BECOME+NEG+IMP+A2SG	söz leş me	söz + leş + me
+sözleşme	söz+Noun+A3sg+Pnon+Nom^DB+Verb+Become+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	söz+Noun+A3sg+Pnon+Nom^DB+Verb+Become+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	söz+Noun+A3sg+Pnon+Nom^DB+Verb+Become+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	söz+NOUN+A3SG+PNON+NOM^DB+VERB+BECOME+POS^DB+NOUN+INF2+A3SG+PNON+NOM	söz leş me	söz + leş + me
+olmuştu	ol+Verb+Pos+Narr^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos+Narr^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos+Narr+Past+A3sg	ol+VERB+POS+NARR+PAST+A3SG	ol muş tu	ol + muş + tu
+olmuştu	ol+Verb+Pos^DB+Adj+PastPart^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos^DB+Adj+NarrPart^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos^DB+Adj+NarrPart^DB+Verb+Zero+Past+A3sg	ol+VERB+POS^DB+ADJ+NARRPART^DB+VERB+ZERO+PAST+A3SG	ol muş tu	ol + muş + tu
+olmayacak	ol+Verb+Neg+Fut+A3sg	ol+Verb+Neg+Fut+A3sg	ol+Verb+Neg+Fut+A3sg	ol+VERB+NEG+FUT+A3SG	ol ma yacak	ol + ma + yacak
+olmayacak	ol+Verb+Neg^DB+Adj+FutPart	ol+Verb+Neg^DB+Adj+FutPart	ol+Verb+Neg^DB+Adj+FutPart	ol+VERB+NEG^DB+ADJ+FUTPART	ol ma yacak	ol + ma + yacak
+onunla	o+Pron+PersP+A3sg+Pnon+Ins	o+Pron+PersP+A3sg+Pnon+Ins	o+Pron+PersP+A3sg+Pnon+Ins	o+PRON+PERS+A3SG+PNON+INS	o nunla	o + nunla
+onunla	on+Num+Card^DB+Noun+Zero+A3sg+P2sg+Ins	on+Num+Card^DB+Noun+Zero+A3sg+P2sg+Ins	on+Num+Card^DB+Noun+Zero+A3sg+P2sg+Ins	on+NUM+CARD^DB+NOUN+ZERO+A3SG+P2SG+INS	on un la	on + un + la
+arkadaşlarım	arkadaş+Noun+A3pl+P1sg+Nom	arkadaş+Noun+A3pl+P1sg+Nom	arkadaş+Noun+A3pl+P1sg+Nom	arkadaş+NOUN+A3PL+P1SG+NOM	arkadaş lar ım	arkadaş + lar + ım
+arkadaşlarım	arkadaş+Noun+A3pl+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	arkadaş+Noun+A3pl+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	arkadaş+Noun+A3pl+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	arkadaş+NOUN+A3PL+PNON+NOM^DB+VERB+ZERO+PRES+A1SG	arkadaş lar ım	arkadaş + lar + ım
+yükseldi	yüksel+Verb+Pos+Past+A3sg	yüksel+Verb+Pos+Past+A3sg	yüksel+Verb+Pos+Past+A3sg	yüksel+VERB+POS+PAST+A3SG	yüksel di	yüksel + di
+yükseldi	yük+Noun+A3sg+Pnon+Nom^DB+Adj+Related^DB+Verb+Zero+Past+A3sg	yük+Noun+A3sg+Pnon+Nom^DB+Adj+Related^DB+Verb+Zero+Past+A3sg	yük+Noun+A3sg+Pnon+Nom^DB+Adj+Related^DB+Verb+Zero+Past+A3sg	yük+NOUN+A3SG+PNON+NOM^DB+ADJ+RELATED^DB+VERB+ZERO+PAST+A3SG	yük sel di	yük + sel + di
+ettiler	et+Verb+Pos+Past+A3pl	et+Verb+Pos+Past+A3pl	et+Verb+Pos+Past+A3pl	et+VERB+POS+PAST+A3PL	et ti ler	et + ti + ler
+ettiler	et+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3pl	et+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3pl	et+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3pl	et+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A3PL	et ti ler	et + ti + ler
+dan	dan+Dup	dan+Dup	dan+Dup	dan+DUP	dan	dan
+hepimiz	hep+Pron+QuantP+A1pl+P1pl+Nom	hep+Pron+QuantP+A1pl+P1pl+Nom	hep+Pron+QuantP+A1pl+P1pl+Nom	hep+PRON+QUANTP+A1PL+P1PL+NOM	hep imiz	hep + imiz
+aşkın	aşkın+Adj	aşkın+Adj	aşkın+Adj	aşkın+ADJ	aşkın	aşkın
+aşkın	aşkın+Postp+PCAcc	aşkın+Postp+PCAcc	aşkın+Postp+PCAcc	aşkın+POSTP+PCACC	aşkın	aşkın
+aşkın	aşk+Noun+A3sg+Pnon+Gen	aşk+Noun+A3sg+Pnon+Gen	aşk+Noun+A3sg+Pnon+Gen	aşk+NOUN+A3SG+PNON+GEN	aşk ın	aşk + ın
+aşkın	aşk+Noun+A3sg+P2sg+Nom	aşk+Noun+A3sg+P2sg+Nom	aşk+Noun+A3sg+P2sg+Nom	aşk+NOUN+A3SG+P2SG+NOM	aşk ın	aşk + ın
+aşkın	Aşkın+Noun+Prop+A3sg+Pnon+Nom	Aşkın+Noun+Prop+A3sg+Pnon+Nom	aşkın+Noun+Prop+A3sg+Pnon+Nom	Aşkın+NOUN+PROP+A3SG+PNON+NOM	Aşkın	Aşkın
+ülkemizin	ülke+Noun+A3sg+P1pl+Gen	ülke+Noun+A3sg+P1pl+Gen	ülke+Noun+A3sg+P1pl+Gen	ülke+NOUN+A3SG+P1PL+GEN	ülke miz in	ülke + miz + in
+ülkemizin	Ülke+Noun+Prop+A3sg+P1pl+Gen	Ülke+Noun+Prop+A3sg+P1pl+Gen	ülke+Noun+Prop+A3sg+P1pl+Gen	Ülke+NOUN+PROP+A3SG+P1PL+GEN	Ülke miz in	Ülke + miz + in
+işsizlik	iş+Noun+A3sg+Pnon+Nom^DB+Adj+Without^DB+Noun+Ness+A3sg+Pnon+Nom	iş+Noun+A3sg+Pnon+Nom^DB+Adj+Without^DB+Noun+Ness+A3sg+Pnon+Nom	iş+Noun+A3sg+Pnon+Nom^DB+Adj+Without^DB+Noun+Ness+A3sg+Pnon+Nom	iş+NOUN+A3SG+PNON+NOM^DB+ADJ+WITHOUT^DB+NOUN+NESS+A3SG+PNON+NOM	iş siz lik	iş + siz + lik
+Müdür	mü+Ques+Pres+A3sg+Cop	mü+Ques+Pres+A3sg+Cop	mü+Ques+Pres+A3sg+Cop	mü+QUES+PRES+A3SG+COP	mü dür	mü + dür
+Müdür	müdür+Noun+A3sg+Pnon+Nom	müdür+Noun+A3sg+Pnon+Nom	müdür+Noun+A3sg+Pnon+Nom	müdür+NOUN+A3SG+PNON+NOM	müdür	müdür
+denize	de+Noun+A3sg+P2pl+Dat	de+Noun+A3sg+P2pl+Dat	de+Noun+A3sg+P2pl+Dat	de+NOUN+A3SG+P2PL+DAT	de niz e	de + niz + e
+denize	deniz+Noun+A3sg+Pnon+Dat	deniz+Noun+A3sg+Pnon+Dat	deniz+Noun+A3sg+Pnon+Dat	deniz+NOUN+A3SG+PNON+DAT	deniz e	deniz + e
+ederiz	et+Verb+Pos+Aor+A1pl	et+Verb+Pos+Aor+A1pl	et+Verb+Pos+Aor+A1pl	et+VERB+POS+AOR+A1PL	et er iz	et + er + iz
+ederiz	eder+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1pl	eder+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1pl	eder+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1pl	eder+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A1PL	eder iz	eder + iz
+dediğin	de+Verb+Pos^DB+Adj+PastPart+P2sg	de+Verb+Pos^DB+Adj+PastPart+P2sg	de+Verb+Pos^DB+Adj+PastPart+P2sg	de+VERB+POS^DB+ADJ+PASTPART+P2SG	de diğ in	de + diğ + in
+dediğin	de+Verb+Pos^DB+Noun+PastPart+A3sg+Pnon+Gen	de+Verb+Pos^DB+Noun+PastPart+A3sg+Pnon+Gen	de+Verb+Pos^DB+Noun+PastPart+A3sg+Pnon+Gen	de+VERB+POS^DB+NOUN+PASTPART+A3SG+PNON+GEN	de diğ in	de + diğ + in
+dediğin	de+Verb+Pos^DB+Noun+PastPart+A3sg+P2sg+Nom	de+Verb+Pos^DB+Noun+PastPart+A3sg+P2sg+Nom	de+Verb+Pos^DB+Noun+PastPart+A3sg+P2sg+Nom	de+VERB+POS^DB+NOUN+PASTPART+A3SG+P2SG+NOM	de diğ in	de + diğ + in
+gazetecilerin	gazete+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3pl+Pnon+Gen	gazete+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3pl+Pnon+Gen	gazete+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3pl+Pnon+Gen	gazete+NOUN+A3SG+PNON+NOM^DB+NOUN+AGT+A3PL+PNON+GEN	gazete ci ler in	gazete + ci + ler + in
+gazetecilerin	gazete+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3pl+P2sg+Nom	gazete+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3pl+P2sg+Nom	gazete+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3pl+P2sg+Nom	gazete+NOUN+A3SG+PNON+NOM^DB+NOUN+AGT+A3PL+P2SG+NOM	gazete ci ler in	gazete + ci + ler + in
+benimle	ben+Noun+A3sg+P1sg+Ins	ben+Noun+A3sg+P1sg+Ins	ben+Noun+A3sg+P1sg+Ins	ben+NOUN+A3SG+P1SG+INS	ben im le	ben + im + le
+benimle	ben+Pron+PersP+A1sg+Pnon+Ins	ben+Pron+PersP+A1sg+Pnon+Ins	ben+Pron+PersP+A1sg+Pnon+Ins	ben+PRON+PERS+A1SG+PNON+INS	ben imle	ben + imle
+olmalıdır	ol+Verb+Pos+Neces+Cop+A3sg	ol+Verb+Pos+Neces+Cop+A3sg	ol+Verb+Pos+Neces+Cop+A3sg	ol+VERB+POS+NECES+COP+A3SG	ol malı dır	ol + malı + dır
+olmalıdır	ol+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom^DB+Adj+With^DB+Verb+Zero+Pres+Cop+A3sg	ol+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom^DB+Adj+With^DB+Verb+Zero+Pres+Cop+A3sg	ol+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom^DB+Adj+With^DB+Verb+Zero+Pres+Cop+A3sg	ol+VERB+POS^DB+NOUN+INF2+A3SG+PNON+NOM^DB+ADJ+WITH^DB+VERB+ZERO+PRES+COP+A3SG	ol ma lı dır	ol + ma + lı + dır
+değilse	değil+Verb+Cond+A3sg	değil+Verb+Cond+A3sg	değil+Verb+Cond+A3sg	değil+VERB+NEG+COND+A3SG	değil se	değil + se
+değilse	değ+Verb^DB+Verb+Pass+Pos+Desr+A3sg	değ+Verb^DB+Verb+Pass+Pos+Desr+A3sg	değ+Verb^DB+Verb+Pass+Pos+Desr+A3sg	değ+VERB^DB+VERB+PASS+POS+DESR+A3SG	değ il se	değ + il + se
+üyelerinin	üye+Noun+A3sg+P3pl+Gen	üye+Noun+A3sg+P3pl+Gen	üye+Noun+A3sg+P3pl+Gen	üye+NOUN+A3SG+P3PL+GEN	üye leri nin	üye + leri + nin
+üyelerinin	üye+Noun+A3pl+P2sg+Gen	üye+Noun+A3pl+P2sg+Gen	üye+Noun+A3pl+P2sg+Gen	üye+NOUN+A3PL+P2SG+GEN	üye ler in in	üye + ler + in + in
+üyelerinin	üye+Noun+A3pl+P3sg+Gen	üye+Noun+A3pl+P3sg+Gen	üye+Noun+A3pl+P3sg+Gen	üye+NOUN+A3PL+P3SG+GEN	üye ler i nin	üye + ler + i + nin
+üyelerinin	üye+Noun+A3pl+P3pl+Gen	üye+Noun+A3pl+P3pl+Gen	üye+Noun+A3pl+P3pl+Gen	üye+NOUN+A3PL+P3PL+GEN	üye ler i nin	üye + ler + i + nin
+üyelerinin	üye+Adj^DB+Noun+Zero+A3sg+P3pl+Gen	üye+Adj^DB+Noun+Zero+A3sg+P3pl+Gen	üye+Adj^DB+Noun+Zero+A3sg+P3pl+Gen	üye+ADJ^DB+NOUN+ZERO+A3SG+P3PL+GEN	üye leri nin	üye + leri + nin
+üyelerinin	üye+Adj^DB+Noun+Zero+A3pl+P2sg+Gen	üye+Adj^DB+Noun+Zero+A3pl+P2sg+Gen	üye+Adj^DB+Noun+Zero+A3pl+P2sg+Gen	üye+ADJ^DB+NOUN+ZERO+A3PL+P2SG+GEN	üye ler in in	üye + ler + in + in
+üyelerinin	üye+Adj^DB+Noun+Zero+A3pl+P3sg+Gen	üye+Adj^DB+Noun+Zero+A3pl+P3sg+Gen	üye+Adj^DB+Noun+Zero+A3pl+P3sg+Gen	üye+ADJ^DB+NOUN+ZERO+A3PL+P3SG+GEN	üye ler i nin	üye + ler + i + nin
+üyelerinin	üye+Adj^DB+Noun+Zero+A3pl+P3pl+Gen	üye+Adj^DB+Noun+Zero+A3pl+P3pl+Gen	üye+Adj^DB+Noun+Zero+A3pl+P3pl+Gen	üye+ADJ^DB+NOUN+ZERO+A3PL+P3PL+GEN	üye ler i nin	üye + ler + i + nin
+edenler	et+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+Pnon+Nom	et+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+Pnon+Nom	et+Verb+Pos^DB+Noun+PresPart+A3pl+Pnon+Nom	et+VERB+POS^DB+NOUN+PRESPART+A3PL+PNON+NOM	et en ler	et + en + ler
+edenler	E+Noun+Prop+A3sg+Pnon+Abl^DB+Verb+Zero+Pres+A3pl	E+Noun+Prop+A3sg+Pnon+Abl^DB+Verb+Zero+Pres+A3pl	e+Noun+Prop+A3sg+Pnon+Abl^DB+Verb+Zero+Pres+A3pl	E+NOUN+PROP+A3SG+PNON+ABL^DB+VERB+ZERO+PRES+A3PL	E den ler	E + den + ler
+edenler	ede+Noun+A3sg+P2sg+Nom^DB+Verb+Zero+Pres+A3pl	ede+Noun+A3sg+P2sg+Nom^DB+Verb+Zero+Pres+A3pl	ede+Noun+A3sg+P2sg+Nom^DB+Verb+Zero+Pres+A3pl	ede+NOUN+A3SG+P2SG+NOM^DB+VERB+ZERO+PRES+A3PL	ede n ler	ede + n + ler
+edenler	et+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	et+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	et+Verb+Pos^DB+Noun+PresPart+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	et+VERB+POS^DB+NOUN+PRESPART+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A3PL	et en ler	et + en + ler
+kullanma	kullan+Verb+Neg+Imp+A2sg	kullan+Verb+Neg+Imp+A2sg	kullan+Verb+Neg+Imp+A2sg	kullan+VERB+NEG+IMP+A2SG	kullan ma	kullan + ma
+kullanma	kullan+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	kullan+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	kullan+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	kullan+VERB+POS^DB+NOUN+INF2+A3SG+PNON+NOM	kullan ma	kullan + ma
+kullanma	kul+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire+Neg+Imp+A2sg	kul+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire+Neg+Imp+A2sg	kul+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire+Neg+Imp+A2sg	kul+NOUN+A3SG+PNON+NOM^DB+VERB+ACQUIRE+NEG+IMP+A2SG	kul lan ma	kul + lan + ma
+kullanma	kul+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	kul+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	kul+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	kul+NOUN+A3SG+PNON+NOM^DB+VERB+ACQUIRE+POS^DB+NOUN+INF2+A3SG+PNON+NOM	kul lan ma	kul + lan + ma
+kendinizi	kendi+Pron+ReflexP+A2pl+P2pl+Acc	kendi+Pron+ReflexP+A2pl+P2pl+Acc	kendi+Pron+ReflexP+A2pl+P2pl+Acc	kendi+PRON+REFLEXP+A2PL+P2PL+ACC	kendi niz i	kendi + niz + i
+edilemez	et+Verb^DB+Verb+Pass^DB+Verb+Able+Neg+Aor+A3sg	et+Verb^DB+Verb+Pass^DB+Verb+Able+Neg+Aor+A3sg	et+Verb^DB+Verb+Pass^DB+Verb+Able+Neg+Aor+A3sg	et+VERB^DB+VERB+PASS^DB+VERB+ABLE+NEG+AOR+A3SG	et il eme z	et + il + eme + z
+edilemez	et+Verb^DB+Verb+Pass^DB+Verb+Able+Neg^DB+Adj+PresPart	et+Verb^DB+Verb+Pass^DB+Verb+Able+Neg^DB+Adj+AorPart	et+Verb^DB+Verb+Pass^DB+Verb+Able+Neg^DB+Adj+AorPart	et+VERB^DB+VERB+PASS^DB+VERB+ABLE+NEG^DB+ADJ+AORPART	et il eme z	et + il + eme + z
+olsam	ol+Verb+Pos+Desr+A1sg	ol+Verb+Pos+Desr+A1sg	ol+Verb+Pos+Desr+A1sg	ol+VERB+POS+DESR+A1SG	ol sa m	ol + sa + m
+özellikleri	özellik+Noun+A3sg+P3pl+Nom	özellik+Noun+A3sg+P3pl+Nom	özellik+Noun+A3sg+P3pl+Nom	özellik+NOUN+A3SG+P3PL+NOM	özellik leri	özellik + leri
+özellikleri	özellik+Noun+A3pl+Pnon+Acc	özellik+Noun+A3pl+Pnon+Acc	özellik+Noun+A3pl+Pnon+Acc	özellik+NOUN+A3PL+PNON+ACC	özellik ler i	özellik + ler + i
+özellikleri	özellik+Noun+A3pl+P3sg+Nom	özellik+Noun+A3pl+P3sg+Nom	özellik+Noun+A3pl+P3sg+Nom	özellik+NOUN+A3PL+P3SG+NOM	özellik ler i	özellik + ler + i
+özellikleri	özellik+Noun+A3pl+P3pl+Nom	özellik+Noun+A3pl+P3pl+Nom	özellik+Noun+A3pl+P3pl+Nom	özellik+NOUN+A3PL+P3PL+NOM	özellik ler i	özellik + ler + i
+özellikleri	özel+Adj^DB+Noun+Ness+A3sg+P3pl+Nom	özel+Adj^DB+Noun+Ness+A3sg+P3pl+Nom	özel+Adj^DB+Noun+Ness+A3sg+P3pl+Nom	özel+ADJ^DB+NOUN+NESS+A3SG+P3PL+NOM	özel lik leri	özel + lik + leri
+özellikleri	özel+Adj^DB+Noun+Ness+A3pl+Pnon+Acc	özel+Adj^DB+Noun+Ness+A3pl+Pnon+Acc	özel+Adj^DB+Noun+Ness+A3pl+Pnon+Acc	özel+ADJ^DB+NOUN+NESS+A3PL+PNON+ACC	özel lik ler i	özel + lik + ler + i
+özellikleri	özel+Adj^DB+Noun+Ness+A3pl+P3sg+Nom	özel+Adj^DB+Noun+Ness+A3pl+P3sg+Nom	özel+Adj^DB+Noun+Ness+A3pl+P3sg+Nom	özel+ADJ^DB+NOUN+NESS+A3PL+P3SG+NOM	özel lik ler i	özel + lik + ler + i
+özellikleri	özel+Adj^DB+Noun+Ness+A3pl+P3pl+Nom	özel+Adj^DB+Noun+Ness+A3pl+P3pl+Nom	özel+Adj^DB+Noun+Ness+A3pl+P3pl+Nom	özel+ADJ^DB+NOUN+NESS+A3PL+P3PL+NOM	özel lik ler i	özel + lik + ler + i
+diyorsun	de+Verb+Pos+Prog1+A2sg	de+Verb+Pos+Prog1+A2sg	de+Verb+Pos+Prog1+A2sg	de+VERB+POS+PROG1+A2SG	de yor sun	de + yor + sun
+karşımıza	karşı+Noun+A3sg+P1pl+Dat	karşı+Noun+A3sg+P1pl+Dat	karşı+Noun+A3sg+P1pl+Dat	karşı+NOUN+A3SG+P1PL+DAT	karşı mız a	karşı + mız + a
+karşımıza	karşı+Adj^DB+Noun+Zero+A3sg+P1pl+Dat	karşı+Adj^DB+Noun+Zero+A3sg+P1pl+Dat	karşı+Adj^DB+Noun+Zero+A3sg+P1pl+Dat	karşı+ADJ^DB+NOUN+ZERO+A3SG+P1PL+DAT	karşı mız a	karşı + mız + a
+kendimizi	kendi+Pron+ReflexP+A1pl+P1pl+Acc	kendi+Pron+ReflexP+A1pl+P1pl+Acc	kendi+Pron+ReflexP+A1pl+P1pl+Acc	kendi+PRON+REFLEXP+A1PL+P1PL+ACC	kendi miz i	kendi + miz + i
+miydi	mi+Ques+Past+A3sg	mi+Ques+Past+A3sg	mi+Ques+Past+A3sg	mi+QUES+PAST+A3SG	mi ydi	mi + ydi
+miydi	mi+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	mi+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	mi+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	mi+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A3SG	mi ydi	mi + ydi
+miydi	Mi+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	Mi+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	mi+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	Mi+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A3SG	Mi ydi	Mi + ydi
+söyleyeyim	söyle+Verb+Pos+Opt+A1sg	söyle+Verb+Pos+Opt+A1sg	söyle+Verb+Pos+Opt+A1sg	söyle+VERB+POS+OPT+A1SG	söyle ye yim	söyle + ye + yim
+olduğunuz	ol+Verb+Pos^DB+Adj+PastPart+P2pl	ol+Verb+Pos^DB+Adj+PastPart+P2pl	ol+Verb+Pos^DB+Adj+PastPart+P2pl	ol+VERB+POS^DB+ADJ+PASTPART+P2PL	ol duğ unuz	ol + duğ + unuz
+olduğunuz	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P2pl+Nom	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P2pl+Nom	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P2pl+Nom	ol+VERB+POS^DB+NOUN+PASTPART+A3SG+P2PL+NOM	ol duğ unuz	ol + duğ + unuz
+yapacağım	yap+Verb+Pos+Fut+A1sg	yap+Verb+Pos+Fut+A1sg	yap+Verb+Pos+Fut+A1sg	yap+VERB+POS+FUT+A1SG	yap acağ ım	yap + acağ + ım
+yapacağım	yap+Verb+Pos^DB+Adj+FutPart+P1sg	yap+Verb+Pos^DB+Adj+FutPart+P1sg	yap+Verb+Pos^DB+Adj+FutPart+P1sg	yap+VERB+POS^DB+ADJ+FUTPART+P1SG	yap acağ ım	yap + acağ + ım
+yapacağım	yap+Verb+Pos^DB+Noun+FutPart+A3sg+P1sg+Nom	yap+Verb+Pos^DB+Noun+FutPart+A3sg+P1sg+Nom	yap+Verb+Pos^DB+Noun+FutPart+A3sg+P1sg+Nom	yap+VERB+POS^DB+NOUN+FUTPART+A3SG+P1SG+NOM	yap acağ ım	yap + acağ + ım
+olmamış	ol+Verb+Neg+Narr+A3sg	ol+Verb+Neg+Narr+A3sg	ol+Verb+Neg+Narr+A3sg	ol+VERB+NEG+NARR+A3SG	ol ma mış	ol + ma + mış
+olmamış	ol+Verb+Neg^DB+Adj+PastPart	ol+Verb+Neg^DB+Adj+NarrPart	ol+Verb+Neg^DB+Adj+NarrPart	ol+VERB+NEG^DB+ADJ+NARRPART	ol ma mış	ol + ma + mış
+olacaktı	ol+Verb+Pos+Fut^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos+Fut^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos+Fut+Past+A3sg	ol+VERB+POS+FUT+PAST+A3SG	ol acak tı	ol + acak + tı
+olacaktı	ol+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	ol+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	ol+VERB+POS^DB+NOUN+FUTPART+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A3SG	ol acak tı	ol + acak + tı
+durumdan	durum+Noun+A3sg+Pnon+Abl	durum+Noun+A3sg+Pnon+Abl	durum+Noun+A3sg+Pnon+Abl	durum+NOUN+A3SG+PNON+ABL	durum dan	durum + dan
+durumdan	duru+Adj^DB+Noun+Zero+A3sg+P1sg+Abl	duru+Adj^DB+Noun+Zero+A3sg+P1sg+Abl	duru+Adj^DB+Noun+Zero+A3sg+P1sg+Abl	duru+ADJ^DB+NOUN+ZERO+A3SG+P1SG+ABL	duru m dan	duru + m + dan
+ekiplerince	ekip+Noun+A3sg+P3pl+Equ	ekip+Noun+A3sg+P3pl+Equ	ekip+Noun+A3sg+P3pl+Equ	ekip+NOUN+A3SG+P3PL+EQU	ekip leri nce	ekip + leri + nce
+ekiplerince	ekip+Noun+A3pl+P2sg+Equ	ekip+Noun+A3pl+P2sg+Equ	ekip+Noun+A3pl+P2sg+Equ	ekip+NOUN+A3PL+P2SG+EQU	ekip ler in ce	ekip + ler + in + ce
+ekiplerince	ekip+Noun+A3pl+P3sg+Equ	ekip+Noun+A3pl+P3sg+Equ	ekip+Noun+A3pl+P3sg+Equ	ekip+NOUN+A3PL+P3SG+EQU	ekip ler i nce	ekip + ler + i + nce
+ekiplerince	ekip+Noun+A3pl+P3pl+Equ	ekip+Noun+A3pl+P3pl+Equ	ekip+Noun+A3pl+P3pl+Equ	ekip+NOUN+A3PL+P3PL+EQU	ekip ler i nce	ekip + ler + i + nce
+arkadaşlarımız	arkadaş+Noun+A3pl+P1pl+Nom	arkadaş+Noun+A3pl+P1pl+Nom	arkadaş+Noun+A3pl+P1pl+Nom	arkadaş+NOUN+A3PL+P1PL+NOM	arkadaş lar ımız	arkadaş + lar + ımız
+ediyordu	et+Verb+Pos+Prog1^DB+Verb+Zero+Past+A3sg	et+Verb+Pos+Prog1^DB+Verb+Zero+Past+A3sg	et+Verb+Pos+Prog1+Past+A3sg	et+VERB+POS+PROG1+PAST+A3SG	et iyor du	et + iyor + du
+biliyorsunuz	bile+Verb+Pos+Prog1+A2pl	bile+Verb+Pos+Prog1+A2pl	bile+Verb+Pos+Prog1+A2pl	bile+VERB+POS+PROG1+A2PL	bile iyor sunuz	bile + iyor + sunuz
+biliyorsunuz	bil+Verb+Pos+Prog1+A2pl	bil+Verb+Pos+Prog1+A2pl	bil+Verb+Pos+Prog1+A2pl	bil+VERB+POS+PROG1+A2PL	bil iyor sunuz	bil + iyor + sunuz
+etmekte	et+Verb+Pos+Prog2+A3sg	et+Verb+Pos+Prog2+A3sg	et+Verb+Pos+Prog2+A3sg	et+VERB+POS+PROG2+A3SG	et mekte	et + mekte
+etmekte	et+Verb+Pos^DB+Noun+Inf1+A3sg+Pnon+Loc	et+Verb+Pos^DB+Noun+Inf1+A3sg+Pnon+Loc	et+Verb+Pos^DB+Noun+Inf1+A3sg+Pnon+Loc	et+VERB+POS^DB+NOUN+INF1+A3SG+PNON+LOC	et mek te	et + mek + te
+gibidir	gibi+Postp+PCGen^DB+Verb+Zero+Pres+Cop+A3sg	gibi+Postp+PCGen^DB+Verb+Zero+Pres+Cop+A3sg	gibi+Postp+PCGen^DB+Verb+Zero+Pres+Cop+A3sg	gibi+POSTP+PCGEN^DB+VERB+ZERO+PRES+COP+A3SG	gibi dir	gibi + dir
+gibidir	gibi+Postp+PCNom^DB+Verb+Zero+Pres+Cop+A3sg	gibi+Postp+PCNom^DB+Verb+Zero+Pres+Cop+A3sg	gibi+Postp+PCNom^DB+Verb+Zero+Pres+Cop+A3sg	gibi+POSTP+PCNOM^DB+VERB+ZERO+PRES+COP+A3SG	gibi dir	gibi + dir
+gibidir	GİB+Noun+Prop+A3sg+P3sg+Nom^DB+Verb+Zero+Pres+Cop+A3sg	GİB+Noun+Prop+A3sg+P3sg+Nom^DB+Verb+Zero+Pres+Cop+A3sg	gib+Noun+Prop+A3sg+P3sg+Nom^DB+Verb+Zero+Pres+Cop+A3sg	GİB+NOUN+PROP+A3SG+P3SG+NOM^DB+VERB+ZERO+PRES+COP+A3SG	GİB i dir	GİB + i + dir
+olursun	ol+Verb+Pos+Aor+A2sg	ol+Verb+Pos+Aor+A2sg	ol+Verb+Pos+Aor+A2sg	ol+VERB+POS+AOR+A2SG	ol ur sun	ol + ur + sun
+olursun	olur+Adj^DB+Verb+Zero+Pres+A2sg	olur+Adj^DB+Verb+Zero+Pres+A2sg	olur+Adj^DB+Verb+Zero+Pres+A2sg	olur+ADJ^DB+VERB+ZERO+PRES+A2SG	olur sun	olur + sun
+olursun	olur+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2sg	olur+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2sg	olur+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2sg	olur+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A2SG	olur sun	olur + sun
+olursun	Olur+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2sg	Olur+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2sg	olur+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2sg	Olur+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A2SG	Olur sun	Olur + sun
+elimizden	el+Noun+A3sg+P1pl+Abl	el+Noun+A3sg+P1pl+Abl	el+Noun+A3sg+P1pl+Abl	el+NOUN+A3SG+P1PL+ABL	el imiz den	el + imiz + den
+doğrudur	doğru+Adj^DB+Verb+Zero+Pres+Cop+A3sg	doğru+Adj^DB+Verb+Zero+Pres+Cop+A3sg	doğru+Adj^DB+Verb+Zero+Pres+Cop+A3sg	doğru+ADJ^DB+VERB+ZERO+PRES+COP+A3SG	doğru dur	doğru + dur
+doğrudur	doğru+Postp+PCDat^DB+Verb+Zero+Pres+Cop+A3sg	doğru+Postp+PCDat^DB+Verb+Zero+Pres+Cop+A3sg	doğru+Postp+PCDat^DB+Verb+Zero+Pres+Cop+A3sg	doğru+POSTP+PCDAT^DB+VERB+ZERO+PRES+COP+A3SG	doğru dur	doğru + dur
+doğrudur	doğru+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+Cop+A3sg	doğru+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+Cop+A3sg	doğru+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+Cop+A3sg	doğru+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+COP+A3SG	doğru dur	doğru + dur
+istersen	iste+Verb+Pos+Aor^DB+Verb+Zero+Cond+A2sg	iste+Verb+Pos+Aor^DB+Verb+Zero+Cond+A2sg	iste+Verb+Pos+Aor+Cond+A2sg	iste+VERB+POS+AOR+COND+A2SG	iste r se n	iste + r + se + n
+istersen	ister+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Cond+A2sg	ister+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Cond+A2sg	ister+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Cond+A2sg	ister+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+COND+A2SG	ister se n	ister + se + n
+sözleriyle	söz+Noun+A3sg+P3pl+Ins	söz+Noun+A3sg+P3pl+Ins	söz+Noun+A3sg+P3pl+Ins	söz+NOUN+A3SG+P3PL+INS	söz leri yle	söz + leri + yle
+sözleriyle	söz+Noun+A3pl+P3sg+Ins	söz+Noun+A3pl+P3sg+Ins	söz+Noun+A3pl+P3sg+Ins	söz+NOUN+A3PL+P3SG+INS	söz ler i yle	söz + ler + i + yle
+sözleriyle	söz+Noun+A3pl+P3pl+Ins	söz+Noun+A3pl+P3pl+Ins	söz+Noun+A3pl+P3pl+Ins	söz+NOUN+A3PL+P3PL+INS	söz ler i yle	söz + ler + i + yle
+olmamalı	ol+Verb+Neg+Neces+A3sg	ol+Verb+Neg+Neces+A3sg	ol+Verb+Neg+Neces+A3sg	ol+VERB+NEG+NECES+A3SG	ol ma malı	ol + ma + malı
+olmamalı	ol+Verb+Neg^DB+Noun+Inf2+A3sg+Pnon+Nom^DB+Adj+With	ol+Verb+Neg^DB+Noun+Inf2+A3sg+Pnon+Nom^DB+Adj+With	ol+Verb+Neg^DB+Noun+Inf2+A3sg+Pnon+Nom^DB+Adj+With	ol+VERB+NEG^DB+NOUN+INF2+A3SG+PNON+NOM^DB+ADJ+WITH	ol ma ma lı	ol + ma + ma + lı
+olursunuz	ol+Verb+Pos+Aor+A2pl	ol+Verb+Pos+Aor+A2pl	ol+Verb+Pos+Aor+A2pl	ol+VERB+POS+AOR+A2PL	ol ur sunuz	ol + ur + sunuz
+olursunuz	olur+Adj^DB+Verb+Zero+Pres+A2pl	olur+Adj^DB+Verb+Zero+Pres+A2pl	olur+Adj^DB+Verb+Zero+Pres+A2pl	olur+ADJ^DB+VERB+ZERO+PRES+A2PL	olur sunuz	olur + sunuz
+olursunuz	olur+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2pl	olur+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2pl	olur+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2pl	olur+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A2PL	olur sunuz	olur + sunuz
+olursunuz	Olur+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2pl	Olur+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2pl	olur+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A2pl	Olur+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A2PL	Olur sunuz	Olur + sunuz
+İkincisi	ikinci+Num+Ord^DB+Noun+Zero+A3sg+P3sg+Nom	ikinci+Num+Ord^DB+Noun+Zero+A3sg+P3sg+Nom	ikinci+Num+Ord^DB+Noun+Zero+A3sg+P3sg+Nom	ikinci+NUM+ORD^DB+NOUN+ZERO+A3SG+P3SG+NOM	ikinci si	ikinci + si
+annesinin	anne+Noun+A3sg+P3sg+Gen	anne+Noun+A3sg+P3sg+Gen	anne+Noun+A3sg+P3sg+Gen	anne+NOUN+A3SG+P3SG+GEN	anne si nin	anne + si + nin
+annesinin	Anne+Noun+Prop+A3sg+P3sg+Gen	Anne+Noun+Prop+A3sg+P3sg+Gen	anne+Noun+Prop+A3sg+P3sg+Gen	Anne+NOUN+PROP+A3SG+P3SG+GEN	Anne si nin	Anne + si + nin
+annesinin	Anne+Noun+Prop+A3sg+Pnon+Nom^DB+Adj+JustLike^DB+Noun+Zero+A3sg+Pnon+Gen	Anne+Noun+Prop+A3sg+Pnon+Nom^DB+Adj+JustLike^DB+Noun+Zero+A3sg+Pnon+Gen	anne+Noun+Prop+A3sg+Pnon+Nom^DB+Adj+JustLike^DB+Noun+Zero+A3sg+Pnon+Gen	Anne+NOUN+PROP+A3SG+PNON+NOM^DB+ADJ+JUSTLIKE^DB+NOUN+ZERO+A3SG+PNON+GEN	Anne si nin	Anne + si + nin
+istiyorsanız	iste+Verb+Pos+Prog1^DB+Verb+Zero+Cond+A2pl	iste+Verb+Pos+Prog1^DB+Verb+Zero+Cond+A2pl	iste+Verb+Pos+Prog1+Cond+A2pl	iste+VERB+POS+PROG1+COND+A2PL	iste iyor sa nız	iste + iyor + sa + nız
+ellerinden	el+Noun+A3sg+P3pl+Abl	el+Noun+A3sg+P3pl+Abl	el+Noun+A3sg+P3pl+Abl	el+NOUN+A3SG+P3PL+ABL	el leri nden	el + leri + nden
+ellerinden	el+Noun+A3pl+P2sg+Abl	el+Noun+A3pl+P2sg+Abl	el+Noun+A3pl+P2sg+Abl	el+NOUN+A3PL+P2SG+ABL	el ler in den	el + ler + in + den
+ellerinden	el+Noun+A3pl+P3sg+Abl	el+Noun+A3pl+P3sg+Abl	el+Noun+A3pl+P3sg+Abl	el+NOUN+A3PL+P3SG+ABL	el ler i nden	el + ler + i + nden
+ellerinden	el+Noun+A3pl+P3pl+Abl	el+Noun+A3pl+P3pl+Abl	el+Noun+A3pl+P3pl+Abl	el+NOUN+A3PL+P3PL+ABL	el ler i nden	el + ler + i + nden
+bulunmamaktadır	bulun+Verb+Neg+Prog2+Cop+A3sg	bulun+Verb+Neg+Prog2+Cop+A3sg	bulun+Verb+Neg+Prog2+Cop+A3sg	bulun+VERB+NEG+PROG2+COP+A3SG	bulun ma makta dır	bulun + ma + makta + dır
+bulunmamaktadır	bul+Verb^DB+Verb+Pass+Neg+Prog2+Cop+A3sg	bul+Verb^DB+Verb+Pass+Neg+Prog2+Cop+A3sg	bul+Verb^DB+Verb+Pass+Neg+Prog2+Cop+A3sg	bul+VERB^DB+VERB+PASS+NEG+PROG2+COP+A3SG	bul un ma makta dır	bul + un + ma + makta + dır
+bulunmamaktadır	bulun+Verb+Neg^DB+Noun+Inf1+A3sg+Pnon+Loc^DB+Verb+Zero+Pres+Cop+A3sg	bulun+Verb+Neg^DB+Noun+Inf1+A3sg+Pnon+Loc^DB+Verb+Zero+Pres+Cop+A3sg	bulun+Verb+Neg^DB+Noun+Inf1+A3sg+Pnon+Loc^DB+Verb+Zero+Pres+Cop+A3sg	bulun+VERB+NEG^DB+NOUN+INF1+A3SG+PNON+LOC^DB+VERB+ZERO+PRES+COP+A3SG	bulun ma mak ta dır	bulun + ma + mak + ta + dır
+bulunmamaktadır	bul+Verb^DB+Verb+Pass+Neg^DB+Noun+Inf1+A3sg+Pnon+Loc^DB+Verb+Zero+Pres+Cop+A3sg	bul+Verb^DB+Verb+Pass+Neg^DB+Noun+Inf1+A3sg+Pnon+Loc^DB+Verb+Zero+Pres+Cop+A3sg	bul+Verb^DB+Verb+Pass+Neg^DB+Noun+Inf1+A3sg+Pnon+Loc^DB+Verb+Zero+Pres+Cop+A3sg	bul+VERB^DB+VERB+PASS+NEG^DB+NOUN+INF1+A3SG+PNON+LOC^DB+VERB+ZERO+PRES+COP+A3SG	bul un ma mak ta dır	bul + un + ma + mak + ta + dır
+yapmalıyım	yap+Verb+Pos+Neces+A1sg	yap+Verb+Pos+Neces+A1sg	yap+Verb+Pos+Neces+A1sg	yap+VERB+POS+NECES+A1SG	yap malı yım	yap + malı + yım
+yaptınız	yap+Verb+Pos+Past+A2pl	yap+Verb+Pos+Past+A2pl	yap+Verb+Pos+Past+A2pl	yap+VERB+POS+PAST+A2PL	yap tı nız	yap + tı + nız
+derseniz	der+Verb+Pos+Desr+A2pl	der+Verb+Pos+Desr+A2pl	der+Verb+Pos+Desr+A2pl	der+VERB+POS+DESR+A2PL	der se niz	der + se + niz
+derseniz	de+Verb+Pos+Aor^DB+Verb+Zero+Cond+A2pl	de+Verb+Pos+Aor^DB+Verb+Zero+Cond+A2pl	de+Verb+Pos+Aor+Cond+A2pl	de+VERB+POS+AOR+COND+A2PL	de r se niz	de + r + se + niz
+yapacakları	yap+Verb+Pos^DB+Adj+FutPart+P3pl	yap+Verb+Pos^DB+Adj+FutPart+P3pl	yap+Verb+Pos^DB+Adj+FutPart+P3pl	yap+VERB+POS^DB+ADJ+FUTPART+P3PL	yap acak ları	yap + acak + ları
+yapacakları	yap+Verb+Pos^DB+Noun+FutPart+A3sg+P3pl+Nom	yap+Verb+Pos^DB+Noun+FutPart+A3sg+P3pl+Nom	yap+Verb+Pos^DB+Noun+FutPart+A3sg+P3pl+Nom	yap+VERB+POS^DB+NOUN+FUTPART+A3SG+P3PL+NOM	yap acak ları	yap + acak + ları
+yapacakları	yap+Verb+Pos^DB+Noun+FutPart+A3pl+Pnon+Acc	yap+Verb+Pos^DB+Noun+FutPart+A3pl+Pnon+Acc	yap+Verb+Pos^DB+Noun+FutPart+A3pl+Pnon+Acc	yap+VERB+POS^DB+NOUN+FUTPART+A3PL+PNON+ACC	yap acak lar ı	yap + acak + lar + ı
+yapacakları	yap+Verb+Pos^DB+Noun+FutPart+A3pl+P3sg+Nom	yap+Verb+Pos^DB+Noun+FutPart+A3pl+P3sg+Nom	yap+Verb+Pos^DB+Noun+FutPart+A3pl+P3sg+Nom	yap+VERB+POS^DB+NOUN+FUTPART+A3PL+P3SG+NOM	yap acak lar ı	yap + acak + lar + ı
+yapacakları	yap+Verb+Pos^DB+Noun+FutPart+A3pl+P3pl+Nom	yap+Verb+Pos^DB+Noun+FutPart+A3pl+P3pl+Nom	yap+Verb+Pos^DB+Noun+FutPart+A3pl+P3pl+Nom	yap+VERB+POS^DB+NOUN+FUTPART+A3PL+P3PL+NOM	yap acak lar ı	yap + acak + lar + ı
+göreceksiniz	gör+Verb+Pos+Fut+A2pl	gör+Verb+Pos+Fut+A2pl	gör+Verb+Pos+Fut+A2pl	gör+VERB+POS+FUT+A2PL	gör ecek siniz	gör + ecek + siniz
+yapmışlar	yap+Verb+Pos+Narr+A3pl	yap+Verb+Pos+Narr+A3pl	yap+Verb+Pos+Narr+A3pl	yap+VERB+POS+NARR+A3PL	yap mış lar	yap + mış + lar
+yapmışlar	yap+Verb+Pos^DB+Adj+PastPart^DB+Verb+Zero+Pres+A3pl	yap+Verb+Pos^DB+Adj+NarrPart^DB+Verb+Zero+Pres+A3pl	yap+Verb+Pos^DB+Adj+NarrPart^DB+Verb+Zero+Pres+A3pl	yap+VERB+POS^DB+ADJ+NARRPART^DB+VERB+ZERO+PRES+A3PL	yap mış lar	yap + mış + lar
+yapmışlar	yap+Verb+Pos^DB+Adj+PastPart^DB+Noun+Zero+A3pl+Pnon+Nom	yap+Verb+Pos^DB+Adj+NarrPart^DB+Noun+Zero+A3pl+Pnon+Nom	yap+Verb+Pos^DB+Adj+NarrPart^DB+Noun+Zero+A3pl+Pnon+Nom	yap+VERB+POS^DB+ADJ+NARRPART^DB+NOUN+ZERO+A3PL+PNON+NOM	yap mış lar	yap + mış + lar
+geleceğin	gel+Verb+Pos^DB+Adj+FutPart+P2sg	gel+Verb+Pos^DB+Adj+FutPart+P2sg	gel+Verb+Pos^DB+Adj+FutPart+P2sg	gel+VERB+POS^DB+ADJ+FUTPART+P2SG	gel eceğ in	gel + eceğ + in
+geleceğin	gelecek+Noun+A3sg+Pnon+Gen	gelecek+Noun+A3sg+Pnon+Gen	gelecek+Noun+A3sg+Pnon+Gen	gelecek+NOUN+A3SG+PNON+GEN	gelecek in	gelecek + in
+geleceğin	gelecek+Noun+A3sg+P2sg+Nom	gelecek+Noun+A3sg+P2sg+Nom	gelecek+Noun+A3sg+P2sg+Nom	gelecek+NOUN+A3SG+P2SG+NOM	gelecek in	gelecek + in
+geleceğin	gel+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Gen	gel+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Gen	gel+Verb+Pos^DB+Noun+FutPart+A3sg+Pnon+Gen	gel+VERB+POS^DB+NOUN+FUTPART+A3SG+PNON+GEN	gel eceğ in	gel + eceğ + in
+geleceğin	gel+Verb+Pos^DB+Noun+FutPart+A3sg+P2sg+Nom	gel+Verb+Pos^DB+Noun+FutPart+A3sg+P2sg+Nom	gel+Verb+Pos^DB+Noun+FutPart+A3sg+P2sg+Nom	gel+VERB+POS^DB+NOUN+FUTPART+A3SG+P2SG+NOM	gel eceğ in	gel + eceğ + in
+geleceğin	gelecek+Adj^DB+Noun+Zero+A3sg+Pnon+Gen	gelecek+Adj^DB+Noun+Zero+A3sg+Pnon+Gen	gelecek+Adj^DB+Noun+Zero+A3sg+Pnon+Gen	gelecek+ADJ^DB+NOUN+ZERO+A3SG+PNON+GEN	gelecek in	gelecek + in
+geleceğin	gelecek+Adj^DB+Noun+Zero+A3sg+P2sg+Nom	gelecek+Adj^DB+Noun+Zero+A3sg+P2sg+Nom	gelecek+Adj^DB+Noun+Zero+A3sg+P2sg+Nom	gelecek+ADJ^DB+NOUN+ZERO+A3SG+P2SG+NOM	gelecek in	gelecek + in
+Öyleyse	öyle+Adj^DB+Verb+Zero+Cond+A3sg	öyle+Adj^DB+Verb+Zero+Cond+A3sg	öyle+Adj^DB+Verb+Zero+Cond+A3sg	öyle+ADJ^DB+VERB+ZERO+COND+A3SG	öyle yse	öyle + yse
+Öyleyse	öyle+Adverb^DB+Verb+Zero+Cond+A3sg	öyle+Adv^DB+Verb+Zero+Cond+A3sg	öyle+Adv^DB+Verb+Zero+Cond+A3sg	öyle+ADV^DB+VERB+ZERO+COND+A3SG	öyle yse	öyle + yse
+Öyleyse	Ö+Noun+Prop+A3sg+Pnon+Ins^DB+Verb+Zero+Cond+A3sg	Ö+Noun+Prop+A3sg+Pnon+Ins^DB+Verb+Zero+Cond+A3sg	ö+Noun+Prop+A3sg+Pnon+Ins^DB+Verb+Zero+Cond+A3sg	Ö+NOUN+PROP+A3SG+PNON+INS^DB+VERB+ZERO+COND+A3SG	Ö yle yse	Ö + yle + yse
+olacaksın	ol+Verb+Pos+Fut+A2sg	ol+Verb+Pos+Fut+A2sg	ol+Verb+Pos+Fut+A2sg	ol+VERB+POS+FUT+A2SG	ol acak sın	ol + acak + sın
+olacaklar	ol+Verb+Pos+Fut+A3pl	ol+Verb+Pos+Fut+A3pl	ol+Verb+Pos+Fut+A3pl	ol+VERB+POS+FUT+A3PL	ol acak lar	ol + acak + lar
+olacaklar	ol+Verb+Pos^DB+Noun+FutPart+A3pl+Pnon+Nom	ol+Verb+Pos^DB+Noun+FutPart+A3pl+Pnon+Nom	ol+Verb+Pos^DB+Noun+FutPart+A3pl+Pnon+Nom	ol+VERB+POS^DB+NOUN+FUTPART+A3PL+PNON+NOM	ol acak lar	ol + acak + lar
+yasalar	yas+Verb+Pos+Opt+A3pl	yas+Verb+Pos+Opt+A3pl	yas+Verb+Pos+Opt+A3pl	yas+VERB+POS+OPT+A3PL	yas a lar	yas + a + lar
+yasalar	yasa+Noun+A3pl+Pnon+Nom	yasa+Noun+A3pl+Pnon+Nom	yasa+Noun+A3pl+Pnon+Nom	yasa+NOUN+A3PL+PNON+NOM	yasa lar	yasa + lar
+yasalar	Yasa+Noun+Prop+A3pl+Pnon+Nom	Yasa+Noun+Prop+A3pl+Pnon+Nom	yasa+Noun+Prop+A3pl+Pnon+Nom	Yasa+NOUN+PROP+A3PL+PNON+NOM	Yasa lar	Yasa + lar
+yasalar	yas+Noun+A3sg+Pnon+Dat^DB+Verb+Zero+Pres+A3pl	yas+Noun+A3sg+Pnon+Dat^DB+Verb+Zero+Pres+A3pl	yas+Noun+A3sg+Pnon+Dat^DB+Verb+Zero+Pres+A3pl	yas+NOUN+A3SG+PNON+DAT^DB+VERB+ZERO+PRES+A3PL	yas a lar	yas + a + lar
+yasalar	yasa+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	yasa+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	yasa+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	yasa+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A3PL	yasa lar	yasa + lar
+yasalar	Yasa+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	Yasa+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	yasa+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	Yasa+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A3PL	Yasa lar	Yasa + lar
+onarım	on+Verb+Pos+Aor+A1sg	on+Verb+Pos+Aor+A1sg	on+Verb+Pos+Aor+A1sg	on+VERB+POS+AOR+A1SG	on ar ım	on + ar + ım
+onarım	ona+Verb+Pos+Aor+A1sg	ona+Verb+Pos+Aor+A1sg	ona+Verb+Pos+Aor+A1sg	ona+VERB+POS+AOR+A1SG	ona r ım	ona + r + ım
+onarım	onarım+Noun+A3sg+Pnon+Nom	onarım+Noun+A3sg+Pnon+Nom	onarım+Noun+A3sg+Pnon+Nom	onarım+NOUN+A3SG+PNON+NOM	onarım	onarım
+onarım	onar+Num+Distrib^DB+Verb+Zero+Pres+A1sg	onar+Num+Distrib^DB+Verb+Zero+Pres+A1sg	onar+Num+Distrib^DB+Verb+Zero+Pres+A1sg	onar+NUM+DISTRIB^DB+VERB+ZERO+PRES+A1SG	onar ım	onar + ım
+onarım	onar+Num+Distrib^DB+Noun+Zero+A3sg+P1sg+Nom	onar+Num+Distrib^DB+Noun+Zero+A3sg+P1sg+Nom	onar+Num+Distrib^DB+Noun+Zero+A3sg+P1sg+Nom	onar+NUM+DISTRIB^DB+NOUN+ZERO+A3SG+P1SG+NOM	onar ım	onar + ım
+onarım	onar+Num+Distrib^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	onar+Num+Distrib^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	onar+Num+Distrib^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	onar+NUM+DISTRIB^DB+NOUN+ZERO+A3SG+PNON+NOM^DB+VERB+ZERO+PRES+A1SG	onar ım	onar + ım
+desen	de+Verb+Pos+Desr+A2sg	de+Verb+Pos+Desr+A2sg	de+Verb+Pos+Desr+A2sg	de+VERB+POS+DESR+A2SG	de se n	de + se + n
+desen	desen+Noun+A3sg+Pnon+Nom	desen+Noun+A3sg+Pnon+Nom	desen+Noun+A3sg+Pnon+Nom	desen+NOUN+A3SG+PNON+NOM	desen	desen
+desen	Desen+Noun+Prop+A3sg+Pnon+Nom	Desen+Noun+Prop+A3sg+Pnon+Nom	desen+Noun+Prop+A3sg+Pnon+Nom	Desen+NOUN+PROP+A3SG+PNON+NOM	Desen	Desen
+yapacağımız	yap+Verb+Pos^DB+Adj+FutPart+P1pl	yap+Verb+Pos^DB+Adj+FutPart+P1pl	yap+Verb+Pos^DB+Adj+FutPart+P1pl	yap+VERB+POS^DB+ADJ+FUTPART+P1PL	yap acağ ımız	yap + acağ + ımız
+yapacağımız	yap+Verb+Pos^DB+Noun+FutPart+A3sg+P1pl+Nom	yap+Verb+Pos^DB+Noun+FutPart+A3sg+P1pl+Nom	yap+Verb+Pos^DB+Noun+FutPart+A3sg+P1pl+Nom	yap+VERB+POS^DB+NOUN+FUTPART+A3SG+P1PL+NOM	yap acağ ımız	yap + acağ + ımız
+çıkarmış	çıkar+Verb+Pos+Narr+A3sg	çıkar+Verb+Pos+Narr+A3sg	çıkar+Verb+Pos+Narr+A3sg	çıkar+VERB+POS+NARR+A3SG	çıkar mış	çıkar + mış
+çıkarmış	çıkar+Verb+Pos^DB+Adj+PastPart	çıkar+Verb+Pos^DB+Adj+NarrPart	çıkar+Verb+Pos^DB+Adj+NarrPart	çıkar+VERB+POS^DB+ADJ+NARRPART	çıkar mış	çıkar + mış
+çıkarmış	çık+Verb+Pos+Aor^DB+Verb+Zero+Narr+A3sg	çık+Verb+Pos+Aor^DB+Verb+Zero+Narr+A3sg	çık+Verb+Pos+Aor+Narr+A3sg	çık+VERB+POS+AOR+NARR+A3SG	çık ar mış	çık + ar + mış
+çıkarmış	çıkar+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Narr+A3sg	çıkar+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Narr+A3sg	çıkar+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Narr+A3sg	çıkar+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+NARR+A3SG	çıkar mış	çıkar + mış
+başlıyorlarmış	başla+Verb+Pos+Prog1+A3pl^DB+Verb+Zero+Narr+A3sg	başla+Verb+Pos+Prog1+A3pl^DB+Verb+Zero+Narr+A3sg	başla+Verb+Pos+Prog1+A3pl+Narr	başla+VERB+POS+PROG1+A3PL+NARR	başla ıyor lar mış	başla + ıyor + lar + mış
+evdekiler	ev+Noun+A3sg+Pnon+Loc^DB+Adj+Rel^DB+Verb+Zero+Pres+A3pl	ev+Noun+A3sg+Pnon+Loc^DB+Adj+Rel^DB+Verb+Zero+Pres+A3pl	ev+Noun+A3sg+Pnon+Loc^DB+Adj+Rel^DB+Verb+Zero+Pres+A3pl	ev+NOUN+A3SG+PNON+LOC^DB+ADJ+REL^DB+VERB+ZERO+PRES+A3PL	ev de ki ler	ev + de + ki + ler
+evdekiler	ev+Noun+A3sg+Pnon+Loc^DB+Adj+Rel^DB+Noun+Zero+A3pl+Pnon+Nom	ev+Noun+A3sg+Pnon+Loc^DB+Adj+Rel^DB+Noun+Zero+A3pl+Pnon+Nom	ev+Noun+A3sg+Pnon+Loc^DB+Adj+Rel^DB+Noun+Zero+A3pl+Pnon+Nom	ev+NOUN+A3SG+PNON+LOC^DB+ADJ+REL^DB+NOUN+ZERO+A3PL+PNON+NOM	ev de ki ler	ev + de + ki + ler
+seninkiyle	se+Noun+A3sg+Pnon+Gen^DB+Noun+Rel+A3sg+Pnon+Ins	se+Noun+A3sg+Pnon+Gen^DB+Noun+Rel+A3sg+Pnon+Ins	se+Noun+A3sg+Pnon+Gen^DB+Pron+Rel+A3sg+Pnon+Ins	se+NOUN+A3SG+PNON+GEN^DB+PRON+REL+A3SG+PNON+INS	se nin ki yle	se + nin + ki + yle
+seninkiyle	se+Noun+A3sg+P2sg+Gen^DB+Noun+Rel+A3sg+Pnon+Ins	se+Noun+A3sg+P2sg+Gen^DB+Noun+Rel+A3sg+Pnon+Ins	se+Noun+A3sg+P2sg+Gen^DB+Pron+Rel+A3sg+Pnon+Ins	se+NOUN+A3SG+P2SG+GEN^DB+PRON+REL+A3SG+PNON+INS	se n in ki yle	se + n + in + ki + yle
+seninkiyle	Se+Noun+Prop+A3sg+Pnon+Gen^DB+Noun+Rel+A3sg+Pnon+Ins	Se+Noun+Prop+A3sg+Pnon+Gen^DB+Noun+Rel+A3sg+Pnon+Ins	se+Noun+Prop+A3sg+Pnon+Gen^DB+Pron+Rel+A3sg+Pnon+Ins	Se+NOUN+PROP+A3SG+PNON+GEN^DB+PRON+REL+A3SG+PNON+INS	Se nin ki yle	Se + nin + ki + yle
+seninkiyle	sen+Pron+PersP+A2sg+Pnon+Gen^DB+Noun+Rel+A3sg+Pnon+Ins	sen+Pron+PersP+A2sg+Pnon+Gen^DB+Noun+Rel+A3sg+Pnon+Ins	sen+Pron+PersP+A2sg+Pnon+Gen^DB+Pron+Rel+A3sg+Pnon+Ins	sen+PRON+PERS+A2SG+PNON+GEN^DB+PRON+REL+A3SG+PNON+INS	sen in ki yle	sen + in + ki + yle
+otururlarken	otur+Verb+Pos+Aor+A3pl^DB+Adverb+While	otur+Verb+Pos+Aor+A3pl^DB+Adv+While	otur+Verb+Pos+Aor+A3pl^DB+Adv+While	otur+VERB+POS+AOR+A3PL^DB+ADV+WHILE	otur ur lar ken	otur + ur + lar + ken
+okumazlık	oku+Verb+Pos^DB+Noun+NotState+A3sg+Pnon+Nom	oku+Verb+Pos^DB+Noun+NotState+A3sg+Pnon+Nom	oku+Verb+Pos^DB+Noun+NotState+A3sg+Pnon+Nom	oku+VERB+POS^DB+NOUN+NOTABLESTATE+A3SG+PNON+NOM	oku mazlık	oku + mazlık
+okumazlık	oku+Verb+Neg^DB+Adj+PresPart^DB+Noun+Ness+A3sg+Pnon+Nom	oku+Verb+Neg^DB+Adj+AorPart^DB+Noun+Ness+A3sg+Pnon+Nom	oku+Verb+Neg^DB+Adj+AorPart^DB+Noun+Ness+A3sg+Pnon+Nom	oku+VERB+NEG^DB+ADJ+AORPART^DB+NOUN+NESS+A3SG+PNON+NOM	oku ma z lık	oku + ma + z + lık
+okuyamadan	oku+Verb^DB+Verb+Able+Neg^DB+Adverb+WithoutHavingDoneSo	oku+Verb^DB+Verb+Able+Neg^DB+Adv+WithoutHavingDoneSo	oku+Verb^DB+Verb+Able+Neg^DB+Adv+WithoutHavingDoneSo	oku+VERB+POS^DB+ADV+WITHOUTBEINGABLETOHAVEDONESO	oku yamadan	oku + yamadan
+okurcasına	oku+Verb+Pos+Aor+A3sg^DB+Adverb+AsIf	oku+Verb+Pos+Aor+A3sg^DB+Adv+AsIf	oku+Verb+Pos+Aor+A3sg^DB+Adv+AsIf	oku+VERB+POS+AOR+A3SG^DB+ADV+ASIF	oku r casına	oku + r + casına
+okuyasıya	oku+Verb+Pos^DB+Adverb+Adamantly	oku+Verb+Pos^DB+Adv+Adamantly	oku+Verb+Pos^DB+Adv+Adamantly	oku+VERB+POS^DB+ADV+ADAMANTLY	oku yasıya	oku + yasıya
+okuyasıya	oku+Verb+Pos^DB+Noun+FeelLike+A3sg+Pnon+Dat	oku+Verb+Pos^DB+Noun+FeelLike+A3sg+Pnon+Dat	oku+Verb+Pos^DB+Noun+FeelLike+A3sg+Pnon+Dat	oku+VERB+POS^DB+NOUN+FEELLIKE+A3SG+PNON+DAT	oku yası ya	oku + yası + ya
+yıkandı	yıka+Verb^DB+Verb+Pass+Pos+Past+A3sg	yıka+Verb^DB+Verb+Pass+Pos+Past+A3sg	yıka+Verb^DB+Verb+Pass+Pos+Past+A3sg	yıka+VERB^DB+VERB+PASS+POS+PAST+A3SG	yıka n dı	yıka + n + dı
+yıkandı	yıkan+Verb^DB+Verb+Reflex+Pos+Past+A3sg	yıkan+Verb^DB+Verb+Reflex+Pos+Past+A3sg	yıkan+Verb^DB+Verb+Reflex+Pos+Past+A3sg	yıkan+VERB^DB+VERB+REFLEX+POS+PAST+A3SG	yıkan dı	yıkan + dı
+yıkandı	yık+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	yık+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	yık+Verb+Pos^DB+Noun+PresPart+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg	yık+VERB+POS^DB+NOUN+PRESPART+A3SG+PNON+NOM^DB+VERB+ZERO+PAST+A3SG	yık an dı	yık + an + dı
+okuyuverdi	oku+Verb^DB+Verb+Hastily+Pos+Past+A3sg	oku+Verb^DB+Verb+Hastily+Pos+Past+A3sg	oku+Verb^DB+Verb+Hastily+Pos+Past+A3sg	oku+VERB^DB+VERB+HASTILY+POS+PAST+A3SG	oku yuver di	oku + yuver + di
+okuyadurdu	oku+Verb^DB+Verb+Repeat+Pos+Past+A3sg	oku+Verb^DB+Verb+Repeat+Pos+Past+A3sg	oku+Verb^DB+Verb+Repeat+Pos+Past+A3sg	oku+VERB^DB+VERB+REPEAT+POS+PAST+A3SG	oku yadur du	oku + yadur + du
+okuyagelmiş	oku+Verb^DB+Verb+EverSince+Pos+Narr+A3sg	oku+Verb^DB+Verb+EverSince+Pos+Narr+A3sg	oku+Verb^DB+Verb+EverSince+Pos+Narr+A3sg	oku+VERB^DB+VERB+EVERSINCE+POS+NARR+A3SG	oku yagel miş	oku + yagel + miş
+okuyagelmiş	oku+Verb^DB+Verb+EverSince+Pos^DB+Adj+PastPart	oku+Verb^DB+Verb+EverSince+Pos^DB+Adj+NarrPart	oku+Verb^DB+Verb+EverSince+Pos^DB+Adj+NarrPart	oku+VERB^DB+VERB+EVERSINCE+POS^DB+ADJ+NARRPART	oku yagel miş	oku + yagel + miş
+düşeyazdı	düşeyaz+Verb+Pos+Past+A3sg	düşeyaz+Verb+Pos+Past+A3sg	düşeyaz+Verb+Pos+Past+A3sg	düşeyaz+VERB+POS+PAST+A3SG	düşeyaz dı	düşeyaz + dı
+düşeyazdı	düş+Verb^DB+Verb+Almost+Pos+Past+A3sg	düş+Verb^DB+Verb+Almost+Pos+Past+A3sg	düş+Verb^DB+Verb+Almost+Pos+Past+A3sg	düş+VERB^DB+VERB+ALMOST+POS+PAST+A3SG	düş eyaz dı	düş + eyaz + dı
+okumalıydı	oku+Verb+Pos+Neces^DB+Verb+Zero+Past+A3sg	oku+Verb+Pos+Neces^DB+Verb+Zero+Past+A3sg	oku+Verb+Pos+Neces+Past+A3sg	oku+VERB+POS+NECES+PAST+A3SG	oku malı ydı	oku + malı + ydı
+okumalıydı	oku+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom^DB+Adj+With^DB+Verb+Zero+Past+A3sg	oku+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom^DB+Adj+With^DB+Verb+Zero+Past+A3sg	oku+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom^DB+Adj+With^DB+Verb+Zero+Past+A3sg	oku+VERB+POS^DB+NOUN+INF2+A3SG+PNON+NOM^DB+ADJ+WITH^DB+VERB+ZERO+PAST+A3SG	oku ma lı ydı	oku + ma + lı + ydı
+okumalısın	oku+Verb+Pos+Neces+A2sg	oku+Verb+Pos+Neces+A2sg	oku+Verb+Pos+Neces+A2sg	oku+VERB+POS+NECES+A2SG	oku malı sın	oku + malı + sın
+gelmişmiş	gel+Verb+Pos+Narr^DB+Verb+Zero+Narr+A3sg	gel+Verb+Pos+Narr^DB+Verb+Zero+Narr+A3sg	gel+Verb+Pos+Narr+Narr+A3sg	gel+VERB+POS+NARR+NARR+A3SG	gel miş miş	gel + miş + miş
+gelmişmiş	gel+Verb+Pos^DB+Adj+PastPart^DB+Verb+Zero+Narr+A3sg	gel+Verb+Pos^DB+Adj+NarrPart^DB+Verb+Zero+Narr+A3sg	gel+Verb+Pos^DB+Adj+NarrPart^DB+Verb+Zero+Narr+A3sg	gel+VERB+POS^DB+ADJ+NARRPART^DB+VERB+ZERO+NARR+A3SG	gel miş miş	gel + miş + miş
+imiş	i+Verb+Narr+A3sg	i+Verb+Narr+A3sg	i+Verb+Narr+A3sg	i+VERB+NARR+A3SG	i miş	i + miş
+miymiş	mi+Ques+Narr+A3sg	mi+Ques+Narr+A3sg	mi+Ques+Narr+A3sg	mi+QUES+NARR+A3SG	mi ymiş	mi + ymiş
+miymiş	mi+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Narr+A3sg	mi+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Narr+A3sg	mi+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Narr+A3sg	mi+NOUN+A3SG+PNON+NOM^DB+VERB+ZERO+NARR+A3SG	mi ymiş	mi + ymiş
+miymiş	Mi+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Narr+A3sg	Mi+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Narr+A3sg	mi+Noun+Prop+A3sg+Pnon+Nom^DB+Verb+Zero+Narr+A3sg	Mi+NOUN+PROP+A3SG+PNON+NOM^DB+VERB+ZERO+NARR+A3SG	Mi ymiş	Mi + ymiş
+onunkiler	o+Pron+PersP+A3sg+Pnon+Gen^DB+Noun+Rel+A3pl+Pnon+Nom	o+Pron+PersP+A3sg+Pnon+Gen^DB+Noun+Rel+A3pl+Pnon+Nom	o+Pron+PersP+A3sg+Pnon+Gen^DB+Pron+Rel+A3pl+Pnon+Nom	o+PRON+PERS+A3SG+PNON+GEN^DB+PRON+REL+A3PL+PNON+NOM	o nun ki ler	o + nun + ki + ler
+onunkiler	on+Num+Card^DB+Noun+Zero+A3sg+Pnon+Gen^DB+Noun+Rel+A3pl+Pnon+Nom	on+Num+Card^DB+Noun+Zero+A3sg+Pnon+Gen^DB+Noun+Rel+A3pl+Pnon+Nom	on+Num+Card^DB+Noun+Zero+A3sg+Pnon+Gen^DB+Pron+Rel+A3pl+Pnon+Nom	on+NUM+CARD^DB+NOUN+ZERO+A3SG+PNON+GEN^DB+PRON+REL+A3PL+PNON+NOM	on un ki ler	on + un + ki + ler
+ali@example.com	ali?example.com+Noun+A3sg+Pnon+Nom	ali?example.com+Noun+A3sg+Pnon+Nom	ali?example.com+Noun+A3sg+Pnon+Nom	ali?example.com+NOUN+EMAIL+A3SG+PNON+NOM	ali?example.com	ali?example.com
+www.example.com	www.example.com+Noun+A3sg+Pnon+Nom	www.example.com+Noun+A3sg+Pnon+Nom	www.example.com+Noun+A3sg+Pnon+Nom	www.example.com+NOUN+URL+A3SG+PNON+NOM	www.example.com	www.example.com
+#gündem	?gündem+Noun+A3sg+Pnon+Nom	?gündem+Noun+A3sg+Pnon+Nom	?gündem+Noun+A3sg+Pnon+Nom	?gündem+NOUN+HASHTAG+A3SG+PNON+NOM	?gündem	?gündem
+@ali	?ali+Noun+A3sg+Pnon+Nom	?ali+Noun+A3sg+Pnon+Nom	?ali+Noun+A3sg+Pnon+Nom	?ali+NOUN+MENTION+A3SG+PNON+NOM	?ali	?ali
+14:30'da	14:30+Num^DB+Noun+Zero+A3sg+Pnon+Loc	14:30+Num^DB+Noun+Zero+A3sg+Pnon+Loc	14:30+Num^DB+Noun+Zero+A3sg+Pnon+Loc	14:30+NUM+CLOCK^DB+NOUN+ZERO+A3SG+PNON+LOC	14:30 da	14:30 + da
+12.05.2020'de	12.05.2020+Num^DB+Noun+Zero+A3sg+Pnon+Loc	12.05.2020+Num^DB+Noun+Zero+A3sg+Pnon+Loc	12.05.2020+Num^DB+Noun+Zero+A3sg+Pnon+Loc	12.05.2020+NUM+DATE^DB+NOUN+ZERO+A3SG+PNON+LOC	12.05.2020 de	12.05.2020 + de
+:)	:)+Noun+A3sg+Pnon+Nom	:)+Noun+A3sg+Pnon+Nom	:)+Noun+A3sg+Pnon+Nom	:)+NOUN+EMOTICON+A3SG+PNON+NOM	:)	:)
+%25'i	%25+Num+Percent^DB+Noun+Zero+A3sg+Pnon+Acc	%25+Num+Percent^DB+Noun+Zero+A3sg+Pnon+Acc	%25+Num+Percent^DB+Noun+Zero+A3sg+Pnon+Acc	%25+NUM+PERCENT^DB+NOUN+ZERO+A3SG+PNON+ACC	%25 i	%25 + i
+%25'i	%25+Num+Percent^DB+Noun+Zero+A3sg+P3sg+Nom	%25+Num+Percent^DB+Noun+Zero+A3sg+P3sg+Nom	%25+Num+Percent^DB+Noun+Zero+A3sg+P3sg+Nom	%25+NUM+PERCENT^DB+NOUN+ZERO+A3SG+P3SG+NOM	%25 i	%25 + i
+3/4	3/4+Num+Ratio	3/4+Num+Ratio	3/4+Num+Ratio	3/4+NUM+RATIO	3/4	3/4
+1-2	1-2+Num+Range	1-2+Num+Range	1-2+Num+Range	1-2+NUM+RANGE	1-2	1-2
+3,5	3,5+Num+Real	3,5+Num+Real	3,5+Num+Real	3,5+NUM+REAL	3,5	3,5
