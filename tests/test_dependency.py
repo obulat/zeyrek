@@ -8,6 +8,7 @@ analysis it reads.
 """
 
 import gzip
+import pickle
 import random
 import subprocess
 import sys
@@ -204,3 +205,12 @@ def test_importing_zeyrek_and_analyzing_dont_load_the_parser():
 
 def test_a_tree_repr_shows_its_sentence():
     assert repr(DependencyTree("Geldim.", [])) == "DependencyTree('Geldim.')"
+
+
+def test_a_pickled_parser_parses_like_the_parser(parser):
+    sentence = "Evdeki çocuklar İstanbul'daydı."
+
+    unpickled = pickle.loads(pickle.dumps(parser))
+
+    assert unpickled.uses_rust == parser.uses_rust
+    assert unpickled.parse(sentence).to_conllu() == parser.parse(sentence).to_conllu()

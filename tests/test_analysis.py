@@ -2,6 +2,7 @@
 
 import copy
 import importlib.util
+import pickle
 
 import pytest
 
@@ -127,7 +128,7 @@ def test_single_lemma():
     assert res == ["şu", "dünya", "sevmek", "kişi", "sevmek", "bilmek", "."]
 
 
-@pytest.mark.parametrize(
+in_python_and_in_rust = pytest.mark.parametrize(
     "pure_python",
     [
         True,
@@ -140,6 +141,9 @@ def test_single_lemma():
         ),
     ],
 )
+
+
+@in_python_and_in_rust
 def test_deepcopy_analyzes_like_the_analyzer_and_changes_on_its_own(
     pure_python, tmp_path
 ):
@@ -156,6 +160,22 @@ def test_deepcopy_analyzes_like_the_analyzer_and_changes_on_its_own(
     assert copied.analyze_word("blorgatta") == analyzer.analyze_word("blorgatta")
     assert copied.analyze_word("zıpzıpladı")[0].lemma == "zıpzıplamak"
     assert analyzer.analyze_word("zıpzıpladı")[0].lemma == "Unk"
+
+
+@in_python_and_in_rust
+def test_a_pickled_analyzer_analyzes_like_the_analyzer(pure_python, tmp_path):
+    added = tmp_path / "added.txt"
+    added.write_text("blorgat\n", encoding="utf8")
+    analyzer = MorphAnalyzer(formatter="UD", informal=True, pure_python=pure_python)
+    analyzer.add_dictionary(str(added))
+    sentence = "Ali'nin kitabı masada, blorgatta geliyom."
+    disambiguated = analyzer.disambiguate(sentence)
+
+    unpickled = pickle.loads(pickle.dumps(analyzer))
+
+    assert unpickled.uses_rust == analyzer.uses_rust == (not pure_python)
+    assert unpickled.analyze(sentence) == analyzer.analyze(sentence)
+    assert unpickled.disambiguate(sentence) == disambiguated
 
 
 def test_removing_an_item_removes_its_stems():

@@ -2,6 +2,7 @@
 for its `tr_group` models."""
 
 import json
+import pickle
 import shutil
 import sys
 from importlib import resources
@@ -143,3 +144,12 @@ def test_without_the_models_package(tmp_path, monkeypatch):
 def test_models_dir_without_models(tmp_path):
     with pytest.raises(ValueError, match="no .clm models"):
         LanguageIdentifier(tmp_path)
+
+
+def test_a_pickled_identifier_identifies_like_the_identifier(identifier):
+    text = "Bugün hava çok güzel"
+    identifier.identify(text)
+
+    unpickled = pickle.loads(pickle.dumps(identifier))
+
+    assert unpickled.identify(text) == identifier.identify(text) == "tr"

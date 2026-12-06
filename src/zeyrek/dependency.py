@@ -282,8 +282,17 @@ class DependencyParser:
         model: "str | os.PathLike[str] | None" = None,
     ):
         self.analyzer = analyzer if analyzer is not None else MorphAnalyzer()
-        path = Path(model) if model is not None else default_model()
-        self._model = _load_model(path, self.analyzer.uses_rust)
+        self._path = Path(model) if model is not None else default_model()
+        self._model = _load_model(self._path, self.analyzer.uses_rust)
+
+    def __getstate__(self) -> dict:
+        """What a pickle or a copy of the parser keeps: its analyzer and the path of
+        its model, which the copy reads again."""
+        return {name: value for name, value in vars(self).items() if name != "_model"}
+
+    def __setstate__(self, state: dict):
+        vars(self).update(state)
+        self._model = _load_model(self._path, self.analyzer.uses_rust)
 
     @property
     def uses_rust(self) -> bool:
