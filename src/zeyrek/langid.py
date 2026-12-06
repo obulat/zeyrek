@@ -70,6 +70,15 @@ class _Model:
             self._mphfs.append(Mphf(reader))
         self.probability = functools.lru_cache(maxsize=100_000)(self._probability)
 
+    def __getstate__(self) -> dict:
+        return {
+            name: value for name, value in vars(self).items() if name != "probability"
+        }
+
+    def __setstate__(self, state: dict):
+        vars(self).update(state)
+        self.probability = functools.lru_cache(maxsize=100_000)(self._probability)
+
     def _probability(self, gram: tuple[int, ...]) -> float:
         """The natural log probability of a gram. A gram the model doesn't have costs 2
         more than the gram without its last character, as in Zemberek."""

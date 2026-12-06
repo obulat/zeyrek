@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.pyodide import needs_threads
 from zeyrek import SentenceNormalizer, normalization
 
 ZEMBEREK_OUTPUT = Path(__file__).parent / "data" / "sentence-normalizer-zemberek.tsv"
@@ -123,6 +124,7 @@ def test_pure_python_environment_variable_turns_rust_off(monkeypatch):
     assert not SentenceNormalizer().uses_rust
 
 
+@needs_threads
 def test_threads_load_the_python_models_once(monkeypatch):
     loads = []
 

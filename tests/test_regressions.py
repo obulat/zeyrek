@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 import zeyrek
+from tests.pyodide import needs_processes
 from zeyrek import unknown_tokens
 from zeyrek.attributes import PhoneticAttribute, calculate_phonetic_attributes
 from zeyrek.lexicon import RootLexicon
@@ -46,6 +47,7 @@ def test_analysis_does_not_change_after_many_words():
     assert {word: morphemes(analyzer, word) for word in probes} == before
 
 
+@needs_processes
 @pytest.mark.parametrize("seed", ["0", "1", "2", "3"])
 def test_voicing_and_doubling_do_not_depend_on_hash_seed(seed):
     code = "from zeyrek import MorphAnalyzer; print(sorted({p.lemma for r in MorphAnalyzer().analyze('reddi') for p in r}))"
@@ -94,6 +96,7 @@ def test_everyday_spelling_without_voicing(analyzer, word, lemma):
     assert lemma in lemmas(analyzer, word)
 
 
+@needs_processes
 def test_zeyrek_works_without_nltk():
     code = (
         "import sys; sys.modules['nltk'] = None; from zeyrek import MorphAnalyzer; analyzer = MorphAnalyzer(); "

@@ -571,6 +571,22 @@ class SpellChecker:
         else:
             self._decoder = _Decoder(self._stem_ending_graph())
 
+    def __getstate__(self) -> dict:
+        """What a pickle or a copy of the checker keeps: everything but the checker
+        in Rust, which the copy makes again from its analyzer."""
+        return {name: value for name, value in vars(self).items() if name != "_rust"}
+
+    def __setstate__(self, state: dict):
+        vars(self).update(state)
+        self._rust = None
+        if self.analyzer.uses_rust:
+            import zeyrek_rs
+
+            self._rust = zeyrek_rs.SpellChecker(self.analyzer._rust)
+        elif "_decoder" not in state:
+            # It was pickled where zeyrek-rs is installed, and is read where it isn't.
+            self._decoder = _Decoder(self._stem_ending_graph())
+
     def _stem_ending_graph(self) -> _Node:
         stems = _Node("")
         transitions = self.analyzer.morphotactics.stem_transitions

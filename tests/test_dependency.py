@@ -8,6 +8,7 @@ analysis it reads.
 """
 
 import gzip
+import pickle
 import random
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from pathlib import Path
 import pytest
 
 import zeyrek
+from tests.pyodide import needs_processes
 from zeyrek.dependency import DependencyTree, default_model, read_conllu
 
 try:
@@ -190,6 +192,7 @@ def test_without_the_model_package_only_a_model_path_works(
     assert [node.deprel for node in parser.parse("Geldim.")] == ["root", "punct"]
 
 
+@needs_processes
 def test_importing_zeyrek_and_analyzing_dont_load_the_parser():
     code = (
         "import sys, zeyrek\n"
@@ -204,3 +207,12 @@ def test_importing_zeyrek_and_analyzing_dont_load_the_parser():
 
 def test_a_tree_repr_shows_its_sentence():
     assert repr(DependencyTree("Geldim.", [])) == "DependencyTree('Geldim.')"
+
+
+def test_a_pickled_parser_parses_like_the_parser(parser):
+    sentence = "Evdeki çocuklar İstanbul'daydı."
+
+    unpickled = pickle.loads(pickle.dumps(parser))
+
+    assert unpickled.uses_rust == parser.uses_rust
+    assert unpickled.parse(sentence).to_conllu() == parser.parse(sentence).to_conllu()

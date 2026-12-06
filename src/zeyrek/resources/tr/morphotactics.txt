@@ -853,8 +853,19 @@ condition become_acquire = (
     and not SecondaryPosIs(Abbreviation)
 )
 
+# An agent noun in -(y)IcI takes -lAş even after an adjective: "muvaffakiyetsizleştirici"
+# becomes "muvaffakiyetsizleştiricileş", as in the longest Turkish word. Without the
+# adjective, become_acquire already allows it.
+condition becomeAfterAgent = (
+    noSurfaceAfterDerivation
+    and ContainsMorpheme(Adj)
+    and LastDerivationIs(vAgt_S)
+    and not verbDeriv
+)
+
 from nom_ST
   -> become_S "lAş" if become_acquire
+  -> become_S "lAş" if becomeAfterAgent
 
 from become_S
   -> verbRoot_S

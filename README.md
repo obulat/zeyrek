@@ -10,6 +10,7 @@ dependencies.
 
 * Free software: MIT license
 * Documentation: https://obulat.github.io/zeyrek/
+* Try it in the browser, with nothing to install: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/obulat/zeyrek/blob/main/examples/try_zeyrek.ipynb)
 
 
 ## Installation
@@ -29,6 +30,13 @@ uv add zeyrek
 With CPython on Linux and macOS (x86-64 and ARM) and on Windows (x86-64), it also
 installs zeyrek-rs and analyzes in Rust, which is faster. Elsewhere it analyzes in
 Python, with the same results.
+
+zeyrek-rs also has a wheel for [Pyodide](https://pyodide.org/) 314, the Python of notebooks
+that run in the browser, such as JupyterLite's. There, install it next to zeyrek:
+
+```python
+%pip install zeyrek zeyrek-rs
+```
 
 To install it without Rust:
 

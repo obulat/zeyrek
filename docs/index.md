@@ -40,6 +40,13 @@ With CPython on Linux and macOS (x86-64 and ARM) and on Windows (x86-64), it als
 installs zeyrek-rs and analyzes in Rust, which is faster. Elsewhere it analyzes in
 Python, with the same results.
 
+zeyrek-rs also has a wheel for [Pyodide](https://pyodide.org/) 314, the Python of notebooks
+that run in the browser, such as JupyterLite's. There, install it next to zeyrek:
+
+```python
+%pip install zeyrek zeyrek-rs
+```
+
 To install it without Rust:
 
 ```shell
@@ -235,6 +242,20 @@ numerals, URLs, emails, hashtags and mentions.
 [10:30:Num,Clock] 10:30:Num|Zero→Noun+A3sg+da:Loc
 [%50:Num,Percent] %50:Num|Zero→Noun+A3sg+si:P3sg
 [XIX.:Num,RomanNumeral] XIX.:Num
+```
+
+The lemma of a hashtag, a mention or an e-mail address is the token as Zemberek normalizes it:
+in lowercase, with `?` in place of each character that isn't a letter, a dot or a hyphen. `word`
+has the token as it was written. Before an apostrophe and a suffix, the lemma keeps its
+characters:
+
+```pycon
+>>> analyzer.lemmatize("#Etiket2026 @ad ali@example.com")
+['?etiket????', '?ad', 'ali?example.com']
+>>> [parse.word for parse in analyzer.disambiguate("#Etiket2026 @ad ali@example.com")]
+['#Etiket2026', '@ad', 'ali@example.com']
+>>> analyzer.lemmatize("@ad'a")
+['@ad']
 ```
 
 ### Informal Turkish
