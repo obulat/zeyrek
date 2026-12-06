@@ -166,8 +166,10 @@ and `rust/zeyrek-rs/pyproject.toml`. The package and the docs read it from the f
 `tests/test_packaging.py` fails when the three differ.
 
 Bump the two versions with `uv version --bump` (`patch`, `minor`, `major`, `alpha`, `beta`,
-`rc` or `stable`), change the requirement by hand, and update the lockfile. Open a pull
-request with the change, and tag `main` once it's merged:
+`rc` or `stable`), change the requirement by hand, and update the lockfile. Add a
+section for the version at the top of `CHANGELOG.md`, with what changed for those who use
+zeyrek and a link to each pull request. Open a pull request with the change, and tag
+`main` once it's merged:
 
 ```shell
 uv version --frozen --bump patch
@@ -183,9 +185,9 @@ git tag "v$(uv version --short)"
 git push origin "v$(uv version --short)"
 ```
 
-Then create a GitHub release from the tag, with "Generate release notes". Publishing
-the release runs `.github/workflows/publish_to_pypi.yml`, which uploads four packages
-to PyPI:
+Then create a GitHub release from the tag, with the version's section of `CHANGELOG.md`
+as its notes. Publishing the release runs `.github/workflows/publish_to_pypi.yml`, which
+uploads four packages to PyPI:
 
 - zeyrek and zeyrek-rs, at the version in `pyproject.toml`;
 - zeyrek-langid-models and zeyrek-dependency-model, the models that the `langid` and

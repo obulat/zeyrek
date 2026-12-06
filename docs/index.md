@@ -946,11 +946,8 @@ zemberek
 tags
 api
 benchmarks
+changelog
 ```
-
-## Changelog
-
-The changes in each version are in the [GitHub releases](https://github.com/obulat/zeyrek/releases).
 
 ## License
 
