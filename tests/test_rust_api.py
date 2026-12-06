@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 import zeyrek
+from tests.pyodide import needs_threads
 from tests.test_rust_core import INFORMAL_SUFFIXES, first_10k, generated_words
 from tests.test_rust_tokenization import gold_sentences, made_texts
 from tests.test_rust_words import made_tokens
@@ -202,6 +203,7 @@ def test_the_environment_can_ask_for_python(monkeypatch):
     assert zeyrek.MorphAnalyzer().uses_rust
 
 
+@needs_threads
 def test_threads_share_an_analyzer():
     """Threads analyzing with one analyzer at once get what one thread gets, as on
     free-threaded Python, where they run in parallel."""
