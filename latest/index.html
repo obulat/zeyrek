@@ -411,6 +411,18 @@ numerals, URLs, emails, hashtags and mentions.</p>
 <span class="go">[XIX.:Num,RomanNumeral] XIX.:Num</span>
 </pre></div>
 </div>
+<p>The lemma of a hashtag, a mention or an e-mail address is the token as Zemberek normalizes it:
+in lowercase, with <code class="docutils literal notranslate"><span class="pre">?</span></code> in place of each character that isn’t a letter, a dot or a hyphen. <code class="docutils literal notranslate"><span class="pre">word</span></code>
+has the token as it was written. Before an apostrophe and a suffix, the lemma keeps its
+characters:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"#Etiket2026 @ad ali@example.com"</span><span class="p">)</span>
+<span class="go">['?etiket????', '?ad', 'ali?example.com']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">disambiguate</span><span class="p">(</span><span class="s2">"#Etiket2026 @ad ali@example.com"</span><span class="p">)]</span>
+<span class="go">['#Etiket2026', '@ad', 'ali@example.com']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"@ad'a"</span><span class="p">)</span>
+<span class="go">['@ad']</span>
+</pre></div>
+</div>
 </section>
 <section id="informal-turkish">
 <h3>Informal Turkish<a class="headerlink" href="#informal-turkish" title="Link to this heading">¶</a></h3>
