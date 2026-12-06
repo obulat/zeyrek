@@ -253,6 +253,11 @@ base (non-inflected) forms of words.</p>
 <p>With CPython on Linux and macOS (x86-64 and ARM) and on Windows (x86-64), it also
 installs zeyrek-rs and analyzes in Rust, which is faster. Elsewhere it analyzes in
 Python, with the same results.</p>
+<p>zeyrek-rs also has a wheel for <a class="reference external" href="https://pyodide.org/">Pyodide</a> 314, the Python of notebooks
+that run in the browser, such as JupyterLite’s. There, install it next to zeyrek:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="n">zeyrek</span> <span class="n">zeyrek</span><span class="o">-</span><span class="n">rs</span>
+</pre></div>
+</div>
 <p>To install it without Rust:</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>zeyrek
 </pre></div>
