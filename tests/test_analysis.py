@@ -176,3 +176,43 @@ def test_removing_an_item_removes_its_stems():
     stems.remove_dict_item(noun)
     stems.remove_dict_item(lexicon.get_matching_items("yüzmek")[0])
     assert stems.transitions_from_stem("yüz") == []
+
+
+@pytest.mark.parametrize(
+    "pure_python",
+    [
+        True,
+        pytest.param(
+            False,
+            marks=pytest.mark.skipif(
+                importlib.util.find_spec("zeyrek_rs") is None,
+                reason="needs zeyrek-rs",
+            ),
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "word, analysis",
+    [
+        (
+            "Muvaffakiyetsizleştiricileştiriveremeyebileceklerimizdenmişsinizcesine",
+            (
+                "[muvaffakiyet:Noun] muvaffakiyet:Noun+A3sg|siz:Without→Adj"
+                "|leş:Become→Verb|tir:Caus→Verb|ici:Agt→Noun+A3sg|leş:Become→Verb"
+                "|tir:Caus→Verb|iver:Hastily→Verb+eme:Unable|yebil:Able→Verb"
+                "|ecek:FutPart→Noun+ler:A3pl+imiz:P1pl+den:Abl|Zero→Verb+miş:Narr"
+                "+siniz:A2pl|cesine:AsIf→Adv"
+            ),
+        ),
+        (
+            "sağlamlaştırıcılaş",
+            (
+                "[sağlam:Adj] sağlam:Adj|laş:Become→Verb|tır:Caus→Verb"
+                "|ıcı:Agt→Noun+A3sg|laş:Become→Verb+Imp+A2sg"
+            ),
+        ),
+    ],
+)
+def test_agent_noun_becomes_a_verb_after_an_adjective(pure_python, word, analysis):
+    analyzer = MorphAnalyzer(pure_python=pure_python)
+    assert [p.formatted for p in analyzer.analyze_word(word)] == [analysis]
