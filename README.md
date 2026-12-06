@@ -9,6 +9,7 @@ will probably change.
 
 * Free software: MIT license
 * Documentation: https://obulat.github.io/zeyrek/
+* Try it in the browser, with nothing to install: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/obulat/zeyrek/blob/main/examples/try_zeyrek.ipynb)
 
 
 ## Basic Usage
