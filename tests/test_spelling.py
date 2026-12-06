@@ -1,3 +1,4 @@
+import pickle
 from pathlib import Path
 
 import pytest
@@ -175,3 +176,13 @@ def test_suggest_in_context_ranks_as_zemberek(checker):
             start += len(group)
         expected = [sorted(group) for group in groups]
         assert (ranked, suggestions[start:]) == (expected, []), (left, word, right)
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+def test_a_pickled_checker_checks_like_the_checker(pure_python):
+    checker = SpellChecker(MorphAnalyzer(pure_python=pure_python))
+
+    unpickled = pickle.loads(pickle.dumps(checker))
+
+    assert unpickled.check("kitap") and not unpickled.check("kitapp")
+    assert unpickled.suggest("kitapp") == checker.suggest("kitapp")

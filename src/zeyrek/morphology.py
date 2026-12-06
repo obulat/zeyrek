@@ -235,6 +235,9 @@ class MorphAnalyzer:
     Turkish letters, so "cocuk" is also "çocuk", as with Zemberek's
     `ignoreDiacriticsInAnalysis`.
 
+    An analyzer can be pickled, to pass it to another process, and copied with
+    `copy.deepcopy`. The copy has the same formatter, options and added dictionaries.
+
     MorphAnalyzer can analyze or lemmatize words and sentences, and generate words.
 
         >>> lemmer.lemmatize('beyazlaştırmak')
@@ -336,26 +339,40 @@ class MorphAnalyzer:
             lambda word: tuple(self._analyze(word))
         )
 
-    def __deepcopy__(self, memo: dict) -> "MorphAnalyzer":
-        """A copy that analyzes like this analyzer, with the same formatter and
-        dictionaries, and changes without it. With zeyrek-rs, the copy makes its own
-        analyzer in Rust and adds the dictionaries to it again."""
-        copied = object.__new__(type(self))
-        memo[id(self)] = copied
+    def __getstate__(self) -> dict:
+        """What a pickle or a copy of the analyzer keeps: everything but the analyzer
+        in Rust, the cache of analyses and the disambiguator, which the copy makes
+        again."""
         state = {
             name: value
             for name, value in vars(self).items()
             if name not in ("_rust", "_cached_analyses")
         }
-        vars(copied).update(copy.deepcopy(state, memo))
-        copied._cached_analyses = copied._make_analysis_cache()
-        copied._rust = None
-        if self._rust is not None:
-            copied._rust = copied._make_rust_analyzer(
-                _rust_formatter(copied._formatter)
-            )
-            for path in copied._dictionaries:
-                copied._rust.add_dictionary(path)
+        state["_disambiguator"] = None
+        state["uses_rust"] = self._rust is not None
+        return state
+
+    def __setstate__(self, state: dict):
+        """Makes the analyzer in Rust again, with the dictionaries that were added
+        to it. Where zeyrek-rs isn't installed, the analyzer runs in Python."""
+        state = dict(state)
+        uses_rust = state.pop("uses_rust")
+        vars(self).update(state)
+        self._cached_analyses = self._make_analysis_cache()
+        self._rust = None
+        if uses_rust and zeyrek_rs is not None:
+            self._rust = self._make_rust_analyzer(_rust_formatter(self._formatter))
+            for path in self._dictionaries:
+                self._rust.add_dictionary(path)
+        elif "analyzer" not in vars(self):
+            self._make_python_analyzer()
+
+    def __deepcopy__(self, memo: dict) -> "MorphAnalyzer":
+        """A copy that analyzes like this analyzer, with the same formatter and
+        dictionaries, and changes without it."""
+        copied = object.__new__(type(self))
+        memo[id(self)] = copied
+        copied.__setstate__(copy.deepcopy(self.__getstate__(), memo))
         return copied
 
     def _make_python_analyzer(self):
