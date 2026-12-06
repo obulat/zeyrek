@@ -211,6 +211,20 @@ numerals, URLs, emails, hashtags and mentions.
 [XIX.:Num,RomanNumeral] XIX.:Num
 ```
 
+The lemma of a hashtag, a mention or an e-mail address is the token as Zemberek normalizes it:
+in lowercase, with `?` in place of each character that isn't a letter, a dot or a hyphen. `word`
+has the token as it was written. Before an apostrophe and a suffix, the lemma keeps its
+characters:
+
+```pycon
+>>> analyzer.lemmatize("#Etiket2026 @ad ali@example.com")
+['?etiket????', '?ad', 'ali?example.com']
+>>> [parse.word for parse in analyzer.disambiguate("#Etiket2026 @ad ali@example.com")]
+['#Etiket2026', '@ad', 'ali@example.com']
+>>> analyzer.lemmatize("@ad'a")
+['@ad']
+```
+
 ### Informal Turkish
 
 Spoken Turkish, and texts written the way it sounds, shorten many suffixes: `geliyom` for
