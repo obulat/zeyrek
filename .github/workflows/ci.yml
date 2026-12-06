@@ -189,6 +189,54 @@ jobs:
         ./build.sh
         node --test test.mjs
 
+  # Builds zeyrek-rs for Pyodide, the Python of notebooks that run in the browser, as
+  # a release does, and runs zeyrek's tests with it in Node. The test_rust_* modules,
+  # which compare zeyrek-rs with the analyzer in Python on thousands of words, are
+  # left to the zeyrek-rs job: the same Rust gives the same answers here.
+  pyodide:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.14'
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v10.4.2
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: lts/*
+
+    - name: Install pyodide-build and the Rust that its Pyodide is built with
+      run: |
+        pip install pyodide-build
+        toolchain=$(pyodide config get rust_toolchain)
+        rustup toolchain install "$toolchain" --profile minimal --target wasm32-unknown-emscripten
+        echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+
+    - name: Build the zeyrek-rs wheel
+      run: pyodide build rust/zeyrek-rs --outdir wheel
+
+    # Pyodide can't run uv_build, so zeyrek and the models of its extras are built
+    # with the runner's Python: their wheels are the same for every platform.
+    - name: Build zeyrek and its models
+      run: |
+        uv build --wheel --out-dir wheel
+        uv build --wheel --out-dir wheel data-packages/zeyrek-langid-models
+        uv build --wheel --out-dir wheel data-packages/zeyrek-dependency-model
+
+    - name: Install them in Pyodide
+      run: |
+        pyodide venv .venv-pyodide
+        .venv-pyodide/bin/pip install wheel/*.whl pytest
+
+    - name: Test zeyrek with zeyrek-rs in Pyodide
+      run: >-
+        .venv-pyodide/bin/python -m pytest -o addopts= -p no:cacheprovider
+        --ignore-glob='tests/test_rust_*.py' tests
+
   build:
     runs-on: ubuntu-latest
     strategy:

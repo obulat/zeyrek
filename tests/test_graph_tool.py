@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.pyodide import needs_processes
 from zeyrek import conditions
 from zeyrek import informal_morphotactics as informal_module
 from zeyrek import morphotactics as morphotactics_module
@@ -154,6 +155,7 @@ def test_dot_draws_the_states_near_one():
     assert '"noun_S"' not in text
 
 
+@needs_processes
 def test_the_script_runs():
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "dot", "--state", "noun_S", "--depth", "1"],

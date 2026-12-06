@@ -3,7 +3,8 @@ name: Upload Python Package
 # A release publishes zeyrek and zeyrek-rs at the same version. zeyrek depends on
 # zeyrek-rs on the platforms below, so each of them needs a wheel. zeyrek-rs's abi3
 # wheel covers every Python version zeyrek supports, except free-threaded Python,
-# which can't load abi3 wheels and gets a wheel for each version.
+# which can't load abi3 wheels and gets a wheel for each version. zeyrek-rs also gets
+# a wheel for Pyodide, which zeyrek doesn't depend on: it's installed by name there.
 #
 # It also publishes the model packages behind zeyrek's `langid` and `dependency`
 # extras. Their versions are the Zemberek release the models come from, so most
@@ -58,6 +59,33 @@ jobs:
         name: zeyrek-rs-${{ matrix.platform.os }}-${{ matrix.platform.target }}-${{ matrix.platform.manylinux }}-${{ matrix.build.name }}
         path: rust/zeyrek-rs/dist
 
+  # The wheel for Pyodide, the Python of notebooks that run in the browser. Its tag
+  # names Pyodide's ABI, which changes with each Python version, so the Python set up
+  # here chooses the Pyodide the wheel is for.
+  zeyrek-rs-pyodide:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.14'
+
+    - name: Install pyodide-build and the Rust that its Pyodide is built with
+      run: |
+        pip install pyodide-build
+        toolchain=$(pyodide config get rust_toolchain)
+        rustup toolchain install "$toolchain" --profile minimal --target wasm32-unknown-emscripten
+        echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+
+    - name: Build the wheel
+      run: pyodide build rust/zeyrek-rs --outdir dist
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: zeyrek-rs-pyodide
+        path: dist
+
   zeyrek:
     runs-on: ubuntu-latest
     steps:
@@ -95,7 +123,7 @@ jobs:
   # zeyrek goes last, so that zeyrek-rs and the packages of its extras can be
   # installed as soon as zeyrek is on PyPI.
   deploy:
-    needs: [zeyrek-rs, models, zeyrek]
+    needs: [zeyrek-rs, zeyrek-rs-pyodide, models, zeyrek]
     runs-on: ubuntu-latest
     environment:
       name: pypi

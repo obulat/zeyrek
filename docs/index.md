@@ -24,6 +24,13 @@ With CPython on Linux and macOS (x86-64 and ARM) and on Windows (x86-64), it als
 installs zeyrek-rs and analyzes in Rust, which is faster. Elsewhere it analyzes in
 Python, with the same results.
 
+zeyrek-rs also has a wheel for [Pyodide](https://pyodide.org/) 314, the Python of notebooks
+that run in the browser, such as JupyterLite's. There, install it next to zeyrek:
+
+```python
+%pip install zeyrek zeyrek-rs
+```
+
 To install it without Rust:
 
 ```shell
