@@ -4,14 +4,14 @@ build-backend = "maturin"
 
 [project]
 name = "zeyrek-rs"
-version = "0.2.0"
+version = "1.0.0"
 description = "Morphological analyzer and lemmatizer for Turkish, in Rust, with zeyrek's API"
 readme = "README.md"
 license = "MIT AND Apache-2.0"
 requires-python = ">=3.11"
 keywords = ["turkish", "nlp", "morphology", "lemmatizer", "morphological-analysis", "zemberek"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: WebAssembly :: Emscripten",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",

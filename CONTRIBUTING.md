@@ -160,20 +160,34 @@ If you are proposing a feature:
 
 ## Releasing
 
-The version lives only in `pyproject.toml`; the package and the docs read it
-from there. Bump it with `uv version --bump` (`patch`, `minor`, `major`,
-`alpha`, `beta`, `rc` or `stable`), then commit, tag and push:
+zeyrek and zeyrek-rs are released together, at the same version. The version is in
+three places: zeyrek's `pyproject.toml`, the `zeyrek-rs==` requirement in the same file,
+and `rust/zeyrek-rs/pyproject.toml`. The package and the docs read it from the first, and
+`tests/test_packaging.py` fails when the three differ.
+
+Bump the two versions with `uv version --bump` (`patch`, `minor`, `major`, `alpha`, `beta`,
+`rc` or `stable`), change the requirement by hand, and update the lockfile. Add a
+section for the version at the top of `CHANGELOG.md`, with what changed for those who use
+zeyrek and a link to each pull request. Open a pull request with the change, and tag
+`main` once it's merged:
 
 ```shell
-uv version --bump patch
+uv version --frozen --bump patch
+uv version --frozen --project rust/zeyrek-rs "$(uv version --short)"
+# Change the version in "zeyrek-rs==..." in pyproject.toml, then:
+uv lock
 git commit -am "Release $(uv version --short)"
-git tag "v$(uv version --short)"
-git push --follow-tags
 ```
 
-Then create a GitHub release from the tag, with "Generate release notes". Publishing
-the release runs `.github/workflows/publish_to_pypi.yml`, which uploads four packages
-to PyPI:
+```shell
+git switch main && git pull
+git tag "v$(uv version --short)"
+git push origin "v$(uv version --short)"
+```
+
+Then create a GitHub release from the tag, with the version's section of `CHANGELOG.md`
+as its notes. Publishing the release runs `.github/workflows/publish_to_pypi.yml`, which
+uploads four packages to PyPI:
 
 - zeyrek and zeyrek-rs, at the version in `pyproject.toml`;
 - zeyrek-langid-models and zeyrek-dependency-model, the models that the `langid` and
@@ -182,9 +196,14 @@ to PyPI:
   version yet. To publish new models, change the version in the package's
   `pyproject.toml` and the range of its extra in zeyrek's.
 
-Each of the four needs a trusted publisher on PyPI (a pending one before its first
-upload) for the repository `obulat/zeyrek`, the workflow `publish_to_pypi.yml` and
-the environment `pypi`.
+Each of the four has a trusted publisher on PyPI for the repository `obulat/zeyrek`,
+the workflow `publish_to_pypi.yml` and the environment `pypi`. A pending publisher
+doesn't work for a fifth package. PyPI gives the workflow the token of the publisher
+the four share, and that token can't upload to a project it doesn't know. Upload the
+new package's first version by hand, with a token for the whole account, then add the
+publisher in the project's settings and delete the token.
+
+If the upload fails partway, re-run the failed job. It skips what PyPI already has.
 
 The docs are on GitHub Pages, built by `.github/workflows/docs.yml` into the `gh-pages`
 branch. Each push to `main` updates `latest/`, and each tag gets its own folder, such as

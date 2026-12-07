@@ -142,8 +142,18 @@ jobs:
 
     - name: Publish to PyPI
       run: |
-        uv publish dist/zeyrek_rs-*
-        # --check-url skips the files that PyPI already has.
-        uv publish --check-url https://pypi.org/simple/ dist/zeyrek_langid_models-*
-        uv publish --check-url https://pypi.org/simple/ dist/zeyrek_dependency_model-*
-        uv publish dist/zeyrek-*
+        # --check-url skips the files that PyPI already has, so a failed deploy can be
+        # re-run.
+        uv publish --check-url https://pypi.org/simple/ dist/zeyrek_rs-*
+        # A model package is uploaded only when PyPI doesn't have its version.
+        # --check-url won't do here: a wheel built again never matches the one on PyPI
+        # byte for byte, and --check-url stops with an error when they differ.
+        for package in zeyrek_langid_models zeyrek_dependency_model; do
+          version=$(ls dist/${package}-*.whl | sed -E "s/.*${package}-([^-]+)-.*/\1/")
+          if curl -sf -o /dev/null "https://pypi.org/pypi/${package//_/-}/${version}/json"; then
+            echo "PyPI has ${package} ${version} already"
+          else
+            uv publish dist/${package}-*
+          fi
+        done
+        uv publish --check-url https://pypi.org/simple/ dist/zeyrek-*
