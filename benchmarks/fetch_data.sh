@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Downloads the annotated corpora into benchmarks/data, at the commits the results
-# in benchmarks/RESULTS.md were measured on.
+# Downloads the annotated corpora into benchmarks/data, at the commits that
+# benchmarks/corpora copies. correct_corpora.py writes benchmarks/corpora from them
+# and the corrections; the benchmarks read benchmarks/corpora and don't need this.
 #
 # * TrMor (MIT license): https://github.com/ai-ku/TrMor2018
-# * UD Turkish BOUN and IMST (CC BY-SA 4.0): https://universaldependencies.org
-#
-# The corpora aren't kept in this repository.
+# * UD Turkish BOUN (CC BY-SA 4.0) and IMST (CC BY-NC-SA 4.0):
+#   https://universaldependencies.org
 set -euo pipefail
 
 cd "$(dirname "$0")"
