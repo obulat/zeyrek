@@ -196,9 +196,14 @@ uploads four packages to PyPI:
   version yet. To publish new models, change the version in the package's
   `pyproject.toml` and the range of its extra in zeyrek's.
 
-Each of the four needs a trusted publisher on PyPI (a pending one before its first
-upload) for the repository `obulat/zeyrek`, the workflow `publish_to_pypi.yml` and
-the environment `pypi`.
+Each of the four has a trusted publisher on PyPI for the repository `obulat/zeyrek`,
+the workflow `publish_to_pypi.yml` and the environment `pypi`. A pending publisher
+doesn't work for a fifth package. PyPI gives the workflow the token of the publisher
+the four share, and that token can't upload to a project it doesn't know. Upload the
+new package's first version by hand, with a token for the whole account, then add the
+publisher in the project's settings and delete the token.
+
+If the upload fails partway, re-run the failed job. It skips what PyPI already has.
 
 The docs are on GitHub Pages, built by `.github/workflows/docs.yml` into the `gh-pages`
 branch. Each push to `main` updates `latest/`, and each tag gets its own folder, such as
