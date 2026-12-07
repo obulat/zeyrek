@@ -26,6 +26,7 @@ import math
 import os
 import re
 from collections import OrderedDict
+from collections.abc import Iterable
 from enum import Enum, IntEnum
 from importlib import resources
 from typing import NamedTuple
@@ -1017,6 +1018,9 @@ def _is_obscure_only(candidates: list[_Candidate]) -> bool:
 
 _LETTER_OPTIONS = {"c": "cç", "g": "gğ", "i": "iı", "o": "oö", "s": "sş", "u": "uü"}
 _CONTEXT_RADIUS = 6
+# Longer than any Turkish word. Scoring each one-letter change of a word takes time
+# quadratic in its length, so the letter model doesn't try them past this.
+_LONGEST_WORD = 100
 
 
 def _advance_harmony(previous: int, c: str) -> int:
@@ -1075,19 +1079,22 @@ def _window(text: str, center: int) -> int:
     )
 
 
-def _nearest_vowel(word: str, start: int, step: int) -> str:
-    i = start
-    while 0 <= i < len(word):
-        if word[i] in "aeiou":
-            return word[i]
-        i += step
-    return "_"
+def _nearest_vowels(chars: Iterable[str]) -> list[str]:
+    """For each character, the nearest vowel before it, or "_" if there is none."""
+    nearest = []
+    vowel = "_"
+    for char in chars:
+        nearest.append(vowel)
+        if char in "aeiou":
+            vowel = char
+    return nearest
 
 
-def _surrounding_vowels(word: str, pos: int) -> int:
-    return (ord(_nearest_vowel(word, pos - 1, -1)) << 16) | ord(
-        _nearest_vowel(word, pos + 1, 1)
-    )
+def _surrounding_vowels(word: str) -> list[int]:
+    """For each letter of `word`, the nearest vowels before and after it, packed."""
+    before = _nearest_vowels(word)
+    after = _nearest_vowels(reversed(word))[::-1]
+    return [(ord(b) << 16) | ord(a) for b, a in zip(before, after, strict=True)]
 
 
 def _emission_features(
@@ -1154,6 +1161,7 @@ def _letter_scores(
     raw = [0.0] * k
     prefix = _hash_prefix(word, 4)
     suffix = _hash_suffix(word, 4)
+    vowels_at = _surrounding_vowels(word)
     for pos in range(length):
         first = candidates[0].surface[pos]
         if all(
@@ -1163,7 +1171,7 @@ def _letter_scores(
             harmony = [_advance_harmony(harmony[0], first)] * k
             continue
         window = _window(text, token.start + pos)
-        vowels = _surrounding_vowels(word, pos)
+        vowels = vowels_at[pos]
         for i, candidate in enumerate(candidates):
             c = candidate.surface[pos]
             following = _advance_harmony(harmony[i], c)
@@ -1181,8 +1189,8 @@ def _decode_letters(
     weights: WeightTable, text: str, token: _Token, max_candidates: int
 ) -> list[tuple[str, float]]:
     """The most likely spellings of a word by the letter model, with their scores: the
-    best one by Viterbi search over the vowel harmony states, then the best one with
-    one letter changed."""
+    best one by Viterbi search over the vowel harmony states, then, unless the word is
+    longer than any Turkish word, the best one with one letter changed."""
     original = token.original
     word = token.ascii_lower
     length = len(original)
@@ -1194,6 +1202,7 @@ def _decode_letters(
     back_char = [[""] * 5 for _ in range(length)]
     prefix = _hash_prefix(word, 4)
     suffix = _hash_suffix(word, 4)
+    vowels_at = _surrounding_vowels(word)
     options_at = []
     emissions_at = []
     for pos in range(length):
@@ -1202,7 +1211,7 @@ def _decode_letters(
         emissions = [0.0] * len(options)
         if len(options) > 1:
             window = _window(text, token.start + pos)
-            vowels = _surrounding_vowels(word, pos)
+            vowels = vowels_at[pos]
             for i, c in enumerate(options):
                 emissions[i] = weights.sum(
                     _emission_features(window, prefix, suffix, vowels, pos, length, c)
@@ -1235,7 +1244,7 @@ def _decode_letters(
         best[pos] = back_char[pos][state]
         state = back_state[pos][state]
     results = [("".join(best), best_score)]
-    if max_candidates <= 1:
+    if max_candidates <= 1 or length > _LONGEST_WORD:
         return results
     for pos in range(length):
         if len(options_at[pos]) <= 1:

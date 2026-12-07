@@ -241,12 +241,25 @@ def _lexer_abbreviations() -> frozenset[str]:
     return frozenset(result)
 
 
+# What an e-mail address can have before its "@".
+_LOCAL_PART = re.compile(f"[{_ALNUM}_.+\\-]*")
+
+
 def _lex(text: str) -> list[Token]:
     tokens = []
     position = 0
+    local_part_end = 0
     while position < len(text):
+        # An e-mail address can start only in a run of the characters of a local part
+        # that ends at an "@". Finding where the run ends once, rather than letting the
+        # pattern scan to it from each letter, keeps lexing "a.a.a.…" linear.
+        if position >= local_part_end:
+            local_part_end = _LOCAL_PART.match(text, position).end()
+        can_be_email = text.startswith("@", local_part_end)
         best_type, best_end = TokenType.Unknown, position + 1
         for token_type, pattern in _patterns_starting_with(text[position]):
+            if token_type == TokenType.Email and not can_be_email:
+                continue
             match = pattern.match(text, position)
             if match and match.end() > best_end:
                 best_type, best_end = token_type, match.end()
@@ -502,74 +515,101 @@ def _meta_chars(text: str) -> str:
     return "".join(_meta_char(char) for char in text)
 
 
-class _Boundary:
-    """The context of a possible sentence boundary at `text[pointer]`."""
+@functools.cache
+def _longest_feature() -> int:
+    return max(map(len, _boundary_weights()))
 
-    def __init__(self, text: str, pointer: int):
-        self.char = text[pointer]
-        self.previous = text[pointer - 1] if pointer > 0 else "_"
-        self.next = text[pointer + 1] if pointer < len(text) - 1 else "_"
-        self.previous_two = text[pointer - 2 : pointer] if pointer >= 2 else "__"
-        self.next_two = (
-            text[pointer + 1 : pointer + 3] if pointer <= len(text) - 3 else "__"
+
+def _shape_feature(name: str, text: str, start: int, end: int) -> str | None:
+    """The feature `name` of the shape of `text[start:end]`, or None if it's longer
+    than any feature of the model. Such a feature has no weight, and leaving it out
+    keeps a long chunk from being copied at each of its boundaries."""
+    if len(name) + 1 + end - start > _longest_feature():
+        return None
+    return f"{name}:{_meta_chars(text[start:end])}"
+
+
+class _Chunk:
+    """The text of a paragraph between two spaces, with what the possible sentence
+    boundaries in it share. Working it out once, rather than at each boundary, keeps
+    a chunk such as "!!!…" linear."""
+
+    def __init__(self, paragraph: str, pointer: int):
+        self.start = paragraph.rfind(" ", 0, pointer) + 1
+        end = paragraph.find(" ", pointer)
+        self.end = len(paragraph) if end == -1 else end
+        word = paragraph[self.start : self.end]
+        self.is_abbreviation = word in _segmenter_abbreviations()
+        self.has_web_word = any(web in word for web in _WEB_WORDS)
+        self.first_vowel_or_digit = next(
+            (
+                i
+                for i, char in enumerate(word, self.start)
+                if char in tr.vowels_lower_set or char.isdigit()
+            ),
+            self.end,
         )
-        previous_space = max(self._find_backwards(text, pointer, " "), 0)
-        self.left_chunk = text[previous_space:pointer]
-        previous_boundary = max(self._find_backwards(text, pointer, "."), 0)
-        self.left_chunk_until_boundary = (
-            self.left_chunk
-            if previous_boundary == previous_space
-            else text[previous_boundary:pointer]
+        self.last_vowel = max(
+            (
+                i
+                for i, char in enumerate(word, self.start)
+                if char in tr.vowels_lower_set
+            ),
+            default=-1,
         )
-        next_space = self._find_forwards(text, pointer)
-        self.right_chunk = (
-            text[pointer + 1 : next_space] if pointer < len(text) - 1 else ""
-        )
-        end = next_space if pointer < len(text) - 1 else pointer + 1
-        self.word = text[previous_space:end]
-        self.word_without_punctuation = (
-            self.left_chunk + self.right_chunk if self.right_chunk else self.left_chunk
-        )
-        next_word_start = next_space + 1
+        # Whether the word is all uppercase, or all digits, without the boundary: the
+        # boundary character is neither, so it must be the only character that isn't.
+        self.is_upper = len(word) > 1 and sum(not c.isupper() for c in word) == 1
+        self.is_digits = len(word) > 1 and sum(not c.isdigit() for c in word) == 1
+        following = self.end + 1
         self.next_word_first = (
-            text[next_word_start]
-            if next_word_start < len(text) and text[next_word_start] != " "
+            paragraph[following]
+            if following < len(paragraph) and paragraph[following] != " "
             else None
         )
 
-    @staticmethod
-    def _find_backwards(text: str, position: int, char: str) -> int:
-        """Where the chunk before `position` starts, after a space or `char`."""
-        i = position - 1
-        while i >= 0:
-            if text[i] in (" ", char):
-                return i + 1
-            i -= 1
-        return i
 
-    @staticmethod
-    def _find_forwards(text: str, position: int) -> int:
-        j = position + 1
-        while j < len(text) and text[j] != " ":
-            j += 1
-        return j
+class _Boundary:
+    """The context of a possible sentence boundary at `paragraph[pointer]`, in `chunk`,
+    with the last dot before it at `previous_dot`, or -1 if there is none."""
+
+    def __init__(self, paragraph: str, chunk: _Chunk, pointer: int, previous_dot: int):
+        self.paragraph = paragraph
+        self.chunk = chunk
+        self.pointer = pointer
+        self.previous_dot = previous_dot
+        self.char = paragraph[pointer]
+        self.previous = paragraph[pointer - 1] if pointer > 0 else "_"
+        self.next = paragraph[pointer + 1] if pointer < len(paragraph) - 1 else "_"
+        self.previous_two = paragraph[pointer - 2 : pointer] if pointer >= 2 else "__"
+        self.next_two = (
+            paragraph[pointer + 1 : pointer + 3]
+            if pointer <= len(paragraph) - 3
+            else "__"
+        )
 
     def is_not_boundary(self) -> bool:
         if self.char != ".":
             return self.next in ("'", ")") or self.next in _BOUNDARY_CHARS
-        abbreviations = _segmenter_abbreviations()
+        chunk = self.chunk
+        # Only dots get here, and the dots of a chunk split it, so these slices add up
+        # to its length.
+        since_dot = self.paragraph[
+            max(chunk.start, self.previous_dot + 1) : self.pointer
+        ]
         return (
-            len(self.left_chunk_until_boundary) == 1
-            or (self.previous == "." and len(self.left_chunk) == 2)
+            len(since_dot) == 1
+            or (self.previous == "." and self.pointer - chunk.start == 2)
             or (self.previous.isdigit() and self.next.isdigit())
             or self.next == "'"
             or self.next in _BOUNDARY_CHARS
-            or self.word in abbreviations
-            or self.left_chunk_until_boundary in abbreviations
-            or any(web in self.word for web in _WEB_WORDS)
+            or chunk.is_abbreviation
+            or since_dot in _segmenter_abbreviations()
+            or chunk.has_web_word
         )
 
     def features(self) -> list[str]:
+        chunk = self.chunk
         features = [
             f"1:{str(self.previous.isupper()).lower()}",
             f"1b:{str(_is_space(self.next)).lower()}",
@@ -577,29 +617,25 @@ class _Boundary:
             f"1b:{self.next}",
             f"2p:{self.previous_two}",
             f"2n:{self.next_two}",
+            f"7c:{str(self.paragraph[chunk.start].isupper()).lower()}",
         ]
-        if self.word:
-            features.append(f"7c:{str(self.word[0].isupper()).lower()}")
-            features.append("9c:" + _meta_chars(self.word))
-        if self.right_chunk:
-            features.append(f"7r:{str(self.right_chunk[0].isupper()).lower()}")
-            features.append("9r:" + _meta_chars(self.right_chunk))
-            if not tr.contains_vowel(self.right_chunk):
+        if shape := _shape_feature("9c", self.paragraph, chunk.start, chunk.end):
+            features.append(shape)
+        right = self.pointer + 1
+        if right < chunk.end:
+            features.append(f"7r:{str(self.paragraph[right].isupper()).lower()}")
+            if shape := _shape_feature("9r", self.paragraph, right, chunk.end):
+                features.append(shape)
+            if chunk.last_vowel < right:
                 features.append("rcc:true")
-        if self.next_word_first is not None:
-            features.append(f"7n:{str(self.next_word_first.isupper()).lower()}")
-        if (
-            self.left_chunk
-            and not tr.contains_vowel(self.left_chunk)
-            and not any(char.isdigit() for char in self.left_chunk)
-        ):
+        if chunk.next_word_first is not None:
+            features.append(f"7n:{str(chunk.next_word_first.isupper()).lower()}")
+        if chunk.start < self.pointer <= chunk.first_vowel_or_digit:
             features.append("lcc:true")
-        word = self.word_without_punctuation
-        if word:
-            if all(char.isupper() for char in word):
-                features.append("11u:true")
-            if all(char.isdigit() for char in word):
-                features.append("11d:true")
+        if chunk.is_upper:
+            features.append("11u:true")
+        if chunk.is_digits:
+            features.append("11d:true")
         return features
 
 
@@ -607,10 +643,16 @@ def _sentence_spans(paragraph: str) -> list[tuple[int, int]]:
     weights = _boundary_weights()
     spans = []
     begin = 0
+    chunk = None
+    previous_dot = -1
     for j, char in enumerate(paragraph):
         if char not in _BOUNDARY_CHARS:
             continue
-        boundary = _Boundary(paragraph, j)
+        if chunk is None or j >= chunk.end:
+            chunk = _Chunk(paragraph, j)
+        boundary = _Boundary(paragraph, chunk, j, previous_dot)
+        if char == ".":
+            previous_dot = j
         if boundary.is_not_boundary():
             continue
         if sum(weights.get(feature, 0.0) for feature in boundary.features()) > 0:

@@ -11,6 +11,9 @@ use super::text::{
 use crate::binary::WeightTable;
 
 const CONTEXT_RADIUS: usize = 6;
+/// Longer than any Turkish word. Scoring each one-letter change of a word takes time
+/// quadratic in its length, so the letter model doesn't try them past this.
+const LONGEST_WORD: usize = 100;
 
 fn advance_harmony(previous: usize, c: u16) -> usize {
     match char::from_u32(u32::from(c)) {
@@ -82,24 +85,33 @@ fn window(text: &[u16], center: usize) -> u64 {
     window_side(text, center - 1, -1) | (window_side(text, center + 1, 1) << 32)
 }
 
-fn nearest_vowel(word: &[u16], start: isize, step: isize) -> u64 {
-    let mut i = start;
-    while i >= 0 && (i as usize) < word.len() {
-        let c = word[i as usize];
-        if matches!(
-            char::from_u32(u32::from(c)),
-            Some('a' | 'e' | 'i' | 'o' | 'u')
-        ) {
-            return u64::from(c);
-        }
-        i += step;
-    }
-    u64::from(b'_')
+/// For each character, the nearest vowel before it, or "_" if there is none.
+fn nearest_vowels(chars: impl Iterator<Item = u16>) -> Vec<u64> {
+    let mut vowel = u64::from(b'_');
+    chars
+        .map(|c| {
+            let before = vowel;
+            if matches!(
+                char::from_u32(u32::from(c)),
+                Some('a' | 'e' | 'i' | 'o' | 'u')
+            ) {
+                vowel = u64::from(c);
+            }
+            before
+        })
+        .collect()
 }
 
-fn surrounding_vowels(word: &[u16], pos: usize) -> u64 {
-    let pos = pos as isize;
-    (nearest_vowel(word, pos - 1, -1) << 16) | nearest_vowel(word, pos + 1, 1)
+/// For each letter of `word`, the nearest vowels before and after it, packed.
+fn surrounding_vowels(word: &[u16]) -> Vec<u64> {
+    let before = nearest_vowels(word.iter().copied());
+    let mut after = nearest_vowels(word.iter().rev().copied());
+    after.reverse();
+    before
+        .iter()
+        .zip(&after)
+        .map(|(&b, &a)| (b << 16) | a)
+        .collect()
 }
 
 struct Word {
@@ -184,6 +196,7 @@ pub(super) fn letter_scores(
         return vec![0.0; k];
     }
     let word = Word::of(ascii);
+    let vowels_at = surrounding_vowels(ascii);
     let mut harmony = vec![0; k];
     let mut raw = vec![0.0f32; k];
     let mut features = Vec::with_capacity(24);
@@ -199,7 +212,7 @@ pub(super) fn letter_scores(
             continue;
         }
         let window = window(text, token.start + pos);
-        let vowels = surrounding_vowels(ascii, pos);
+        let vowels = vowels_at[pos];
         for (i, candidate) in candidates.iter().enumerate() {
             let c = candidate.surface[pos];
             let following = advance_harmony(harmony[i], c);
@@ -217,8 +230,8 @@ pub(super) fn letter_scores(
 }
 
 /// The most likely spellings of a word by the letter model, with their scores: the
-/// best one by Viterbi search over the vowel harmony states, then the best one with
-/// one letter changed.
+/// best one by Viterbi search over the vowel harmony states, then, unless the word is
+/// longer than any Turkish word, the best one with one letter changed.
 pub(super) fn decode_letters(
     weights: &WeightTable,
     text: &[u16],
@@ -232,6 +245,7 @@ pub(super) fn decode_letters(
         return vec![(Vec::new(), 0.0)];
     }
     let word = Word::of(ascii);
+    let vowels_at = surrounding_vowels(ascii);
     let mut dp = vec![[f32::NEG_INFINITY; 5]; length + 1];
     dp[0][0] = 0.0;
     let mut back_state = vec![[0usize; 5]; length];
@@ -244,7 +258,7 @@ pub(super) fn decode_letters(
         let mut emissions = vec![0.0f32; options.len()];
         if options.len() > 1 {
             let window = window(text, token.start + pos);
-            let vowels = surrounding_vowels(ascii, pos);
+            let vowels = vowels_at[pos];
             for (i, &c) in options.iter().enumerate() {
                 features.clear();
                 word.emission(window, vowels, pos, c, &mut features);
@@ -287,7 +301,7 @@ pub(super) fn decode_letters(
         state = back_state[pos][state];
     }
     let mut results = vec![(best.clone(), best_score)];
-    if max_candidates <= 1 {
+    if max_candidates <= 1 || length > LONGEST_WORD {
         return results;
     }
     for pos in 0..length {

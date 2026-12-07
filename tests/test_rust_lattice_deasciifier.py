@@ -42,6 +42,10 @@ def test_rust_deasciifies_as_python(deasciifier):
             assert deasciifier.deasciify(text, mode) == expected, (repr(text), mode)
 
 
+def test_rust_deasciifies_a_word_longer_than_any_turkish_word(deasciifier):
+    assert deasciifier.deasciify("cocuk" * 1000) == "çocuk" * 1000
+
+
 def test_rust_rejects_an_unknown_circumflex_mode():
     with pytest.raises(ValueError, match="FULL"):
         zeyrek_rs.LatticeDeasciifier().deasciify("hala", "FULL")

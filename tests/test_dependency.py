@@ -10,6 +10,7 @@ analysis it reads.
 import gzip
 import pickle
 import random
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -18,6 +19,7 @@ import pytest
 
 import zeyrek
 from tests.pyodide import needs_processes
+from zeyrek.biaffine import FP32, MAGIC
 from zeyrek.dependency import DependencyTree, default_model, read_conllu
 
 try:
@@ -174,6 +176,80 @@ def test_a_file_that_isnt_a_model_is_an_error(tmp_path, pure_python, content):
     path.write_bytes(content)
     analyzer = zeyrek.MorphAnalyzer(pure_python=pure_python)
     with pytest.raises(ValueError):
+        zeyrek.DependencyParser(analyzer, model=path)
+
+
+def weightless_model(kernel_size: int) -> bytes:
+    """A model whose layers have no weights, except a projection to one value, and
+    whose character CNN has one kernel of `kernel_size`."""
+
+    def ints(*values):
+        return struct.pack(f">{len(values)}i", *values)
+
+    def strings(*words):
+        return ints(len(words)) + b"".join(ints(len(w)) + w.encode() for w in words)
+
+    def matrix(rows, cols):
+        return bytes([FP32]) + ints(rows, cols) + bytes(4 * rows * cols)
+
+    def floats(count):
+        return ints(count) + bytes(4 * count)
+
+    def linear(rows, cols):
+        return matrix(rows, cols) + floats(rows)
+
+    tags = strings("<pad>", "<root>", "<unk>")
+    return b"".join(
+        [
+            ints(MAGIC, 1, 0, 0, 1, kernel_size, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+            tags,
+            strings("<pad>", "<bos>", "<eos>", "<unk>"),
+            tags,
+            tags,
+            tags,
+            strings("root"),
+            matrix(3, 0),
+            matrix(4, 0),
+            linear(0, 0),
+            matrix(3, 0),
+            matrix(3, 0),
+            matrix(3, 0),
+            linear(1, 0),
+            floats(1),
+            floats(1),
+            linear(0, 0),
+            linear(0, 0),
+            matrix(1, 1),
+            linear(0, 0),
+            linear(0, 0),
+            matrix(1, 1),
+        ]
+    )
+
+
+@pytest.mark.parametrize("pure_python", [True, pytest.param(False, marks=needs_rust)])
+@pytest.mark.parametrize("kernel_size", [1, 34])
+def test_a_model_with_kernels_up_to_the_longest_word_parses(
+    tmp_path, pure_python, kernel_size
+):
+    path = tmp_path / "model.bin"
+    path.write_bytes(weightless_model(kernel_size))
+    analyzer = zeyrek.MorphAnalyzer(pure_python=pure_python)
+    parser = zeyrek.DependencyParser(analyzer, model=path)
+    assert [node.deprel for node in parser.parse("Kitap")] == ["root"]
+
+
+# A model without weights is a few hundred bytes whatever its kernel size, and each
+# word was padded to its longest kernel: 2**31 - 1 took gigabytes a word.
+@pytest.mark.parametrize("pure_python", [True, pytest.param(False, marks=needs_rust)])
+@pytest.mark.parametrize("kernel_size", [0, 35, 2**31 - 1])
+def test_a_kernel_size_outside_1_to_the_longest_word_is_an_error(
+    tmp_path, pure_python, kernel_size
+):
+    path = tmp_path / "model.bin"
+    path.write_bytes(weightless_model(kernel_size))
+    analyzer = zeyrek.MorphAnalyzer(pure_python=pure_python)
+    with pytest.raises(ValueError, match="kernel size"):
         zeyrek.DependencyParser(analyzer, model=path)
 
 
