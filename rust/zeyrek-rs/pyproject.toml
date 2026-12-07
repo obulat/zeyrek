@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "zeyrek-rs"
-version = "1.0.0"
+version = "1.0.0rc2"
 description = "Morphological analyzer and lemmatizer for Turkish, in Rust, with zeyrek's API"
 readme = "README.md"
 license = "MIT AND Apache-2.0"

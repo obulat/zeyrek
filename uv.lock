@@ -1285,7 +1285,7 @@ wheels = [
 
 [[package]]
 name = "zeyrek"
-version = "1.0.0"
+version = "1.0.0rc2"
 source = { editable = "." }
 default-groups = ["dev", "docs"]
 dependencies = [
@@ -1359,5 +1359,5 @@ source = { directory = "data-packages/zeyrek-langid-models" }
 
 [[package]]
 name = "zeyrek-rs"
-version = "1.0.0"
+version = "1.0.0rc2"
 source = { directory = "rust/zeyrek-rs" }
