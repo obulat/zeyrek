@@ -1,0 +1,1228 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Zeyrek and Zemberek" href="zemberek.html">
+
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
+        <title>Zeyrek 1.0.0rc1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="#"><div class="brand">Zeyrek 1.0.0rc1 documentation</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="#">
+  
+  <span class="sidebar-brand-text">Zeyrek 1.0.0rc1 documentation</span>
+  
+</a><form class="sidebar-search-container" method="get" action="search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <ul>
+<li class="toctree-l1"><a class="reference internal" href="zemberek.html">Zeyrek and Zemberek</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tags.html">Tags</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="benchmarks.html">Benchmark results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="_sources/index.md.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="zeyrek">
+<h1>Zeyrek<a class="headerlink" href="#zeyrek" title="Link to this heading">¶</a></h1>
+<p>Zeyrek is a Python library for Turkish natural language processing. It is a port of
+<a class="reference external" href="https://github.com/ahmetaa/zemberek-nlp">Zemberek</a> 0.21.0, the Java library, and uses its
+dictionaries and models. It has:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#morphological-analysis">morphological analysis</a>, with disambiguation and lemmatization,
+of formal and <a class="reference internal" href="#informal-turkish">informal Turkish</a>;</p></li>
+<li><p><a class="reference internal" href="#formatters">formatters</a> that write an analysis in Zemberek’s formats, as Universal
+Dependencies features, in CoNLL-U, Apertium and UniMorph, and in grammar terms;</p></li>
+<li><p><a class="reference internal" href="#generating-words">word generation</a>;</p></li>
+<li><p><a class="reference internal" href="#tokenization">tokenization</a>, detokenization and sentence splitting;</p></li>
+<li><p><a class="reference internal" href="#spell-checking">spell checking</a>;</p></li>
+<li><p><a class="reference internal" href="#restoring-turkish-letters">deasciification</a>, which restores the Turkish letters of text
+typed without them;</p></li>
+<li><p><a class="reference internal" href="#normalizing-noisy-text">normalization of noisy text</a>;</p></li>
+<li><p><a class="reference internal" href="#syllables-and-hyphenation">syllables and hyphenation</a>;</p></li>
+<li><p><a class="reference internal" href="#numbers">numbers in words</a>;</p></li>
+<li><p><a class="reference internal" href="#language-identification">language identification</a>;</p></li>
+<li><p><a class="reference internal" href="#dependency-parsing">dependency parsing</a>.</p></li>
+</ul>
+<p>Zemberek’s named entity recognition, text classification, language model compression,
+console applications and gRPC server aren’t ported.</p>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>zeyrek
+</pre></div>
+</div>
+<p>or, in a project managed with <a class="reference external" href="https://docs.astral.sh/uv/">uv</a>:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>add<span class="w"> </span>zeyrek
+</pre></div>
+</div>
+<p>Zeyrek supports Python 3.11 and later.</p>
+<p>With CPython on Linux and macOS (x86-64 and ARM) and on Windows (x86-64), it also
+installs zeyrek-rs and analyzes in Rust, which is faster. Elsewhere it analyzes in
+Python, with the same results.</p>
+<p>zeyrek-rs also has a wheel for <a class="reference external" href="https://pyodide.org/">Pyodide</a> 314, the Python of notebooks
+that run in the browser, such as JupyterLite’s. There, install it next to zeyrek:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">pip</span> <span class="n">install</span> <span class="n">zeyrek</span> <span class="n">zeyrek</span><span class="o">-</span><span class="n">rs</span>
+</pre></div>
+</div>
+<p>To install it without Rust:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>zeyrek
+</pre></div>
+</div>
+<p>or, in a uv project, add this to <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[tool.uv]</span>
+<span class="n">exclude-dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"zeyrek-rs"</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>With zeyrek-rs installed, <code class="docutils literal notranslate"><span class="pre">MorphAnalyzer(pure_python=True)</span></code> or the environment variable
+<code class="docutils literal notranslate"><span class="pre">ZEYREK_PURE_PYTHON=1</span></code> makes the analyzer run in Python.</p>
+<p>The models for <a class="reference internal" href="#language-identification">language identification</a> and
+<a class="reference internal" href="#dependency-parsing">dependency parsing</a> come in packages of their own, which the <code class="docutils literal notranslate"><span class="pre">langid</span></code>
+and <code class="docutils literal notranslate"><span class="pre">dependency</span></code> extras install:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zeyrek[langid,dependency]"</span>
+</pre></div>
+</div>
+</section>
+<section id="morphological-analysis">
+<h2>Morphological analysis<a class="headerlink" href="#morphological-analysis" title="Link to this heading">¶</a></h2>
+<p>To use Zeyrek, first create an instance of MorphAnalyzer class:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">zeyrek</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Then, you can call its <code class="docutils literal notranslate"><span class="pre">analyze</span></code> method on words or texts to get all possible analyses:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">analyze</span><span class="p">(</span><span class="s2">"benim"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">parse</span><span class="p">)</span>
+<span class="go">Parse(word='benim', lemma='ben', pos='Noun', morphemes=['Noun', 'A3sg', 'P1sg'], formatted='[ben:Noun] ben:Noun+A3sg+im:P1sg')</span>
+<span class="go">Parse(word='benim', lemma='ben', pos='Pron', morphemes=['Pron', 'A1sg', 'Gen'], formatted='[ben:Pron,Pers] ben:Pron+A1sg+im:Gen')</span>
+<span class="go">Parse(word='benim', lemma='ben', pos='Verb', morphemes=['Noun', 'A3sg', 'Zero', 'Verb', 'Pres', 'A1sg'], formatted='[ben:Noun] ben:Noun+A3sg|Zero→Verb+Pres+im:A1sg')</span>
+<span class="go">Parse(word='benim', lemma='ben', pos='Verb', morphemes=['Pron', 'A1sg', 'Zero', 'Verb', 'Pres', 'A1sg'], formatted='[ben:Pron,Pers] ben:Pron+A1sg|Zero→Verb+Pres+im:A1sg')</span>
+</pre></div>
+</div>
+<p>A word often has several analyses, and the right one depends on the sentence. <code class="docutils literal notranslate"><span class="pre">disambiguate</span></code>
+returns the most likely analysis of each word, chosen with Zemberek’s disambiguation model.
+The model looks at two words back, so a few rules correct it where Turkish needs more: a
+genitive earlier in the clause, a participle before a verb, and a lowercase word that isn’t a
+proper noun.
+<code class="docutils literal notranslate"><span class="pre">kitabı</span></code> is “the book” as an object in the first sentence, and “his book” in the second:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">disambiguate</span><span class="p">(</span><span class="s2">"Bu kitabı okudum. Ali'nin kitabı masada."</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">parse</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">[bu:Det] bu:Det</span>
+<span class="go">[kitap:Noun] kitab:Noun+A3sg+ı:Acc</span>
+<span class="go">[okumak:Verb] oku:Verb+du:Past+m:A1sg</span>
+<span class="go">[.:Punc] .:Punc</span>
+<span class="go">[Ali:Noun,Prop] ali:Noun+A3sg+nin:Gen</span>
+<span class="go">[kitap:Noun] kitab:Noun+A3sg+ı:P3sg</span>
+<span class="go">[masa:Noun] masa:Noun+A3sg+da:Loc</span>
+<span class="go">[.:Punc] .:Punc</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">disambiguate</span></code> returns one list for the whole text. <code class="docutils literal notranslate"><span class="pre">analyze_sentences</span></code> keeps the sentences apart,
+and gives the start and end of each sentence and word in the text. Each word has its most likely analysis
+in <code class="docutils literal notranslate"><span class="pre">best</span></code> and all its analyses in <code class="docutils literal notranslate"><span class="pre">analyses</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">text</span> <span class="o">=</span> <span class="s2">"Bu kitabı okudum. Ali'nin kitabı masada."</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_sentences</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">sentence</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">sentence</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">sentence</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">sentence</span><span class="o">.</span><span class="n">words</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="nb">print</span><span class="p">(</span>
+<span class="gp">... </span>            <span class="s2">" "</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="n">word</span><span class="o">.</span><span class="n">start</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="n">word</span><span class="o">.</span><span class="n">end</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="n">word</span><span class="o">.</span><span class="n">word</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="n">word</span><span class="o">.</span><span class="n">best</span><span class="o">.</span><span class="n">morphemes</span><span class="p">,</span>
+<span class="gp">... </span>            <span class="nb">len</span><span class="p">(</span><span class="n">word</span><span class="o">.</span><span class="n">analyses</span><span class="p">),</span>
+<span class="gp">... </span>        <span class="p">)</span>
+<span class="go">0 17 Bu kitabı okudum.</span>
+<span class="go">  0 2 Bu ['Det'] 2</span>
+<span class="go">  3 9 kitabı ['Noun', 'A3sg', 'Acc'] 4</span>
+<span class="go">  10 16 okudum ['Verb', 'Past', 'A1sg'] 1</span>
+<span class="go">  16 17 . ['Punc'] 1</span>
+<span class="go">18 40 Ali'nin kitabı masada.</span>
+<span class="go">  18 25 Ali'nin ['Noun', 'A3sg', 'Gen'] 2</span>
+<span class="go">  26 32 kitabı ['Noun', 'A3sg', 'P3sg'] 4</span>
+<span class="go">  33 39 masada ['Noun', 'A3sg', 'Loc'] 2</span>
+<span class="go">  39 40 . ['Punc'] 1</span>
+</pre></div>
+</div>
+<p>The text of a sentence or a word is <code class="docutils literal notranslate"><span class="pre">text[start:end]</span></code>.</p>
+<p>If you only need the base form of words, or lemmas, you can call <code class="docutils literal notranslate"><span class="pre">lemmatize</span></code>. It returns
+the lemma of the most likely analysis of each word:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"Mektup onun tarafından yazıldı."</span><span class="p">)</span>
+<span class="go">['mektup', 'o', 'taraf', 'yazmak', '.']</span>
+</pre></div>
+</div>
+<p>To get every possible lemma, create the analyzer with <code class="docutils literal notranslate"><span class="pre">return_all_lemmas=True</span></code>. <code class="docutils literal notranslate"><span class="pre">lemmatize</span></code>
+then returns a list of tuples, with each word and a list of its possible lemmas:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">return_all_lemmas</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"benim"</span><span class="p">)</span>
+<span class="go">[('benim', ['ben'])]</span>
+</pre></div>
+</div>
+<p>A lemma is the root of the word, and derivational suffixes can change its meaning a lot. <code class="docutils literal notranslate"><span class="pre">derived_lemmas</span></code>
+returns, for each analysis of a word, the lemmas from the root to the stem after the last derivational
+suffix. The last one is the word without its inflectional suffixes:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">derived_lemmas</span><span class="p">(</span><span class="s2">"çekilişle"</span><span class="p">)</span>
+<span class="go">[['çekiliş'], ['çekil', 'çekiliş'], ['çek', 'çekil', 'çekiliş']]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">MorphAnalyzer</span></code> keeps the analyses of the last 10,000 words it saw, so repeated words in a text
+are analyzed once. Set the size with <code class="docutils literal notranslate"><span class="pre">cache_size</span></code>, or turn the cache off with <code class="docutils literal notranslate"><span class="pre">cache_size=0</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">cache_size</span><span class="o">=</span><span class="mi">50_000</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="the-fields-of-an-analysis">
+<h3>The fields of an analysis<a class="headerlink" href="#the-fields-of-an-analysis" title="Link to this heading">¶</a></h3>
+<p>The analyzer returns each analysis as a <code class="docutils literal notranslate"><span class="pre">Parse</span></code>, a named tuple with these fields:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">word</span></code>: the word as it was written.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lemma</span></code>: the dictionary form of the word, such as <code class="docutils literal notranslate"><span class="pre">yazmak</span></code> for <code class="docutils literal notranslate"><span class="pre">yazıldı</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pos</span></code>: the part of speech of the word. A Turkish word can be made of several inflectional
+groups, each with its own part of speech: <code class="docutils literal notranslate"><span class="pre">güzellik</span></code> is the adjective <code class="docutils literal notranslate"><span class="pre">güzel</span></code> made a noun
+with <code class="docutils literal notranslate"><span class="pre">-lik</span></code>. <code class="docutils literal notranslate"><span class="pre">pos</span></code> is the part of speech of the last group.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">morphemes</span></code>: the short names of the word’s morphemes, such as <code class="docutils literal notranslate"><span class="pre">['Noun',</span> <span class="pre">'A3pl',</span> <span class="pre">'P1sg',</span> <span class="pre">'Abl']</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">formatted</span></code>: the analysis as a string, written by the analyzer’s formatter. See <a class="reference internal" href="#formatters">Formatters</a>.</p></li>
+</ul>
+<p><a class="reference internal" href="tags.html"><span class="std std-doc">Tags</span></a> lists the parts of speech and morphemes, with an example of each.</p>
+<p>A word that can’t be analyzed gets a single <code class="docutils literal notranslate"><span class="pre">Parse</span></code> with <code class="docutils literal notranslate"><span class="pre">Unk</span></code> in every field but <code class="docutils literal notranslate"><span class="pre">word</span></code>.
+<code class="docutils literal notranslate"><span class="pre">lemmatize</span></code> returns the word itself as its lemma:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"xqz"</span><span class="p">)</span>
+<span class="go">[Parse(word='xqz', lemma='Unk', pos='Unk', morphemes=['Unk'], formatted='Unk')]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"xqz geldi"</span><span class="p">)</span>
+<span class="go">['xqz', 'gelmek']</span>
+</pre></div>
+</div>
+</section>
+<section id="adding-words">
+<h3>Adding words<a class="headerlink" href="#adding-words" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">add_dictionary</span></code> adds the words of a text file to an analyzer. The file has a word on each
+line, in the format of Zemberek’s dictionaries. A word without attributes is a noun:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>guglamak [P:Verb]
+selfi
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">analyzer</span><span class="o">.</span><span class="n">add_dictionary</span><span class="p">(</span><span class="s2">"my-words.txt"</span><span class="p">)</span>
+<span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"gugladım"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="c1"># '[guglamak:Verb] gugla:Verb+dı:Past+m:A1sg'</span>
+</pre></div>
+</div>
+<p>Attributes go in brackets after the word, separated by semicolons:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">P:</span></code> is the part of speech, and the secondary one after a comma: <code class="docutils literal notranslate"><span class="pre">[P:Verb]</span></code>, <code class="docutils literal notranslate"><span class="pre">[P:Noun,</span> <span class="pre">Prop]</span></code>.
+The <a class="reference internal" href="tags.html"><span class="std std-doc">tags</span></a> are the same as in analyses.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">A:</span></code> lists the root’s attributes, separated by commas. The common ones are <code class="docutils literal notranslate"><span class="pre">Voicing</span></code> and
+<code class="docutils literal notranslate"><span class="pre">NoVoicing</span></code> for whether the last consonant softens before a vowel (<code class="docutils literal notranslate"><span class="pre">kitap</span></code>, <code class="docutils literal notranslate"><span class="pre">kitabı</span></code>),
+<code class="docutils literal notranslate"><span class="pre">LastVowelDrop</span></code> (<code class="docutils literal notranslate"><span class="pre">ağız</span></code>, <code class="docutils literal notranslate"><span class="pre">ağzı</span></code>), <code class="docutils literal notranslate"><span class="pre">Doubling</span></code> (<code class="docutils literal notranslate"><span class="pre">hak</span></code>, <code class="docutils literal notranslate"><span class="pre">hakkı</span></code>), and <code class="docutils literal notranslate"><span class="pre">InverseHarmony</span></code> for
+suffixes with front vowels after a back vowel (<code class="docutils literal notranslate"><span class="pre">saat</span></code>, <code class="docutils literal notranslate"><span class="pre">saati</span></code>). All of them are in
+<code class="docutils literal notranslate"><span class="pre">zeyrek.attributes.RootAttribute</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Pr:</span></code> is the pronunciation, which decides the vowels of the suffixes: <code class="docutils literal notranslate"><span class="pre">[Pr:blendır]</span></code> for
+<code class="docutils literal notranslate"><span class="pre">blender</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Roots:</span></code> gives the parts of a compound, with <code class="docutils literal notranslate"><span class="pre">A:CompoundP3sg</span></code>: <code class="docutils literal notranslate"><span class="pre">[A:CompoundP3sg;</span> <span class="pre">Roots:göl-baş]</span></code>.</p></li>
+</ul>
+<p>A word that is already in the dictionaries can be added again: its analyses aren’t repeated.</p>
+</section>
+<section id="words-the-dictionaries-don-t-have">
+<span id="words-the-dictionaries-dont-have"></span><h3>Words the dictionaries don’t have<a class="headerlink" href="#words-the-dictionaries-don-t-have" title="Link to this heading">¶</a></h3>
+<p>Words missing from the dictionaries are analyzed as Zemberek does: proper nouns and
+abbreviations written with an apostrophe, numbers, dates, clock times, percentages, Roman
+numerals, URLs, emails, hashtags and mentions.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Melik'in"</span><span class="p">,</span> <span class="s2">"10:30'da"</span><span class="p">,</span> <span class="s2">"%50'si"</span><span class="p">,</span> <span class="s2">"XIX."</span><span class="p">]:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="n">word</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">[Melik:Noun,Prop] melik:Noun+A3sg+in:Gen</span>
+<span class="go">[10:30:Num,Clock] 10:30:Num|Zero→Noun+A3sg+da:Loc</span>
+<span class="go">[%50:Num,Percent] %50:Num|Zero→Noun+A3sg+si:P3sg</span>
+<span class="go">[XIX.:Num,RomanNumeral] XIX.:Num</span>
+</pre></div>
+</div>
+<p>The lemma of a hashtag, a mention or an e-mail address is the token as Zemberek normalizes it:
+in lowercase, with <code class="docutils literal notranslate"><span class="pre">?</span></code> in place of each character that isn’t a letter, a dot or a hyphen. <code class="docutils literal notranslate"><span class="pre">word</span></code>
+has the token as it was written. Before an apostrophe and a suffix, the lemma keeps its
+characters:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"#Etiket2026 @ad ali@example.com"</span><span class="p">)</span>
+<span class="go">['?etiket????', '?ad', 'ali?example.com']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">disambiguate</span><span class="p">(</span><span class="s2">"#Etiket2026 @ad ali@example.com"</span><span class="p">)]</span>
+<span class="go">['#Etiket2026', '@ad', 'ali@example.com']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"@ad'a"</span><span class="p">)</span>
+<span class="go">['@ad']</span>
+</pre></div>
+</div>
+</section>
+<section id="informal-turkish">
+<h3>Informal Turkish<a class="headerlink" href="#informal-turkish" title="Link to this heading">¶</a></h3>
+<p>Spoken Turkish, and texts written the way it sounds, shorten many suffixes: <code class="docutils literal notranslate"><span class="pre">geliyom</span></code> for
+<code class="docutils literal notranslate"><span class="pre">geliyorum</span></code>, <code class="docutils literal notranslate"><span class="pre">yapcaz</span></code> for <code class="docutils literal notranslate"><span class="pre">yapacağız</span></code>, <code class="docutils literal notranslate"><span class="pre">yazak</span></code> for <code class="docutils literal notranslate"><span class="pre">yazalım</span></code>. An analyzer created with
+<code class="docutils literal notranslate"><span class="pre">informal=True</span></code> analyzes these words as Zemberek does with <code class="docutils literal notranslate"><span class="pre">useInformalAnalysis</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">informal_analyzer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">informal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"geliyom"</span><span class="p">,</span> <span class="s2">"yapcaz"</span><span class="p">,</span> <span class="s2">"yazmıycam"</span><span class="p">]:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">informal_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="n">word</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">[gelmek:Verb] gel:Verb+iyo:Prog1_Informal+m:A1sg</span>
+<span class="go">[yapmak:Verb] yap:Verb+ca:Fut_Informal+z:A1pl</span>
+<span class="go">[yazmak:Verb] yaz:Verb+mı:Neg_Informal+yca:Fut_Informal+m:A1sg</span>
+</pre></div>
+</div>
+<p>The shortened suffixes get their own morphemes, such as <code class="docutils literal notranslate"><span class="pre">Prog1_Informal</span></code> for <code class="docutils literal notranslate"><span class="pre">Prog1</span></code>. They are
+listed in <a class="reference internal" href="tags.html#informal-morphemes"><span class="std std-ref">Tags</span></a>. The UD formatter writes them with the features of
+the formal morphemes.</p>
+<p><code class="docutils literal notranslate"><span class="pre">to_formal</span></code> converts each analysis of an informal word to the formal word, as Zemberek’s
+<code class="docutils literal notranslate"><span class="pre">InformalAnalysisConverter</span></code> does. Each informal morpheme is replaced by the formal one it stands
+for, and the analysis’s dictionary item <a class="reference internal" href="#generating-words">generates</a> the word from them. It
+returns one item for each analysis that <code class="docutils literal notranslate"><span class="pre">analyze_word</span></code> returns, in the same order:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">informal_analyzer</span><span class="o">.</span><span class="n">to_formal</span><span class="p">(</span><span class="s2">"gidicem"</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span><span class="p">,</span> <span class="n">parse</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">gideceğim [gitmek:Verb] gid:Verb+eceğ:Fut+im:A1sg</span>
+<span class="go">gidicem [gidi:Adj] gidi:Adj|ce:AsIf→Adj|Zero→Noun+A3sg+m:P1sg</span>
+</pre></div>
+</div>
+<p>An analysis without informal morphemes, like the second one, keeps its parse, with the word as
+it was written. A converted word is written as <code class="docutils literal notranslate"><span class="pre">generate</span></code> writes it, in lowercase and without an
+apostrophe, as Zemberek’s converter writes it, so <code class="docutils literal notranslate"><span class="pre">to_formal(&quot;Gidicem&quot;)</span></code> gives <code class="docutils literal notranslate"><span class="pre">gideceğim</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Gidicem</span></code>. An analysis whose formal morphemes make no word is <code class="docutils literal notranslate"><span class="pre">None</span></code>, where Zemberek’s
+converter returns null. The formal morphemes of <code class="docutils literal notranslate"><span class="pre">gidiceğim</span></code> read as “I am the one who will go”,
+<code class="docutils literal notranslate"><span class="pre">Verb|FutPart→Noun+A3sg|Zero→Verb+Pres+A1sg</span></code>, make no word, so that analysis is <code class="docutils literal notranslate"><span class="pre">None</span></code>. An
+analyzer made without <code class="docutils literal notranslate"><span class="pre">informal=True</span></code> gives no word informal morphemes, so its <code class="docutils literal notranslate"><span class="pre">to_formal</span></code>
+returns the analyses of <code class="docutils literal notranslate"><span class="pre">analyze_word</span></code> unchanged.</p>
+<p>Some formal words get informal analyses too: <code class="docutils literal notranslate"><span class="pre">ancak</span></code>, “but”, can also be <code class="docutils literal notranslate"><span class="pre">an-cak</span></code>, “will
+remember”. Use <code class="docutils literal notranslate"><span class="pre">informal=True</span></code> for texts that need it, so that formal texts don’t get the
+extra analyses.</p>
+</section>
+<section id="words-without-turkish-letters">
+<h3>Words without Turkish letters<a class="headerlink" href="#words-without-turkish-letters" title="Link to this heading">¶</a></h3>
+<p>Text typed on a keyboard without Turkish letters writes <code class="docutils literal notranslate"><span class="pre">çocuk</span></code> as <code class="docutils literal notranslate"><span class="pre">cocuk</span></code> and <code class="docutils literal notranslate"><span class="pre">ışık</span></code> as <code class="docutils literal notranslate"><span class="pre">isik</span></code>.
+<code class="docutils literal notranslate"><span class="pre">ignore_diacritics=True</span></code> analyzes each letter as itself or as the same letter with or without
+its marks, as Zemberek’s <code class="docutils literal notranslate"><span class="pre">ignoreDiacriticsInAnalysis</span></code> does. The analyses are of the words with
+Turkish letters:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ascii_analyzer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">ignore_diacritics</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ascii_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"ogretmenlerimizden"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'[öğretmen:Noun] öğretmen:Noun+ler:A3pl+imiz:P1pl+den:Abl'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ascii_analyzer</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"Cocuklar agaca tirmandi."</span><span class="p">)</span>
+<span class="go">['çocuk', 'ağaç', 'tırmanmak', '.']</span>
+</pre></div>
+</div>
+<p>A word gets the analyses of every word it can be read as, so <code class="docutils literal notranslate"><span class="pre">isik</span></code> is both <code class="docutils literal notranslate"><span class="pre">ışık</span></code> and the name
+<code class="docutils literal notranslate"><span class="pre">Işık</span></code>, and analysis is about twice as slow.</p>
+<p>To get the text itself with its Turkish letters back, see
+<a class="reference internal" href="#restoring-turkish-letters">Restoring Turkish letters</a>.</p>
+</section>
+</section>
+<section id="formatters">
+<h2>Formatters<a class="headerlink" href="#formatters" title="Link to this heading">¶</a></h2>
+<p>A formatter turns an analysis into the <code class="docutils literal notranslate"><span class="pre">formatted</span></code> string of a <code class="docutils literal notranslate"><span class="pre">Parse</span></code>. Zeyrek has Zemberek’s
+formats and Universal Dependencies features for programs to read, and three formatters that write
+<a class="reference internal" href="#analyses-in-grammar-terms">analyses in grammar terms</a> for people.</p>
+<section id="default-formatter">
+<h3>Default formatter<a class="headerlink" href="#default-formatter" title="Link to this heading">¶</a></h3>
+<p>The default formatter writes the analysis the way Zemberek does:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitaplarımdan"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'[kitap:Noun] kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl'</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">[kitap:Noun]</span></code> is the dictionary item: its lemma and part of speech. A secondary part of speech
+follows a comma, as in <code class="docutils literal notranslate"><span class="pre">[ben:Pron,Pers]</span></code> or <code class="docutils literal notranslate"><span class="pre">[Ankara:Noun,Prop]</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kitap:Noun</span></code> is the stem of the word, then its first morpheme.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">+lar:A3pl</span></code> is the next morpheme. The letters it adds to the word come before the colon, and
+a morpheme that adds no letters, such as <code class="docutils literal notranslate"><span class="pre">A3sg</span></code>, has no colon.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">|</span></code> starts a new inflectional group, and <code class="docutils literal notranslate"><span class="pre">→</span></code> follows the derivational morpheme that changes the part of
+speech. In <code class="docutils literal notranslate"><span class="pre">güzeldi</span></code>, the adjective becomes a verb:</p></li>
+</ul>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"güzeldi"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'[güzel:Adj] güzel:Adj|Zero→Verb+di:Past+A3sg'</span>
+</pre></div>
+</div>
+<p>To leave out the letters of each morpheme, use a <code class="docutils literal notranslate"><span class="pre">DefaultFormatter</span></code> with <code class="docutils literal notranslate"><span class="pre">add_surface=False</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultFormatter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">DefaultFormatter</span><span class="p">(</span><span class="n">add_surface</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitaplarımdan"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'[kitap:Noun] Noun+A3pl+P1sg+Abl'</span>
+</pre></div>
+</div>
+</section>
+<section id="zemberek-s-other-formats">
+<span id="zembereks-other-formats"></span><h3>Zemberek’s other formats<a class="headerlink" href="#zemberek-s-other-formats" title="Link to this heading">¶</a></h3>
+<p>Zemberek has other formats in <code class="docutils literal notranslate"><span class="pre">AnalysisFormatters</span></code>, and <code class="docutils literal notranslate"><span class="pre">MorphAnalyzer</span></code> takes them by name. Here they
+are for <code class="docutils literal notranslate"><span class="pre">kitabımızdaymış</span></code>, “it was apparently in our book”:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Formatter</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">kitabımızdaymış</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;lexical&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DefaultFormatter(add_surface=False)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">[kitap:Noun]</span> <span class="pre">Noun+A3sg+P1pl+Loc|Zero→Verb+Narr+A3sg</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;morphemes&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MorphemesFormatter(add_surface=False)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Noun+A3sg+P1pl+Loc|Zero→Verb+Narr+A3sg</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;oflazer&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OflazerFormatter()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kitab+Noun+A3sg+P1pl+Loc^DB+Verb+Zero+Narr+A3sg</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;sequence&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SequenceFormatter()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kitab:Noun</span> <span class="pre">+</span> <span class="pre">A3sg</span> <span class="pre">+</span> <span class="pre">ımız:P1pl</span> <span class="pre">+</span> <span class="pre">da:Loc</span> <span class="pre">+</span> <span class="pre">Zero</span> <span class="pre">+</span> <span class="pre">Verb</span> <span class="pre">+</span> <span class="pre">ymış:Narr</span> <span class="pre">+</span> <span class="pre">A3sg</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;lexical_sequence&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SequenceFormatter(add_surface=False)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Noun</span> <span class="pre">+</span> <span class="pre">A3sg</span> <span class="pre">+</span> <span class="pre">P1pl</span> <span class="pre">+</span> <span class="pre">Loc</span> <span class="pre">+</span> <span class="pre">Zero</span> <span class="pre">+</span> <span class="pre">Verb</span> <span class="pre">+</span> <span class="pre">Narr</span> <span class="pre">+</span> <span class="pre">A3sg</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;surface_sequence&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SequenceFormatter(add_morphemes=False)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kitab</span> <span class="pre">ımız</span> <span class="pre">da</span> <span class="pre">ymış</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;stem_ending&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">StemEndingFormatter()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kitab-ımızdaymış</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The Oflazer style is close to the output of Kemal Oflazer’s analyzer. <code class="docutils literal notranslate"><span class="pre">^DB</span></code> marks a derivation, and the new part of speech comes before the morpheme that derives it.
+The morphemes are Zemberek’s, so there is no <code class="docutils literal notranslate"><span class="pre">Pnon</span></code> or <code class="docutils literal notranslate"><span class="pre">Nom</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">oflazer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">formatter</span><span class="o">=</span><span class="s2">"oflazer"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">oflazer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitaplardaymış"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'kitap+Noun+A3pl+Loc^DB+Verb+Zero+Narr+A3sg'</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;stem_ending&quot;</span></code> splits the word into its stem, as it is written in the word, and the rest:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">stem_ending</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">formatter</span><span class="o">=</span><span class="s2">"stem_ending"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stem_ending</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitabımdaki"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'kitab-ımdaki'</span>
+</pre></div>
+</div>
+</section>
+<section id="universal-dependencies-formatter">
+<h3>Universal Dependencies formatter<a class="headerlink" href="#universal-dependencies-formatter" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">formatter=&quot;UD&quot;</span></code> writes the features of the word as
+<a class="reference external" href="https://universaldependencies.org/u/feat/index.html">Universal Dependencies</a> features, the format of the
+Turkish UD treebanks:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ud_analyzer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">formatter</span><span class="o">=</span><span class="s2">"UD"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ud_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitaplarımdan"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'Case=Abl|Number=Plur|Number[psor]=Sing|Person=3|Person[psor]=1'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ud_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"geliyorum"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'Aspect=Prog|Mood=Ind|Number=Sing|Person=1|Polarity=Pos|Polite=Infm|Tense=Pres'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ud_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"okuyacakmışsın"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'Aspect=Perf|Evident=Nfh|Mood=Ind|Number=Sing|Person=2|Polarity=Pos|Tense=Fut'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ud_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"üç"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'NumType=Card'</span>
+</pre></div>
+</div>
+<p>A word gets the features of the part of speech it ends in. <code class="docutils literal notranslate"><span class="pre">evdeyim</span></code>, “I am at home”, is a noun that
+becomes a verb, so it gets the features of a verb and keeps the case of the noun:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ud_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"evdeyim"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'Aspect=Perf|Case=Loc|Mood=Ind|Number=Sing|Person=1|Polarity=Pos|Tense=Pres'</span>
+</pre></div>
+</div>
+<p>A derivational suffix makes a new word with its own case. In <code class="docutils literal notranslate"><span class="pre">evdekiler</span></code>, “the ones at home”, the
+locative belongs to <code class="docutils literal notranslate"><span class="pre">evde</span></code>, and the word after <code class="docutils literal notranslate"><span class="pre">-ki</span></code> is in the nominative. Each analysis has its own features:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">ud_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"evdekiler"</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">parse</span><span class="o">.</span><span class="n">pos</span><span class="p">,</span> <span class="n">parse</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">Verb Aspect=Perf|Mood=Ind|Number=Plur|Person=3|Polarity=Pos|Tense=Pres</span>
+<span class="go">Noun Case=Nom|Number=Plur|Person=3</span>
+</pre></div>
+</div>
+<p>The UD formatter writes features for nouns, verbs, pronouns, numerals and adjectives. Other parts of speech,
+such as conjunctions, are written in the default format:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ud_analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"ve"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'[ve:Conj] ve:Conj'</span>
+</pre></div>
+</div>
+</section>
+<section id="conll-u-apertium-and-unimorph">
+<h3>CoNLL-U, Apertium and UniMorph<a class="headerlink" href="#conll-u-apertium-and-unimorph" title="Link to this heading">¶</a></h3>
+<p>Three formatters write the formats of other tools, as Zemberek’s <code class="docutils literal notranslate"><span class="pre">ConlluFormatter</span></code>, <code class="docutils literal notranslate"><span class="pre">ApertiumFormatter</span></code>
+and <code class="docutils literal notranslate"><span class="pre">UniMorphFormatter</span></code> do. Each gets its name in <code class="docutils literal notranslate"><span class="pre">MorphAnalyzer</span></code>:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Name</p></th>
+<th class="head"><p>Formatter</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">kitaplarımızdan</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;conllu&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ConlluFormatter()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kitap\tNOUN\t_\tCase=Abl|Number=Plur|Number[psor]=Plur|Person=3|Person[psor]=1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;apertium&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ApertiumFormatter()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kitap&lt;n&gt;&lt;pl&gt;&lt;px1pl&gt;&lt;abl&gt;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;unimorph&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">UniMorphFormatter()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kitap\tkitaplarımızdan\tN;ABL;PL;PSS1P</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;conllu&quot;</span></code> writes the LEMMA, UPOS, XPOS and FEATS columns of
+<a class="reference external" href="https://universaldependencies.org/format.html">CoNLL-U</a>, separated by tabs. Unlike the UD formatter’s
+features, they follow the annotation of a Turkish UD treebank: UD Turkish BOUN by default, or UD
+Turkish IMST with <code class="docutils literal notranslate"><span class="pre">ConlluFormatter(&quot;imst&quot;)</span></code>, which has <code class="docutils literal notranslate"><span class="pre">Mood=Ind</span></code> on verbs and calls <code class="docutils literal notranslate"><span class="pre">var</span></code> and
+<code class="docutils literal notranslate"><span class="pre">yok</span></code> adjectives:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConlluFormatter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">ConlluFormatter</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"gidiyor"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'git\tVERB\t_\tAspect=Prog|Number=Sing|Person=3|Polarity=Pos|Tense=Pres'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">ConlluFormatter</span><span class="p">(</span><span class="s2">"imst"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"gidiyor"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'git\tVERB\tVerb\tAspect=Prog|Mood=Ind|Number=Sing|Person=3|Polarity=Pos|Tense=Pres'</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;apertium&quot;</span></code> writes the tags of <a class="reference external" href="https://wiki.apertium.org/wiki/Turkic_lexicon">Apertium</a>’s
+Turkic analyzers, such as apertium-tur. Verbs are <code class="docutils literal notranslate"><span class="pre">&lt;v&gt;</span></code>, without <code class="docutils literal notranslate"><span class="pre">&lt;tv&gt;</span></code> or <code class="docutils literal notranslate"><span class="pre">&lt;iv&gt;</span></code>, since the
+dictionaries don’t say whether a verb is transitive.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;unimorph&quot;</span></code> writes the lemma, the word and its <a class="reference external" href="https://unimorph.github.io">UniMorph</a> features.
+<code class="docutils literal notranslate"><span class="pre">UniMorphFormatter(add_lemma_and_surface=False)</span></code> writes only the features:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">UniMorphFormatter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">UniMorphFormatter</span><span class="p">(</span><span class="n">add_lemma_and_surface</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"gidiyor"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'V;IND;PRS;PROG;3;SG;POS;DECL'</span>
+</pre></div>
+</div>
+<p>These formatters write a word at a time, so CoNLL-U’s other columns and its multiword tokens,
+such as <code class="docutils literal notranslate"><span class="pre">İstanbul'daydı</span></code> split into <code class="docutils literal notranslate"><span class="pre">İstanbul'da</span></code> and <code class="docutils literal notranslate"><span class="pre">ydı</span></code>, are left to the program that writes the
+sentence.</p>
+</section>
+<section id="oflazer-s-tags-and-segmented-words">
+<span id="oflazers-tags-and-segmented-words"></span><h3>Oflazer’s tags and segmented words<a class="headerlink" href="#oflazer-s-tags-and-segmented-words" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;oflazer_strict&quot;</span></code> writes an analysis as Kemal Oflazer’s analyzer and the treebanks that use its
+tags do, as Zemberek’s <code class="docutils literal notranslate"><span class="pre">OflazerFormatter</span></code> does. Unlike <code class="docutils literal notranslate"><span class="pre">&quot;oflazer&quot;</span></code>, it starts with the lemma, writes
+<code class="docutils literal notranslate"><span class="pre">Pnon</span></code> and <code class="docutils literal notranslate"><span class="pre">Nom</span></code> on nouns without a possessive or a case suffix and <code class="docutils literal notranslate"><span class="pre">Pos</span></code> on verbs that aren’t
+negative, and writes <code class="docutils literal notranslate"><span class="pre">Unable</span></code> as <code class="docutils literal notranslate"><span class="pre">^DB+Verb+Able+Neg</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">StrictOflazerFormatter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">StrictOflazerFormatter</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitabımız"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'kitap+Noun+A3sg+P1pl+Nom'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"gelemedi"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'gel+Verb^DB+Verb+Able+Neg+Past+A3sg'</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">StrictOflazerFormatter</span></code> takes the tagset to write:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Dialect</p></th>
+<th class="head"><p>Tagset</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">geliyordu</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;metu_sabanci&quot;</span></code></p></td>
+<td><p>The METU-Sabancı treebank, the default</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gel+Verb+Pos+Prog1^DB+Verb+Zero+Past+A3sg</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;oflazer94&quot;</span></code></p></td>
+<td><p>Oflazer’s analyzer of 1994, with <code class="docutils literal notranslate"><span class="pre">Adverb</span></code> for <code class="docutils literal notranslate"><span class="pre">Adv</span></code>, <code class="docutils literal notranslate"><span class="pre">PastPart</span></code> for <code class="docutils literal notranslate"><span class="pre">NarrPart</span></code> and <code class="docutils literal notranslate"><span class="pre">PresPart</span></code> for <code class="docutils literal notranslate"><span class="pre">AorPart</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gel+Verb+Pos+Prog1^DB+Verb+Zero+Past+A3sg</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;sak2008&quot;</span></code></p></td>
+<td><p>Haşim Sak’s analyzer, which doesn’t split a second tense off the verb</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gel+Verb+Pos+Prog1+Past+A3sg</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;starlang&quot;</span></code></p></td>
+<td><p>Starlang and KeNet, with the tags in capital letters</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gel+VERB+POS+PROG1+PAST+A3SG</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">StrictOflazerFormatter</span><span class="p">(</span><span class="s2">"starlang"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"geliyordu"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'gel+VERB+POS+PROG1+PAST+A3SG'</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;canonical_surface_sequence&quot;</span></code> writes the lemma and the letters of each suffix, as Zemberek’s
+<code class="docutils literal notranslate"><span class="pre">SegmentedSurfaceFormatter</span></code> does. The root is written as its lemma has it, without the sound
+changes of the word, so every form of a word starts with the same letters, where
+<code class="docutils literal notranslate"><span class="pre">&quot;surface_sequence&quot;</span></code> writes <code class="docutils literal notranslate"><span class="pre">kitab</span> <span class="pre">ımız</span> <span class="pre">dan</span></code>. <code class="docutils literal notranslate"><span class="pre">SegmentedFormatter(&quot;</span> <span class="pre">+</span> <span class="pre">&quot;)</span></code> puts <code class="docutils literal notranslate"><span class="pre">+</span></code> between
+the parts:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">SegmentedFormatter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">SegmentedFormatter</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitabımızdan"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'kitap ımız dan'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">SegmentedFormatter</span><span class="p">(</span><span class="s2">" + "</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"gidiyor"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'git + iyor'</span>
+</pre></div>
+</div>
+</section>
+<section id="analyses-in-grammar-terms">
+<h3>Analyses in grammar terms<a class="headerlink" href="#analyses-in-grammar-terms" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">formatter=&quot;leipzig&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;turkish&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;russian&quot;</span></code> writes each analysis in the terms of a grammar
+tradition, for people to read. Morphemes with no letters that the tradition leaves out, such as
+the nominative or the third person singular, are not written.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;leipzig&quot;</span></code> follows the <a class="reference external" href="https://www.eva.mpg.de/lingua/resources/glossing-rules.php">Leipzig Glossing Rules</a>.
+The first line splits the word into morphemes, and the second glosses each of them. The stem keeps
+its Turkish lemma, since the dictionary has no English translations. Where the rules have no
+abbreviation, the gloss is one common in glossed Turkish examples, such as AOR, EVID, ABIL, NEC
+and EQU.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">formatter</span><span class="o">=</span><span class="s2">"leipzig"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitaplarımdan"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">kitap-lar-ım-dan</span>
+<span class="go">kitap-PL-1SG.POSS-ABL</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"güzeldi"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">güzel-di</span>
+<span class="go">güzel-PST</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;turkish&quot;</span></code> uses the terms of Turkish school grammar and the Türk Dil Kurumu, and <code class="docutils literal notranslate"><span class="pre">&quot;russian&quot;</span></code> the terms
+of Russian Turkology, after A. N. Kononov’s «Грамматика современного турецкого литературного языка»
+and I. V. Shcheka’s «Практическая грамматика турецкого языка». An arrow shows a new part of speech:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">formatter</span><span class="o">=</span><span class="s2">"turkish"</span><span class="p">)</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"evdekiler"</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">parse</span><span class="o">.</span><span class="n">formatted</span><span class="p">)</span>
+<span class="go">ev (isim) + -de bulunma hâli eki + -ki aitlik eki → sıfat + ek-fiil + -ler 3. çoğul kişi eki</span>
+<span class="go">ev (isim) + -de bulunma hâli eki + -ki aitlik eki → sıfat → isim + -ler çokluk eki</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">formatter</span><span class="o">=</span><span class="s2">"russian"</span><span class="p">)</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitaplarımdan"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'kitap (сущ.) + -lar аффикс мн. ч. + -ım аффикс принадлежности 1 л. ед. ч. + -dan исходный падеж'</span>
+</pre></div>
+</div>
+<p>To change the style of an analyzer you have, set its formatter:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReadableFormatter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">ReadableFormatter</span><span class="p">(</span><span class="s2">"russian"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="writing-your-own-formatter">
+<h3>Writing your own formatter<a class="headerlink" href="#writing-your-own-formatter" title="Link to this heading">¶</a></h3>
+<p>A formatter is a subclass of <code class="docutils literal notranslate"><span class="pre">zeyrek.formatters.Formatter</span></code> with a <code class="docutils literal notranslate"><span class="pre">format</span></code> method that takes an analysis
+and returns a string. The analysis has the dictionary item in <code class="docutils literal notranslate"><span class="pre">dict_item</span></code>, the stem in <code class="docutils literal notranslate"><span class="pre">stem</span></code>,
+and the morphemes with their surfaces in <code class="docutils literal notranslate"><span class="pre">morphemes</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.formatters</span><span class="w"> </span><span class="kn">import</span> <span class="n">Formatter</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">MorphemeIds</span><span class="p">(</span><span class="n">Formatter</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">format</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">analysis</span><span class="p">):</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">morpheme</span><span class="o">.</span><span class="n">id_</span> <span class="k">for</span> <span class="n">morpheme</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">analysis</span><span class="o">.</span><span class="n">morphemes</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">formatter</span> <span class="o">=</span> <span class="n">MorphemeIds</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"kitaplarımdan"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'Noun A3pl P1sg Abl'</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="generating-words">
+<h2>Generating words<a class="headerlink" href="#generating-words" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">generate_from_item</span></code> goes the other way from analysis: it builds a word from a dictionary item
+and a list of morphemes, as Zemberek’s <code class="docutils literal notranslate"><span class="pre">WordGenerator</span></code> does. The item is named by its id, as in
+Zemberek, such as <code class="docutils literal notranslate"><span class="pre">kitap_Noun</span></code> or <code class="docutils literal notranslate"><span class="pre">avuç_Noun_1</span></code>, and the morphemes by their names in
+<code class="docutils literal notranslate"><span class="pre">Parse.morphemes</span></code>. Morphemes without letters, such as <code class="docutils literal notranslate"><span class="pre">A3sg</span></code>, <code class="docutils literal notranslate"><span class="pre">Pnon</span></code> and <code class="docutils literal notranslate"><span class="pre">Nom</span></code>, can be left
+out. Each result is a <code class="docutils literal notranslate"><span class="pre">Parse</span></code> whose <code class="docutils literal notranslate"><span class="pre">word</span></code> is the generated word:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">analyzer</span><span class="o">.</span><span class="n">generate_from_item</span><span class="p">(</span><span class="s2">"kitap_Noun"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"A3pl"</span><span class="p">,</span> <span class="s2">"P1sg"</span><span class="p">,</span> <span class="s2">"Abl"</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+<span class="go">Parse(word='kitaplarımdan', lemma='kitap', pos='Noun', morphemes=['Noun', 'A3pl', 'P1sg', 'Abl'], formatted='[kitap:Noun] kitap:Noun+lar:A3pl+ım:P1sg+dan:Abl')</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span>
+<span class="gp">... </span>    <span class="n">parse</span><span class="o">.</span><span class="n">word</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate_from_item</span><span class="p">(</span><span class="s2">"okumak_Verb"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Neg"</span><span class="p">,</span> <span class="s2">"Prog1"</span><span class="p">,</span> <span class="s2">"A1pl"</span><span class="p">])</span>
+<span class="gp">... </span><span class="p">]</span>
+<span class="go">['okumuyoruz']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate_from_item</span><span class="p">(</span><span class="s2">"çocuk_Noun"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Dim"</span><span class="p">,</span> <span class="s2">"P1sg"</span><span class="p">])]</span>
+<span class="go">['çocukçuğum', 'çocukcağızım']</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">generate</span></code> starts from a stem instead, and tries every stem the string starts with, so <code class="docutils literal notranslate"><span class="pre">elma</span></code>
+also gives the words of <code class="docutils literal notranslate"><span class="pre">el</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"elma"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"A3pl"</span><span class="p">,</span> <span class="s2">"P1pl"</span><span class="p">])]</span>
+<span class="go">['ellerimiz', 'elmalarımız']</span>
+</pre></div>
+</div>
+<p>A suffix with letters is only added when the list names its morpheme, so <code class="docutils literal notranslate"><span class="pre">ev</span></code> with <code class="docutils literal notranslate"><span class="pre">[&quot;Rel&quot;]</span></code>
+makes nothing: “evdeki” needs <code class="docutils literal notranslate"><span class="pre">[&quot;Loc&quot;,</span> <span class="pre">&quot;Rel&quot;]</span></code>. A morpheme the analyzer doesn’t know, or an
+item id the lexicon doesn’t have, raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.
+The suffixes of informal Turkish, such as <code class="docutils literal notranslate"><span class="pre">Prog1_Informal</span></code>, need <code class="docutils literal notranslate"><span class="pre">informal=True</span></code>.</p>
+</section>
+<section id="tokenization">
+<h2>Tokenization<a class="headerlink" href="#tokenization" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">analyze</span></code> and <code class="docutils literal notranslate"><span class="pre">lemmatize</span></code> split a text into words with a port of Zemberek’s tokenizer, which
+you can also use on its own. It keeps together what belongs together in Turkish texts:
+suffixes after an apostrophe, abbreviations, ordinals, times, URLs and emoji. Each token has
+a type:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.tokenization</span><span class="w"> </span><span class="kn">import</span> <span class="n">sentences</span><span class="p">,</span> <span class="n">tokenize</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span>
+<span class="gp">... </span>    <span class="p">(</span><span class="n">token</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="n">token</span><span class="o">.</span><span class="n">type</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">tokenize</span><span class="p">(</span><span class="s2">"H.T.'nin 2. kitabı 10:30'da çıktı :)"</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">]</span>
+<span class="go">[("H.T.'nin", 'AbbreviationWithDots'), ('2.', 'Number'), ('kitabı', 'Word'), ("10:30'da", 'Time'), ('çıktı', 'Word'), (':)', 'Emoticon')]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">tokenize(text,</span> <span class="pre">keep_spaces=True)</span></code> also returns the spaces and line breaks. The token types
+are in <code class="docutils literal notranslate"><span class="pre">zeyrek.tokenization.TokenType</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">detokenize</span></code> joins tokens back into text, spaced as Turkish is written. Tokens from
+<code class="docutils literal notranslate"><span class="pre">tokenize(text,</span> <span class="pre">keep_spaces=True)</span></code> are joined as they are.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.tokenization</span><span class="w"> </span><span class="kn">import</span> <span class="n">detokenize</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">detokenize</span><span class="p">([</span><span class="s2">"«"</span><span class="p">,</span> <span class="s2">"Çalıkuşu"</span><span class="p">,</span> <span class="s2">"»"</span><span class="p">,</span> <span class="s2">"'"</span><span class="p">,</span> <span class="s2">"nu"</span><span class="p">,</span> <span class="s2">"25"</span><span class="p">,</span> <span class="s2">"°"</span><span class="p">,</span> <span class="s2">"C'de"</span><span class="p">,</span> <span class="s2">"okudum"</span><span class="p">,</span> <span class="s2">"."</span><span class="p">])</span>
+<span class="go">"«Çalıkuşu»'nu 25°C'de okudum."</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">sentences</span></code> splits a text into sentences with Zemberek’s sentence boundary model. A dot after
+an abbreviation or in a time doesn’t end a sentence:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">sentences</span><span class="p">(</span><span class="s2">"Prof. Dr. Ali geldi. Saat 10.30'da gitti!"</span><span class="p">)</span>
+<span class="go">['Prof. Dr. Ali geldi.', "Saat 10.30'da gitti!"]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">sentence_spans</span></code> returns where each sentence starts and ends in the text instead:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.tokenization</span><span class="w"> </span><span class="kn">import</span> <span class="n">sentence_spans</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sentence_spans</span><span class="p">(</span><span class="s2">"Ali geldi. Veli gitti!"</span><span class="p">)</span>
+<span class="go">[(0, 10), (11, 22)]</span>
+</pre></div>
+</div>
+</section>
+<section id="spell-checking">
+<h2>Spell checking<a class="headerlink" href="#spell-checking" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SpellChecker</span></code> checks whether a word is spelled right, and suggests words one edit away from a
+misspelling: one letter deleted, added or replaced, or two letters next to each other swapped.
+A word is spelled right when one of its analyses, written in the word’s case, is the word itself,
+so a proper noun needs its capital letter and its apostrophe:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">SpellChecker</span><span class="p">(</span><span class="n">analyzer</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"çocuklarımızın"</span><span class="p">),</span> <span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"Ankara'dan"</span><span class="p">),</span> <span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"ankaradan"</span><span class="p">)</span>
+<span class="go">(True, True, False)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="s2">"öğretmenlerimizdn"</span><span class="p">)</span>
+<span class="go">['öğretmenlerimizin', 'öğretmenlerimizden', 'öğretmenlerimizde', 'öğretmenlerimizdi']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="s2">"ankaradan"</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="go">["Ankara'dan", "Ankara'da", 'anakaradan']</span>
+</pre></div>
+</div>
+<p>The suggestions are words the analyzer accepts. They are ranked by how often they appear in
+Zemberek’s corpus and by how far they are from the misspelling, and a letter that differs only
+in its marks, like <code class="docutils literal notranslate"><span class="pre">ı</span></code> for <code class="docutils literal notranslate"><span class="pre">i</span></code>, counts as less than a whole edit.</p>
+<p><code class="docutils literal notranslate"><span class="pre">suggest_in_context</span></code> ranks the same suggestions by the words around the misspelling, with
+Zemberek’s bigram model: how often each suggestion follows the word before it and precedes
+the word after it. <code class="docutils literal notranslate"><span class="pre">None</span></code> stands for the start or the end of a sentence:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="s2">"adm"</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="go">['adam', 'adı', 'adım']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest_in_context</span><span class="p">(</span><span class="s2">"adm"</span><span class="p">,</span> <span class="s2">"benim"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="go">['adım', 'adam', 'adı']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest_in_context</span><span class="p">(</span><span class="s2">"kr"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"yağıyor"</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="go">['kar', 'ki', 'kur']</span>
+</pre></div>
+</div>
+<p>A <code class="docutils literal notranslate"><span class="pre">SpellChecker</span></code> takes under a second to create and about 100 MB of memory once it has made
+suggestions, and 20 MB more once it has ranked them in context (35 MB without zeyrek-rs), so
+create one and reuse it.</p>
+</section>
+<section id="restoring-turkish-letters">
+<h2>Restoring Turkish letters<a class="headerlink" href="#restoring-turkish-letters" title="Link to this heading">¶</a></h2>
+<p>Text typed on a keyboard without Turkish letters writes <code class="docutils literal notranslate"><span class="pre">çocuk</span></code> as <code class="docutils literal notranslate"><span class="pre">cocuk</span></code> and <code class="docutils literal notranslate"><span class="pre">ışık</span></code> as <code class="docutils literal notranslate"><span class="pre">isik</span></code>.
+<code class="docutils literal notranslate"><span class="pre">deasciify</span></code>, a port of Zemberek’s <code class="docutils literal notranslate"><span class="pre">Deasciifier</span></code>, puts the Turkish letters back. It decides each
+c, g, i, o, s and u from the letters around it, with a table of patterns learned from a corpus:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.deasciifier</span><span class="w"> </span><span class="kn">import</span> <span class="n">deasciify</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciify</span><span class="p">(</span><span class="s2">"Ogretmenlerimizden ogrendiklerimizi unutmayacagiz."</span><span class="p">)</span>
+<span class="go">'Öğretmenlerimizden öğrendiklerimizi unutmayacağız.'</span>
+</pre></div>
+</div>
+<p>It doesn’t use a dictionary, so it is fast, but it can get a word wrong. On 21,000 words of news
+text, it restored 98.6% of them. It leaves <code class="docutils literal notranslate"><span class="pre">Isik</span> <span class="pre">sondu</span></code> as <code class="docutils literal notranslate"><span class="pre">Isik</span> <span class="pre">söndü</span></code>, for one.</p>
+<p><code class="docutils literal notranslate"><span class="pre">LatticeDeasciifier</span></code>, Zemberek’s newer deasciifier, restores whole words. Each word’s spellings
+come from its analyses, informal ones included, and from the spellings a corpus has for it, and
+the words around it choose one. A word the dictionaries don’t have gets the spelling a model of
+letters and vowel harmony finds most likely. It’s slower, and gets more words right:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek</span><span class="w"> </span><span class="kn">import</span> <span class="n">CircumflexMode</span><span class="p">,</span> <span class="n">LatticeDeasciifier</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span> <span class="o">=</span> <span class="n">LatticeDeasciifier</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span><span class="o">.</span><span class="n">deasciify</span><span class="p">(</span><span class="s2">"Isik sondu, hala gelmedi."</span><span class="p">)</span>
+<span class="go">'Işık söndü, hâlâ gelmedi.'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">deasciifier</span><span class="o">.</span><span class="n">deasciify</span><span class="p">(</span><span class="s2">"Isik sondu, hala gelmedi."</span><span class="p">,</span> <span class="n">CircumflexMode</span><span class="o">.</span><span class="n">NONE</span><span class="p">)</span>
+<span class="go">'Işık söndü, hala gelmedi.'</span>
+</pre></div>
+</div>
+<p>It writes only the circumflexes that tell words apart, as in <code class="docutils literal notranslate"><span class="pre">hâlâ</span></code>, still, and <code class="docutils literal notranslate"><span class="pre">hala</span></code>, aunt.
+<code class="docutils literal notranslate"><span class="pre">CircumflexMode.NONE</span></code> writes none and <code class="docutils literal notranslate"><span class="pre">CircumflexMode.FULL</span></code> writes all the dictionaries and the
+corpus have. <code class="docutils literal notranslate"><span class="pre">deasciify_known_words</span></code> leaves the words the dictionaries don’t have as they are,
+for a spell checker to correct. URLs, e-mail addresses, mentions, and words with digits and no
+apostrophe keep their letters.</p>
+</section>
+<section id="normalizing-noisy-text">
+<h2>Normalizing noisy text<a class="headerlink" href="#normalizing-noisy-text" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SentenceNormalizer</span></code> rewrites a noisy sentence, as people type in messages and on social media,
+in standard Turkish. It is a port of Zemberek’s <code class="docutils literal notranslate"><span class="pre">TurkishSentenceNormalizer</span></code>, and gives the same
+sentences, except where zeyrek’s analyzer reads a word differently, as
+<a class="reference internal" href="zemberek.html#normalizing-noisy-text"><span class="std std-ref">Zeyrek and Zemberek</span></a> describes. It restores Turkish
+letters, corrects typos, turns informal and shorthand words into formal ones, splits words
+written together and joins words written apart, and fixes the casing and the apostrophes of
+proper nouns and numbers:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">normalizer</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">SentenceNormalizer</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">normalizer</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"Tmm, yarin havuza giricem ve aksama kadar yaticam :)"</span><span class="p">)</span>
+<span class="go">'Tamam, yarın havuza gireceğim ve akşama kadar yatacağım :)'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">normalizer</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"yarın bende gelicem ama saat 7 de orda olurmusun bilmiyom"</span><span class="p">)</span>
+<span class="go">"yarın ben de geleceğim ama saat 7'de orada olur musun bilmiyorum"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">normalizer</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"urun harika. cok begendim."</span><span class="p">)</span>
+<span class="go">'Ürün harika. Çok beğendim.'</span>
+</pre></div>
+</div>
+<p>Each word gets candidates from the analyzer, the deasciifier, the spell checker, and the
+rewrites, splits and merges Zemberek learned from a corpus of noisy and clean sentences. A model
+trained on that corpus chooses one candidate for each word, with the words around it. Emoji,
+emoticons, URLs and mentions stay as they are, and a word that is right already stays too.</p>
+<p>It reads about 8 MB of models and builds analyzers of its own the first time it normalizes a
+sentence. With zeyrek-rs, that takes about half a second and 320 MB of memory, and then a
+sentence takes 1 to 2 ms. Without it, it takes about 5 seconds and 350 MB, and a sentence takes
+about 30 ms. Every <code class="docutils literal notranslate"><span class="pre">SentenceNormalizer</span></code> shares them, so creating more than one costs nothing.</p>
+</section>
+<section id="syllables-and-hyphenation">
+<h2>Syllables and hyphenation<a class="headerlink" href="#syllables-and-hyphenation" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">zeyrek.hyphenation</span></code> splits words into syllables and finds where to hyphenate them, as
+Zemberek’s <code class="docutils literal notranslate"><span class="pre">TurkishSyllableExtractor</span></code> and <code class="docutils literal notranslate"><span class="pre">TurkishHyphenator</span></code> do:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.hyphenation</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_index</span><span class="p">,</span> <span class="n">syllable_boundaries</span><span class="p">,</span> <span class="n">syllables</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">syllables</span><span class="p">(</span><span class="s2">"öğretmenlerimizden"</span><span class="p">)</span>
+<span class="go">['öğ', 'ret', 'men', 'le', 'ri', 'miz', 'den']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">syllable_boundaries</span><span class="p">(</span><span class="s2">"merhaba"</span><span class="p">)</span>
+<span class="go">[0, 3, 5]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">split_index(word,</span> <span class="pre">space)</span></code> is where to break a word at the end of a line with <code class="docutils literal notranslate"><span class="pre">space</span></code>
+characters left, leaving one for the hyphen. It is the length of the word if the word
+fits, and -1 if not even its first syllable does, or if the word has no syllables:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">word</span> <span class="o">=</span> <span class="s2">"merhaba"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">split_index</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">split_index</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">split_index</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">split_index</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
+<span class="go">(5, 3, -1, 7)</span>
+</pre></div>
+</div>
+<p>Loanwords that don’t follow the rules of Turkish syllables, such as <code class="docutils literal notranslate"><span class="pre">tren</span></code>, and words
+without a vowel get no syllables, and can’t be hyphenated. Anything that isn’t a vowel
+counts as a consonant, so punctuation stays with the letters next to it. With
+<code class="docutils literal notranslate"><span class="pre">strict=True</span></code>, as in Zemberek’s <code class="docutils literal notranslate"><span class="pre">STRICT</span></code> mode, a syllable can’t end in two consonants
+either:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">syllables</span><span class="p">(</span><span class="s2">"tren"</span><span class="p">),</span> <span class="n">syllables</span><span class="p">(</span><span class="s2">"kitap."</span><span class="p">),</span> <span class="n">syllables</span><span class="p">(</span><span class="s2">"Ankara'da"</span><span class="p">)</span>
+<span class="go">([], ['ki', 'tap.'], ['An', 'ka', "ra'", 'da'])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">syllables</span><span class="p">(</span><span class="s2">"türkçe"</span><span class="p">),</span> <span class="n">syllables</span><span class="p">(</span><span class="s2">"türkçe"</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">(['türk', 'çe'], [])</span>
+</pre></div>
+</div>
+</section>
+<section id="numbers">
+<h2>Numbers<a class="headerlink" href="#numbers" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">zeyrek.numbers</span></code> writes numbers in Turkish words and reads them back, as Zemberek’s
+<code class="docutils literal notranslate"><span class="pre">TurkishNumbers</span></code> does:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek</span><span class="w"> </span><span class="kn">import</span> <span class="n">numbers</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">numbers</span><span class="o">.</span><span class="n">to_words</span><span class="p">(</span><span class="mi">1_234_567</span><span class="p">)</span>
+<span class="go">'bir milyon iki yüz otuz dört bin beş yüz altmış yedi'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">numbers</span><span class="o">.</span><span class="n">ordinal_to_words</span><span class="p">(</span><span class="s2">"101."</span><span class="p">)</span>
+<span class="go">'yüz birinci'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">numbers</span><span class="o">.</span><span class="n">to_number</span><span class="p">(</span><span class="s2">"iki bin üç yüz kırk beş"</span><span class="p">)</span>
+<span class="go">2345</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">numbers</span><span class="o">.</span><span class="n">separate_connected_numbers</span><span class="p">(</span><span class="s2">"onikibin"</span><span class="p">)</span>
+<span class="go">['on', 'iki', 'bin']</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">to_number</span></code> returns -1 for words that aren’t a number, or don’t make one as Turkish
+writes it, such as “bir bin”. The functions read numbers up to 999,999,999,999,999,999,
+as Zemberek does. <code class="docutils literal notranslate"><span class="pre">digits_to_words</span></code> reads each leading zero, as in a phone number:
+<code class="docutils literal notranslate"><span class="pre">&quot;007&quot;</span></code> is <code class="docutils literal notranslate"><span class="pre">'sıfır</span> <span class="pre">sıfır</span> <span class="pre">yedi'</span></code>. <code class="docutils literal notranslate"><span class="pre">ordinal_to_words</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a number that
+ends in “milyon”, since Zemberek’s table has no ordinal for it.</p>
+</section>
+<section id="language-identification">
+<h2>Language identification<a class="headerlink" href="#language-identification" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">LanguageIdentifier</span></code> is a port of Zemberek’s language identifier. Each language has a model of
+its three-letter sequences, and the language whose model gives the text’s sequences the highest
+probability wins. Its models are Zemberek’s <code class="docutils literal notranslate"><span class="pre">tr_group</span></code> models: Turkish, Azerbaijani, German,
+English, Kurdish, Kyrgyz, Uzbek, and <code class="docutils literal notranslate"><span class="pre">unk</span></code> for the other languages together. They don’t come
+with zeyrek, to keep it small; install them with the <code class="docutils literal notranslate"><span class="pre">langid</span></code> extra:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zeyrek[langid]"</span>
+</pre></div>
+</div>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">zeyrek.langid</span><span class="w"> </span><span class="kn">import</span> <span class="n">LanguageIdentifier</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">identifier</span> <span class="o">=</span> <span class="n">LanguageIdentifier</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">identifier</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="s2">"Merhaba dünya ve tüm gezegenler."</span><span class="p">)</span>
+<span class="go">'tr'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">identifier</span><span class="o">.</span><span class="n">identify</span><span class="p">(</span><span class="s2">"Bonjour le monde et toutes les planètes."</span><span class="p">)</span>
+<span class="go">'unk'</span>
+</pre></div>
+</div>
+<p>For long texts, <code class="docutils literal notranslate"><span class="pre">identify(text,</span> <span class="pre">max_sample_count=50)</span></code> scores only 50 sequences spread over the
+text, and <code class="docutils literal notranslate"><span class="pre">identify_fast</span></code> drops the lower-scoring models every 20 sequences.
+<code class="docutils literal notranslate"><span class="pre">contains_language</span></code> checks whether any slice of a text is in a language:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">text</span> <span class="o">=</span> <span class="s2">"merhaba dünya ve tüm gezegenler Hola mundo y todos los planetas"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">identifier</span><span class="o">.</span><span class="n">contains_language</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s2">"tr"</span><span class="p">,</span> <span class="n">slice_size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p>Zemberek also has models of 61 languages, 5.6 MB together, which the extra doesn’t install. To
+use them, download the <code class="docutils literal notranslate"><span class="pre">lang-id/src/main/resources/models/compressed</span></code> folder of
+<a class="reference external" href="https://github.com/ahmetaa/zemberek-nlp/tree/0.21.0/lang-id/src/main/resources/models/compressed">Zemberek</a>
+and pass its path: <code class="docutils literal notranslate"><span class="pre">LanguageIdentifier(&quot;path/to/compressed&quot;)</span></code>. These models have no <code class="docutils literal notranslate"><span class="pre">unk</span></code> model,
+so <code class="docutils literal notranslate"><span class="pre">unk</span></code> only comes back for a text too short to identify.</p>
+</section>
+<section id="dependency-parsing">
+<h2>Dependency parsing<a class="headerlink" href="#dependency-parsing" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">DependencyParser</span></code> finds the syntactic head of each word of a sentence, and the word’s
+<a class="reference external" href="https://universaldependencies.org/u/dep/index.html">Universal Dependencies relation</a> to it,
+with the model of Zemberek’s dependency parser. It was trained on the
+<a class="reference external" href="https://github.com/UniversalDependencies/UD_Turkish-BOUN">UD_Turkish-BOUN</a> treebank, and Zemberek
+reports 80.5% of heads and 73.3% of heads with relations right on its test set.</p>
+<p>The model, 4.2 MB, comes in a package of its own, which the <code class="docutils literal notranslate"><span class="pre">dependency</span></code> extra installs:</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zeyrek[dependency]"</span>
+</pre></div>
+</div>
+<p>Without it, <code class="docutils literal notranslate"><span class="pre">DependencyParser()</span></code> raises <code class="docutils literal notranslate"><span class="pre">ImportError</span></code>, and <code class="docutils literal notranslate"><span class="pre">DependencyParser(model=path)</span></code> reads
+a model file in Zemberek’s format from <code class="docutils literal notranslate"><span class="pre">path</span></code>.</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">parser</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">DependencyParser</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s2">"Küçük sarı kuş yavaşça penceremin kenarına kondu."</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">tree</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">upos</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">head</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">deprel</span><span class="p">)</span>
+<span class="go">1 Küçük ADJ 3 amod</span>
+<span class="go">2 sarı ADJ 1 compound:redup</span>
+<span class="go">3 kuş NOUN 7 nsubj</span>
+<span class="go">4 yavaşça ADV 7 advmod</span>
+<span class="go">5 penceremin NOUN 6 nmod:poss</span>
+<span class="go">6 kenarına NOUN 7 obl</span>
+<span class="go">7 kondu VERB 0 root</span>
+<span class="go">8 . PUNCT 7 punct</span>
+</pre></div>
+</div>
+<p>The parser analyzes the sentence with a <code class="docutils literal notranslate"><span class="pre">MorphAnalyzer</span></code>, which it makes or takes as
+<code class="docutils literal notranslate"><span class="pre">DependencyParser(analyzer)</span></code>, and makes the Universal Dependencies words from the most likely
+analysis of each word, with their lemma, part of speech and features, as Zemberek does. A word
+that ends in a copula or in “-ki” is two of these words, which CoNLL-U writes as a multiword
+token. <code class="docutils literal notranslate"><span class="pre">to_conllu</span></code> writes the tree in CoNLL-U, the format of the treebanks:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tree</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s2">"Evdeki çocuklar İstanbul'daydı."</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">to_conllu</span><span class="p">())</span>
+<span class="go"># text = Evdeki çocuklar İstanbul'daydı.</span>
+<span class="go">1-2	Evdeki	_	_	_	_	_	_	_	_</span>
+<span class="go">1	Evde	ev	NOUN	_	Case=Loc|Number=Sing|Person=3	3	nmod	_	_</span>
+<span class="go">2	ki	ki	PART	Attr	_	1	dep:der	_	_</span>
+<span class="go">3	çocuklar	çocuk	NOUN	_	Case=Nom|Number=Plur|Person=3	4	nsubj	_	_</span>
+<span class="go">4-5	İstanbul'daydı	_	_	_	_	_	_	_	SpaceAfter=No</span>
+<span class="go">4	İstanbul'da	İstanbul	PROPN	_	Case=Loc|Number=Sing|Person=3	0	root	_	_</span>
+<span class="go">5	ydı	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Polarity=Pos|Tense=Past	4	cop	_	_</span>
+<span class="go">6	.	.	PUNCT	Punc	_	4	punct	_	_</span>
+
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">parse_conllu</span></code> parses sentences that are already Universal Dependencies words in CoNLL-U, such
+as a treebank’s, from their forms, lemmas, parts of speech and features.</p>
+<p>The first parser created reads the model, and parsers share it. With zeyrek-rs, a
+parser parses about 100 sentences a second. In Python, without zeyrek-rs or with
+<code class="docutils literal notranslate"><span class="pre">MorphAnalyzer(pure_python=True)</span></code>, it gives the same trees on Zemberek’s test sentences, but
+parses only a few sentences a second.</p>
+</section>
+<section id="differences-from-zemberek">
+<h2>Differences from Zemberek<a class="headerlink" href="#differences-from-zemberek" title="Link to this heading">¶</a></h2>
+<p>Zeyrek gives the same analyses as Zemberek 0.21.0 for almost every word. Its
+disambiguator adds a few rules to Zemberek’s model, its dictionaries add a few words,
+and it reads numbers such as <code class="docutils literal notranslate"><span class="pre">1.000</span></code> as cardinals. <a class="reference internal" href="zemberek.html"><span class="std std-doc">Zeyrek and Zemberek</span></a>
+lists every difference, with example sentences, and says which answer the annotated
+corpora support.</p>
+</section>
+<section id="api-reference">
+<h2>API reference<a class="headerlink" href="#api-reference" title="Link to this heading">¶</a></h2>
+<p>The <a class="reference internal" href="api.html"><span class="std std-doc">API reference</span></a> lists the methods of the analyzer, the spell checker, the
+dependency parser, the language identifier and the normalizer, the functions for tokenizing,
+restoring Turkish letters, syllables and numbers, and the formatter classes, with their
+arguments.</p>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+<section id="license">
+<h2>License<a class="headerlink" href="#license" title="Link to this heading">¶</a></h2>
+<p>Zeyrek is under the MIT License. Zemberek, from which it was ported, is under the Apache
+License, Version 2.0. Zeyrek’s dictionaries and models come from Zemberek, and
+<code class="docutils literal notranslate"><span class="pre">LICENSE-zemberek</span></code> in the repository has Zemberek’s license. The packages of the extras,
+zeyrek-langid-models and zeyrek-dependency-model, have their own license files and say where
+their models come from.</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="zemberek.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Zeyrek and Zemberek</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2020–2026, Olga Bulat
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Zeyrek</a><ul>
+<li><a class="reference internal" href="#installation">Installation</a></li>
+<li><a class="reference internal" href="#morphological-analysis">Morphological analysis</a><ul>
+<li><a class="reference internal" href="#the-fields-of-an-analysis">The fields of an analysis</a></li>
+<li><a class="reference internal" href="#adding-words">Adding words</a></li>
+<li><a class="reference internal" href="#words-the-dictionaries-don-t-have">Words the dictionaries don’t have</a></li>
+<li><a class="reference internal" href="#informal-turkish">Informal Turkish</a></li>
+<li><a class="reference internal" href="#words-without-turkish-letters">Words without Turkish letters</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#formatters">Formatters</a><ul>
+<li><a class="reference internal" href="#default-formatter">Default formatter</a></li>
+<li><a class="reference internal" href="#zemberek-s-other-formats">Zemberek’s other formats</a></li>
+<li><a class="reference internal" href="#universal-dependencies-formatter">Universal Dependencies formatter</a></li>
+<li><a class="reference internal" href="#conll-u-apertium-and-unimorph">CoNLL-U, Apertium and UniMorph</a></li>
+<li><a class="reference internal" href="#oflazer-s-tags-and-segmented-words">Oflazer’s tags and segmented words</a></li>
+<li><a class="reference internal" href="#analyses-in-grammar-terms">Analyses in grammar terms</a></li>
+<li><a class="reference internal" href="#writing-your-own-formatter">Writing your own formatter</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#generating-words">Generating words</a></li>
+<li><a class="reference internal" href="#tokenization">Tokenization</a></li>
+<li><a class="reference internal" href="#spell-checking">Spell checking</a></li>
+<li><a class="reference internal" href="#restoring-turkish-letters">Restoring Turkish letters</a></li>
+<li><a class="reference internal" href="#normalizing-noisy-text">Normalizing noisy text</a></li>
+<li><a class="reference internal" href="#syllables-and-hyphenation">Syllables and hyphenation</a></li>
+<li><a class="reference internal" href="#numbers">Numbers</a></li>
+<li><a class="reference internal" href="#language-identification">Language identification</a></li>
+<li><a class="reference internal" href="#dependency-parsing">Dependency parsing</a></li>
+<li><a class="reference internal" href="#differences-from-zemberek">Differences from Zemberek</a></li>
+<li><a class="reference internal" href="#api-reference">API reference</a></li>
+<li><a class="reference internal" href="#license">License</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="_static/documentation_options.js?v=77c1c56c"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
+    </body>
+</html>
