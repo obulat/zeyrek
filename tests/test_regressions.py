@@ -701,3 +701,30 @@ def test_reciprocal_verbs_of_zemberek_0_21(analyzer):
     assert "[ağlaşmak:Verb] ağlaş:Verb|Recip→Verb+ıyor:Prog1+lar:A3pl" in [
         parse.formatted for parse in analyzer.analyze_word("ağlaşıyorlar")
     ]
+
+
+@pytest.mark.parametrize(
+    "word, formatted",
+    [
+        ("öpmüş", "[öpmek:Verb] öp:Verb+müş:Narr+A3sg"),
+        ("deyince", "[demek:Verb] de:Verb|yince:When→Adv"),
+        ("yiyince", "[yemek:Verb] yi:Verb|yince:When→Adv"),
+        ("değillerdi", "[değil:Verb] değil:Verb+Neg+Pres+ler:A3pl+di:Past"),
+        ("sanayiine", "[sanayi:Noun] sanayii:Noun+A3sg+P3sg+ne:Dat"),
+    ],
+)
+def test_words_zemberek_gives_no_correct_analysis(analyzer, word, formatted):
+    assert formatted in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+def test_opmek_is_not_reciprocal(analyzer):
+    assert [parse.formatted for parse in analyzer.analyze_word("öptü")] == [
+        "[öpmek:Verb] öp:Verb+tü:Past+A3sg"
+    ]
+
+
+@pytest.mark.parametrize(
+    "word, lemma", [("sanayii", "sanayi"), ("camii", "cami"), ("bayii", "bayi")]
+)
+def test_possessive_of_an_arabic_word_has_its_lemma(analyzer, word, lemma):
+    assert lemmas(analyzer, word) == [lemma]

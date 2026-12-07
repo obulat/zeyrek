@@ -1223,9 +1223,13 @@ from nA3pl_ST
   -> vAsIf_S ">cAsInA" if asIfCond
 
 # Nouns in a case take A3pl before Past, Narr, Cond and While: "evdelerdi".
+# So does "değil", unlike in Zemberek: "değillerdi".
 condition nA3plAfterCase = (
     PreviousStateIs(nPresent_S)
-    and PreviousGroupContains(loc_ST, abl_ST, dat_ST, ins_ST)
+    and (
+        PreviousGroupContains(loc_ST, abl_ST, dat_ST, ins_ST)
+        or DictionaryItemIs(değil_Verb)
+    )
 )
 
 from nA3pl_ST
@@ -2229,6 +2233,8 @@ from vDeYeRoot_S
   -> vByDoingSo_S "yerek" if diYiCondition
   -> vFeelLike_S "yesi" if diYiCondition
   -> vAfterDoing_S "yip" if RootSurfaceIsAny("de")
+  # Not in Zemberek, which gives "deyince" and "yiyince" no analysis.
+  -> vWhen_S "yince" if RootSurfaceIsAny("de", "yi")
   -> vWithoutBeingAbleToHaveDoneSo_S "yemeden" if diYiCondition
   -> vOpt_S "ye" if diYiCondition
 
