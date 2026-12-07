@@ -504,6 +504,8 @@ from a3sg_S
   -> p2sg_S "In" if possessionCond and not PreviousGroupContainsMorpheme(JustLike)
   # evi, odası, CEO'su
   -> p3sg_S "+sI" if p3PossessionCond
+  # camii, sanayii. Not in Zemberek, which has these as words of their own.
+  -> p3sg_S "i" if P3sgWithoutS
   # "zeytinyağı" has two analyses. Pnon and P3sg.
   -> p3sg_S if CompoundP3sg
   # evimiz

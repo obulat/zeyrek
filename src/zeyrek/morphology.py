@@ -476,9 +476,7 @@ class MorphAnalyzer:
         if (
             normalized.find("'") > 0
             and word[:1].isupper()
-            and unknown_tokens.should_add_proper_nouns(
-                normalized, analyses, self.lexicon
-            )
+            and unknown_tokens.should_add_proper_nouns(normalized, analyses)
         ):
             for proper in self.unknown_tokens.analyze(token):
                 if proper.dict_item.secondary_pos in APOSTROPHE_ROOTS:

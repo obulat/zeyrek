@@ -317,24 +317,15 @@ class UnknownTokenAnalyzer:
         ]
 
 
-def should_add_proper_nouns(
-    word: str, analyses: list[SingleAnalysis], lexicon: RootLexicon
-) -> bool:
+def should_add_proper_nouns(word: str, analyses: list[SingleAnalysis]) -> bool:
     """Whether "Irak'ta" should get a proper noun reading besides "ırak" + -ta.
 
-    It does when the stem before the apostrophe is a common word. A `Dummy` item,
-    such as "camii", the possessive of "cami", isn't one, although its analyses
-    have the item it refers to.
+    It does when the stem before the apostrophe is a common word.
     """
     index = word.rfind("'")
     if index <= 0 or index == len(word) - 1:
         return False
     stem = normalize(word[:index].replace("'", ""))
-    if any(
-        item.has_attribute(RootAttribute.Dummy)
-        for item in lexicon.get_matching_items(stem)
-    ):
-        return False
     has_common_stem = False
     for analysis in analyses:
         if analysis.dict_item.secondary_pos not in (

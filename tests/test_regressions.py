@@ -710,7 +710,7 @@ def test_reciprocal_verbs_of_zemberek_0_21(analyzer):
         ("deyince", "[demek:Verb] de:Verb|yince:When→Adv"),
         ("yiyince", "[yemek:Verb] yi:Verb|yince:When→Adv"),
         ("değillerdi", "[değil:Verb] değil:Verb+Neg+Pres+ler:A3pl+di:Past"),
-        ("sanayiine", "[sanayi:Noun] sanayii:Noun+A3sg+P3sg+ne:Dat"),
+        ("sanayiine", "[sanayi:Noun] sanayi:Noun+A3sg+i:P3sg+ne:Dat"),
     ],
 )
 def test_words_zemberek_gives_no_correct_analysis(analyzer, word, formatted):
@@ -735,3 +735,12 @@ def test_opmek_is_not_reciprocal(analyzer):
 )
 def test_possessive_of_an_arabic_word_has_its_lemma(analyzer, word, lemma):
     assert lemmas(analyzer, word) == [lemma]
+
+
+def test_older_possessive_of_an_arabic_word_has_one_analysis(analyzer):
+    assert [parse.formatted for parse in analyzer.analyze_word("camiine")] == [
+        "[cami:Noun] cami:Noun+A3sg+i:P3sg+ne:Dat"
+    ]
+    assert [parse.formatted for parse in analyzer.analyze_word("mevkiine")] == [
+        "[mevki:Noun] mevki:Noun+A3sg+i:P3sg+ne:Dat"
+    ]

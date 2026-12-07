@@ -584,11 +584,6 @@ impl WordAnalyzer {
             return false;
         }
         let stem = normalize(&word[..index].replace('\'', ""));
-        // A `Dummy` item, such as "camii", the possessive of "cami", isn't a common
-        // word, although its analyses have the item it refers to.
-        if self.analyzer.is_dummy_surface(&stem) {
-            return false;
-        }
         let mut has_common_stem = false;
         for analysis in analyses {
             if !matches!(analysis.item.secondary_pos.as_str(), "" | "Time") {

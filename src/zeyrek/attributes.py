@@ -269,6 +269,10 @@ class RootAttribute(Enum):
     # the spell check, but aren't suggested as corrections.
     Vulgar = auto()
 
+    # A word from Arabic that ended in ʿayn, whose P3sg can also be [I], the older
+    # spelling: cami → camii, sanayi → sanayii. TDK now writes camisi, sanayisi.
+    P3sgWithoutS = auto()
+
     # This is used for temporary DictionaryItems created for words that cannot be analyzed.
     Unknown = 0
 

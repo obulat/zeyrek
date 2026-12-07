@@ -2596,7 +2596,8 @@ bayılmak
 bayındır [P:Adj]
 bayır
 bayırlaş
-bayi
+## P3sgWithoutS, unlike in Zemberek, which has "bayii" as a word of its own.
+bayi [A:P3sgWithoutS]
 baykuş
 baylan [P:Adj]
 baylanmak
@@ -3834,7 +3835,8 @@ camgöbeği [P:Adj; A:CompoundP3sg; Roots:cam-göbek]
 camgöz
 camgüzeli
 camız
-cami
+## P3sgWithoutS, unlike in Zemberek, which has "camii" as a word of its own.
+cami [A:P3sgWithoutS]
 cami [P:Adj]
 camia
 camit [P:Adj]
@@ -16141,7 +16143,8 @@ mevhibe
 mevhibeiilâhiye
 mevhum [P:Adj]
 mevize
-mevki
+## P3sgWithoutS, unlike in Zemberek, which has "mevkii" as a word of its own.
+mevki [A:P3sgWithoutS]
 mevkidaş
 mevkuf [P:Adj]
 mevkufen [P:Adv]
@@ -20727,7 +20730,8 @@ sanatkâr [P:Adj]
 sanatkârane [P:Adv]
 sanatoryum
 sanatsever [P:Adj]
-sanayi
+## P3sgWithoutS, unlike in Zemberek, which has "sanayii" as a word of its own.
+sanayi [A:P3sgWithoutS]
 sanayiinefise
 sancak
 sancaktar

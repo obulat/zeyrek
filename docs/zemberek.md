@@ -204,9 +204,11 @@ file.
 - *değillerdi*, "they weren't". Zemberek puts -lAr before -dI only after a case, as in
   *evdelerdi*, so it read *değillerdi* as a form of *değillemek*. *değildiler* was
   already analyzed. The word occurs in UD BOUN.
-- *sanayii*, *camii* and *bayii*, the possessives of *sanayi*, *cami* and *bayi*, have
-  those words as their lemmas, as the corpora annotate them. Zemberek lists each as a
-  word of its own, whose lemma is *sanayii*. The corpora have them in UD IMST
+- *sanayii*, *camii*, *bayii* and *mevkii* are analyzed as *sanayi*, *cami*, *bayi* and
+  *mevki* with the possessive -i, the older spelling of *sanayisi*, as the corpora
+  annotate them. The four words have a new root attribute, `P3sgWithoutS`. Zemberek
+  lists each -ii form as a word of its own, whose lemma is *sanayii*, and which also
+  reads *camiine* as *camii* with -n and -e. The corpora have them in UD IMST
   (*sanayiine*), TrMor2016 and TrMor2018.
 
 Zemberek's graph also has a rule for the demonstrative *o* in words like *onsuz*, but
