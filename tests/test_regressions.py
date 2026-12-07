@@ -710,6 +710,8 @@ def test_reciprocal_verbs_of_zemberek_0_21(analyzer):
         ("deyince", "[demek:Verb] de:Verb|yince:When→Adv"),
         ("yiyince", "[yemek:Verb] yi:Verb|yince:When→Adv"),
         ("değillerdi", "[değil:Verb] değil:Verb+Neg+Pres+ler:A3pl+di:Past"),
+        ("yoklardı", "[yok:Adj] yok:Adj|Zero→Verb+Pres+lar:A3pl+dı:Past"),
+        ("varlardı", "[var:Adj] var:Adj|Zero→Verb+Pres+lar:A3pl+dı:Past"),
         ("sanayiine", "[sanayi:Noun] sanayi:Noun+A3sg+i:P3sg+ne:Dat"),
     ],
 )

@@ -1225,12 +1225,13 @@ from nA3pl_ST
   -> vAsIf_S ">cAsInA" if asIfCond
 
 # Nouns in a case take A3pl before Past, Narr, Cond and While: "evdelerdi".
-# So does "değil", unlike in Zemberek: "değillerdi".
+# So do "değil", "yok" and "var", unlike in Zemberek: "değillerdi", "yoklardı",
+# "varlardı".
 condition nA3plAfterCase = (
     PreviousStateIs(nPresent_S)
     and (
         PreviousGroupContains(loc_ST, abl_ST, dat_ST, ins_ST)
-        or DictionaryItemIs(değil_Verb)
+        or DictionaryItemIsAny(değil_Verb, yok_Adj, yok_Adj_1, var_Adj)
     )
 )
 

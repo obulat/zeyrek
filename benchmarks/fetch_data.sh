@@ -3,7 +3,7 @@
 # in benchmarks/RESULTS.md were measured on.
 #
 # * TrMor (MIT license): https://github.com/ai-ku/TrMor2018
-# * UD Turkish BOUN and IMST (CC BY-SA 4.0): https://universaldependencies.org
+# * UD Turkish BOUN (CC BY-SA 4.0) and IMST (CC BY-NC-SA 4.0): https://universaldependencies.org
 #
 # The corpora aren't kept in this repository.
 set -euo pipefail

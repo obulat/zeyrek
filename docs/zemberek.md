@@ -203,7 +203,8 @@ file.
   twice each, and 15 times in TrMor2018.
 - *değillerdi*, "they weren't". Zemberek puts -lAr before -dI only after a case, as in
   *evdelerdi*, so it read *değillerdi* as a form of *değillemek*. *değildiler* was
-  already analyzed. The word occurs in UD BOUN.
+  already analyzed. The word occurs in UD BOUN. *yok* and *var* take -lAr there too:
+  *yoklardı*, *varlardı*. These two aren't in the corpora.
 - *sanayii*, *camii*, *bayii* and *mevkii* are analyzed as *sanayi*, *cami*, *bayi* and
   *mevki* with the possessive -i, the older spelling of *sanayisi*, as the corpora
   annotate them. The four words have a new root attribute, `P3sgWithoutS`. Zemberek
