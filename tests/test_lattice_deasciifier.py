@@ -105,3 +105,8 @@ def test_pure_python_environment_variable_turns_rust_off(monkeypatch):
 def test_deasciify_rejects_a_lone_surrogate(deasciifier, text):
     with pytest.raises(UnicodeEncodeError):
         deasciifier.deasciify(text)
+
+
+# Trying each one-letter change of a word like this took time quadratic in its length.
+def test_a_word_longer_than_any_turkish_word_is_deasciified(deasciifier):
+    assert deasciifier.deasciify("cocuk" * 1000) == "çocuk" * 1000
