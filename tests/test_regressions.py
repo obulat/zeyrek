@@ -724,7 +724,14 @@ def test_opmek_is_not_reciprocal(analyzer):
 
 
 @pytest.mark.parametrize(
-    "word, lemma", [("sanayii", "sanayi"), ("camii", "cami"), ("bayii", "bayi")]
+    "word, lemma",
+    [
+        ("sanayii", "sanayi"),
+        ("camii", "cami"),
+        ("bayii", "bayi"),
+        ("Camii'ne", "cami"),
+        ("Sanayii'nde", "sanayi"),
+    ],
 )
 def test_possessive_of_an_arabic_word_has_its_lemma(analyzer, word, lemma):
     assert lemmas(analyzer, word) == [lemma]

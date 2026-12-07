@@ -295,6 +295,18 @@ impl Analyzer {
             .map_or(0, |i| 1 << i)
     }
 
+    /// Whether `surface` is the stem of a `Dummy` item, such as "camii", which
+    /// analyses replace with the item it refers to.
+    pub fn is_dummy_surface(&self, surface: &str) -> bool {
+        let lexicon = &self.lexicon;
+        lexicon.stems_by_surface.get(surface).is_some_and(|stems| {
+            stems.iter().any(|&stem| {
+                let item = lexicon.stems[stem as usize].item as usize;
+                lexicon.items[item].attributes & lexicon.dummy != 0
+            })
+        })
+    }
+
     /// The analyses of a word that starts with `temporary`, a stem that isn't in the
     /// lexicon. There are none when the word doesn't start with it.
     pub fn analyze_with_stem(
