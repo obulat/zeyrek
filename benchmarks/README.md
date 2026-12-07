@@ -9,9 +9,11 @@ with Zemberek. The latest results are in [RESULTS.md](RESULTS.md).
 You need [uv](https://docs.astral.sh/uv/).
 
 ```shell
-benchmarks/fetch_data.sh   # downloads the corpora into benchmarks/data
 benchmarks/run.sh          # writes benchmarks/out/results.md
 ```
+
+The corpora are in [corpora](corpora/README.md), each under its own licence, with
+corrections to their annotations.
 
 By default, `run.sh` compares the latest zeyrek on PyPI and the zeyrek of this
 checkout, analyzing in Python (`python`) and in Rust (`.`). `.` builds zeyrek-rs,

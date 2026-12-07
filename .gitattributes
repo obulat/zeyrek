@@ -1,2 +1,4 @@
 src/zeyrek/resources/tr/lexicon.cache binary
 src/zeyrek/resources/deasciifier/lattice_deasciifier.bin binary
+# The corpora are kept byte for byte, with their line endings.
+benchmarks/corpora/** -text

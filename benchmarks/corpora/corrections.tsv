@@ -1,0 +1,694 @@
+corpus	sentence	word_index	word	old	new	reason	source	checked_by
+trmor2016	2	8	başkanlarından	başkan+Noun+A3pl+P3pl+Abl	başkan+Noun+A3pl+P3sg+Abl	'TBMM eski başkanlarından' compound: A3pl+P3sg.	model reviewer	
+trmor2016	10	17	gösterici	gösteri+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3sg+Pnon+Nom	göster+Verb+Pos^DB+Adj+Agt	'yol gösterici unsurlar': göster+Agt Adj 'guiding', not gösteri+Agt 'showman'.	model reviewer	
+trmor2016	14	16	ayrılması	ayır+Verb^DB+Verb+Pass+Pos^DB+Noun+Inf2+A3sg+P3sg+Nom		'yasama görevinden ayrılması' 'leaving the post' is ayrıl, not ayır+Pass 'being separated'.	model reviewer	
+trmor2016	16	13	değil	değil+Verb+Pres+A3sg	değil+Conj	'yalnızca ... değil, aynı zamanda ...' 'not only ... but also': değil is a conjunction here.	model reviewer	
+trmor2016	19	20	değil	değil+Verb+Pres+A3sg	değil+Conj	'yalnızca ... değil, aynı zamanda ...' 'not only ... but also': değil is a conjunction here.	model reviewer	
+trmor2016	22	1	ADI	ad+Noun+A3sg+Pnon+Acc	ad+Noun+A3sg+P3sg+Nom	'ADI son olarak ... gündeme gelen': 'whose name came up', ad+P3sg subject, not Acc.	model reviewer	
+trmor2016	28	4	ilk	ilk+Adverb	ilk+Adj	'Türkiye'nin ilk kadın uçak mühendisi': ilk modifies a noun, Adj.	model reviewer	
+trmor2016	40	9	Menteşoğlu'nun	Menteşoğlu+Noun+Prop+A3sg+P3sg+Gen		Menteşoğlu'nun is plain Gen; gold's P3sg is wrong.	model reviewer	
+trmor2016	54	29	açık	açık+Adverb	açık+Adj	'telefonu açık olan': açık is a predicate adjective.	model reviewer	
+trmor2016	57	3	net	net+Noun+A3sg+Pnon+Nom		'net bir kararımız': net modifies karar, Adj.	model reviewer	
+trmor2016	66	16	bırakacaklarını	bırak+Verb+Pos^DB+Noun+FutPart+A3pl+P3pl+Acc	bırak+Verb+Pos^DB+Noun+FutPart+A3sg+P3pl+Acc	'bırakacaklarını': -ları on a participle is P3pl agreement, A3sg+P3pl.	model reviewer	
+trmor2016	72	24	bekleyeceklerini	bekle+Verb+Pos^DB+Noun+FutPart+A3pl+P3sg+Acc	bekle+Verb+Pos^DB+Noun+FutPart+A3sg+P3pl+Acc	'bekleyeceklerini': -leri on a participle is P3pl agreement, A3sg+P3pl.	model reviewer	
+trmor2016	80	1	O'nun	O+Noun+Prop+A3sg+Pnon+Gen		'O'nun uğruna' refers to Rüştü: personal pronoun o, capitalized for emphasis, not a proper noun.	model reviewer	
+trmor2016	88	10	ilk	ilk+Adverb	ilk+Adj	'Türkiye'nin ilk kadın uçak mühendisi': ilk modifies a noun, Adj.	model reviewer	
+trmor2016	104	14	kayıpsız	kayıpsız+Noun+A3sg+Pnon+Nom	kayıp+Noun+A3sg+Pnon+Nom^DB+Adj+Without	'kayıpsız geçmek': kayıp+Without Adj used adverbially; gold Noun is wrong.	model reviewer	
+trmor2016	108	87	için	için+Postp+PCNom		'bizim için': için takes the genitive pronoun, PCGen.	model reviewer	
+trmor2016	119	6	cevapladığı	cevapla+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	cevapla+Verb+Pos^DB+Adj+PastPart+P3sg	'içtenlikle cevapladığı sorularımızda': relative clause, Adj+PastPart+P3sg.	model reviewer	
+trmor2016	119	139	85'i	85+Num+Card^DB+Noun+Zero+A3sg+Pnon+Acc	85+Num+Card^DB+Noun+Zero+A3sg+P3sg+Nom	'başarının yüzde 85'i ... oyunculara ait': subject with P3sg, not Acc.	model reviewer	
+trmor2016	120	134	Yoksa	yok+Adj^DB+Verb+Zero+Cond+A3sg		'Yoksa kariyer olarak mükemmel bir geçmişe sahipti': sentence-initial yoksa 'otherwise', Conj.	model reviewer	
+trmor2016	123	42	organizasyonlarının	organizasyon+Noun+A3pl+P3pl+Gen	organizasyon+Noun+A3pl+P3sg+Gen	'kültür, sanat ve spor organizasyonlarının' compound: A3pl+P3sg.	model reviewer	
+trmor2016	123	58	tamamı	tamam+Noun+A3sg+Pnon+Acc		'tamamı kapalı' = all of it is covered; P3sg Nom subject, not Acc.	model reviewer	
+trmor2016	123	116	Tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	125	1	Ancak	ancak+Adverb	ancak+Conj	Sentence-initial 'Ancak' = however, a conjunction.	model reviewer	
+trmor2016	127	28	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	131	21	Yoksa	yok+Adj^DB+Verb+Zero+Cond+A3sg		'Yoksa kariyer olarak mükemmel bir geçmişe sahipti': sentence-initial yoksa 'otherwise', Conj.	model reviewer	
+trmor2016	131	28	çekeriz	çek+Verb+Pos+Aor+A3pl		'güçlük çekeriz' = we have difficulty; -iz is A1pl, gold A3pl is a typo.	model reviewer	
+trmor2016	133	4	defanslarının	defans+Noun+A3pl+P3pl+Gen	defans+Noun+A3pl+P3sg+Gen	'Fenerbahçe ve Beşiktaş defansları' is a bare compound; -ları is plural + compound P3sg.	model reviewer	
+trmor2016	134	3	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	134	10	konumu	konu+Noun+A3sg+P1sg+Acc	konum+Noun+A3sg+P3sg+Nom	'Şu andaki konumu' = its current position: konum+P3sg; gold konu+P1sg+Acc is wrong.	model reviewer	
+trmor2016	134	19	de	de+Verb+Pos+Imp+A2sg	de+Conj	'ne de' is the conjunction de; gold reading 'say!' is wrong.	model reviewer	
+trmor2016	135	32	şartlamak	şartlamak+Noun+A3sg+Pnon+Nom		'insanları şartlamak gerekiyor': verbal infinitive with an object, not a lexical noun.	model reviewer	
+trmor2016	141	36	atalım	at+Verb+Pos+Opt+A3pl		'bir göz atalım' = let's take a look: A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	150	3	Teknik	teknik+Noun+A3sg+Pnon+Nom	teknik+Adj	'Yıldız Teknik Üniversitesi': teknik is an adjective; gold Noun inconsistent with 'İstanbul Teknik'.	model reviewer	
+trmor2016	163	19	kıs	kıs+Verb+Pos+Imp+A2sg		'kıs kıs gülüyordur' is reduplication; gold Imp is wrong.	model reviewer	
+trmor2016	163	20	kıs	kıs+Verb+Pos+Imp+A2sg		'kıs kıs gülüyordur' is reduplication; gold Imp is wrong.	model reviewer	
+trmor2016	177	27	arttırabiliriz	art+Verb^DB+Verb+Caus+Pos^DB+Verb+Able+Aor+A3pl		'nasıl arttırabiliriz' = how can we increase: A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	180	1	İçişleri'nde	iç+Verb+Pos^DB+Noun+Inf3+Prop+A3sg+P3pl+Loc		'İçişleri'nde' = in the Interior Ministry; gold iç+Inf3 'drinking' is wrong.	model reviewer	
+trmor2016	184	1	Tam	tam+Adj	tam+Adverb	'Tam 455 tane yetki' = exactly 455; adverb.	model reviewer	
+trmor2016	193	10	boş	boş+Adj		'dördü boş oturuyor' = four sit idle; boş modifies the verb.	model reviewer	
+trmor2016	196	5	arttığı	art+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	art+Verb+Pos^DB+Adj+PastPart+P3sg	'arttığı halde': participle modifies the noun hal, so Adj+PastPart fits.	model reviewer	
+trmor2016	200	17	okumalarını	oku+Verb+Pos^DB+Noun+Inf2+A3pl+P3pl+Acc	oku+Verb+Pos^DB+Noun+Inf2+A3sg+P3pl+Acc	'okumalarını tavsiye ederim' = (that) they read: Inf2+A3sg+P3pl, not A3pl.	model reviewer	
+trmor2016	203	7	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	206	14	ödemelerini	ödeme+Noun+A3pl+P3pl+Acc	öde+Verb+Pos^DB+Noun+Inf2+A3pl+P3sg+Acc	'devlet ... ödemelerini yapıyor' = the state's payments: A3pl+P3sg (singular owner).	model reviewer	
+trmor2016	207	9	karşı	karşı+Adj	karşı+Postp+PCDat	'rantiyeciye gerçekten karşı ise': karşı governs the Dat as postposition.	model reviewer	
+trmor2016	207	14	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	210	2	için	için+Postp+PCNom		'bizim için': için takes the genitive pronoun, PCGen.	model reviewer	
+trmor2016	210	6	gelen	gele+Noun+A3sg+P2sg+Nom	gel+Verb+Pos^DB+Adj+PresPart	'gelen gideni aratıyor': participle of gel; gold gele+P2sg is wrong.	model reviewer	
+trmor2016	222	12	projelerinden	proje+Noun+A3sg+P3pl+Abl	proje+Noun+A3pl+P3sg+Abl	'bu hediye projelerinden' bare compound: A3pl+P3sg compound marker.	model reviewer	
+trmor2016	222	16	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	227	5	değil	değil+Conj		'yakışıklı değil ama' is the predicate negation değil, not a conjunction.	model reviewer	
+trmor2016	228	3	komik	komik+Noun+A3sg+Pnon+Nom	komik+Adj	'Çok da komik' = very funny; adjective.	model reviewer	
+trmor2016	234	3	haliyle	haliyle+Adverb	hal+Noun+A3sg+P3sg+Ins	'her haliyle' = in every state of him: hal+P3sg+Ins, not adverb 'naturally'.	model reviewer	
+trmor2016	240	4	şeker	şeker+Noun+A3sg+Pnon+Nom		'Alçak gönüllü ve şeker' = humble and sweet; şeker is an adjective here.	model reviewer	
+trmor2016	241	4	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	260	2	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	269	8	verelim	ver+Verb+Pos+Opt+A3pl		'listesini verelim' = let's give: A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	271	4	tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	273	4	yutulur	yut+Verb^DB+Verb+Pass+Pos+Aor+A3sg		'kolay yenilir yutulur lokma': yutulur modifies lokma, adjectival AorPart.	model reviewer	
+trmor2016	273	6	olmadıklarını	ol+Verb+Neg^DB+Noun+PastPart+A3pl+P3pl+Acc	ol+Verb+Neg^DB+Noun+PastPart+A3sg+P3pl+Acc	'lokma olmadıklarını zannederler': PastPart+A3sg+P3pl is the standard reading.	model reviewer	
+trmor2016	275	3	pişirileceklerini	piş+Verb^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Noun+FutPart+A3pl+P3pl+Acc		'nasıl pişirileceklerini': FutPart+A3sg+P3pl; lemma difference is convention.	model reviewer	
+trmor2016	276	2	için	için+Postp+PCNom		'bizim için': için takes the genitive pronoun, PCGen.	model reviewer	
+trmor2016	277	7	kalkışmamaları	kalkış+Verb+Neg^DB+Noun+Inf2+A3pl+P3sg+Nom	kalkış+Verb+Neg^DB+Noun+Inf2+A3sg+P3pl+Nom	'bilmeyenlerin ... kalkışmamaları' = their not attempting: Inf2+A3sg+P3pl.	model reviewer	
+trmor2016	286	2	bir	bir+Det	bir+Adverb	'Hele bir de ... varsa': emphatic adverbial bir.	model reviewer	
+trmor2016	286	6	varsa	var+Verb+Pos+Desr+A3sg	var+Adj^DB+Verb+Zero+Cond+A3sg	'haşinlik varsa' = if there is: var+Cond; gold var- 'arrive'+Desr is wrong.	model reviewer	
+trmor2016	288	5	olduklarını	ol+Verb+Pos^DB+Noun+PastPart+A3pl+P3pl+Acc	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3pl+Acc	'hazır olduklarını': PastPart+A3sg+P3pl is the standard reading.	model reviewer	
+trmor2016	297	6	isteyeceklerini	iste+Verb+Pos^DB+Noun+FutPart+A3pl+P3sg+Acc	iste+Verb+Pos^DB+Noun+FutPart+A3sg+P3pl+Acc	'dönmek isteyeceklerini': FutPart+A3sg+P3pl is the standard reading.	model reviewer	
+trmor2016	297	14	bir	bir+Det	bir+Adverb	'Hele bir de ... varsa': emphatic adverbial bir.	model reviewer	
+trmor2016	298	5	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	299	2	sığ	sığ+Noun+A3sg+Pnon+Nom		'sığ veya derin sularda' = shallow; adjective.	model reviewer	
+trmor2016	300	1	Kapana	kap+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+Pnon+Dat		'Kapana kısılmak' = be caught in a trap: kapan+Dat; gold kap+PresPart is wrong.	model reviewer	
+trmor2016	305	10	ettiğiniz	et+Verb+Pos^DB+Adj+PastPart+P2pl	et+Verb+Pos^DB+Noun+PastPart+A3sg+P2pl+Nom	'tahmin ettiğiniz gibi': gibi governs a nominal participle.	model reviewer	
+trmor2016	311	1	Yeni	yeni+Adj		'Yeni toplanmış çiçekler' = freshly picked; adverb.	model reviewer	
+trmor2016	313	2	olduğu	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	'Seksi olduğu kadar': kadar governs a nominal participle.	model reviewer	
+trmor2016	313	7	olduğu	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	'Seksi olduğu kadar': kadar governs a nominal participle.	model reviewer	
+trmor2016	313	12	olduğu	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	'Seksi olduğu kadar': kadar governs a nominal participle.	model reviewer	
+trmor2016	317	4	bakanlıklarının	bakanlık+Noun+A3sg+P3pl+Gen	bakanlık+Noun+A3pl+P3sg+Gen	'Kültür ve Maliye bakanlıkları' bare compound: A3pl+P3sg.	model reviewer	
+trmor2016	322	4	olduğu	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	'Seksi olduğu kadar': kadar governs a nominal participle.	model reviewer	
+trmor2016	340	2	için	için+Postp+PCNom		'bizim için': için takes the genitive pronoun, PCGen.	model reviewer	
+trmor2016	344	4	çoğu	çoğu+Adj	çoğu+Pron+Quant+A3pl+P3pl+Nom	'duvarlarının çoğu çökmüş' = most of them; quantifier pronoun with P3pl.	model reviewer	
+trmor2016	355	5	tam	tam+Adj	tam+Adverb	'Tam 455 tane yetki' = exactly 455; adverb.	model reviewer	
+trmor2016	356	22	için	için+Postp+PCNom		'bizim için': için takes the genitive pronoun, PCGen.	model reviewer	
+trmor2016	357	3	tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	363	4	ellerine	el+Noun+A3pl+P3sg+Dat	el+Noun+A3sg+P3pl+Dat	'ellerine geçirecekler' with plural subject: A3sg+P3pl fits, gold A3pl+P3sg (his hands) does not.	model reviewer	
+trmor2016	364	5	için	için+Postp+PCNom		'bizim için': için takes the genitive pronoun, PCGen.	model reviewer	
+trmor2016	366	2	varsın	var+Adj^DB+Verb+Zero+Pres+A2sg	var+Verb+Pos+Imp+A3sg	'varsın olsun' = let it be: var+Imp+A3sg; gold 'you exist' is wrong.	model reviewer	
+trmor2016	368	1	Bakalım	bak+Verb+Pos+Opt+A3pl		'Bakalım' = let's see: A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	371	1	TUHAFTIR	tuhaf+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+Cop+A3sg		'TUHAFTIR' = it is strange; adjective predicate.	model reviewer	
+trmor2016	378	13	Kendinizi	kendi+Pron+Reflex+A2pl+P1pl+Acc		'Kendinizi' is A2pl+P2pl; gold P1pl is a typo.	model reviewer	
+trmor2016	384	9	görelim	gör+Verb+Pos+Opt+A3pl		'görelim' is Opt+A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	387	13	yazılarında	yazı+Noun+A3pl+P3pl+Loc	yazı+Noun+A3pl+P3sg+Loc	'sanat yazılarında' is a compound (no genitive possessor): A3pl+P3sg.	model reviewer	
+trmor2016	388	6	sızma	sızma+Adj	sız+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	'bu sızma sınırlıdır' = this leakage is limited; sızma is a noun (Inf2), not an adjective.	model reviewer	
+trmor2016	392	25	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	393	3	Dağlarca	dağ+Noun+A3pl+Pnon+Equ		'Dağlarca' is the poet's surname, not dağ+A3pl+Equ.	model reviewer	
+trmor2016	396	7	beklentilerinin	beklenti+Noun+A3pl+P3pl+Gen	beklenti+Noun+A3pl+P3sg+Gen	'özgürlük beklentilerinin' is a compound without genitive possessor: A3pl+P3sg.	model reviewer	
+trmor2016	397	4	muhafazakar	muhafazakar+Noun+A3sg+Pnon+Nom		'muhafazakar çevreler' = conservative circles; adjective.	model reviewer	
+trmor2016	417	2	Diyelim	de+Verb+Pos+Opt+A3pl		'Diyelim' is Opt+A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	420	3	hayır	hayır+Noun+A3sg+Pnon+Nom	hayır+Adverb	'Yine hayır' = still no; not the noun 'charity'.	model reviewer	
+trmor2016	436	1	Yoksa	yok+Adj^DB+Verb+Zero+Cond+A3sg		'Yoksa kariyer olarak mükemmel bir geçmişe sahipti': sentence-initial yoksa 'otherwise', Conj.	model reviewer	
+trmor2016	436	6	dururuz	dur+Verb+Pos+Aor+A3pl		'arar dururuz' is Aor+A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	439	15	kapıcı	kapı+Noun+A3sg+Pnon+Nom^DB+Adj+Agt	kapı+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3sg+Pnon+Nom	'kapıcı Ali Osman' = the doorman; a noun, not an adjective.	model reviewer	
+trmor2016	446	6	varsa	var+Verb+Pos+Desr+A3sg	var+Adj^DB+Verb+Zero+Cond+A3sg	'haşinlik varsa' = if there is: var+Cond; gold var- 'arrive'+Desr is wrong.	model reviewer	
+trmor2016	467	9	kapıcı	kapı+Noun+A3sg+Pnon+Nom^DB+Adj+Agt	kapı+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3sg+Pnon+Nom	'kapıcı Ali Osman' = the doorman; a noun, not an adjective.	model reviewer	
+trmor2016	472	7	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	476	9	tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	478	6	görememişiz	gör+Verb^DB+Verb+Able+Neg+Narr+A3pl		'görememişiz' is A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	479	4	bir	bir+Det	bir+Adverb	'Hele bir de ... varsa': emphatic adverbial bir.	model reviewer	
+trmor2016	479	7	soralım	sor+Verb+Pos+Opt+A3pl		'soralım' is Opt+A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	480	2	modacı	moda+Noun+A3sg+Pnon+Nom^DB+Adj+Agt	moda+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3sg+Pnon+Nom	'Ünlü modacı' = the famous fashion designer; a noun.	model reviewer	
+trmor2016	483	25	uygarlıklarıdır	uygar+Adj^DB+Noun+Ness+A3pl+P3pl+Nom^DB+Verb+Zero+Pres+Cop+A3sg		'Dor uygarlıklarıdır' is a compound without genitive: A3pl+P3sg.	model reviewer	
+trmor2016	486	1	Elinizdekinin	el+Noun+A3sg+P2pl+Loc^DB+Adj+Rel^DB+Noun+Zero+A3sg+P2sg+Gen	el+Noun+A3sg+P2pl+Loc^DB+Adj+Rel^DB+Noun+Zero+A3sg+Pnon+Gen	'Elinizdekinin': the -n- is pronominal n after -ki, not P2sg.	model reviewer	
+trmor2016	491	1	Koyu	koyu+Adverb	koyu+Adj	'Koyu bir katoliktir' = a devout Catholic; koyu modifies the noun: Adj.	model reviewer	
+trmor2016	493	4	belirtelim	belir+Verb^DB+Verb+Caus+Pos+Opt+A3pl		'belirtelim' is Opt+A1pl; gold A3pl is a typo (belirt vs belir+Caus is lexical).	model reviewer	
+trmor2016	500	10	elleri	el+Noun+A3pl+P3pl+Nom	el+Noun+A3pl+P3sg+Nom	'elleri' = Mesut Yılmaz's hands (singular possessor): A3pl+P3sg.	model reviewer	
+trmor2016	501	1	Tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	502	21	sımsıkı	sımsıkı+Adj		'sımsıkı kucaklamış' = hugged tightly: adverbial use.	model reviewer	
+trmor2016	513	15	karşı	karşı+Adverb	karşı+Postp+PCDat	'Karıma karşı ... hoşgörülü' = tolerant towards my wife: karşı+Postp+PCDat.	model reviewer	
+trmor2016	513	27	sık	sık+Adj	sık+Adverb	'çok sık vurguluyorum' = I stress very often: adverb.	model reviewer	
+trmor2016	515	9	elleri	el+Noun+A3pl+P3pl+Nom	el+Noun+A3pl+P3sg+Nom	'elleri' = Mesut Yılmaz's hands (singular possessor): A3pl+P3sg.	model reviewer	
+trmor2016	528	2	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	532	15	söyledikleri	söyle+Verb+Pos^DB+Adj+PastPart+P3pl	söyle+Verb+Pos^DB+Noun+PastPart+A3pl+P3sg+Nom	'Demirel'in söyledikleri yine çarpıcı' = what Demirel said: headless Noun+PastPart+A3pl+P3sg.	model reviewer	
+trmor2016	535	32	Hayır	hayır+Noun+A3sg+Pnon+Nom		'Hayır , ne istersen yapamazsın' = No: interjection.	model reviewer	
+trmor2016	540	18	katılacaklarını	kat+Verb^DB+Verb+Pass+Pos^DB+Noun+FutPart+A3pl+P3pl+Acc		'katılacaklarını bildiriyor' = that they will join: complement A3sg+P3pl.	model reviewer	
+trmor2016	541	35	çıkalım	çık+Verb+Pos+Opt+A3pl		'çıkalım' is Opt+A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	544	6	değil	değil+Verb+Pres+A3sg	değil+Conj	'yalnızca ... değil, aynı zamanda ...' 'not only ... but also': değil is a conjunction here.	model reviewer	
+trmor2016	553	5	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	554	12	gerek	gerek+Verb+Pos+Imp+A2sg	gerek+Noun+A3sg+Pnon+Nom	'kutlamak gerek' = it is necessary to congratulate: gerek is nominal, not Imp.	model reviewer	
+trmor2016	557	17	değil	değil+Verb+Pres+A3sg	değil+Conj	'yalnızca ... değil, aynı zamanda ...' 'not only ... but also': değil is a conjunction here.	model reviewer	
+trmor2016	560	11	değil	değil+Verb+Pres+A3sg	değil+Conj	'yalnızca ... değil, aynı zamanda ...' 'not only ... but also': değil is a conjunction here.	model reviewer	
+trmor2016	570	2	gerek	gerek+Verb+Pos+Imp+A2sg	gerek+Noun+A3sg+Pnon+Nom	'kutlamak gerek' = it is necessary to congratulate: gerek is nominal, not Imp.	model reviewer	
+trmor2016	570	7	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	571	3	değil	değil+Verb+Pres+A3sg	değil+Conj	'yalnızca ... değil, aynı zamanda ...' 'not only ... but also': değil is a conjunction here.	model reviewer	
+trmor2016	572	7	ancak	ancak+Adverb	ancak+Conj	Sentence-initial 'Ancak' = however, a conjunction.	model reviewer	
+trmor2016	572	14	kurtarabiliriz	kurtar+Verb+Pos^DB+Verb+Able+Aor+A3pl		'kurtarabiliriz' is A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	573	21	sürece	süreç+Noun+A3sg+Pnon+Dat	süre+Noun+A3sg+Pnon+Equ	'olduğu sürece' = as long as: süre+Equ, not süreç 'process'+Dat.	model reviewer	
+trmor2016	585	8	Tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	617	30	fikirlerinde	fikir+Noun+A3pl+P3pl+Loc	fikir+Noun+A3pl+P3sg+Loc	'birçok ... yazarın fikirlerinde' has a singular possessor: A3pl+P3sg.	model reviewer	
+trmor2016	620	19	yoksa	yok+Adj^DB+Verb+Zero+Cond+A3sg		'Yoksa kariyer olarak mükemmel bir geçmişe sahipti': sentence-initial yoksa 'otherwise', Conj.	model reviewer	
+trmor2016	628	10	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	631	11	nüfusu	nüfus+Noun+A3sg+Pnon+Acc	nüfus+Noun+A3sg+P3sg+Nom	'800 milyon nüfusu ve ... kaynakları ile' - nüfusu is 'their population' (P3sg) coordinated under ile, not accusative.	model reviewer	
+trmor2016	640	2	tam	tam+Adj	tam+Adverb	'Tam 455 tane yetki' = exactly 455; adverb.	model reviewer	
+trmor2016	641	3	değil	değil+Verb+Pres+A3sg	değil+Conj	'yalnızca ... değil, aynı zamanda ...' 'not only ... but also': değil is a conjunction here.	model reviewer	
+trmor2016	648	9	ancak	ancak+Adverb	ancak+Conj	Sentence-initial 'Ancak' = however, a conjunction.	model reviewer	
+trmor2016	649	7	gelelim	gel+Verb+Pos+Opt+A3pl		'gelelim' = let us come: Opt+A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	653	3	tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	654	8	ilk	ilk+Adverb	ilk+Adj	'Türkiye'nin ilk kadın uçak mühendisi': ilk modifies a noun, Adj.	model reviewer	
+trmor2016	664	1	Tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	679	7	doğrudan	doğrudan+Adj		'doğrudan zararsız gördükleri' - doğrudan = directly, an adverb.	model reviewer	
+trmor2016	683	3	salyalarını	salya+Noun+A3pl+P3pl+Acc	salya+Noun+A3sg+P3pl+Acc	'Köpekler salyalarını' - saliva is a mass noun, so A3sg+P3pl fits.	model reviewer	
+trmor2016	691	15	tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	698	4	tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	710	14	hukukçu	hukuk+Noun+A3sg+Pnon+Nom^DB+Adj+Agt	hukuk+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3sg+Pnon+Nom	'uluslararası hukukçu John Whitbeck' - hukukçu is a noun (jurist).	model reviewer	
+trmor2016	710	32	az	az+Adj	az+Adverb	'en az İsrail kadar' - en az = at least, adverbial.	model reviewer	
+trmor2016	724	13	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	724	14	net	net+Noun+A3sg+Pnon+Nom		'net bir kararımız': net modifies karar, Adj.	model reviewer	
+trmor2016	748	7	karşı	karşı+Adj	karşı+Postp+PCDat	'rantiyeciye gerçekten karşı ise': karşı governs the Dat as postposition.	model reviewer	
+trmor2016	750	35	usulü	usul+Noun+A3sg+Pnon+Acc	usul+Noun+A3sg+P3sg+Nom	'usulü dairesinde' is an Ottoman izafet (usul-ü daire); the suffix is not accusative.	model reviewer	
+trmor2016	754	27	kararı	karar+Noun+A3sg+P3sg+Nom	karar+Noun+A3sg+Pnon+Acc	'bu kararı ... eleştirerek' - kararı is the accusative object of eleştir-.	model reviewer	
+trmor2016	755	2	şimdi	şimdi+Noun+A3sg+Pnon+Nom	şimdi+Adverb	'Ya şimdi' = and now? - adverbial use.	model reviewer	
+trmor2016	757	9	değil	değil+Verb+Pres+A3sg	değil+Conj	'yalnızca ... değil, aynı zamanda ...' 'not only ... but also': değil is a conjunction here.	model reviewer	
+trmor2016	759	15	hatırlatalım	hatırla+Verb^DB+Verb+Caus+Pos+Opt+A3pl		'hatırlatalım' = let us remind: Opt+A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	775	16	almadıkları	al+Verb+Neg^DB+Adj+PastPart+P3pl	al+Verb+Neg^DB+Noun+PastPart+A3sg+P3pl+Nom	'ücret almadıkları da gerçektir' - nominal subject clause, Noun+PastPart+P3pl.	model reviewer	
+trmor2016	784	1	Yoksa	yok+Adj^DB+Verb+Zero+Cond+A3sg		'Yoksa kariyer olarak mükemmel bir geçmişe sahipti': sentence-initial yoksa 'otherwise', Conj.	model reviewer	
+trmor2016	789	1	Yoksa	yok+Adj^DB+Verb+Zero+Cond+A3sg		'Yoksa kariyer olarak mükemmel bir geçmişe sahipti': sentence-initial yoksa 'otherwise', Conj.	model reviewer	
+trmor2016	798	3	genelleştirilebilir	genel+Adj^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Verb+Able+Aor^DB+Adj+Zero	genel+Adj^DB+Verb+Become^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Verb+Able+Aor+A3sg	'genelleştirilebilir mi' is a finite question verb.	model reviewer	
+trmor2016	801	1	Erken	erken+Adj	erken+Adverb	'Erken kalkan yol alır' - erken modifies the verb kalk-, adverb.	model reviewer	
+trmor2016	805	34	görüşünü	görüş+Noun+A3sg+P2sg+Acc	görüş+Noun+A3sg+P3sg+Acc	'... olduğu görüşünü savundum' - compound P3sg; gold P2sg is wrong.	model reviewer	
+trmor2016	808	5	Brisa'nın	Brisa+Noun+Prop+A3sg+P2sg+Gen	Brisa+Noun+Prop+A3sg+Pnon+Gen	Brisa'nın is a plain genitive; gold P2sg is wrong.	model reviewer	
+trmor2016	810	9	evliliği	evlilik+Noun+A3sg+P3sg+Nom	evlilik+Noun+A3sg+Pnon+Acc	'yaptığı evliliği hararetle savunuyordu' - accusative object.	model reviewer	
+trmor2016	812	19	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	819	49	Bir	bir+Det	bir+Adverb	'Hele bir de ... varsa': emphatic adverbial bir.	model reviewer	
+trmor2016	823	30	realist	realist+Noun+A3sg+Pnon+Nom	realist+Adj	'realist olmak lazım' = one must be realistic, predicative adjective.	model reviewer	
+trmor2016	823	46	tam	tam+Adj	tam+Adverb	'Tam 455 tane yetki' = exactly 455; adverb.	model reviewer	
+trmor2016	825	8	Bekart'a	bekart'a+Noun+A3sg+Pnon+Nom	Bekart+Noun+Prop+A3sg+Pnon+Dat	Bekart'a is the dative of a proper name; gold is a malformed entry.	model reviewer	
+trmor2016	826	3	bayağı	bayağı+Adj	bayağı+Adverb	'bayağı günceldi' = quite current, adverb.	model reviewer	
+trmor2016	833	7	olduğu	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	'Seksi olduğu kadar': kadar governs a nominal participle.	model reviewer	
+trmor2016	835	12	yanlış	yanlış+Noun+A3sg+Pnon+Nom	yanlış+Adj	'yaklaşmanın yanlış (olduğu)' - predicative adjective 'wrong'.	model reviewer	
+trmor2016	838	29	müslüman	müslüman+Adj		'müslüman mahallesinde' - izafet compound, so müslüman is a noun.	model reviewer	
+trmor2016	874	5	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	882	7	bırakmayacaklarını	bırak+Verb+Neg^DB+Noun+FutPart+A3pl+P2sg+Acc	bırak+Verb+Neg^DB+Noun+FutPart+A3sg+P3pl+Acc	"""bırakmayacaklarını söylerken"": ""that they will not leave"" is A3sg+P3pl; gold's P2sg is wrong."	model reviewer	
+trmor2016	895	1	Michelangelo'nun	Michelangelo+Noun+Prop+A3sg+P2sg+Gen	Michelangelo+Noun+Prop+A3sg+Pnon+Gen	"""Michelangelo'nun"" is a plain genitive; gold's P2sg is wrong."	model reviewer	
+trmor2016	895	10	değil	değil+Conj		'yakışıklı değil ama' is the predicate negation değil, not a conjunction.	model reviewer	
+trmor2016	899	3	değil	değil+Conj		'yakışıklı değil ama' is the predicate negation değil, not a conjunction.	model reviewer	
+trmor2016	907	17	yıllık	yıllık+Noun+A3sg+Pnon+Nom		"""binlerce yıllık uygarlık"": yıllık is an adjective ""thousands of years old""."	model reviewer	
+trmor2016	914	11	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	916	7	pisliklerinin	pis+Adj^DB+Noun+Ness+A3pl+P3pl+Gen		"""siyaset ve polis pisliklerinin"" is a compound noun, A3pl+P3sg; gold's P3pl is wrong."	model reviewer	
+trmor2016	922	2	NASIL	nasıl+Adj	nasıl+Adv	"""PEKİ NASIL"" asks ""how"", an adverb."	model reviewer	
+trmor2016	928	1	Madem	madem+Noun+A3sg+Pnon+Nom		"""Madem onlar örgütlüydüler"": madem is a conjunction, not a noun."	model reviewer	
+trmor2016	931	3	tam	tam+Adj	tam+Adverb	'Tam 455 tane yetki' = exactly 455; adverb.	model reviewer	
+trmor2016	936	10	caydırıcı	cay+Verb^DB+Verb+Caus+Pos^DB+Noun+Agt+A3sg+Pnon+Nom		"""caydırıcı olamazdı"": predicate adjective ""deterrent""."	model reviewer	
+trmor2016	968	1	Tam	tam+Adj	tam+Adverb	'Tam 455 tane yetki' = exactly 455; adverb.	model reviewer	
+trmor2016	986	6	kıyasıya	kıy+Verb+Pos^DB+Adverb+Adamantly		"""kıyasıya bir mücadeleyle"": kıyasıya modifies the noun mücadele, an adjective."	model reviewer	
+trmor2016	996	5	olduğu	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	'Seksi olduğu kadar': kadar governs a nominal participle.	model reviewer	
+trmor2016	1000	7	verelim	ver+Verb+Pos+Opt+A3pl		'listesini verelim' = let's give: A1pl; gold A3pl is a typo.	model reviewer	
+trmor2016	1010	32	yakın	yakın+Noun+A3sg+Pnon+Nom	yakın+Adj	"""330 trilyona yakın bir rakamla"": yakın ""close to"" is an adjective, not a noun."	model reviewer	
+trmor2016	1015	6	bankacıların	bankacıların+Noun+A3sg+Pnon+Gen		"""bankacıların da önerisiyle"" is banka+Agt+A3pl+Gen; gold's lemma ""bankacıların"" with A3sg is a broken annotation."	model reviewer	
+trmor2016	1018	12	borçlanmaları	borç+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire+Pos^DB+Noun+Inf2+A3pl+P3sg+Nom		"""dövizli borçlanmaları da TL'ye dönüştürerek"": the object of dönüştür, A3pl+Acc; P3sg Nom does not fit."	model reviewer	
+trmor2016	1022	20	aralarında	ara+Noun+A3pl+P3sg+Loc	ara+Noun+A3sg+P3pl+Loc	"""aralarında ... şirketlerin de bulunduğu"": ""among them"", ara+A3sg+P3pl; gold A3pl+P3sg is wrong."	model reviewer	
+trmor2016	1024	6	aralarında	ara+Noun+A3pl+P3sg+Loc	ara+Noun+A3sg+P3pl+Loc	"""aralarında ... şirketlerin de bulunduğu"": ""among them"", ara+A3sg+P3pl; gold A3pl+P3sg is wrong."	model reviewer	
+trmor2016	1030	7	Prelude'yi	prelude'yi+Noun+A3sg+Pnon+Nom	Prelude+Noun+Prop+A3sg+Pnon+Acc	"""yeni Prelude'yi piyasaya sundu"": Prelude+Acc; gold's lemma ""prelude'yi"" with Nom is a broken annotation."	model reviewer	
+trmor2016	1041	13	kayıp	kayıp+Adj		"""kayıp gözüyle bakıyorlar"": kayıp is the noun ""loss"" in the compound ""kayıp gözü""."	model reviewer	
+trmor2016	1044	5	tarihleri	tarih+Noun+A3pl+P3pl+Nom	tarih+Noun+A3pl+P3sg+Nom	"""14 - 18 Mayıs tarihleri"": compound noun, A3pl+P3sg; gold P3pl is wrong."	model reviewer	
+trmor2016	1044	18	ülkelerinden	ülke+Noun+A3pl+P3pl+Abl	ülke+Noun+A3pl+P3sg+Abl	"""Avrupa ve Uzakdoğu ülkelerinden"": compound noun, A3pl+P3sg; gold P3pl is wrong."	model reviewer	
+trmor2016	1044	21	aralarında	ara+Noun+A3pl+P3sg+Loc	ara+Noun+A3sg+P3pl+Loc	"""aralarında ... şirketlerin de bulunduğu"": ""among them"", ara+A3sg+P3pl; gold A3pl+P3sg is wrong."	model reviewer	
+trmor2016	1047	16	anlaşmaları	anlaşma+Noun+A3pl+P3pl+Nom	anlaşma+Noun+A3pl+P3sg+Nom	"""joint - venture anlaşmaları yapmasına"": indefinite compound, A3pl+P3sg; gold P3pl is wrong."	model reviewer	
+trmor2016	1049	4	yetkililerinin	yetkili+Noun+A3pl+P3pl+Gen		"""OSD ve TAYSAD yetkililerinin"": compound noun, A3pl+P3sg; gold P3pl is wrong."	model reviewer	
+trmor2016	1059	11	açıkladığı	açıkla+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	açıkla+Verb+Pos^DB+Adj+PastPart+P3sg	"""uygulanacağını açıkladığı ek zammın"": relative clause modifying zam, Adj+PastPart."	model reviewer	
+trmor2016	1064	14	zorlanacaklarını	zorla+Verb^DB+Verb+Pass+Pos^DB+Noun+FutPart+A3pl+P3pl+Acc	zorla+Verb^DB+Verb+Pass+Pos^DB+Noun+FutPart+A3sg+P3pl+Acc	"""zorlanacaklarını belirterek"": ""that they will have difficulty"" is one nominalization with a plural subject, A3sg+P3pl."	model reviewer	
+trmor2016	1065	15	net	net+Noun+A3sg+Pnon+Nom		'net bir kararımız': net modifies karar, Adj.	model reviewer	
+trmor2016	1068	23	belirtilen	belirti+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire+Pos+Imp+A2sg		"""sabıkaları bulunduğu belirtilen Ömer Lütfi Topal"": belirt+Pass+PresPart; gold's belirti+Acquire+Imp is a broken annotation."	model reviewer	
+trmor2016	1073	26	çıkarken	çıkar+Noun+A3sg+Pnon+Nom^DB+Verb+Zero^DB+Adverb+While	çık+Verb+Pos+Aor^DB+Adverb+While	"""ortaya çıkarken"": çık+Aor+While; gold's çıkar noun with zero verb is wrong."	model reviewer	
+trmor2016	1083	27	giderilmeye	gider+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Dat		"""rahatsızlık ... giderilmeye çalışıldı"" contains the passive -il-; gold drops it."	model reviewer	
+trmor2016	1089	18	tam	tam+Adj	tam+Adverb	'Tam 455 tane yetki' = exactly 455; adverb.	model reviewer	
+trmor2016	1097	5	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	1100	5	mükellefleri	mükellef+Adj^DB+Noun+Zero+A3pl+P3pl+Nom		'vergi mükellefleri' is a compound: A3pl+P3sg, not P3pl; noun/adj root is notation.	model reviewer	
+trmor2016	1104	8	beklediklerini	bekle+Verb+Pos^DB+Noun+PastPart+A3pl+P3pl+Acc	bekle+Verb+Pos^DB+Noun+PastPart+A3sg+P3pl+Acc	Complement clause 'beklediklerini' with plural subject is PastPart+A3sg+P3pl; gold's A3pl is wrong.	model reviewer	
+trmor2016	1105	16	mensupları	mensup+Noun+A3pl+P3pl+Nom		'TSK mensupları' is a compound: A3pl+P3sg, not P3pl.	model reviewer	
+trmor2016	1108	12	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	1109	4	rakamları	rakam+Noun+A3pl+P3pl+Nom	rakam+Noun+A3pl+P3sg+Nom	'Aralık 1996 aylık rakamları' is a compound: A3pl+P3sg.	model reviewer	
+trmor2016	1109	6	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	1109	9	toptan	toptan+Adverb		'toptan eşya' = wholesale goods; toptan modifies a noun, so Adj.	model reviewer	
+trmor2016	1111	8	toptan	toptan+Adverb		'toptan eşya' = wholesale goods; toptan modifies a noun, so Adj.	model reviewer	
+trmor2016	1113	4	toptan	toptan+Adverb		'toptan eşya' = wholesale goods; toptan modifies a noun, so Adj.	model reviewer	
+trmor2016	1119	2	bugün	bugün+Noun+A3sg+Pnon+Nom		'Galatasaray'ın bugün bir adası var' = today; temporal adverb.	model reviewer	
+trmor2016	1131	11	yerinde	ye+Verb+Pos+Aor^DB+Adj+Zero^DB+Noun+Zero+A3sg+P3sg+Loc	yer+Noun+A3sg+P3sg+Loc	'yerli yerinde' = properly: yer+P3sg+Loc; gold's ye+Aor derivation is wrong.	model reviewer	
+trmor2016	1149	38	yapmışız	yap+Verb+Pos+Narr+A3pl		'biz yapmışız': subject biz, so A1pl; gold's A3pl is a gold error.	model reviewer	
+trmor2016	1151	14	sağ	sağ+Noun+A3sg+Pnon+Nom	sağ+Adj	'Erbakan'ın sağ kolu': sağ (right) modifies kol, adjectival.	model reviewer	
+trmor2016	1160	7	oyuncuları	oyun+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3pl+P3sg+Nom	oyun+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3pl+Pnon+Acc	'Türk oyuncuları da getiremezse': object of getir, A3pl+Acc; gold P3sg Nom is wrong.	model reviewer	
+trmor2016	1161	11	sorumlu	sorumlu+Noun+A3sg+Pnon+Nom		'herkes sorumlu' is a predicative adjective.	model reviewer	
+trmor2016	1168	7	sırtlarından	sırt+Noun+A3pl+P3pl+Abl	sırt+Noun+A3pl+P3sg+Abl	'Cihangir sırtlarından' is a compound: A3pl+P3sg.	model reviewer	
+trmor2016	1169	8	bir	bir+Det	bir+Adverb	'Hele bir de ... varsa': emphatic adverbial bir.	model reviewer	
+trmor2016	1176	15	için	için+Postp+PCNom		'bizim için': için takes the genitive pronoun, PCGen.	model reviewer	
+trmor2016	1213	2	salt	salt+Adverb		'salt mantık' = mere logic; salt modifies the noun, adjectival.	model reviewer	
+trmor2016	1218	4	tabii	tabii+Adj		Sentence-initial 'Tabii' = of course, a sentence adverb.	model reviewer	
+trmor2016	1232	9	Yoksa	yok+Adj^DB+Verb+Zero+Cond+A3sg		'Yoksa kariyer olarak mükemmel bir geçmişe sahipti': sentence-initial yoksa 'otherwise', Conj.	model reviewer	
+trmor2016	1245	3	geleni	gel+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+P3sg+Nom	gel+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+Pnon+Acc	'geleni ... şekillendiriyorum': object, Acc; gold P3sg Nom is wrong.	model reviewer	
+trmor2016	1259	4	için	için+Postp+PCNom		'bizim için': için takes the genitive pronoun, PCGen.	model reviewer	
+trmor2016	1261	10	çok	çok+Det	çok+Adverb	'çok sinirlendiklerini' = got very angry; çok modifies the verb as an adverb.	model reviewer	
+trmor2016	1280	4	yazarken	yazar+Noun+A3sg+Pnon+Nom^DB+Verb+Zero^DB+Adverb+While	yaz+Verb+Pos+Aor^DB+Adverb+While	'yazarken hissettiklerimi' = while writing: yaz+Aor+While, not yazar noun.	model reviewer	
+trmor2016	1283	4	değil	değil+Verb+Pres+A3sg	değil+Conj	'yalnızca ... değil, aynı zamanda ...' 'not only ... but also': değil is a conjunction here.	model reviewer	
+trmor2006	4	3	yana	yan+Noun+A3sg+Pnon+Dat	yana+Postp+PCAbl	'YILBAŞINDAN bu yana' is the postposition yana governing ablative, not yan+Dat.	model reviewer	
+trmor2006	17	10	tarihleri	tarih+Noun+A3pl+P3pl+Nom	tarih+Noun+A3pl+P3sg+Nom	'2-29 Ocak tarihleri' is a compound: tarih-ler-i A3pl+P3sg.	model reviewer	
+trmor2006	23	7	kadar	kadar+Postp+PCDat		'dolduracak kadar': kadar follows a nominative participle, so PCNom, not PCDat.	model reviewer	
+trmor2006	23	18	kadar	kadar+Postp+PCDat		'dolduracak kadar': kadar follows a nominative participle, so PCNom, not PCDat.	model reviewer	
+trmor2006	23	20	karşılaşacağı	karşılaş+Verb+Pos^DB+Adj+FutPart+P3sg	karşılaş+Verb+Pos^DB+Noun+FutPart+A3sg+P3sg+Nom	'karşılaşacağı ve ... isteyeceği belirtiliyor' is a complement clause, so Noun+FutPart+P3sg.	model reviewer	
+trmor2006	24	23	almayacaklarını	al+Verb+Neg^DB+Noun+FutPart+A3pl+P3pl+Acc	al+Verb+Neg^DB+Noun+FutPart+A3sg+P3pl+Acc	'almayacaklarını': -ları on a participle is the P3pl agreement, A3sg+P3pl.	model reviewer	
+trmor2006	25	4	aralarında	ara+Noun+A3pl+P3pl+Loc	ara+Noun+A3sg+P3pl+Loc	'aralarında' 'among them': ara+A3sg+P3pl+Loc.	model reviewer	
+trmor2006	26	18	fiyatları	fiyat+Noun+A3pl+P3sg+Nom	fiyat+Noun+A3pl+Pnon+Acc	'fiyatları yükseltici bir etki': fiyatları is the object of yükseltici, so A3pl+Acc.	model reviewer	
+trmor2006	26	19	yükseltici	yüksel+Verb^DB+Verb+Caus+Pos^DB+Noun+Agt+A3sg+Pnon+Nom	yüksel+Verb^DB+Verb+Caus+Pos^DB+Adj+Agt	'yükseltici bir etki': yükseltici modifies etki, so Adj+Agt.	model reviewer	
+trmor2006	29	11	ettiği	et+Verb+Pos^DB+Adj+PastPart+P3sg	et+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	'hakaret ettiği ... gerekçesiyle': noun clause in a compound with gerekçe, Noun+PastPart+P3sg (gold is inconsistent with the coordinated bulunduğu).	model reviewer	
+trmor2006	38	59	alınmaları	al+Verb^DB+Verb+Pass+Pos^DB+Noun+Inf2+A3pl+P3pl+Nom	al+Verb^DB+Verb+Pass+Pos^DB+Noun+Inf2+A3sg+P3pl+Nom	'görevden alınmaları': infinitive with P3pl agreement, A3sg+P3pl.	model reviewer	
+trmor2006	41	8	Üniversiteleri	üniversite+Noun+A3pl+P3pl+Nom	üniversite+Noun+A3pl+P3sg+Nom	'Gazi Üniversiteleri' compound: A3pl+P3sg.	model reviewer	
+trmor2006	41	14	dün	dün+Noun+A3sg+Pnon+Nom		'dün yapılan' uses dün adverbially.	model reviewer	
+trmor2006	41	16	yazılı	yazılı+Noun+A3sg+Pnon+Nom		'yazılı açıklamada': yazılı modifies açıklama, Adj.	model reviewer	
+trmor2006	41	26	ulaştığı	ulaş+Verb+Pos^DB+Adj+PastPart+P3sg	ulaş+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	'boyutlara ulaştığı ifade edildi': complement clause, Noun+PastPart+P3sg.	model reviewer	
+trmor2018	10	9	borcu	borç+Noun+A3sg+Pnon+Acc	borç+Noun+A3sg+P3sg+Nom	'İşlemleri borcu ... çıktı' is a compound subject: P3sg.	model reviewer	
+trmor2018	201	14	sürebilecekleri	sür+Verb+Pos^DB+Verb+Able^DB+Noun+FutPart+A3sg+P3pl+Nom	sür+Verb+Pos^DB+Verb+Able^DB+Adj+FutPart+P3pl	'öne sürebilecekleri şeyler' is a relative clause: Adj+FutPart.	model reviewer	
+trmor2018	309	3	güveni	güven+Noun+A3sg+Pnon+Acc	güven+Noun+A3sg+P3sg+Nom	'Onun bana güveni beni sadık ... yapıyor' = his trust in me makes me loyal: subject, P3sg.	model reviewer	
+trmor2018	1399	7	yoksa	yok+Adj^DB+Verb+Zero+Cond+A3sg		'yoksa ben dayanamayacağım' = otherwise: conjunction.	model reviewer	
+trmor2018	1565	2	böyle	böyle+Adj	böyle+Adverb	'Böyle yapmanın' modifies a verb: adverb.	model reviewer	
+trmor2018	1824	7	revan	reva+Adj^DB+Noun+Zero+A3sg+P2sg+Nom	revan+Adj	'kan revan içinde' idiom: revan 'flowing'; gold reva+P2sg is nonsense.	model reviewer	
+trmor2018	2313	5	yüzü	yüz+Noun+A3sg+Pnon+Acc	yüz+Noun+A3sg+P3sg+Nom	'Annesinin ... yüzü sertleşti' = her face hardened: subject, P3sg.	model reviewer	
+trmor2018	2408	2	dediğim	de+Verb+Pos^DB+Adj+PastPart+P1sg	de+Verb+Pos^DB+Noun+PastPart+A3sg+P1sg+Nom	'dediğim oldu' = what I said happened: headless nominal participle, Noun+PastPart+P1sg.	model reviewer	
+trmor2018	2910	17	gri	gri+Noun+A3sg+Pnon+Nom	gri+Adj	'uzun gri iç çamaşırları': gri modifies the noun as an adjective.	model reviewer	
+trmor2018	3212	2	Dur	Dur+Noun+Prop+A3sg+Pnon+Nom	dur+Verb+Pos+Imp+A2sg	'Dur, dur!' is the imperative, not a name.	model reviewer	
+trmor2018	3306	2	bacaklarından	bacak+Noun+A3pl+P3pl+Abl	bacak+Noun+A3pl+P3sg+Abl	'Heyecanı bacaklarından' = his legs: A3pl+P3sg.	model reviewer	
+trmor2018	3714	7	kişilik	kişilik+Noun+A3sg+Pnon+Nom		'on beş bin kişilik bir ordu' is adjectival.	model reviewer	
+trmor2018	3777	1	Aşağı	aşağı+Adj		'Aşağı yukarı' = more or less: adverb.	model reviewer	
+trmor2018	3825	4	romanları	roman+Noun+A3pl+P3pl+Nom	roman+Noun+A3pl+P3sg+Nom	'Bu dönemin öbür romanları' has a singular possessor (dönemin), so P3sg.	model reviewer	
+trmor2018	3925	20	yiğit	yiğit+Noun+A3sg+Pnon+Nom	yiğit+Adj	'mahallenin en yiğit adamıydı' = the bravest man: adjective modifying adam.	model reviewer	
+trmor2018	3933	11	bakışları	bak+Verb+Pos^DB+Noun+Inf3+A3pl+Pnon+Acc		'Onun ... keskin bakışları korkuturdu' = her sharp gazes frightened: subject, P3sg, not Acc.	model reviewer	
+trmor2018	4092	5	çok	çok+Det	çok+Adverb	'çok dikkat etmeye' intensifies the light-verb predicate: adverb.	model reviewer	
+trmor2018	4183	3	ağırbaşlılığı	ağırbaşlı+Adj^DB+Noun+Ness+A3sg+Pnon+Acc	ağırbaşlı+Adj^DB+Noun+Ness+A3sg+P3sg+Nom	'Oğlunun o ağırbaşlılığı hiç azalmayan gözlerinde' = whose gravity never decreases: subject, P3sg.	model reviewer	
+trmor2018	4371	8	bukleleri	bukle+Noun+A3pl+P3pl+Nom	bukle+Noun+A3pl+P3sg+Nom	'iki yanında sarı bukleleri olan adam' = a man who has curls: singular possessor, P3sg.	model reviewer	
+trmor2018	4556	6	kileri	kiler+Noun+A3sg+P3sg+Nom	kiler+Noun+A3sg+Pnon+Acc	Acc: Object of soymam.	model reviewer, genitive rule review	
+trmor2018	4644	13	Leydi	ley+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg		'Leydi Catherine' = Lady; gold ley+Past is nonsense.	model reviewer	
+trmor2018	4695	2	Doğru	doğru+Postp+PCDat	doğru+Adj	'doğru anlatılması' = told correctly; no dative, so not Postp+PCDat.	model reviewer	
+trmor2018	4757	16	selim	sel+Noun+A3sg+P1sg+Nom		'akl-ı selim' = common sense: adjective selim; gold sel+P1sg is wrong.	model reviewer	
+trmor2018	4768	4	Lönormand'a	Lönormant+Noun+Prop+A3sg+Pnon+Dat	Lönormand+Noun+Prop+A3sg+Pnon+Dat	The name is Lönormand; gold lemma Lönormant is a typo.	model reviewer	
+trmor2018	4935	11	koca	koca+Noun+A3sg+Pnon+Nom	koca+Adj	'koca sırığı' = huge pole: adjective.	model reviewer	
+trmor2018	4935	15	bir	bir+Det	bir+Num+Card	'bir milyon franklık' is the numeral one million.	model reviewer	
+trmor2018	5455	2	O	o+Pron+Pers+A3sg+Pnon+Nom	o+Det	'O ismi kullanacak mısınız' = that name: determiner.	model reviewer	
+trmor2018	5924	6	keşfedilmemiş	keşfet+Verb^DB+Verb+Pass+Neg+Narr+A3sg	keşfet+Verb^DB+Verb+Pass+Neg^DB+Adj+NarrPart	'keşfedilmemiş okyanuslara' modifies a noun: Adj+NarrPart.	model reviewer	
+trmor2018	5954	1	Hasır	hasır+Noun+A3sg+Pnon+Nom	hasır+Adj	'Hasır bir sandalye' is an attributive material adjective.	model reviewer	
+trmor2018	6035	9	kadının	kadı+Noun+A3sg+Pnon+Gen	kadın+Noun+A3sg+Pnon+Gen	'kadının basit idealleri' = the woman's: kadın, not kadı.	model reviewer	
+trmor2018	6376	7	doktoru	doktor+Noun+A3sg+P3sg+Nom	doktor+Noun+A3sg+Pnon+Acc	Acc: Object of şaşırtan.	model reviewer, genitive rule review	
+trmor2018	6671	14	yeri	yer+Noun+A3sg+Pnon+Acc	yer+Noun+A3sg+P3sg+Nom	'en duyarlı yeri olduğunu' = was its most sensitive place: predicate, P3sg.	model reviewer	
+trmor2018	6698	17	yavaşça	yavaş+Adj^DB+Adj+AsIf	yavaş+Adj^DB+Adverb+Ly	'yavaşça yere doğru eğilmek' modifies a verb: adverb.	model reviewer	
+trmor2018	6948	15	imdat	imdat+Noun+A3sg+Pnon+Nom		'İmdat, Tanrı aşkına, imdat!' is an exclamation: interjection.	model reviewer	
+trmor2018	7511	2	zalimce	zalim+Adj^DB+Adj+AsIf	zalim+Adj^DB+Adverb+Ly	'zalimce davranabileceğini' modifies a verb: adverb.	model reviewer	
+trmor2018	7663	8	halaları	hala+Noun+A3pl+P3pl+Nom	hala+Noun+A3pl+P3sg+Nom	'onun bakım ve eğitimini halaları üstlendi' = his aunts: singular possessor, P3sg.	model reviewer	
+trmor2018	7726	6	olduğu	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	'ihtiyacı olduğu görülüyor' is a noun clause subject: Noun+PastPart.	model reviewer	
+trmor2018	7793	12	canlı	canlı+Noun+A3sg+Pnon+Nom		'parlak, canlı, siyah gözleri' = lively eyes: adjective.	model reviewer	
+trmor2018	7892	12	bıyıkları	bıyık+Noun+A3pl+P3pl+Nom	bıyık+Noun+A3pl+P3sg+Nom	'bıyıkları henüz terlemiş büyük oğlan' = the boy's moustache: singular possessor, P3sg.	model reviewer	
+trmor2018	7943	6	ettikleri	et+Verb+Pos^DB+Adj+PastPart+P3pl	et+Verb+Pos^DB+Noun+PastPart+A3sg+P3pl+Nom	'kavga ettikleri oluyordu' = there were times they fought: nominal -DIK clause, Noun+PastPart.	model reviewer	
+trmor2018	8056	5	zor	zor+Adj		'zor kullanmak' = use force: noun.	model reviewer	
+trmor2018	8120	7	yüz	yüz+Noun+A3sg+Pnon+Nom	yüz+Num+Card	'yedi yüz elli bin' is a numeral.	model reviewer	
+trmor2018	8158	1	Yıllık	yıllık+Noun+A3sg+Pnon+Nom		'Yıllık faizler' is adjectival.	model reviewer	
+trmor2018	8248	3	yapmadan	yap+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Abl	yap+Verb+Pos^DB+Adverb+WithoutHavingDoneSo	'Gürültü patırtı yapmadan' = without making noise: converb.	model reviewer	
+trmor2018	8392	5	edilecek	et+Verb^DB+Verb+Pass+Pos+Fut+A3sg	et+Verb^DB+Verb+Pass+Pos^DB+Adj+FutPart+Pnon	'Dikkat edilecek diğer noktalar' is a relative clause: Adj+FutPart.	model reviewer	
+trmor2018	8408	19	düzeni	düzen+Noun+A3sg+P3sg+Nom	düzen+Noun+A3sg+Pnon+Acc	Acc: Object of değiştirme.	model reviewer, genitive rule review	
+trmor2018	8514	30	sorgunun	sorgun+Noun+A3sg+Pnon+Gen	sorgu+Noun+A3sg+Pnon+Gen	'sorgunun başarısız olmasına' = the query's: sorgu+Gen; gold lemma sorgun is wrong.	model reviewer	
+trmor2018	8855	13	alınarak	alın+Verb+Pos^DB+Adverb+ByDoingSo	al+Verb^DB+Verb+Pass+Pos^DB+Adverb+ByDoingSo	'nesnesine alınarak' = by being taken in: al+Pass.	model reviewer	
+trmor2018	8946	5	değişiklikleri	değişik+Adj^DB+Noun+Ness+A3pl+Pnon+Acc	değişik+Adj^DB+Noun+Ness+A3pl+P3sg+Nom	'A kullanıcısının değişiklikleri sunucuya gönderilir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	8974	11	değişiklikleri	değişik+Adj^DB+Noun+Ness+A3pl+Pnon+Acc	değişik+Adj^DB+Noun+Ness+A3pl+P3sg+Nom	'A kullanıcısının değişiklikleri sunucuya gönderilir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	9041	21	yolu	yol+Noun+A3sg+P3sg+Nom	yol+Noun+A3sg+Pnon+Acc	'bu göreli yolu yazın' is the object: Acc.	model reviewer	
+trmor2018	9078	1	Ekleyebileceğiniz	ekle+Verb+Pos^DB+Verb+Able^DB+Noun+FutPart+A3sg+P2pl+Nom	ekle+Verb+Pos^DB+Verb+Able^DB+Adj+FutPart+P2pl	'Ekleyebileceğiniz ... grupları' is a relative clause: Adj+FutPart.	model reviewer	
+trmor2018	9292	3	değerleri	değer+Noun+A3pl+Pnon+Acc	değer+Noun+A3pl+P3sg+Nom	'Bu sütunların değerleri ... girilir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	9313	9	ilişkileri	ilişki+Noun+A3pl+P3pl+Nom	ilişki+Noun+A3pl+P3sg+Nom	'bu nesnenin tüm ... ilişkileri': the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	9629	26	değişiklikleri	değişik+Adj^DB+Noun+Ness+A3pl+Pnon+Acc	değişik+Adj^DB+Noun+Ness+A3pl+P3sg+Nom	'A kullanıcısının değişiklikleri sunucuya gönderilir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	9708	9	satışlarıyla	sat+Verb+Pos^DB+Noun+Inf3+A3sg+P3pl+Ins		'tenis satışlarıyla' is a compound: A3pl+P3sg (satış vs sat+Inf3 is convention).	model reviewer	
+trmor2018	9746	40	kadar	kadar+Postp+PCDat	kadar+Postp+PCNom	'o kadar' takes a nominative pronoun: PCNom.	model reviewer	
+trmor2018	9777	26	koşulu	koşul+Noun+A3sg+P3sg+Nom	koşul+Noun+A3sg+Pnon+Acc	Acc: Object of karşılamak.	model reviewer, genitive rule review	
+trmor2018	9833	1	Çağrıları	çağrı+Noun+A3pl+P3sg+Nom	çağrı+Noun+A3pl+Pnon+Acc	'Çağrıları ... izleyebilir' is the object: Acc.	model reviewer	
+trmor2018	9845	10	değerleri	değer+Noun+A3pl+Pnon+Acc	değer+Noun+A3pl+P3sg+Nom	'Bu sütunların değerleri ... girilir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	9937	17	bağlantıları	bağlantı+Noun+A3pl+Pnon+Acc	bağlantı+Noun+A3pl+P3sg+Nom	'yazıcı bağlantıları eklemek' (indefinite compound object): possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	9991	8	bölümleri	bölüm+Noun+A3pl+Pnon+Acc	bölüm+Noun+A3pl+P3sg+Nom	'bir sıranın mantıksal bölümleri olan': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	10136	7	değeri	değer+Noun+A3sg+P3sg+Nom	değer+Noun+A3sg+Pnon+Acc	Acc: Object of kopyalayın.	model reviewer, genitive rule review	
+trmor2018	10259	4	bölümü	bölüm+Noun+A3sg+Pnon+Acc	bölüm+Noun+A3sg+P3sg+Nom	'Denetim ilkenizin bir bölümü olarak': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	10304	9	grubu	grup+Noun+A3sg+P3sg+Nom	grup+Noun+A3sg+Pnon+Acc	'kullanıcı ve grubu seçmenize' is the object: Acc.	model reviewer	
+trmor2018	10367	1	Konsolu	konsol+Noun+A3sg+P3sg+Nom	konsol+Noun+A3sg+Pnon+Acc	'Konsolu ... açamıyorsanız' is the object: Acc.	model reviewer	
+trmor2018	10465	3	dosyaları	dosya+Noun+A3pl+Pnon+Acc	dosya+Noun+A3pl+P3sg+Nom	'Bu kullanıcının dosyaları ... görüntülenir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	10824	2	depolanacak	depola+Verb^DB+Verb+Pass+Pos+Fut+A3sg	depola+Verb^DB+Verb+Pass+Pos^DB+Adj+FutPart+Pnon	'depolanacak bilginin' is a relative clause: Adj+FutPart.	model reviewer	
+trmor2018	10852	15	günlük	günlük+Adj	günlük+Noun+A3sg+Pnon+Nom	'günlük dosyası' = log file: noun compound.	model reviewer	
+trmor2018	11307	14	temsilleri	temsil+Noun+A3pl+Pnon+Acc	temsil+Noun+A3pl+P3sg+Nom	'sayıların ... temsilleri sayılır': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	11344	5	görünümü	görünüm+Noun+A3sg+Pnon+Acc	görünüm+Noun+A3sg+P3sg+Nom	'görevlerin tam bir görünümü için': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	11373	14	uyumluluğu	uyum+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Noun+Ness+A3sg+P3sg+Nom	uyum+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Noun+Ness+A3sg+Pnon+Acc	Acc: Object of sağlar.	model reviewer, genitive rule review	
+trmor2018	11425	2	değişiklikleri	değişik+Adj^DB+Noun+Ness+A3pl+Pnon+Acc	değişik+Adj^DB+Noun+Ness+A3pl+P3sg+Nom	'A kullanıcısının değişiklikleri sunucuya gönderilir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	11431	9	istemediğiniz	iste+Verb+Neg^DB+Adj+PastPart+P2pl	iste+Verb+Neg^DB+Noun+PastPart+A3sg+P2pl+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	11593	14	yazılmadan	yaz+Verb^DB+Verb+Pass+Pos^DB+Noun+Inf2+A3sg+Pnon+Abl	yaz+Verb^DB+Verb+Pass+Pos^DB+Adverb+WithoutHavingDoneSo	'üzerine yazılmadan korunmalarını' = without being overwritten: converb.	model reviewer	
+trmor2018	11594	13	değişiklikleri	değişik+Adj^DB+Noun+Ness+A3pl+Pnon+Acc	değişik+Adj^DB+Noun+Ness+A3pl+P3sg+Nom	'A kullanıcısının değişiklikleri sunucuya gönderilir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	11653	2	düzgün	düzgün+Adj		'düzgün çalıştığını' modifies a verb: adverb.	model reviewer	
+trmor2018	12338	9	grubu	grup+Noun+A3sg+P3sg+Nom		Acc: Object of sildiğinizde.	model reviewer, genitive rule review	
+trmor2018	12569	4	karardığı	karar+Verb+Pos^DB+Adj+PastPart+P3sg	karar+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	12571	5	taşınabilir	taşı+Verb^DB+Verb+Pass+Pos^DB+Verb+Able+Aor+A3sg	taşı+Verb^DB+Verb+Pass+Pos^DB+Verb+Able^DB+Adj+AorPart	'taşınabilir bilgisayarınızı' modifies a noun: Adj+AorPart.	model reviewer	
+trmor2018	12793	4	saati	saat+Noun+A3sg+Pnon+Acc	saat+Noun+A3sg+P3sg+Nom	'Kameranın tarih ve saati ... ayarlanmış': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	13384	16	değeri	değer+Noun+A3sg+P3sg+Nom	değer+Noun+A3sg+Pnon+Acc	Acc: Coordinated object of belirleme alongside değerini.	model reviewer, genitive rule review	
+trmor2018	13397	8	rengi	renk+Noun+A3sg+P3sg+Nom		Acc: Coordinated object of tıklatın.	model reviewer, genitive rule review	
+trmor2018	13619	2	Seçenekleri'ni	Seçenek+Noun+Prop+A3sg+P3pl+Acc		'Internet Seçenekleri'ni' is a compound: A3pl+P3sg.	model reviewer	
+trmor2018	13986	15	izinleri	izin+Noun+A3pl+P3pl+Nom	izin+Noun+A3pl+Pnon+Acc	Acc: Object of kullanmak.	model reviewer, genitive rule review	
+trmor2018	14061	5	iletileri	ileti+Noun+A3pl+P3pl+Nom	ileti+Noun+A3pl+Pnon+Acc	Acc: Object of almak.	model reviewer, genitive rule review	
+trmor2018	14229	4	alınan	alın+Verb+Pos^DB+Adj+PresPart	al+Verb^DB+Verb+Pass+Pos^DB+Adj+PresPart	'kullanılarak alınan toplam bayt' = received: al+Pass.	model reviewer	
+trmor2018	14408	5	istemediğiniz	iste+Verb+Neg^DB+Adj+PastPart+P2pl	iste+Verb+Neg^DB+Noun+PastPart+A3sg+P2pl+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	14429	1	Böyle	böyle+Adj	böyle+Adverb	'Böyle yapmanın' modifies a verb: adverb.	model reviewer	
+trmor2018	14479	5	istemediğiniz	iste+Verb+Neg^DB+Adj+PastPart+P2pl	iste+Verb+Neg^DB+Noun+PastPart+A3sg+P2pl+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	14483	5	istemediğiniz	iste+Verb+Neg^DB+Adj+PastPart+P2pl	iste+Verb+Neg^DB+Noun+PastPart+A3sg+P2pl+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	14605	3	kullanımları	kullanım+Noun+A3pl+P3pl+Nom	kullanım+Noun+A3pl+P3sg+Nom	'Sertifikanın desteklenen kullanımları': the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	14929	6	hesapları	hesap+Noun+A3pl+P3sg+Nom	hesap+Noun+A3pl+Pnon+Acc	Acc: Object of içermek.	model reviewer, genitive rule review	
+trmor2018	15022	11	belgeleri	belge+Noun+A3pl+P3sg+Nom	belge+Noun+A3pl+Pnon+Acc	'belgeleri dağıtın' is the object: Acc.	model reviewer	
+trmor2018	15039	3	uğradıkları	uğra+Verb+Pos^DB+Adj+PastPart+P3pl	uğra+Verb+Pos^DB+Noun+PastPart+A3sg+P3pl+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	15100	21	takılıyor	takıl+Verb+Pos+Prog1+A3sg	tak+Verb^DB+Verb+Pass+Pos+Prog1+A3sg	'lakaplar takılıyor' = nicknames are attached: tak+Pass.	model reviewer	
+trmor2018	15118	4	bakan	bakan+Noun+A3sg+Pnon+Nom	bak+Verb+Pos^DB+Adj+PresPart	'katedrale bakan bir kahve' = facing: bak+PresPart, not 'minister'.	model reviewer	
+trmor2018	15462	5	bölgeleri	bölge+Noun+A3pl+Pnon+Acc	bölge+Noun+A3pl+P3sg+Nom	'Yurdun tüm bölgeleri': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	15589	8	değerleri	değer+Noun+A3pl+Pnon+Acc	değer+Noun+A3pl+P3sg+Nom	'Bu sütunların değerleri ... girilir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	15602	10	otelleri	otel+Noun+A3pl+P3pl+Nom	otel+Noun+A3pl+P3sg+Nom	'İstanbul'un ... otelleri arasında': the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	15604	3	Akfen	akfe+Noun+A3sg+P2sg+Nom		Akfen is a company name; gold akfe+P2sg is wrong.	model reviewer	
+trmor2018	15762	13	altı	altı+Num+Card	alt+Noun+A3sg+P3sg+Nom	'koltuk altı kılıfı' = armpit holster: alt+P3sg, not six.	model reviewer	
+trmor2018	15847	9	eşyaları	eşya+Noun+A3pl+Pnon+Acc	eşya+Noun+A3pl+P3sg+Nom	'personelin özel eşyaları dahil': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	15906	2	hakkı	hak+Noun+A3sg+P3sg+Nom	hak+Noun+A3sg+Pnon+Acc	'Bu hakkı Hazine kullanınca' is the object: Acc.	model reviewer	
+trmor2018	15988	10	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2003 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	15991	8	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""1961 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	15994	4	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2002 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	15996	7	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2003 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	16148	13	ürünleri	ürün+Noun+A3pl+P3pl+Nom	ürün+Noun+A3pl+P3sg+Nom	'Türkçe'nin ... ürünleri ... çevrilecek': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	16334	25	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2000 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	16615	13	terörü	terör+Noun+A3sg+P3sg+Nom	terör+Noun+A3sg+Pnon+Acc	Acc: Object of konu almak.	model reviewer, genitive rule review	
+trmor2018	16709	3	yanları	yan+Noun+A3pl+P3pl+Nom	yan+Noun+A3pl+P3sg+Nom	'Arabaların çoğunun yanları': the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	16796	3	soruları	soru+Noun+A3pl+P3pl+Nom	soru+Noun+A3pl+P3sg+Nom	'Bu haftanın soruları': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	16811	14	lifti	lif+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg		'iki baby-lifti' = two baby lifts (of the resort): lift+P3sg; gold lif+Past is wrong.	model reviewer	
+trmor2018	17002	17	Kartepe	kartep+Noun+A3sg+Pnon+Dat		Kartepe is a place name; gold kartep+Dat is wrong.	model reviewer	
+trmor2018	17061	5	yapıları	yapı+Noun+A3pl+P3pl+Nom	yapı+Noun+A3pl+P3sg+Nom	'Antik kentin ... yapıları arasında': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	17144	31	kumsal	kumsal+Adj		'kumsal niteliğindeki' = of beach nature: noun compound.	model reviewer	
+trmor2018	17152	4	karşılaşılacak	karşılaş+Verb^DB+Verb+Pass+Pos+Fut+A3sg	karşılaş+Verb^DB+Verb+Pass+Pos^DB+Adj+FutPart+Pnon	'karşılaşılacak her türlü soruna' is a relative clause: Adj+FutPart.	model reviewer	
+trmor2018	17228	6	sakinleri	sakin+Adj^DB+Noun+Zero+A3pl+P3pl+Nom	sakin+Adj^DB+Noun+Zero+A3pl+P3sg+Nom	'Mahallenin ... sakinleri': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	17287	10	uzmanları	uzman+Noun+A3pl+P3sg+Nom	uzman+Noun+A3pl+Pnon+Acc	'uzmanları görevden alan' is the object: Acc.	model reviewer	
+trmor2018	17390	2	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2003 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	17705	23	evleri	ev+Noun+A3pl+P3pl+Nom	ev+Noun+A3pl+P3sg+Nom	'Bartın'ın ... evleri ve': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	17823	2	aldığı	al+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	al+Verb+Pos^DB+Adj+PastPart+P3sg	'Örnek aldığı sporcu' is a relative clause: Adj+PastPart.	model reviewer	
+trmor2018	17878	7	koyacağın	koyacak+Noun+A3sg+Pnon+Gen	koy+Verb+Pos^DB+Noun+FutPart+A3sg+P2sg+Nom	'seni nereye koyacağın bilemiyorsun' = where it will put you: koy+FutPart+P2sg clause; gold koyacak+Gen is wrong.	model reviewer	
+trmor2018	17952	1	Neyse	ne+Pron+Ques+A3sg+Pnon+Nom^DB+Verb+Zero+Cond+A3sg		Discourse 'Neyse,' = anyway: lexicalized interjection, not 'if it is what'.	model reviewer	
+trmor2018	18053	5	başlamadan	başla+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Abl	başla+Verb+Pos^DB+Adverb+WithoutHavingDoneSo	'maçlar başlamadan' = before the matches started: -mAdAn converb, not Inf2+Abl.	model reviewer	
+trmor2018	18259	5	maçı	maç+Noun+A3sg+P3sg+Nom	maç+Noun+A3sg+Pnon+Acc	'maçı hediye ettiniz' is the object: Acc.	model reviewer	
+trmor2018	18291	11	yanları	yan+Noun+A3pl+P3pl+Nom	yan+Noun+A3pl+P3sg+Nom	'Arabaların çoğunun yanları': the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	18386	7	cazibe	cazip+Adj^DB+Noun+Zero+A3sg+Pnon+Dat	cazibe+Noun+A3sg+Pnon+Nom	'Uniseks cazibe' = unisex appeal: noun cazibe; gold cazip+Dat is wrong.	model reviewer	
+trmor2018	18398	8	müjde	müjde+Noun+A3sg+Pnon+Nom		'... isteyenler, müjde!' is an exclamation: interjection.	model reviewer	
+trmor2018	19506	4	net	net+Noun+A3sg+Pnon+Nom		'en net olduğu' is a predicative adjective.	model reviewer	
+trmor2018	19563	47	dikkati	dikkat+Noun+A3sg+P3sg+Nom	dikkat+Noun+A3sg+Pnon+Acc	Acc: Idiom dikkati çekmek, object.	model reviewer, genitive rule review	
+trmor2018	19651	1	İlk	ilk+Adverb	ilk+Adj	'İlk olduğu için' is predicative: Adj.	model reviewer	
+trmor2018	19729	10	özellikleri	özellik+Noun+A3pl+Pnon+Acc	özellik+Noun+A3pl+P3sg+Nom	'Aspirin'in bu özellikleri ile': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	20114	4	soluğu	soluk+Noun+A3sg+P3sg+Nom	soluk+Noun+A3sg+Pnon+Acc	'soluğu avukatın bürosunda almış' idiom 'soluğu almak' (rush to): object, Acc.	model reviewer	
+trmor2018	20144	19	batılı	batılı+Noun+A3sg+Pnon+Nom		'batılı mefkureye' = Western ideal: adjective batı+With; gold noun is wrong.	model reviewer	
+trmor2018	20293	17	çelebidir	çelebi+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3sg+Cop		'dindardır ama ... çelebidir' = is refined/gentlemanly: predicative adjective.	model reviewer	
+trmor2018	20351	6	dosyaları	dosya+Noun+A3pl+Pnon+Acc	dosya+Noun+A3pl+P3sg+Nom	'Bu kullanıcının dosyaları ... görüntülenir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	20452	9	geciktirmeden	gecik+Verb^DB+Verb+Caus+Pos^DB+Noun+Inf2+A3sg+Pnon+Abl	gecik+Verb^DB+Verb+Caus+Pos^DB+Adverb+WithoutHavingDoneSo	'hiç geciktirmeden tamamlayan' = without delaying: converb.	model reviewer	
+trmor2018	20511	21	hükümeti	hükümet+Noun+A3sg+P3sg+Nom	hükümet+Noun+A3sg+Pnon+Acc	Acc: Object of kurabiliyor.	model reviewer, genitive rule review	
+trmor2018	20520	20	kurumları	kurum+Noun+A3pl+P3pl+Nom	kurum+Noun+A3pl+P3sg+Nom	'devletin etkili kurumları tarafından': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	20559	10	kitabı	kitap+Noun+A3sg+Pnon+Acc	kitap+Noun+A3sg+P3sg+Nom	'Karakoyunlu'nun ... yeni kitabı ise': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	20600	19	olduğu	ol+Verb+Pos^DB+Adj+PastPart+P3sg	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	'ihtiyacı olduğu görülüyor' is a noun clause subject: Noun+PastPart.	model reviewer	
+trmor2018	20616	22	görüşleri	görüş+Noun+A3pl+Pnon+Acc	görüş+Noun+A3pl+P3sg+Nom	'insanların siyasi görüşleri ... yönetildiğine': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	20709	4	gardları	gard+Noun+A3pl+Pnon+Acc	gard+Noun+A3pl+P3sg+Nom	'Fatih Terim'in bütün gardları düşmüş': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	20815	1	Müteahhitine	müteahhitin+Noun+A3sg+Pnon+Dat	müteahhit+Noun+A3sg+P3sg+Dat	'Müteahhitine ... ceza veriyorlar' = to its contractor: müteahhit+P3sg+Dat; gold lemma müteahhitin is a typo.	model reviewer	
+trmor2018	20852	5	lükstür	lüks+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3sg+Cop		'benimkinden çok lükstür' is comparative: adjective.	model reviewer	
+trmor2018	20966	11	burcu	burcu+Noun+A3sg+Pnon+Nom	burç+Noun+A3sg+P3sg+Nom	'doğanların burcu Aslan' = their sign is Leo: burç+P3sg; gold burcu is wrong.	model reviewer	
+trmor2018	21597	6	yapmayacak	yap+Verb+Neg+Fut+A3sg	yap+Verb+Neg^DB+Adj+FutPart+Pnon	'iz yapmayacak sıklıkta' is a relative clause: Adj+FutPart.	model reviewer	
+trmor2018	21689	2	suçu	suç+Noun+A3sg+Pnon+Acc	suç+Noun+A3sg+P3sg+Nom	'Bizlerin suçu üretmek': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	21912	13	düşündüğünüz	düşün+Verb+Pos^DB+Adj+PastPart+P2pl	düşün+Verb+Pos^DB+Noun+PastPart+A3sg+P2pl+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	21937	10	istediğiniz	iste+Verb+Pos^DB+Adj+PastPart+P2pl	iste+Verb+Pos^DB+Noun+PastPart+A3sg+P2pl+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	22029	28	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2005 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	22114	11	olduğunuz	ol+Verb+Pos^DB+Adj+PastPart+P2pl	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P2pl+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	22149	12	kontrastları	kontrast+Adj^DB+Noun+Zero+A3pl+P3sg+Nom		Acc: Object of sevmek.	model reviewer, genitive rule review	
+trmor2018	22207	23	detayları	detay+Noun+A3pl+P3pl+Nom	detay+Noun+A3pl+P3sg+Nom	'koleksiyonun ... detayları arasında': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	22333	1	Butikleri	butik+Noun+A3pl+P3pl+Nom	butik+Noun+A3pl+Pnon+Acc	'Butikleri dolaşayım' is the object: Acc.	model reviewer	
+trmor2018	22381	8	denediğiniz	dene+Verb+Pos^DB+Adj+PastPart+P2pl	dene+Verb+Pos^DB+Noun+PastPart+A3sg+P2pl+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	22439	8	formülü	formül+Noun+A3sg+Pnon+Acc	formül+Noun+A3sg+P3sg+Nom	'mutlu olmasının temel formülü': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	22791	10	O'nun	o+Noun+A3sg+Pnon+Gen		Capitalized reverential O'nun is the personal pronoun.	model reviewer	
+trmor2018	22898	4	bakan	bakan+Noun+A3sg+Pnon+Nom	bak+Verb+Pos^DB+Adj+PresPart	'katedrale bakan bir kahve' = facing: bak+PresPart, not 'minister'.	model reviewer	
+trmor2018	23301	16	faslı	fasıl+Noun+A3sg+Pnon+Acc	fasıl+Noun+A3sg+P3sg+Nom	'Popstar faslı başlıyor' = the Popstar chapter: compound, P3sg.	model reviewer	
+trmor2018	23322	2	tam	tam+Adj	tam+Adverb	'Henüz tam kendim olamıyorum' = fully: adverb.	model reviewer	
+trmor2018	23428	2	katılacak	kat+Verb^DB+Verb+Pass+Pos+Fut+A3sg		'katılacak özelliklere' modifies a noun: Adj+FutPart.	model reviewer	
+trmor2018	23664	2	sonunda	sonunda+Adverb	son+Noun+A3sg+P3sg+Loc	'Kitabın sonunda' has a genitive possessor: son+P3sg+Loc, not the adverb 'finally'.	model reviewer	
+trmor2018	23760	14	hayatı	hayat+Noun+A3sg+Pnon+Acc	hayat+Noun+A3sg+P3sg+Nom	'herkesin hayatı kaymış': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	23793	5	isimleri	isim+Noun+A3pl+Pnon+Acc	isim+Noun+A3pl+P3sg+Nom	'Bu ülkenin önde gelen isimleri': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	23809	19	geçirdiğiniz	geç+Verb^DB+Verb+Caus+Pos^DB+Adj+PastPart+P2pl		Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	23901	5	tavrı	tavır+Noun+A3sg+Pnon+Acc	tavır+Noun+A3sg+P3sg+Nom	'Ahmet'in bu tavrı ekrana taşınabilir': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	23959	7	işlevleri	işlev+Noun+A3pl+Pnon+Acc	işlev+Noun+A3pl+P3sg+Nom	'Kadınların ... başka işlevleri de olduğundan': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	24001	7	harcamaları	harca+Verb+Pos^DB+Noun+Inf2+A3pl+P3pl+Nom	harca+Verb+Pos^DB+Noun+Inf2+A3pl+P3sg+Nom	'devletin sosyal amaçlı harcamaları': the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	24055	3	çok	çok+Det	çok+Adverb	'çok dikkat etmeye' intensifies the light-verb predicate: adverb.	model reviewer	
+trmor2018	24067	9	yenildi	ye+Verb^DB+Verb+Pass+Pos+Past+A3sg	yen+Verb^DB+Verb+Pass+Pos+Past+A3sg	'zamana yenildi' = was defeated by time: yen+Pass, not ye+Pass.	model reviewer	
+trmor2018	24526	22	öğrencileri	öğrenci+Noun+A3pl+P3sg+Nom	öğrenci+Noun+A3pl+Pnon+Acc	Acc: Object of zorlamak.	model reviewer, genitive rule review	
+trmor2018	24575	12	boşluğu	boşluk+Noun+A3sg+P3sg+Nom		Acc: Object of doldurmak.	model reviewer, genitive rule review	
+trmor2018	24585	5	istedikleri	iste+Verb+Pos^DB+Adj+PastPart+P3pl	iste+Verb+Pos^DB+Noun+PastPart+A3sg+P3pl+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	24590	5	kadar	kadar+Postp+PCDat	kadar+Postp+PCNom	'o kadar' takes a nominative pronoun: PCNom.	model reviewer	
+trmor2018	24710	4	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2002 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	24717	3	tarafı	taraf+Noun+A3sg+Pnon+Acc	taraf+Noun+A3sg+P3sg+Nom	'İşin bu tarafı da sorunludur': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	24784	12	gemi	gem+Noun+A3sg+Pnon+Acc	gemi+Noun+A3sg+Pnon+Nom	'gemi inşaatı' = shipbuilding: gemi, not gem+Acc.	model reviewer	
+trmor2018	24816	14	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2003 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	24908	30	belirttiğim	belir+Verb^DB+Verb+Caus+Pos^DB+Adj+PastPart+P1sg		'belirttiğim üzere' has no head noun: Noun+PastPart.	model reviewer	
+trmor2018	24990	20	hesabı	hesap+Noun+A3sg+Pnon+Acc	hesap+Noun+A3sg+P3sg+Nom	'mahkemesi ve hesabı olan bir yol': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	25027	6	aslı	as+Noun+A3sg+Pnon+Nom^DB+Adj+With		'bunun aslı Ramazan Bayramı'dır' = its origin: asıl+P3sg; gold as+With is wrong.	model reviewer	
+trmor2018	25245	6	Dervişleri	derviş+Noun+A3pl+P3pl+Nom	derviş+Noun+A3pl+P3sg+Nom	'Sudan Dervişleri' (compound): the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	25266	5	varışında	var+Verb+Pos^DB+Noun+Inf3+A3sg+P2sg+Loc	var+Verb+Pos^DB+Noun+Inf3+A3sg+P3sg+Loc	'İnsanlığın ... homo sapiens'e varışında' = humanity's arrival: P3sg, not P2sg.	model reviewer	
+trmor2018	25269	4	İNSANLARI	insan+Noun+A3pl+Pnon+Acc	insan+Noun+A3pl+P3sg+Nom	'DÜNYANIN EN YOKSUL İNSANLARI': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	25305	11	olanları	ol+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+P3pl+Nom	ol+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+Pnon+Acc	Acc: Object of gözaltına alırken; polisin is the subject.	model reviewer, genitive rule review	
+trmor2018	25365	5	kitabı	kitap+Noun+A3sg+Pnon+Acc	kitap+Noun+A3sg+P3sg+Nom	'Karakoyunlu'nun ... yeni kitabı ise': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	25395	12	uygarlığı	uygar+Adj^DB+Noun+Ness+A3sg+P3sg+Nom		Acc: Object of yadsıyan.	model reviewer, genitive rule review	
+trmor2018	25542	2	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2003 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	25637	3	bölümü	bölüm+Noun+A3sg+Pnon+Acc	bölüm+Noun+A3sg+P3sg+Nom	'Denetim ilkenizin bir bölümü olarak': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	25688	4	geleni	geleni+Noun+A3sg+Pnon+Nom	gel+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+Pnon+Acc	'önüne geleni' = whoever comes: gel+PresPart+Acc; geleni is not a lemma.	model reviewer	
+trmor2018	25726	2	neden	neden+Noun+A3sg+Pnon+Nom	neden+Adverb	'İşten neden ben çıkarıldım' = why: question adverb.	model reviewer	
+trmor2018	26000	12	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2002 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	26079	12	otomobilleri	otomobil+Noun+A3pl+Pnon+Acc	otomobil+Noun+A3pl+P3sg+Nom	'Yılın en beğenilen otomobilleri': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	26083	15	otomobilleri	otomobil+Noun+A3pl+Pnon+Acc	otomobil+Noun+A3pl+P3sg+Nom	'Yılın en beğenilen otomobilleri': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	26169	4	sevenleri	sev+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+P3pl+Nom	sev+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+P3sg+Nom	'Herhangi bir konunun sevenleri': the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	26171	9	hedefleri	hedef+Noun+A3pl+Pnon+Acc	hedef+Noun+A3pl+P3sg+Nom	'bunun çeşitli hedefleri oluyor': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	26194	10	çok	çok+Det	çok+Adverb	'çok dikkat etmeye' intensifies the light-verb predicate: adverb.	model reviewer	
+trmor2018	26399	6	olduğum	ol+Verb+Pos^DB+Adj+PastPart+P1sg	ol+Verb+Pos^DB+Noun+PastPart+A3sg+P1sg+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	26537	50	dakikaları	dakika+Noun+A3pl+Pnon+Acc	dakika+Noun+A3pl+P3sg+Nom	'ustanın ... son dakikaları hakkında': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	26546	15	Vinci'nin	Vinç+Noun+Prop+A3sg+P3sg+Gen		Leonardo da Vinci, not vinç (crane).	model reviewer	
+trmor2018	26572	1	Mezarı	mezar+Noun+A3sg+P3sg+Nom	mezar+Noun+A3sg+Pnon+Acc	'Mezarı kazan uşak' = the servant who dug the grave: object, Acc.	model reviewer	
+trmor2018	26572	2	kazan	kazan+Noun+A3sg+Pnon+Nom	kaz+Verb+Pos^DB+Adj+PresPart	'Mezarı kazan uşak' = who dug: kaz+PresPart; gold noun kazan 'cauldron' is wrong.	model reviewer	
+trmor2018	26701	28	kalanları	kal+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+P3pl+Nom	kal+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+P3sg+Nom	'yarmanın elek altında kalanları ile': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	26779	43	detayları	detay+Noun+A3pl+Pnon+Acc	detay+Noun+A3pl+P3sg+Nom	'dönemin tüm detayları bulunuyor': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	26870	22	yiyebilir	ye+Verb+Pos^DB+Verb+Able+Aor+A3sg	ye+Verb+Pos^DB+Verb+Able^DB+Adj+AorPart	'yiyebilir hale gelmek' modifies hal: Adj+AorPart.	model reviewer	
+trmor2018	26886	7	teknikleri	teknik+Noun+A3pl+P3sg+Nom	teknik+Noun+A3pl+Pnon+Acc	'yeni teknikleri öğrenmiş' is the object: Acc.	model reviewer	
+trmor2018	26978	10	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""1960 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	27000	17	mağazaları	mağaza+Noun+A3pl+P3pl+Nom	mağaza+Noun+A3pl+P3sg+Nom	'Caddesi'nin ... mağazaları katılmıştı': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	27049	3	durmadan	dur+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Abl	dur+Verb+Pos^DB+Adverb+WithoutHavingDoneSo	'beni durmadan ütüyor' = ceaselessly: converb/adverb.	model reviewer	
+trmor2018	27059	18	Bayım	bay+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	bay+Noun+A3sg+P1sg+Nom	'Bayım, bu para...' is the vocative 'my sir': bay+P1sg.	model reviewer	
+trmor2018	27511	6	hareketi	hareket+Noun+A3sg+Pnon+Acc	hareket+Noun+A3sg+P3sg+Nom	'insanların bir hareketi olarak': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	27524	6	hareketi	hareket+Noun+A3sg+Pnon+Acc	hareket+Noun+A3sg+P3sg+Nom	'insanların bir hareketi olarak': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	27660	13	salonu	salon+Noun+A3sg+P3sg+Nom	salon+Noun+A3sg+Pnon+Acc	Acc: Object of doldurmak.	model reviewer, genitive rule review	
+trmor2018	27670	5	çok	çok+Det	çok+Adverb	'çok dikkat etmeye' intensifies the light-verb predicate: adverb.	model reviewer	
+trmor2018	27902	3	kesimleri	kesim+Noun+A3pl+Pnon+Acc	kesim+Noun+A3pl+P3sg+Nom	'Toplumun tüm kesimleri': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	27925	7	kesimleri	kesim+Noun+A3pl+Pnon+Acc	kesim+Noun+A3pl+P3sg+Nom	'Toplumun tüm kesimleri': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	28044	3	kesimleri	kesim+Noun+A3pl+Pnon+Acc	kesim+Noun+A3pl+P3sg+Nom	'Toplumun tüm kesimleri': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	28067	7	kesimleri	kesim+Noun+A3pl+Pnon+Acc	kesim+Noun+A3pl+P3sg+Nom	'Toplumun tüm kesimleri': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	28235	10	kötü	kötü+Adj		'çok kötü oynadı' modifies the verb: adverb.	model reviewer	
+trmor2018	28464	4	oyuncuları	oyuncu+Noun+A3pl+Pnon+Acc		'Sarı kırmızılıların bazı oyuncuları ... sürdürüyor': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	29157	6	olmaz	ol+Verb+Neg^DB+Adj+AorPart	ol+Verb+Neg+Aor+A3sg	'ne olur ne olmaz' is finite Neg+Aor.	model reviewer	
+trmor2018	29185	30	etkileri	etki+Noun+A3pl+P3pl+Nom	etki+Noun+A3pl+P3sg+Nom	'olumsuz etkileri olabilecek içeriğin': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	29206	5	doğru	doğru+Postp+PCDat	doğru+Adj	'doğru anlatılması' = told correctly; no dative, so not Postp+PCDat.	model reviewer	
+trmor2018	29649	21	kadını	kadın+Noun+A3sg+Pnon+Acc	kadın+Noun+A3sg+P3sg+Nom	'dünyanın en güçlü kadını ilan ettiği': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	29728	31	yedikleri	ye+Verb+Pos^DB+Noun+PastPart+A3pl+P3pl+Nom	ye+Verb+Pos^DB+Noun+PastPart+A3sg+P3pl+Nom	'birlikte yemek yedikleri iddia edildi' = that they ate: Noun+PastPart+A3sg+P3pl, not A3pl.	model reviewer	
+trmor2018	29921	18	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2005 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	29960	18	faturaları	fatura+Noun+A3pl+P3pl+Nom	fatura+Noun+A3pl+Pnon+Acc	'faturaları kendimiz keseceğiz' is the object: Acc.	model reviewer	
+trmor2018	30207	44	giderdiği	gider+Verb+Pos^DB+Adj+PastPart+P3sg	gider+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	30208	33	ürünü	ürün+Noun+A3sg+Pnon+Acc	ürün+Noun+A3sg+P3sg+Nom	'çabalarının bir ürünü olarak': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	30253	11	doğru	doğru+Postp+PCDat	doğru+Adj	'doğru anlatılması' = told correctly; no dative, so not Postp+PCDat.	model reviewer	
+trmor2018	30344	27	kadını	kadın+Noun+A3sg+Pnon+Acc	kadın+Noun+A3sg+P3sg+Nom	'dünyanın en güçlü kadını ilan ettiği': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	30553	1	DOĞRU	doğru+Postp+PCDat	doğru+Adj	'doğru anlatılması' = told correctly; no dative, so not Postp+PCDat.	model reviewer	
+trmor2018	30733	2	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2004 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	30806	7	yanları	yan+Noun+A3pl+P3pl+Nom	yan+Noun+A3pl+P3sg+Nom	'Arabaların çoğunun yanları': the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	30883	22	taşıyor	taş+Verb+Pos+Prog1+A3sg	taşı+Verb+Pos+Prog1+A3sg	'önem taşıyor' = bears importance: taşı, not taş.	model reviewer	
+trmor2018	31154	22	ürünleri	ürün+Noun+A3pl+P3pl+Nom	ürün+Noun+A3pl+P3sg+Nom	'Türkçe'nin ... ürünleri ... çevrilecek': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	31749	4	dediği	de+Verb+Pos^DB+Adj+PastPart+P3sg	de+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	31862	3	akrabaları	akraba+Noun+A3pl+P3sg+Nom	akraba+Noun+A3pl+Pnon+Acc	'akrabaları da ihmal etmişizdir' is the object: Acc.	model reviewer	
+trmor2018	31869	4	dediği	de+Verb+Pos^DB+Adj+PastPart+P3sg	de+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	Headless/nominal -DIK clause (e.g. '... oldu mu', '... oluyor', subject of a passive): Noun+PastPart with possessive, not a relative-clause adjective.	model reviewer	
+trmor2018	31915	4	sonunda	sonunda+Adverb	son+Noun+A3sg+P3sg+Loc	'Kitabın sonunda' has a genitive possessor: son+P3sg+Loc, not the adverb 'finally'.	model reviewer	
+trmor2018	32383	5	genelgeleri	genelge+Noun+A3pl+P3sg+Nom	genelge+Noun+A3pl+Pnon+Acc	Acc: Object of göndermek; MEB'in is its subject.	model reviewer, genitive rule review	
+trmor2018	32387	11	katı	kat+Noun+A3sg+Pnon+Acc	kat+Noun+A3sg+P3sg+Nom	'maaşının 2-3 katı' = two-three times of: P3sg.	model reviewer	
+trmor2018	32469	22	meraklıları	merak+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Noun+Zero+A3sg+P3pl+Nom	merak+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Noun+Zero+A3pl+P3sg+Nom	'tırmanışının meraklıları': the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	32517	5	değeri	değer+Noun+A3sg+Pnon+Acc	değer+Noun+A3sg+P3sg+Nom	'Türk parasının ... değeri 100 kabul edilerek': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	32542	12	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	'2005 yılı ikinci yarı': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	32542	18	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2006 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	32546	2	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""1997 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	32546	8	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2005 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	32550	2	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""1997 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	32550	5	alındığında	alın+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Loc	al+Verb^DB+Verb+Pass+Pos^DB+Noun+PastPart+A3sg+P3sg+Loc	'üretimi 100 alındığında' = taken as 100: al+Pass, not alın 'be offended'.	model reviewer	
+trmor2018	32552	10	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2006 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	32557	91	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2006 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	32560	6	ÜFE	üf+Noun+A3sg+Pnon+Dat		ÜFE is an abbreviation (producer price index); gold üf+Dat is wrong.	model reviewer	
+trmor2018	32614	35	politikaları	politika+Noun+A3pl+Pnon+Acc	politika+Noun+A3pl+P3sg+Nom	'Merkez Bankası'nın bu politikaları çok yapıcı': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	32616	10	sorunu	sorun+Noun+A3sg+Pnon+Acc	sorun+Noun+A3sg+P3sg+Nom	'Türkiye'nin ... bir sorunu olan': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	32816	18	ödülü	ödül+Noun+A3sg+Pnon+Acc	ödül+Noun+A3sg+P3sg+Nom	''başarı' ödülü vermesi' (compound): possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	32865	6	içeriği	içerik+Noun+A3sg+Pnon+Acc	içerik+Noun+A3sg+P3sg+Nom	'içeriği ve konusu ne olursa olsun': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	32867	2	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2004 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	33034	25	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2006 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	33061	8	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2007 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	33076	31	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2007 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	33079	12	sürdürdüklerini	sür+Verb^DB+Verb+Caus+Pos^DB+Noun+PastPart+A3pl+P3pl+Acc		'-dıklarını' with a plural subject is A3sg+P3pl.	model reviewer	
+trmor2018	33081	6	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2008 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	33110	12	görüntüleri	görüntü+Noun+A3pl+Pnon+Acc	görüntü+Noun+A3pl+P3sg+Nom	'A.E'nin ... görüntüleri ... teşhis edildi': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	33276	2	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2006 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	33277	10	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2006 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	33341	17	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2005 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	33352	8	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2006 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	33372	10	talebi	talep+Noun+A3sg+Pnon+Acc	talep+Noun+A3sg+P3sg+Nom	'yabancıların talebi biraz artmış': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	33393	14	talebi	talep+Noun+A3sg+Pnon+Acc	talep+Noun+A3sg+P3sg+Nom	'yabancıların talebi biraz artmış': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	33439	4	kararı	karar+Noun+A3sg+Pnon+Acc	karar+Noun+A3sg+P3sg+Nom	'Vakfı'nın bu kararı': possessed noun or compound head, P3sg with no Acc.	model reviewer	
+trmor2018	33450	5	yanları	yan+Noun+A3pl+P3pl+Nom	yan+Noun+A3pl+P3sg+Nom	'Arabaların çoğunun yanları': the possessor is singular or the word heads a compound, so A3pl+P3sg, not P3pl.	model reviewer	
+trmor2018	33749	3	zamanı	zaman+Noun+A3sg+Pnon+Acc	zaman+Noun+A3sg+P3sg+Nom	'bunun zamanı' has a genitive possessor, so P3sg Nom, not Acc.	model reviewer	
+trmor2018	33857	6	güveni	güven+Noun+A3sg+Pnon+Acc	güven+Noun+A3sg+P3sg+Nom	'Onun bana güveni beni sadık ... yapıyor' = his trust in me makes me loyal: subject, P3sg.	model reviewer	
+trmor2018	33894	11	mamülleri	mamül+Adj^DB+Noun+Zero+A3pl+Pnon+Acc	mamül+Adj^DB+Noun+Zero+A3pl+P3sg+Nom	'fındık ve mamülleri ihracatı' = hazelnuts and their products; P3sg, not Acc.	model reviewer	
+trmor2018	33900	26	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2006 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	33970	10	alacağı	al+Verb+Pos^DB+Adj+FutPart+P3sg	alacak+Noun+A3sg+P3sg+Nom	Accounting context: 'şirketin ... alacağı' is the receivable, alacak+P3sg.	model reviewer	
+trmor2018	34031	11	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2006 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	34039	8	yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom	"""2007 yılı"" is a compound, as in TrMor2016 and UD BOUN: P3sg, Nom."	pattern: year + yılı	
+trmor2018	34310	5	faydaları	fayda+Noun+A3pl+P3pl+Nom	fayda+Noun+A3pl+P3sg+Nom	'Yosunun ... faydaları' has a singular genitive possessor: A3pl+P3sg.	model reviewer	
+trmor2018	34485	18	örnekleri	örnek+Noun+A3pl+Pnon+Acc	örnek+Noun+A3pl+P3sg+Nom	'müziklerinin ... örnekleri çalınıyor' is a passive subject with genitive possessor: P3sg.	model reviewer	
+trmor2018	34630	12	çok	çok+Adj	çok+Adverb	'daha çok hatırlarız' modifies a verb: adverb.	model reviewer	
+ud-boun	14	6	uçarlar	uçar	uç	'uçaklar gökyüzünde uçarlar' : uç verb; gold uçar is wrong.	model reviewer	
+ud-boun	45	1	Oluktan	o	oluk	'Oluktan' = from the gutter: oluk; gold lemma o is wrong.	model reviewer	
+ud-boun	47	2	burcu	Burcu	burç	'Aslan burcu' = Leo sign: burç; gold Burcu (name) is wrong.	model reviewer	
+ud-boun	53	28	hatta	hat	hatta	'hatta' = even, conjunction; gold lemma hat is wrong.	model reviewer	
+ud-boun	68	1	Ülkemi	Ülkem	ülke	'Ülkemi' = ülke+P1sg+Acc; gold lemma Ülkem is wrong.	model reviewer	
+ud-boun	77	3	"P""ye"	"P""ye"			model reviewer	
+ud-boun	77	5	tam	ta	tam	'tam zamanı' : tam; gold lemma ta is wrong.	model reviewer	
+ud-boun	84	34	dinini	din(I)	din		model reviewer	
+ud-boun	87	1	II	i	II	'II . GENÇ' is the Roman numeral 2; gold lemma i is wrong.	model reviewer	
+ud-boun	95	1	Doktora	doktora	doktor	'Doktora göre' = according to the doctor: doktor+Dat; gold doktora (PhD) is wrong.	model reviewer	
+ud-boun	101	6	sana	san	sen	'sana getirdim' : pronoun sen+Dat; gold san is wrong.	model reviewer	
+ud-boun	104	6	sinsi	sins	sinsi	'sinsi kışkırtmalar' : sinsi; gold sins is wrong.	model reviewer	
+ud-boun	109	5	saçımı	saçı	saç	'saçımı' = saç+P1sg+Acc; gold saçı is wrong.	model reviewer	
+ud-boun	114	16	çekingen	çeking	çekingen	çekingen is the lemma; gold çeking is wrong.	model reviewer	
+ud-boun	135	7	döner	döner	dön	'yurduna döner' : dön+Aor; gold döner (kebab) is wrong.	model reviewer	
+ud-boun	141	5	üstün	üst	üstün	'hukukun üstün olacağını' = supremacy of law: adjective üstün, not üst.	model reviewer	
+ud-boun	142	12	Herve	Herv	herve	Name Herve; gold Herv is wrong.	model reviewer	
+ud-boun	145	10	ille	il	ille	'ille abartmak' = necessarily: ille, not il.	model reviewer	
+ud-boun	147	11	Tülin'li	Tülin'li	tülin		model reviewer	
+ud-boun	147	12	Caner'li	Caner'li	caner		model reviewer	
+ud-boun	147	17	evindeki	evin	ev	'yaşlılar evindeki' : ev; gold evin is wrong.	model reviewer	
+ud-boun	147	18	Nurhan'lı	Nurhan'lı	nurhan		model reviewer	
+ud-boun	147	19	Oya'lı	Oya'lı	oya		model reviewer	
+ud-boun	148	4	diker	Diker	dik	'elbise diker' : dik+Aor; gold Diker (name) is wrong.	model reviewer	
+ud-boun	149	4	çırpın	çırpın	çırp	'Yumurta ve şekeri çırpın' = whisk: çırp+Imp+A2pl; gold çırpın (flutter) is wrong.	model reviewer	
+ud-boun	162	14	temiz	te	temiz	'temiz havası' : temiz; gold te is wrong.	model reviewer	
+ud-boun	162	20	temiz	te	temiz	'temiz havası' : temiz; gold te is wrong.	model reviewer	
+ud-boun	211	5	füme	fü	füme	'hindi füme' : füme; gold fü is wrong.	model reviewer	
+ud-boun	247	2	Kızım	Kızım	kız	'Kızım' = kız+P1sg; gold lemma Kızım is wrong.	model reviewer	
+ud-boun	248	1	1924'ten	1924'ten	1924		model reviewer	
+ud-boun	269	6	yazarken	yazar	yaz	'kitabını yazarken' : yaz verb; gold yazar is wrong.	model reviewer	
+ud-boun	313	11	giderken	gider	git	'koloniler elinden giderken' : git; gold gider is wrong.	model reviewer	
+ud-boun	322	1	Nesli	Nesli	nesil	'Nesli tükenen' : nesil+P3sg; gold Nesli is wrong.	model reviewer	
+ud-boun	326	16	alın	alın	al	'çoraplar alın' = buy: al+Imp+A2pl; gold alın (forehead) is wrong.	model reviewer	
+ud-boun	332	7	kızartıcı	kızartı	kızart	'yüz kızartıcı' : kızart+Agt; gold kızartı is wrong.	model reviewer	
+ud-boun	349	1	Kelebekler	kelebekler	kelebek	'Kelebekler' : kelebek; gold keeps the plural form.	model reviewer	
+ud-boun	354	9	gelir	gelir	gel	'karar anı gelir çatar' : gel+Aor; gold gelir (income) is wrong.	model reviewer	
+ud-boun	364	11	adını	ad(I)	ad		model reviewer	
+ud-boun	364	17	koyar	koyar	koy	'adını ... koyar' : koy+Aor; gold koyar is wrong.	model reviewer	
+ud-boun	367	2	sonunda	sonunda	son	'Yemek sonunda' = at the end of the meal: son+P3sg+Loc; gold lemma sonunda is wrong.	model reviewer	
+ud-boun	382	6	gitmişti	et	git	'eriyip gitmişti' : git; gold et is wrong.	model reviewer	
+ud-boun	395	5	iken	ik	iken	'yaşında iken' : iken; gold lemma ik is wrong.	model reviewer	
+ud-boun	395	15	birinci	biri	birinci	'birinci parti' : ordinal of bir; gold biri is wrong.	model reviewer	
+ud-boun	409	12	sudan	Sudan	su	'eşek sudan gelinceye kadar' : su+Abl; gold Sudan is wrong.	model reviewer	
+ud-boun	414	3	umuda	umu	umut	'Bir tek umuda' : umut+Dat; gold umu is wrong.	model reviewer	
+ud-boun	420	28	fazladır	faz	fazla	'çok fazladır' : fazla; gold faz is wrong.	model reviewer	
+ud-boun	424	14	burger	burg	burger	burger; gold burg is wrong.	model reviewer	
+ud-boun	428	28	andı	an(II)	an		model reviewer	
+ud-boun	478	1	"""Şimdi"""	"""şimdi"""			model reviewer	
+ud-boun	482	6	kanı	kanı	kan	'tavşan kanı bir çay' : kan+P3sg; gold kanı (opinion) is wrong.	model reviewer	
+ud-boun	506	25	an	an(II)	an		model reviewer	
+ud-boun	511	13	2004'ün	2004'	2004		model reviewer	
+ud-boun	514	1	Sana	san	sen	'sana getirdim' : pronoun sen+Dat; gold san is wrong.	model reviewer	
+ud-boun	525	2	beter	bet	beter	"""Hiroşima'dan beter"" is the adjective beter; gold lemma ""bet"" is truncated."	model reviewer	
+ud-boun	526	3	sayısını	Sayıs	sayı	"""bakanlık sayısını"" is sayı+P3sg+Acc; gold lemma ""Sayıs"" is malformed."	model reviewer	
+ud-boun	527	5	getiriniz	getiri	getir	"""sınıfa getiriniz"" is the imperative of getir (bring to class); gold ""getiri"" (yield) is wrong."	model reviewer	
+ud-boun	555	28	"""18"""	"""18"""			model reviewer	
+ud-boun	559	3	elimden	elim	el	"""elimden kaçtı"" is el+P1sg+Abl (slipped from my hand); gold ""elim"" (painful) is wrong."	model reviewer	
+ud-boun	567	3	sonunda	sonunda	son	'Yemek sonunda' = at the end of the meal: son+P3sg+Loc; gold lemma sonunda is wrong.	model reviewer	
+ud-boun	591	9	tutar	tutar	tut	"""irtibatta tutar"" is tut+Aor (keeps); gold noun ""tutar"" (amount) is wrong."	model reviewer	
+ud-boun	603	2	andaki	anda	an	"""O andaki"" is an+Loc+Rel; gold lemma ""anda"" is malformed."	model reviewer	
+ud-boun	607	23	hayattan	hayat(I)	hayat		model reviewer	
+ud-boun	612	11	iken	ik	iken	'yaşında iken' : iken; gold lemma ik is wrong.	model reviewer	
+ud-boun	621	1	'Devam	'Devam			model reviewer	
+ud-boun	630	16	Kitabü'l	Kitabü'l			model reviewer	
+ud-boun	636	8	yiyecektir	yiyecek	ye	"""üzümleri yiyecektir"" is ye+Fut+Cop (will eat); gold ""yiyecek"" (food) is wrong."	model reviewer	
+ud-boun	640	13	çıkar	çıkar	çık	"""buluşmak üzere çıkar"" is çık+Aor (goes out); gold ""çıkar"" is wrong."	model reviewer	
+ud-boun	644	8	"""büyükler""den"	"""büyükler""den"			model reviewer	
+ud-boun	651	10	tenha	tenh	tenha	"""tenha Torba"" is the adjective tenha; gold lemma ""tenh"" is truncated."	model reviewer	
+ud-boun	657	8	Society'si	Society'	society		model reviewer	
+ud-boun	669	4	basa	Basa	bas	"""basa"" in ""tıka basa"" is the optative of bas-; gold ""Basa"" (capitalized proper) is wrong."	model reviewer	
+ud-boun	670	9	yapın	yapı	yap	"""Beni danışman yapın"" is yap+Imp+A2pl; gold ""yapı"" (building) is wrong."	model reviewer	
+ud-boun	672	1	"""Batı'nın"	"""Batı"	?batı		model reviewer	
+ud-boun	672	2	TIR'ları	TIR'	tır		model reviewer	
+ud-boun	677	10	serinin	ser	seri	"""serinin beşinci maçı"" is seri (series)+Gen; gold ""ser"" is wrong."	model reviewer	
+ud-boun	680	4	adını	ad(I)	ad		model reviewer	
+ud-boun	694	18	elimi	elim	el	"""öteki elimi sırtına"" is el+P1sg+Acc (my other hand); gold ""elim"" is wrong."	model reviewer	
+ud-boun	714	7	benzer	benz	benzer	"""benzer yazarlar"" is the adjective benzer; gold lemma ""benz"" is truncated."	model reviewer	
+ud-boun	714	24	sür'atiyle	sür'at	sürat		model reviewer	
+ud-boun	729	2	Ölürüm	Ölürüm	öl	"""Ölürüm de dönmem"" is öl+Aor+A1sg; gold lemma is the unlemmatized surface form."	model reviewer	
+ud-boun	730	2	benden	bende	ben	"""Kızım benden yemek istedi"" is ben+Pron+Abl; gold ""bende"" is wrong."	model reviewer	
+ud-boun	731	5	doktora	doktor	doktora	"""doktora öğrencisiyim"" is doktora (PhD); gold ""doktor"" is wrong."	model reviewer	
+ud-boun	735	1	Solcu	sol(II)	solcu		model reviewer	
+ud-boun	738	1	Onunla	on	o	"""Onunla beraberlik"" is o+Pron+Ins; gold ""on"" (ten) is wrong."	model reviewer	
+ud-boun	748	2	hayatını	hayat(I)	hayat		model reviewer	
+ud-boun	760	1	Yarım	y	yarım	"""Yarım kereviz"" is the adjective yarım; gold lemma ""y"" is truncated."	model reviewer	
+ud-boun	762	7	çıkarken	çıkar	çık	"""sokaklara çıkarken"" is çık+Aor+While; gold ""çıkar"" is wrong."	model reviewer	
+ud-boun	762	16	Yürüyüşü	yürüyüşü	yürü	"""Rus Yürüyüşü"" is yürüyüş/yürü+P3sg; gold lemma is the inflected surface ""yürüyüşü""."	model reviewer	
+ud-boun	762	18	adlı	ad(II)	ad		model reviewer	
+ud-boun	763	2	hayatındaki	hayat(I)	hayat		model reviewer	
+ud-boun	773	5	düşünür	düşünür	düşün	"""sözcüklerle düşünür, ... duyarız"" is the verb düşün (suspended aorist); gold noun ""düşünür"" (thinker) is wrong."	model reviewer	
+ud-boun	781	15	dersin	ders	de	"""Sen ne dersin"" is de+Aor+A2sg; gold ""ders"" (lesson) is wrong."	model reviewer	
+ud-boun	787	12	yüz	#NAME?	yüz		model reviewer	
+ud-boun	794	2	an	an(II)	an		model reviewer	
+ud-boun	796	1	Dinimizin	din(I)	din		model reviewer	
+ud-boun	799	20	verilmesi	verilmesi	ver	"""karar verilmesi"" is ver+Pass+Inf2+P3sg; gold lemma is the unlemmatized surface form."	model reviewer	
+ud-boun	816	2	Bağı'm	Bağı'm	bağı		model reviewer	
+ud-boun	817	4	erişte	er	erişte	"""1 su bardağı erişte"" is the noun erişte (noodles); gold ""er"" is wrong."	model reviewer	
+ud-boun	824	17	anlama	anlam	anla	"""yolunu anlama çabası"" is anla+Inf2 (effort to understand); gold ""anlam"" is wrong."	model reviewer	
+ud-boun	830	5	gelir	gelir	gel	'karar anı gelir çatar' : gel+Aor; gold gelir (income) is wrong.	model reviewer	
+ud-boun	834	6	hırçın	hırç	hırçın	"""hırçın dalgalar"" is the adjective hırçın; gold lemma ""hırç"" is truncated."	model reviewer	
+ud-boun	835	3	plot'u	plot'	plot		model reviewer	
+ud-boun	835	6	tadından	tat(I)	tat		model reviewer	
+ud-boun	835	7	yenmeyen	yen(II)	yen		model reviewer	
+ud-boun	838	13	hayat	hayat(I)	hayat		model reviewer	
+ud-boun	841	7	sayısında	Sayıs	sayı	"""derginin ... sayısında"" is sayı+P3sg+Loc; gold lemma ""Sayıs"" is malformed."	model reviewer	
+ud-boun	851	1	Altı	al	altı	"""Altı ayaklı"" is the numeral altı (six); gold ""al"" is wrong."	model reviewer	
+ud-boun	854	7	hırçın	hırç	hırçın	"""hırçın dalgalar"" is the adjective hırçın; gold lemma ""hırç"" is truncated."	model reviewer	
+ud-boun	866	1	Umarım	umar	um	"""Umarım"" is um+Aor+A1sg (I hope); gold ""umar"" is wrong."	model reviewer	
+ud-boun	874	27	yaşama	yaşam	yaşa	"""daha geniş bir yaşama potansiyeli"" is yaşa+Inf2 (potential for living); gold ""yaşam"" (+Dat) is wrong."	model reviewer	
+ud-boun	879	4	hayatını	hayat(I)	hayat		model reviewer	
+ud-boun	880	17	zihnimi	zihnî	zihin	"""zihnimi"" is zihin+P1sg+Acc (my mind); gold ""zihnî"" (mental) is wrong."	model reviewer	
+ud-boun	884	1	Umarım	umar	um	"""Umarım"" is um+Aor+A1sg (I hope); gold ""umar"" is wrong."	model reviewer	
+ud-boun	885	7	yapın	yapı	yap	"""Beni danışman yapın"" is yap+Imp+A2pl; gold ""yapı"" (building) is wrong."	model reviewer	
+ud-boun	901	3	kısımları	kısım(I)	kısım		model reviewer	
+ud-boun	901	10	kısımlarını	kısım(I)	kısım		model reviewer	
+ud-boun	919	17	sürüyorlar	sürü	sür	"""jöle sürüyorlar"" is sür (apply); gold ""sürü"" (herd) is wrong."	model reviewer	
+ud-boun	921	3	yapın	yapı	yap	"""Beni danışman yapın"" is yap+Imp+A2pl; gold ""yapı"" (building) is wrong."	model reviewer	
+ud-boun	923	4	bulamadım	bula	bul	"""bulamadım"" is bul+Unable+Past; gold ""bula"" is wrong."	model reviewer	
+ud-boun	938	5	bulamıyoruz	bula	bul	"""salon bulamıyoruz"" is bul+Unable; gold ""bula"" is wrong."	model reviewer	
+ud-boun	939	19	anda	an(II)	an		model reviewer	
+ud-boun	947	3	vurmuştu	et	vur	"""Mehtabın şavkı vurmuştu"" is vur+Narr+Past; gold ""et"" is wrong."	model reviewer	
+ud-boun	948	2	Bizim	Bizim	biz	"""Bizim millet"" is biz+Pron+Gen; gold lemma is the unlemmatized ""Bizim""."	model reviewer	
+ud-boun	948	14	dinine	din(I)	din		model reviewer	
+ud-boun	959	3	çıkarken	çıkar	çık	"""sokaklara çıkarken"" is çık+Aor+While; gold ""çıkar"" is wrong."	model reviewer	
+ud-boun	972	8	hayatımızı	hayat(I)	hayat		model reviewer	
+ud-boun	975	4	atamadan	ata	at	"""üzerimizden atamadan"" is at+WithoutBeingAbleToHaveDoneSo; gold ""ata"" is wrong."	model reviewer	
+ud-boun	979	7	Kur'ân	Kur'ân	kur		model reviewer	
+ud-imst	10	8	kadının	kadı	kadın	"""yirmilerindeki bir kadının aşkına"" is kadın+Gen (woman); gold ""kadı"" (judge) is wrong."	model reviewer	
+ud-imst	37	12	kalbimize	kalbi	kalp	"""kalbimize gömdük"" is kalp+P1pl+Dat; gold ""kalbi"" is wrong."	model reviewer	
+ud-imst	46	10	marks'ın	mark	marks	"""Karl marks'ın"" is the proper noun Marks; gold ""mark"" is wrong."	model reviewer	
+ud-imst	75	2	kalbimde	kalbi	kalp	"""kalbimde"" is kalp+P1sg+Loc; gold ""kalbi"" is wrong."	model reviewer	
+ud-imst	166	4	onların	on	o	"""onların haklılığını"" is o+Pron+A3pl+Gen; gold ""on"" (ten) is wrong."	model reviewer	
+ud-imst	248	2	içindir	iç	için	"""Onun içindir ki"" is the postposition için+Cop; gold ""iç"" is wrong."	model reviewer	
+ud-imst	258	16	kurdu	kurt	kur	"""mahkemeler kurdu"" is kur+Past (set up courts); gold ""kurt"" (wolf) is wrong."	model reviewer	
+ud-imst	333	19	onlarla	on	o	"""onlarla"" is o+Pron+A3pl+Ins; gold ""on"" (ten) is wrong."	model reviewer	
+ud-imst	445	1	?immiş	kim			model reviewer	
+ud-imst	451	1	?imsiniz	kim			model reviewer	
+ud-imst	465	6	üstündeki	üstün	üst	"""üstündeki trençkot"" is üst+P3sg+Loc+Rel; gold ""üstün"" is wrong."	model reviewer	
+ud-imst	508	1	?eydi	ne			model reviewer	
+ud-imst	614	3	?eymiş	ne			model reviewer	
+ud-imst	615	2	dalgınsın	dalgı	dalgın	"""Çok dalgınsın"" is dalgın+Pres+A2sg; gold lemma ""dalgı"" is truncated."	model reviewer	
+ud-imst	628	3	?eymiş	ne			model reviewer	
+ud-imst	672	1	?eymiş	ne			model reviewer	
+ud-imst	705	3	?irerken	gir			model reviewer	
+ud-imst	705	9	geçerken	geçer	geç	"""kapıdan geçerken"" is geç+Aor+While; gold ""geçer"" is wrong."	model reviewer	
+ud-imst	705	10	içim	içim	iç	"""içim ... cızlar"" is iç+P1sg (my insides); gold ""içim"" is wrong."	model reviewer	
+ud-imst	750	2	?imsiniz	kim			model reviewer	
+ud-imst	759	1	?imsiniz	kim			model reviewer	
+ud-imst	768	1	Buyurun	buyuru	buyur	"""Buyurun"" is buyur+Imp+A2pl; gold ""buyuru"" is wrong."	model reviewer	
+ud-imst	854	7	sarardı	sar	sarar	"""rengi kül gibi sarardı"" is sarar- (turn pale)+Past; gold ""sar"" is wrong."	model reviewer	
+ud-imst	937	9	?lırsınız	al			model reviewer	
+ud-imst	961	13	kondu	kon	kondu	"""bir kondu alabilir miyiz"" is the noun kondu (shanty); gold verb ""kon"" is wrong."	model reviewer	
+ud-imst	991	21	çıkarsa	çıkar	çık	'ilginç bir cinayet çıkarsa' = if an interesting murder comes up: çık+Aor+Cond, not çıkar 'remove'.	model reviewer	
