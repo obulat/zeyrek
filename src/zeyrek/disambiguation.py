@@ -259,6 +259,12 @@ _FIRST_AND_SECOND_PERSONS = {"A1sg", "A2sg", "A1pl", "A2pl"}
 _UNKNOWN_GENITIVE = re.compile(r"['’]n?[ıiuü]n$")
 _CLAUSE_PUNCTUATION = {".", ",", ";", ":", "!", "?", "(", ")", '"'}
 _PARTICLES = {"da", "de"}
+# Words that can come between a genitive and the word that takes it, at most three
+# of them: "her" in "vaktinin her dakikasını", "en önemli" in "Türkiye'nin en önemli
+# şehri".
+_MODIFIERS = {PrimaryPos.Adjective, PrimaryPos.Determiner, PrimaryPos.Adverb}
+_MAX_MODIFIERS = 3
+_CONJUNCTIONS = {"ve", "veya", "veyahut", "yahut", "ile"}
 # Verbs that take no object: "olmak", to be, and "bulunmak", to exist.
 _WITHOUT_OBJECT = {"olmak", "bulunmak"}
 
@@ -308,33 +314,122 @@ def _has_free_genitive(
 ) -> bool:
     """
     Whether the clause before the word at `i` has a third-person genitive that no
-    word has taken. The word right after a genitive takes it when it's possessive,
-    as "yardımı" in "vatandaşların yardımı", and so does a verb made a noun with a
-    possessive, such as "durdurduğu" or "olduğu". A possessive genitive takes the
-    one before it and is free itself, so "futbolcunun sözleşmesinin" counts once.
+    word has taken. A possessive word takes the genitive before it, as "yardımı" in
+    "vatandaşların yardımı", also across adjectives and determiners, as "dakikasını"
+    in "vaktinin her dakikasını". A verb made a noun with a possessive, such as
+    "durdurduğu" or "olduğu", takes one too. A possessive genitive takes the one
+    before it and is free itself, so "futbolcunun sözleşmesinin" counts once, and two
+    genitives joined by "ve" or "veya" share a head, as in "programın veya komut
+    dosyasının adını".
 
-    The verb made a noun right after the word takes a genitive too: in "Öğrencilerin
-    bu kitabı okumaları", "Öğrencilerin" is the subject of "okumaları", and "kitabı"
-    is its object.
+    A verb made a noun later in the clause can take the genitive as its subject: in
+    "Öğrencilerin bu kitabı okumaları", "Öğrencilerin" is the subject of "okumaları",
+    and "kitabı" is its object. When the genitive comes right before the word, or
+    only modifiers come between them, it's the word's own.
     """
     start = i
     while start > 0 and not _ends_clause(tokens[start - 1], best[start - 1]):
         start -= 1
     free = 0
     for j in range(start, i):
-        # "da" and "de" can come between them: "bankacıların da önerisiyle".
-        k = j - 1
-        while k > start and tokens[k] in _PARTICLES:
-            k -= 1
+        k = _before_modifiers(tokens, best, j, start)
         takes = free and (
             _is_possessed_clause(best[j])
             or (_is_genitive(tokens[k], best[k]) and _is_possessive(best[j]))
         )
         if _is_genitive(tokens[j], best[j]):
-            free += not takes
+            if not takes and not (free and _joined_genitive(tokens, best, j, start)):
+                free += 1
         elif takes:
             free -= 1
-    return free - _object_of_next_clause(best, i) > 0
+    k = _before_modifiers(tokens, best, i, start)
+    later = (
+        0
+        if k >= start and _is_genitive(tokens[k], best[k])
+        else _later_subjects(tokens, best, i)
+    )
+    return free - max(later, _object_of_next_clause(best, i)) > 0
+
+
+def _before_modifiers(
+    tokens: list[str], best: "list[SingleAnalysis | None]", j: int, start: int
+) -> int:
+    """
+    The index of the word before `j`, past "da" and "de", as in "bankacıların da
+    önerisiyle", and past up to three modifiers.
+    """
+    k = j - 1
+    skipped = 0
+    while k > start and (
+        tokens[k] in _PARTICLES or (skipped < _MAX_MODIFIERS and _is_modifier(best[k]))
+    ):
+        skipped += tokens[k] not in _PARTICLES
+        k -= 1
+    return k
+
+
+def _is_modifier(analysis: "SingleAnalysis | None") -> bool:
+    """
+    An adjective, determiner or adverb without a possessive. A noun doesn't count:
+    "şeklinde" in "sayıların metin şeklinde temsilleri" is the head of "metin" and
+    takes no genitive.
+    """
+    return (
+        analysis is not None
+        and analysis.pos in _MODIFIERS
+        and not _is_possessive(analysis)
+    )
+
+
+def _joined_genitive(
+    tokens: list[str], best: "list[SingleAnalysis | None]", j: int, start: int
+) -> bool:
+    """
+    Whether the genitive at `j` is joined to a genitive before it by "ve", "veya",
+    "ile" or "ya da", with up to two words before it in its own phrase, as "komut" in
+    "programın veya komut dosyasının".
+    """
+    m = j - 1
+    while m > start and j - m <= 2 and _is_compound_part(best[m]):
+        m -= 1
+    if tokens[m].lower() == "da" and m > start and tokens[m - 1].lower() == "ya":
+        m -= 2
+    elif tokens[m].lower() in _CONJUNCTIONS:
+        m -= 1
+    else:
+        return False
+    return m >= start and _is_genitive(tokens[m], best[m])
+
+
+def _is_compound_part(analysis: "SingleAnalysis | None") -> bool:
+    """A modifier, a numeral or a noun without suffixes, such as "komut"."""
+    return analysis is not None and (
+        _is_modifier(analysis)
+        or analysis.pos == PrimaryPos.Numeral
+        or _ids(analysis) == ["Noun", "A3sg"]
+    )
+
+
+def _later_subjects(
+    tokens: list[str], best: "list[SingleAnalysis | None]", i: int
+) -> int:
+    """
+    The verbs made nouns with a possessive after the word at `i`, to the end of its
+    clause, as "hedeflediği" in "TUI'nin bu yıl bu rakamı … çekmeyi hedeflediği".
+    Each can have a genitive before the word as its subject. Participles used as
+    adjectives, such as "verdiği", don't count, as they modify a noun after them.
+    """
+    count = 0
+    for j in range(i + 1, len(best)):
+        if _ends_clause(tokens[j], best[j]):
+            break
+        analysis = best[j]
+        count += (
+            _is_possessed_clause(analysis)
+            and analysis.pos == PrimaryPos.Noun
+            and analysis.dict_item.lemma not in _WITHOUT_OBJECT
+        )
+    return count
 
 
 def _object_of_next_clause(best: "list[SingleAnalysis | None]", i: int) -> bool:

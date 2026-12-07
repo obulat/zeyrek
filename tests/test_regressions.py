@@ -482,6 +482,43 @@ def _choice(analyzer, text, word):
             "istediğiniz",
             "[istemek:Verb] iste:Verb|diğ:PastPart→Adj+iniz:P2pl",
         ),
+        # "yarısındaki" takes "yılın" across "ilk".
+        (
+            (
+                "Örneğin, ilk iki çeyreği gruplandırarak yılın ilk yarısındaki "
+                "satışları dönem satışlarıyla karşılaştırabilirsiniz."
+            ),
+            "satışları",
+            "[satış:Noun] satış:Noun+lar:A3pl+ı:Acc",
+        ),
+        # "listenin veya veritabanının" is one genitive, which "sütununda" takes.
+        (
+            (
+                "Bir listenin veya veritabanının bir sütununda belirttiğiniz "
+                "koşulları karşılayan hücreleri sayar."
+            ),
+            "koşulları",
+            "[koşul:Noun] koşul:Noun+lar:A3pl+ı:Acc",
+        ),
+        # "işleminin" is the subject of "içermeyeceğini", later in the clause.
+        (
+            (
+                "Arama işleminin devre dışı bırakılmış hesapları içerip "
+                "içermeyeceğini belirtir."
+            ),
+            "hesapları",
+            "[hesap:Noun] hesap:Noun+lar:A3pl+ı:Acc",
+        ),
+        # "Maçın" is the possessor of "tarafı", not the subject of a later verb.
+        (
+            (
+                "Maçın tek güzel tarafı ise hafta sonu futbol derbisinden önce bu "
+                "maçta salonu dolduran iki takım taraftarlarının olay çıkarmaması ve "
+                "küfürsüz tezahürat etmeleri oldu."
+            ),
+            "tarafı",
+            "[taraf:Noun] taraf:Noun+A3sg+ı:P3sg",
+        ),
         # Making "numaraları" possessive doesn't change the words around it.
         (
             "Sirkin esas numaraları yine kirli olacak.",
