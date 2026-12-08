@@ -505,7 +505,8 @@ from a3sg_S
   # evi, odası, CEO'su
   -> p3sg_S "+sI" if p3PossessionCond
   # camii, sanayii. Not in Zemberek, which has these as words of their own.
-  -> p3sg_S "i" if P3sgWithoutS
+  # Not after a derivation: "sanayicii" is not a word.
+  -> p3sg_S "i" if P3sgWithoutS and not HasDerivation
   # "zeytinyağı" has two analyses. Pnon and P3sg.
   -> p3sg_S if CompoundP3sg
   # evimiz

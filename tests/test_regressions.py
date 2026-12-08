@@ -739,6 +739,11 @@ def test_possessive_of_an_arabic_word_has_its_lemma(analyzer, word, lemma):
     assert lemmas(analyzer, word) == [lemma]
 
 
+@pytest.mark.parametrize("word", ["sanayicii", "sanayilii", "camicii", "bayicilii"])
+def test_older_possessive_of_an_arabic_word_not_after_a_derivation(analyzer, word):
+    assert lemmas(analyzer, word) == ["Unk"]
+
+
 def test_older_possessive_of_an_arabic_word_has_one_analysis(analyzer):
     assert [parse.formatted for parse in analyzer.analyze_word("camiine")] == [
         "[cami:Noun] cami:Noun+A3sg+i:P3sg+ne:Dat"
