@@ -59713,7 +59713,7 @@ ki	ki+Conj
 sabahın	sabah+Noun+A3sg+Pnon+Gen	sabah+Noun+A3sg+P2sg+Nom
 ilk	ilk+Adj	ilk+Adverb
 ışıklarıyla	ışık+Noun+A3pl+P3sg+Ins	ışık+Noun+A3sg+P3pl+Ins	ışık+Noun+A3pl+P3pl+Ins	ışıkla+Verb+Pos^DB+Adj+AorPart^DB+Noun+Zero+A3sg+P3sg+Ins
-kileri	kiler+Noun+A3sg+P3sg+Nom	kiler+Noun+A3sg+Pnon+Acc
+kileri	kiler+Noun+A3sg+Pnon+Acc	kiler+Noun+A3sg+P3sg+Nom
 soymam	soy+Verb+Neg+Aor+A1sg	soy+Verb+Pos^DB+Noun+Inf2+A3sg+P1sg+Nom
 gerekecekti	gerek+Verb+Pos+Fut+Past+A3sg
 .	.+Punct
@@ -83403,7 +83403,7 @@ en	en+Adverb	en+Noun+A3sg+Pnon+Nom
 iyi	iyi+Adj	i+Noun+A3sg+Pnon+Acc
 yüreklisi	yürek+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Noun+Zero+A3sg+P3sg+Nom	yürek+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Adj+JustLike
 olan	ol+Verb+Pos^DB+Adj+PresPart
-doktoru	doktor+Noun+A3sg+P3sg+Nom	doktor+Noun+A3sg+Pnon+Acc
+doktoru	doktor+Noun+A3sg+Pnon+Acc	doktor+Noun+A3sg+P3sg+Nom
 pek	pek+Adverb
 şaşırtan	şaşır+Verb^DB+Verb+Caus+Pos^DB+Adj+PresPart
 muzip	muzip+Adj
@@ -114068,7 +114068,7 @@ biçimlendirmek	biçim+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire^DB+Verb+Caus+Pos^DB+No
 üzere	üzere+Postp+PCNom
 geçici	geçici+Adj	geç+Verb+Pos^DB+Noun+Agt+A3sg+Pnon+Nom	geç+Verb+Pos^DB+Adj+Agt
 olarak	ol+Verb+Pos^DB+Adverb+ByDoingSo
-düzeni	düzen+Noun+A3sg+P3sg+Nom	düz+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+P3sg+Nom	düz+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+Pnon+Acc	düzen+Noun+A3sg+Pnon+Acc
+düzeni	düzen+Noun+A3sg+Pnon+Acc	düzen+Noun+A3sg+P3sg+Nom	düz+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+P3sg+Nom	düz+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+Pnon+Acc
 değiştirme	değiş+Verb^DB+Verb+Caus+Pos^DB+Noun+Inf2+A3sg+Pnon+Nom	değiş+Verb^DB+Verb+Caus+Neg+Imp+A2sg
 gereksinimi	gereksinim+Noun+A3sg+P3sg+Nom	gereksinim+Noun+A3sg+Pnon+Acc
 duyabilirsiniz	duy+Verb+Pos^DB+Verb+Able+Aor+A2pl	duy+Verb+Pos^DB+Verb+Able^DB+Adj+AorPart^DB+Verb+Zero+Pres+A2pl
@@ -135027,7 +135027,7 @@ bir	bir+Det	bir+Adverb	bir+Num+Card	bir+Adj
 hücre	hücre+Noun+A3sg+Pnon+Nom
 aralığındaki	aralık+Noun+A3sg+P3sg+Loc^DB+Adj+Rel	aralık+Noun+A3sg+P2sg+Loc^DB+Adj+Rel
 bir	bir+Det	bir+Adverb	bir+Num+Card	bir+Adj
-koşulu	koşul+Noun+A3sg+P3sg+Nom	koşu+Noun+A3sg+Pnon+Nom^DB+Adj+With	koşul+Noun+A3sg+Pnon+Acc
+koşulu	koşul+Noun+A3sg+Pnon+Acc	koşul+Noun+A3sg+P3sg+Nom	koşu+Noun+A3sg+Pnon+Nom^DB+Adj+With
 karşılayan	karşıla+Verb+Pos^DB+Adj+PresPart
 bir	bir+Det	bir+Adverb	bir+Num+Card	bir+Adj
 hücre	hücre+Noun+A3sg+Pnon+Nom
@@ -140348,7 +140348,7 @@ eşittir	eşit+Adj^DB+Verb+Zero+Pres+A3sg+Cop
 işaretinin	işaret+Noun+A3sg+P3sg+Gen	işaret+Noun+A3sg+P2sg+Gen
 sağ	sağ+Noun+A3sg+Pnon+Nom	sağ+Verb+Pos+Imp+A2sg	sağ+Adj
 tarafındaki	taraf+Noun+A3sg+P3sg+Loc^DB+Adj+Rel	taraf+Noun+A3sg+P2sg+Loc^DB+Adj+Rel
-değeri	değer+Noun+A3sg+P3sg+Nom	değ+Verb+Pos^DB+Adj+AorPart^DB+Noun+Zero+A3sg+P3sg+Nom	değer+Noun+A3sg+Pnon+Acc
+değeri	değer+Noun+A3sg+Pnon+Acc	değer+Noun+A3sg+P3sg+Nom	değ+Verb+Pos^DB+Adj+AorPart^DB+Noun+Zero+A3sg+P3sg+Nom
 kopyalayın	kopyala+Verb+Pos+Imp+A2pl
 ve	ve+Conj
 ardından	ardından+Adverb	art+Noun+A3sg+P3sg+Abl	art+Noun+A3sg+P2sg+Abl
@@ -158895,7 +158895,7 @@ geçmişteki	geçmiş+Noun+A3sg+Pnon+Loc^DB+Adj+Rel	geç+Verb+Pos^DB+Adj+NarrPar
 kullanımlarıyla	kullanım+Noun+A3pl+P3sg+Ins	kullanım+Noun+A3sg+P3pl+Ins	kullanım+Noun+A3pl+P3pl+Ins
 en	en+Adverb	en+Noun+A3sg+Pnon+Nom
 fazla	fazla+Adj	faz+Noun+A3sg+Pnon+Ins	fazla+Adverb	fazla+Postp+PCAbl
-uyumluluğu	uyum+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Noun+Ness+A3sg+P3sg+Nom	uyum+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Noun+Ness+A3sg+Pnon+Acc
+uyumluluğu	uyum+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Noun+Ness+A3sg+Pnon+Acc	uyum+Noun+A3sg+Pnon+Nom^DB+Adj+With^DB+Noun+Ness+A3sg+P3sg+Nom
 sağlar	sağla+Verb+Pos+Aor+A3sg	sağ+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A3pl	sağ+Noun+A3pl+Pnon+Nom	sağla+Verb+Pos^DB+Adj+AorPart
 ,	,+Punct
 ancak	ancak+Conj	ancak+Adverb
@@ -174038,7 +174038,7 @@ grubunda	grup+Noun+A3sg+P3sg+Loc	grup+Noun+A3sg+P2sg+Loc
 olmayan	ol+Verb+Neg^DB+Adj+PresPart
 bir	bir+Det	bir+Adverb	bir+Num+Card	bir+Adj
 özel	özel+Adj
-grubu	grup+Noun+A3sg+P3sg+Nom	grup+Noun+A3sg+Pnon+Acc
+grubu	grup+Noun+A3sg+Pnon+Acc	grup+Noun+A3sg+P3sg+Nom
 sildiğinizde	sil+Verb+Pos^DB+Noun+PastPart+A3sg+P2pl+Loc
 ,	,+Punct
 silinen	sil+Verb^DB+Verb+Pass+Pos^DB+Adj+PresPart
@@ -190344,7 +190344,7 @@ için	için+Postp+PCNom	iç+Noun+A3sg+P2sg+Nom	iç+Noun+A3sg+Pnon+Gen	iç+Verb+P
 istediğiniz	iste+Verb+Pos^DB+Adj+PastPart+P2pl	iste+Verb+Pos^DB+Noun+PastPart+A3sg+P2pl+Nom
 resmi	resim+Noun+A3sg+Pnon+Acc	resim+Noun+A3sg+P3sg+Nom	resmi+Adj
 veya	veya+Conj
-rengi	renk+Noun+A3sg+P3sg+Nom	renk+Noun+A3sg+Pnon+Acc
+rengi	renk+Noun+A3sg+Pnon+Acc	renk+Noun+A3sg+P3sg+Nom
 tıklatın	tıklat+Verb+Pos+Imp+A2pl	tıkla+Verb^DB+Verb+Caus+Pos+Imp+A2pl
 .	.+Punct
 </S>
@@ -199287,7 +199287,7 @@ Konuk	konuk+Noun+A3sg+Pnon+Nom	Konuk+Noun+Prop+A3sg+Pnon+Nom
 hesabı	hesap+Noun+A3sg+Pnon+Acc	hesap+Noun+A3sg+P3sg+Nom
 için	için+Postp+PCNom	iç+Noun+A3sg+P2sg+Nom	iç+Noun+A3sg+Pnon+Gen	iç+Verb+Pos+Imp+A2pl	için+Postp+PCGen
 yapılandırılan	yapı+Noun+A3sg+Pnon+Nom^DB+Verb+Acquire^DB+Verb+Caus^DB+Verb+Pass+Pos^DB+Adj+PresPart	yapılandır+Verb^DB+Verb+Pass+Pos^DB+Adj+PresPart
-izinleri	izin+Noun+A3pl+P3pl+Nom	izin+Noun+A3pl+Pnon+Acc	izin+Noun+A3pl+P3sg+Nom	izin+Noun+A3sg+P3pl+Nom
+izinleri	izin+Noun+A3pl+Pnon+Acc	izin+Noun+A3pl+P3pl+Nom	izin+Noun+A3pl+P3sg+Nom	izin+Noun+A3sg+P3pl+Nom
 kullanarak	kullan+Verb+Pos^DB+Adverb+ByDoingSo
 ağa	ağ+Noun+A3sg+Pnon+Dat	ağ+Verb+Pos+Opt+A3sg	ağa+Noun+A3sg+Pnon+Nom
 bağlanabileceğini	bağla+Verb^DB+Verb+Pass+Pos^DB+Verb+Able^DB+Noun+FutPart+A3sg+P3sg+Acc	bağla+Verb^DB+Verb+Pass+Pos^DB+Verb+Able^DB+Noun+FutPart+A3sg+P2sg+Acc
@@ -200361,7 +200361,7 @@ Sıranın	sıra+Noun+A3sg+Pnon+Gen	sıra+Noun+A3sg+P2sg+Gen
 yalnızca	yalnızca+Adverb	yalnız+Adj^DB+Adverb+Ly	yalnız+Adj^DB+Adj+AsIf
 kimliği	kimlik+Noun+A3sg+P3sg+Nom	kimlik+Noun+A3sg+Pnon+Acc
 doğrulanan	doğrula+Verb^DB+Verb+Pass+Pos^DB+Adj+PresPart
-iletileri	ileti+Noun+A3pl+P3pl+Nom	ileti+Noun+A3pl+Pnon+Acc	ileti+Noun+A3pl+P3sg+Nom	ileti+Noun+A3sg+P3pl+Nom
+iletileri	ileti+Noun+A3pl+Pnon+Acc	ileti+Noun+A3pl+P3pl+Nom	ileti+Noun+A3pl+P3sg+Nom	ileti+Noun+A3sg+P3pl+Nom
 alıp	al+Verb+Pos^DB+Adverb+AfterDoingSo
 almayacağını	al+Verb+Neg^DB+Noun+FutPart+A3sg+P3sg+Acc	al+Verb+Neg^DB+Noun+FutPart+A3sg+P2sg+Acc
 belirtir	belir+Verb^DB+Verb+Caus+Pos+Aor+A3sg	belir+Verb^DB+Verb+Caus+Pos^DB+Adj+AorPart
@@ -213607,7 +213607,7 @@ işleminin	işlem+Noun+A3sg+P3sg+Gen	işlem+Noun+A3sg+P2sg+Gen
 devre	devre+Noun+A3sg+Pnon+Nom	devir+Noun+A3sg+Pnon+Dat
 dışı	dış+Noun+A3sg+P3sg+Nom	dış+Noun+A3sg+Pnon+Acc	dışı+Adj
 bırakılmış	bırak+Verb^DB+Verb+Pass+Pos^DB+Adj+NarrPart	bırak+Verb^DB+Verb+Pass+Pos+Narr+A3sg
-hesapları	hesap+Noun+A3pl+P3sg+Nom	hesap+Noun+A3pl+Pnon+Acc	hesap+Noun+A3sg+P3pl+Nom	hesap+Noun+A3pl+P3pl+Nom	hesapla+Verb+Pos^DB+Adj+AorPart^DB+Noun+Zero+A3sg+P3sg+Nom
+hesapları	hesap+Noun+A3pl+Pnon+Acc	hesap+Noun+A3pl+P3sg+Nom	hesap+Noun+A3sg+P3pl+Nom	hesap+Noun+A3pl+P3pl+Nom	hesapla+Verb+Pos^DB+Adj+AorPart^DB+Noun+Zero+A3sg+P3sg+Nom
 içerip	içer+Verb+Pos^DB+Adverb+AfterDoingSo
 içermeyeceğini	içer+Verb+Neg^DB+Noun+FutPart+A3sg+P3sg+Acc	içer+Verb+Neg^DB+Noun+FutPart+A3sg+P2sg+Acc
 belirtir	belir+Verb^DB+Verb+Caus+Pos+Aor+A3sg	belir+Verb^DB+Verb+Caus+Pos^DB+Adj+AorPart
@@ -239448,7 +239448,7 @@ ve	ve+Conj
 kamyonların	kamyon+Noun+A3pl+Pnon+Gen	kamyon+Noun+A3pl+P2sg+Nom
 yollarda	yol+Noun+A3pl+Pnon+Loc
 yarattığı	yarat+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	yara+Verb^DB+Verb+Caus+Pos^DB+Adj+PastPart+P3sg	yara+Verb^DB+Verb+Caus+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom	yarat+Verb+Pos^DB+Adj+PastPart+P3sg
-terörü	terör+Noun+A3sg+P3sg+Nom	terör+Noun+A3sg+Pnon+Acc
+terörü	terör+Noun+A3sg+Pnon+Acc	terör+Noun+A3sg+P3sg+Nom
 konu	konu+Noun+A3sg+Pnon+Nom
 aldığım	al+Verb+Pos^DB+Adj+PastPart+P1sg	al+Verb+Pos^DB+Noun+PastPart+A3sg+P1sg+Nom
 yazının	yazı+Noun+A3sg+Pnon+Gen	yaz+Noun+A3sg+P3sg+Gen	yaz+Noun+A3sg+P2sg+Gen	yazı+Noun+A3sg+P2sg+Gen	yazın+Noun+A3sg+P2sg+Nom	yazın+Noun+A3sg+Pnon+Gen
@@ -284120,7 +284120,7 @@ bir	bir+Det	bir+Adverb	bir+Num+Card	bir+Adj
 fayın	fay+Noun+A3sg+Pnon+Gen	fay+Noun+A3sg+P2sg+Nom
 bulunması	bulun+Verb+Pos^DB+Noun+Inf2+A3sg+P3sg+Nom	bul+Verb^DB+Verb+Pass+Pos^DB+Noun+Inf2+A3sg+P3sg+Nom
 gerektiğine	gerek+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Dat	gerek+Verb+Pos^DB+Noun+PastPart+A3sg+P2sg+Dat
-dikkati	dikkat+Noun+A3sg+P3sg+Nom	dikkat+Noun+A3sg+Pnon+Acc
+dikkati	dikkat+Noun+A3sg+Pnon+Acc	dikkat+Noun+A3sg+P3sg+Nom
 çekti	çek+Verb+Pos+Past+A3sg	çek+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Past+A3sg
 .	.+Punct
 </S>
@@ -300466,7 +300466,7 @@ diğer	diğer+Adj
 partinin	parti+Noun+A3sg+Pnon+Gen	parti+Noun+A3sg+P2sg+Gen
 herhangi	herhangi+Adj
 birisiyle	biri+Pron+Quant+A3sg+P3sg+Ins
-hükümeti	hükümet+Noun+A3sg+P3sg+Nom	hükümet+Noun+A3sg+Pnon+Acc
+hükümeti	hükümet+Noun+A3sg+Pnon+Acc	hükümet+Noun+A3sg+P3sg+Nom
 kurabiliyor	kur+Verb+Pos^DB+Verb+Able+Prog1+A3sg
 .	.+Punct
 </S>
@@ -326930,7 +326930,7 @@ trendinin	trend+Noun+A3sg+P3sg+Gen	trend+Noun+A3sg+P2sg+Gen
 fütüristik	fütüristik+Adj
 varyasyonları	varyasyon+Noun+A3pl+P3sg+Nom	varyasyon+Noun+A3pl+Pnon+Acc	varyasyon+Noun+A3sg+P3pl+Nom	varyasyon+Noun+A3pl+P3pl+Nom
 sert	sert+Adj
-kontrastları	kontrast+Adj^DB+Noun+Zero+A3pl+P3sg+Nom	kontrast+Adj^DB+Noun+Zero+A3pl+P3pl+Nom	kontrast+Adj^DB+Noun+Zero+A3sg+P3pl+Nom	kontrast+Adj^DB+Noun+Zero+A3pl+Pnon+Acc
+kontrastları	kontrast+Adj^DB+Noun+Zero+A3pl+Pnon+Acc	kontrast+Adj^DB+Noun+Zero+A3pl+P3sg+Nom	kontrast+Adj^DB+Noun+Zero+A3pl+P3pl+Nom	kontrast+Adj^DB+Noun+Zero+A3sg+P3pl+Nom
 seviyor	sev+Verb+Pos+Prog1+A3sg
 .	.+Punct
 </S>
@@ -360122,7 +360122,7 @@ vererek	ver+Verb+Pos^DB+Adverb+ByDoingSo
 hem	hem+Conj	hem+Adverb
 de	de+Conj	de+Verb+Pos+Imp+A2sg
 simülasyonlarla	simülasyon+Noun+A3pl+Pnon+Ins
-öğrencileri	öğrenci+Noun+A3pl+P3sg+Nom	öğrenci+Noun+A3pl+Pnon+Acc	öğrenci+Noun+A3sg+P3pl+Nom	öğrenci+Noun+A3pl+P3pl+Nom
+öğrencileri	öğrenci+Noun+A3pl+Pnon+Acc	öğrenci+Noun+A3pl+P3sg+Nom	öğrenci+Noun+A3sg+P3pl+Nom	öğrenci+Noun+A3pl+P3pl+Nom
 düşünmeye	düşün+Verb+Pos^DB+Noun+Inf2+A3sg+Pnon+Dat	düşün+Verb+Neg+Opt+A3sg
 zorladığını	zorla+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Acc	zorla+Verb+Pos^DB+Noun+PastPart+A3sg+P2sg+Acc
 kaydediyor	kaydet+Verb+Pos+Prog1+A3sg
@@ -360884,7 +360884,7 @@ bir	bir+Det	bir+Adverb	bir+Num+Card	bir+Adj
 tarafında	taraf+Noun+A3sg+P3sg+Loc	taraf+Noun+A3sg+P2sg+Loc
 yer	yer+Noun+A3sg+Pnon+Nom	ye+Verb+Pos+Aor+A3sg	ye+Verb+Pos^DB+Adj+AorPart	yer+Verb+Pos+Imp+A2sg
 alan	alan+Noun+A3sg+Pnon+Nom	al+Verb+Pos^DB+Adj+PresPart	ala+Noun+A3sg+P2sg+Nom	ala+Adj^DB+Noun+Zero+A3sg+P2sg+Nom
-boşluğu	boşluk+Noun+A3sg+P3sg+Nom	boş+Adj^DB+Noun+Ness+A3sg+Pnon+Acc	boş+Adj^DB+Noun+Ness+A3sg+P3sg+Nom	boşluk+Noun+A3sg+Pnon+Acc
+boşluğu	boşluk+Noun+A3sg+Pnon+Acc	boşluk+Noun+A3sg+P3sg+Nom	boş+Adj^DB+Noun+Ness+A3sg+Pnon+Acc	boş+Adj^DB+Noun+Ness+A3sg+P3sg+Nom
 doldurmaya	dol+Verb^DB+Verb+Caus+Pos^DB+Noun+Inf2+A3sg+Pnon+Dat	dol+Verb^DB+Verb+Caus+Neg+Opt+A3sg
 yetmeyen	yet+Verb+Neg^DB+Adj+PresPart
 bir	bir+Det	bir+Adverb	bir+Num+Card	bir+Adj
@@ -373668,7 +373668,7 @@ polisin	polis+Noun+A3sg+Pnon+Gen	polis+Noun+A3sg+P2sg+Nom
 linç	linç+Noun+A3sg+Pnon+Nom
 girişimine	girişim+Noun+A3sg+P3sg+Dat	girişim+Noun+A3sg+P2sg+Dat
 hedef	hedef+Noun+A3sg+Pnon+Nom
-olanları	ol+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+P3pl+Nom	ol+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+P3pl+Nom	ol+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+P3sg+Nom	ol+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+Pnon+Acc
+olanları	ol+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+Pnon+Acc	ol+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+P3pl+Nom	ol+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+P3pl+Nom	ol+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3pl+P3sg+Nom
 gözaltına	gözaltı+Noun+A3sg+P3sg+Dat	gözaltı+Noun+A3sg+P2sg+Dat
 alırken	al+Verb+Pos+Aor^DB+Adverb+While
 neden	neden+Noun+A3sg+Pnon+Nom	ne+Pron+Ques+A3sg+Pnon+Abl	neden+Adverb
@@ -375161,7 +375161,7 @@ ekonomik	ekonomik+Adj
 politikalarıyla	politika+Noun+A3pl+P3sg+Ins	politika+Noun+A3sg+P3pl+Ins	politika+Noun+A3pl+P3pl+Ins
 meşgul	meşgul+Adj
 ve	ve+Conj
-uygarlığı	uygar+Adj^DB+Noun+Ness+A3sg+P3sg+Nom	uygar+Adj^DB+Noun+Ness+A3sg+Pnon+Acc
+uygarlığı	uygar+Adj^DB+Noun+Ness+A3sg+Pnon+Acc	uygar+Adj^DB+Noun+Ness+A3sg+P3sg+Nom
 bir	bir+Det	bir+Adverb	bir+Num+Card	bir+Adj
 anda	an+Noun+A3sg+Pnon+Loc	ant+Noun+A3sg+Pnon+Dat
 yadsıyan	yadsı+Verb+Pos^DB+Adj+PresPart
@@ -413686,7 +413686,7 @@ derbisinden	derbi+Noun+A3sg+P3sg+Abl
 önce	önce+Adverb	önce+Postp+PCAbl	önce+Noun+A3sg+Pnon+Nom
 bu	bu+Det	bu+Pron+Demons+A3sg+Pnon+Nom
 maçta	maç+Noun+A3sg+Pnon+Loc
-salonu	salon+Noun+A3sg+P3sg+Nom	salon+Noun+A3sg+Pnon+Acc
+salonu	salon+Noun+A3sg+Pnon+Acc	salon+Noun+A3sg+P3sg+Nom
 dolduran	dol+Verb^DB+Verb+Caus+Pos^DB+Adj+PresPart
 iki	iki+Num+Card
 takım	takım+Noun+A3sg+Pnon+Nom	tak+Noun+A3sg+Pnon+Nom^DB+Verb+Zero+Pres+A1sg	tak+Noun+A3sg+P1sg+Nom	takı+Noun+A3sg+P1sg+Nom
@@ -486491,7 +486491,7 @@ MEB'in	Meb+Noun+Prop+A3sg+Pnon+Gen
 gerekli	gerek+Noun+A3sg+Pnon+Nom^DB+Adj+With
 yönetmelik	yönetmelik+Noun+A3sg+Pnon+Nom
 ve	ve+Conj
-genelgeleri	genelge+Noun+A3pl+P3sg+Nom	genelge+Noun+A3pl+Pnon+Acc	genelge+Noun+A3sg+P3pl+Nom	genelge+Noun+A3pl+P3pl+Nom
+genelgeleri	genelge+Noun+A3pl+Pnon+Acc	genelge+Noun+A3pl+P3sg+Nom	genelge+Noun+A3sg+P3pl+Nom	genelge+Noun+A3pl+P3pl+Nom
 illere	il+Noun+A3pl+Pnon+Dat
 göndermesi	gönder+Verb+Pos^DB+Noun+Inf2+A3sg+P3sg+Nom
 sorunu	sorun+Noun+A3sg+Pnon+Acc	soru+Noun+A3sg+P2sg+Acc	sorun+Noun+A3sg+P3sg+Nom
@@ -489650,7 +489650,7 @@ Tespit	tespit+Noun+A3sg+Pnon+Nom
 Anketi	anket+Noun+A3sg+P3sg+Nom	anket+Noun+A3sg+Pnon+Acc
 Raporu'nun	Rapor+Noun+Prop+A3sg+P3sg+Gen	Rapor+Noun+A3sg+P3sg+Prop+Gen
 2005	2005+Num+Card
-yılı	yıl+Noun+A3sg+Pnon+Acc	yıl+Noun+A3sg+P3sg+Nom
+yılı	yıl+Noun+A3sg+P3sg+Nom	yıl+Noun+A3sg+Pnon+Acc
 ikinci	ikinci+Num+Ord
 yarı	yarı+Adj	yar+Noun+A3sg+P3sg+Nom	yar+Noun+A3sg+Pnon+Acc	yarı+Noun+A3sg+Pnon+Nom
 sonuçlarını	sonuç+Noun+A3pl+P3sg+Acc	sonuç+Noun+A3pl+P2sg+Acc	sonuç+Noun+A3sg+P3pl+Acc	sonuç+Noun+A3pl+P3pl+Acc
@@ -495093,7 +495093,7 @@ başkanlarına	başkan+Noun+A3pl+P3sg+Dat	başkan+Noun+A3pl+P2sg+Dat	başkan+Nou
 '	'+Punct
 başarı	başarı+Noun+A3sg+Pnon+Nom
 '	'+Punct
-ödülü	ödül+Noun+A3sg+Pnon+Acc	ödül+Noun+A3sg+P3sg+Nom
+ödülü	ödül+Noun+A3sg+P3sg+Nom	ödül+Noun+A3sg+Pnon+Acc
 vermesiyle	ver+Verb+Pos^DB+Noun+Inf2+A3sg+P3sg+Ins
 ilgili	ilgi+Noun+A3sg+Pnon+Nom^DB+Adj+With	ilgili+Noun+A3sg+Pnon+Nom
 olarak	ol+Verb+Pos^DB+Adverb+ByDoingSo
@@ -496137,7 +496137,7 @@ diğer	diğer+Adj
 hiçbir	hiçbir+Det
 alanında	alan+Noun+A3sg+P3sg+Loc	al+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+P3sg+Loc	al+Verb+Pos^DB+Adj+PresPart^DB+Noun+Zero+A3sg+P2sg+Loc	alan+Noun+A3sg+P2sg+Loc
 da	da+Conj
-içeriği	içerik+Noun+A3sg+Pnon+Acc	içerik+Noun+A3sg+P3sg+Nom
+içeriği	içerik+Noun+A3sg+P3sg+Nom	içerik+Noun+A3sg+Pnon+Acc
 ve	ve+Conj
 konusu	konu+Noun+A3sg+P3sg+Nom	konu+Noun+A3sg+Pnon+Nom^DB+Adj+JustLike
 ne	ne+Pron+Ques+A3sg+Pnon+Nom	ne+Adverb	ne+Conj	ne+Adj
@@ -500888,7 +500888,7 @@ isterken	iste+Verb+Pos+Aor^DB+Adverb+While	ister+Noun+A3sg+Pnon+Nom^DB+Verb+Zero
 ATM	Atm+Noun+Prop+A3sg+Pnon+Nom
 kamerasının	kamera+Noun+A3sg+P3sg+Gen
 kaydettiği	kaydet+Verb+Pos^DB+Adj+PastPart+P3sg	kaydet+Verb+Pos^DB+Noun+PastPart+A3sg+P3sg+Nom
-görüntüleri	görüntü+Noun+A3pl+Pnon+Acc	görüntü+Noun+A3pl+P3sg+Nom	görüntü+Noun+A3sg+P3pl+Nom	görüntü+Noun+A3pl+P3pl+Nom	görüntüle+Verb+Pos^DB+Adj+AorPart^DB+Noun+Zero+A3sg+P3sg+Nom
+görüntüleri	görüntü+Noun+A3pl+P3sg+Nom	görüntü+Noun+A3pl+Pnon+Acc	görüntü+Noun+A3sg+P3pl+Nom	görüntü+Noun+A3pl+P3pl+Nom	görüntüle+Verb+Pos^DB+Adj+AorPart^DB+Noun+Zero+A3sg+P3sg+Nom
 ,	,+Punct
 daha	daha+Adverb	daha+Noun+A3sg+Pnon+Nom
 önce	önce+Adverb	önce+Postp+PCAbl	önce+Noun+A3sg+Pnon+Nom
@@ -517137,7 +517137,7 @@ yüzde	yüzde+Noun+A3sg+Pnon+Nom	yüz+Num+Card^DB+Noun+Zero+A3sg+Pnon+Loc	yüz+N
 gerileyen	gerile+Verb+Pos^DB+Adj+PresPart
 fındık	fındık+Noun+A3sg+Pnon+Nom
 ve	ve+Conj
-mamülleri	mamül+Adj^DB+Noun+Zero+A3pl+Pnon+Acc	mamül+Adj^DB+Noun+Zero+A3pl+P3pl+Nom	mamül+Adj^DB+Noun+Zero+A3pl+P3sg+Nom	mamül+Adj^DB+Noun+Zero+A3sg+P3pl+Nom
+mamülleri	mamül+Adj^DB+Noun+Zero+A3pl+P3sg+Nom	mamül+Adj^DB+Noun+Zero+A3pl+Pnon+Acc	mamül+Adj^DB+Noun+Zero+A3pl+P3pl+Nom	mamül+Adj^DB+Noun+Zero+A3sg+P3pl+Nom
 ihracatını	ihracat+Noun+A3sg+P3sg+Acc	ihracat+Noun+A3sg+P2sg+Acc
 ,	,+Punct
 yüzde	yüzde+Noun+A3sg+Pnon+Nom	yüz+Num+Card^DB+Noun+Zero+A3sg+Pnon+Loc	yüz+Noun+A3sg+Pnon+Loc
