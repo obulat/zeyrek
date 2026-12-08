@@ -519,6 +519,29 @@ def _choice(analyzer, text, word):
             "tarafı",
             "[taraf:Noun] taraf:Noun+A3sg+ı:P3sg",
         ),
+        # After a singular genitive, "eserlerini" is "his works", not "their work".
+        (
+            "Gece sadece Zeki Müren'in unutulmaz eserlerini seslendirecek.",
+            "eserlerini",
+            "[eser:Noun] eser:Noun+ler:A3pl+i:P3sg+ni:Acc",
+        ),
+        (
+            "Kadın adamın söylediklerini yazdı.",
+            "söylediklerini",
+            "[söylemek:Verb] söyle:Verb|dik:PastPart→Noun+ler:A3pl+i:P3sg+ni:Acc",
+        ),
+        # "gücün" is the subject of "olduğunu": the power is in their hands.
+        (
+            "Kimileri dünyadaki gücün ellerinde olduğunu bilir.",
+            "ellerinde",
+            "[el:Noun] el:Noun+A3sg+leri:P3pl+nde:Loc",
+        ),
+        # A plural genitive leaves "their book" as it is.
+        (
+            "Çocukların kitaplarını okudum.",
+            "kitaplarını",
+            "[kitap:Noun] kitap:Noun+A3sg+ları:P3pl+nı:Acc",
+        ),
         # Making "numaraları" possessive doesn't change the words around it.
         (
             "Sirkin esas numaraları yine kirli olacak.",
