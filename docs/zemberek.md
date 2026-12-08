@@ -168,6 +168,21 @@ was worse on every corpus. Looking at whether the verb takes an object would add
 all of these, but it needs a list of which verbs do, which the dictionaries don't
 have.
 
+### After a singular genitive, -lArI is "his books"
+
+A word such as *kitaplarını* is either "their book", with a plural possessive, or "his
+books", a plural with a singular possessive. After a singular genitive it can only be
+"his books", but the model, and Zemberek, often choose "their book":
+
+> Kadın adamın **söylediklerini** yazdı.
+
+Here *söylediklerini* is "what the man said", and zeyrek reads it so. Zemberek reads
+it as "what they said". The genitive is found as for the rule above, across up to
+three modifiers, as in "Ali'nin evdeki **kitaplarını**". A plural genitive, as in
+"Çocukların kitaplarını", leaves the word as the model chose it. So does a genitive
+that is the subject of *olmak* right after the word: "dünyadaki gücün **ellerinde**
+olduğunu" means "that the power is in their hands".
+
 ### A participle before a verb is a noun
 
 A participle such as *yaptıkları* is an adjective when it modifies the noun after it,
