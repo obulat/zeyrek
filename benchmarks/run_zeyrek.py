@@ -2,7 +2,7 @@
 Analyzes sentences with whichever version of zeyrek is installed, and writes the
 analysis zeyrek chooses for each word, with all its other analyses, as JSON lines.
 
-    python benchmarks/run_zeyrek.py SENTENCES OUTPUT
+    python benchmarks/run_zeyrek.py SENTENCES OUTPUT [--inner-roots]
 
 SENTENCES has a sentence on each line, its words separated by tabs. OUTPUT gets
 a JSON list for each sentence, with an object for each word (see `token`). The
@@ -17,6 +17,9 @@ analysis left after preferring proper nouns for capitalized words.
 An analyzer that runs in Rust, with zeyrek-rs, is timed on the same work, with
 zeyrek-rs's `_best_analyses`: analyzing each word of a sentence and choosing an
 analysis. `ZEYREK_PURE_PYTHON=1` runs it in Python.
+
+`--inner-roots` makes each analyzer with `inner_roots=True`, which versions of
+zeyrek before it don't have.
 
 Only that is timed. The other analyses of each word, which the scores need, are
 made afterwards, when the output is written.
@@ -114,8 +117,12 @@ def uses_rust(analyzer: MorphAnalyzer) -> bool:
     return getattr(analyzer, "uses_rust", False)
 
 
-def new_analyzer() -> MorphAnalyzer:
-    analyzer = MorphAnalyzer()
+# The options of each analyzer, from the command line.
+OPTIONS: dict = {}
+
+
+def new_analyzer(**options) -> MorphAnalyzer:
+    analyzer = MorphAnalyzer(**{**OPTIONS, **options})
     if uses_rust(analyzer):
         from zeyrek.formatters import OflazerFormatter
 
@@ -143,6 +150,8 @@ def all_analyses(analyzer: MorphAnalyzer, word: str) -> list:
     doesn't need."""
     if uses_rust(analyzer):
         return analyzer.analyze_word(word)
+    if hasattr(analyzer, "_analyses"):
+        return analyzer._analyses(word)
     return list(analyzer._parse(word))
 
 
@@ -154,6 +163,9 @@ def write(sentences: list[list[str]], path: str):
         import zeyrek_rs
 
         parts_of = zeyrek_rs.WordAnalyzer().analyze
+        # `WordAnalyzer` gives every analysis, in the order of an analyzer without
+        # `inner_roots`, and the parts of those that `inner_roots` leaves out go.
+        every = new_analyzer(inner_roots=False) if OPTIONS.get("inner_roots") else None
     with open(path, "w", encoding="utf-8") as output:
         for words in sentences:
             chosen = choose(analyzer, words) if words else []
@@ -162,6 +174,13 @@ def write(sentences: list[list[str]], path: str):
                 parses = all_analyses(analyzer, word)
                 if uses_rust(analyzer):
                     parts = parts_of(word)
+                    if every is not None:
+                        all_parses = every.analyze_word(word)
+                        parts = [
+                            part
+                            for parse, part in zip(all_parses, parts, strict=False)
+                            if parse in parses
+                        ]
                     # A word without analyses has one `Unk` parse.
                     tokens.append(rust_token(best, parses if parts else [], parts))
                 else:
@@ -190,7 +209,14 @@ def main():
         default=1,
         help="how many times to analyze the sentences, each with a new analyzer",
     )
+    parser.add_argument(
+        "--inner-roots",
+        action="store_true",
+        help="analyze listed words from the roots they're derived from",
+    )
     args = parser.parse_args()
+    if args.inner_roots:
+        OPTIONS["inner_roots"] = True
     with open(args.sentences, encoding="utf-8") as lines:
         sentences = [
             line.rstrip("\n").split("\t") if line.strip() else [] for line in lines
@@ -256,7 +282,7 @@ def time_text(analyzer_class, sentences: list[list[str]]) -> "float | None":
         return None
     text = "\n".join(" ".join(words) for words in sentences if words)
     clear_caches()
-    analyzer = analyzer_class()
+    analyzer = analyzer_class(**OPTIONS)
     analyzer.disambiguate("ev")
     start = time.perf_counter()
     analyzer.disambiguate(text)

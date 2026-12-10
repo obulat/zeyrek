@@ -203,42 +203,56 @@ fn is_proper(analysis: &WordAnalysis) -> bool {
     matches!(analysis.item.secondary_pos.as_str(), "Prop" | "Abbrv")
 }
 
-/// The analysis among `analyses` that reads the word as `analysis` does, but from
-/// the shortest root: one that derives the stem `analysis` starts from with a
-/// suffix, then has the same morphemes. A derivation without letters doesn't count,
-/// and proper nouns and abbreviations keep their own analyses. Python: `_inner_root`.
-fn inner_root<'a>(analysis: &'a WordAnalysis, analyses: &'a [Analyzed]) -> &'a WordAnalysis {
+/// Whether `other` derives the stem that `analysis` starts from with a suffix, and
+/// then has the same morphemes. A derivation without letters doesn't count.
+/// Python: `_derives`.
+fn derives(other: &WordAnalysis, analysis: &WordAnalysis) -> bool {
+    let morphemes = &other.morphemes;
+    let stem = &analysis.morphemes[0].surface;
+    other.group_boundaries[1..].iter().any(|&start| {
+        !morphemes[start].surface.is_empty()
+            && morphemes[..=start]
+                .iter()
+                .map(|m| m.surface.as_str())
+                .collect::<String>()
+                == *stem
+            && morphemes[start + 1..]
+                .iter()
+                .map(|m| &m.id)
+                .eq(analysis.morphemes.iter().map(|m| &m.id))
+            && morphemes[start + 2..]
+                .iter()
+                .map(|m| &m.surface)
+                .eq(analysis.morphemes[1..].iter().map(|m| &m.surface))
+    })
+}
+
+/// The analysis among `analyses` that reads the word as `analysis` does, from its
+/// inner root. Each step goes to the analysis that derives the stem of the one
+/// before with the fewest letters added, until none does. Proper nouns and
+/// abbreviations keep their own analyses. Python: `_inner_root`.
+fn inner_root<'a>(mut analysis: &'a WordAnalysis, analyses: &'a [Analyzed]) -> &'a WordAnalysis {
     if is_proper(analysis) {
         return analysis;
     }
-    let stem = &analysis.morphemes[0].surface;
-    let mut inner = analysis;
-    for other in analyses.iter().map(|a| &a.analysis) {
-        let morphemes = &other.morphemes;
-        if is_proper(other) || morphemes[0].surface.len() >= inner.morphemes[0].surface.len() {
-            continue;
+    loop {
+        let root_length = |a: &WordAnalysis| a.morphemes[0].surface.chars().count();
+        // The first of the longest roots, as Python's `max` takes it.
+        let mut closest: Option<&WordAnalysis> = None;
+        for other in analyses.iter().map(|a| &a.analysis) {
+            if !is_proper(other)
+                && root_length(other) < root_length(analysis)
+                && closest.is_none_or(|c| root_length(other) > root_length(c))
+                && derives(other, analysis)
+            {
+                closest = Some(other);
+            }
         }
-        let derives = |&start: &usize| {
-            !morphemes[start].surface.is_empty()
-                && morphemes[..=start]
-                    .iter()
-                    .map(|m| m.surface.as_str())
-                    .collect::<String>()
-                    == *stem
-                && morphemes[start + 1..]
-                    .iter()
-                    .map(|m| &m.id)
-                    .eq(analysis.morphemes.iter().map(|m| &m.id))
-                && morphemes[start + 2..]
-                    .iter()
-                    .map(|m| &m.surface)
-                    .eq(analysis.morphemes[1..].iter().map(|m| &m.surface))
-        };
-        if other.group_boundaries[1..].iter().any(derives) {
-            inner = other;
+        match closest {
+            Some(other) => analysis = other,
+            None => return analysis,
         }
     }
-    inner
 }
 
 impl MorphAnalyzer {

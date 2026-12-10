@@ -21,6 +21,11 @@ def analyzer(request):
         ("Gözlüklerini taktı.", ["göz", "takmak", "."]),
         # "yapılandırmak" is "yapılanmak" with -dır, which is "yapı" with -lan.
         ("yapılandırılmış", ["yapı"]),
+        # A step at a time: "beklenmedik" is "bekle" with the passive -n, not "bek"
+        # with -len, and "olasılık" is "olası" with -lık, not "ol" with -ası.
+        ("beklenmedik", ["beklemek"]),
+        ("olasılık", ["olası"]),
+        ("dokunulmaz", ["dokunmak"]),
     ],
 )
 def test_lemmas_are_inner_roots(analyzer, text, lemmas):

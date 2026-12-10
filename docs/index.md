@@ -328,8 +328,10 @@ To get the text itself with its Turkish letters back, see
 Zemberek's dictionaries list many words that a shorter root and a suffix also make, such as
 `yürütmek`, "to run (a project)", which is `yürümek`, "to walk", with the causative `-t`, and
 `ilgili`, "related", which is `ilgi`, "interest", with `-li`. An analysis starts from the listed
-word. With `inner_roots=True`, it starts from the shortest root that the analyzer derives the
-word from instead:
+word. With `inner_roots=True`, it starts from the root that the analyzer derives the word from
+instead, a suffix at a time: each step goes to the root that adds the fewest letters, until no
+root derives the stem. So `beklenmedik`, "unexpected", is `beklemek` with the passive `-n`, not
+`bek` with `-len`, and `yapılandırılmış` goes through `yapılanmak` to `yapı`:
 
 ```pycon
 >>> inner = zeyrek.MorphAnalyzer(inner_roots=True)
@@ -337,6 +339,8 @@ word from instead:
 ['proje', 'yürümek', ',', 'ilgi', 'göz', 'çıkarmak', '.']
 >>> inner.analyze_word("yürüttü")[0].formatted
 '[yürümek:Verb] yürü:Verb|t:Caus→Verb+tü:Past+A3sg'
+>>> inner.lemmatize("Beklenmedik bir yapılandırılmış soru")
+['beklemek', 'bir', 'yapı', 'soru']
 ```
 
 The most likely analysis is chosen as without the option, then gets its inner root, so the

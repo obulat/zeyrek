@@ -164,39 +164,50 @@ def _derived_lemmas(analysis: SingleAnalysis) -> list[str]:
     return lemmas
 
 
+def _derives(other: SingleAnalysis, analysis: SingleAnalysis) -> bool:
+    """
+    Whether `other` derives the stem that `analysis` starts from with a suffix, and
+    then has the same morphemes. A derivation without letters doesn't count, so
+    "çıkardı" from "çıkarmak" isn't the noun "çıkar" made a verb.
+    """
+    morphemes = other.morphemes
+    stem = analysis.morphemes[0][1]
+    ids = [morpheme.id_ for morpheme, _ in analysis.morphemes]
+    surfaces = [surface for _, surface in analysis.morphemes[1:]]
+    return any(
+        morphemes[start][1]
+        and "".join(surface for _, surface in morphemes[: start + 1]) == stem
+        and [morpheme.id_ for morpheme, _ in morphemes[start + 1 :]] == ids
+        and [surface for _, surface in morphemes[start + 2 :]] == surfaces
+        for start in other.group_boundaries[1:]
+    )
+
+
 def _inner_root(
     analysis: SingleAnalysis, analyses: Sequence[SingleAnalysis]
 ) -> SingleAnalysis:
     """
-    The analysis among `analyses` that reads the word as `analysis` does, but from
-    the shortest root: one that derives the stem `analysis` starts from with a
-    suffix, then has the same morphemes. "yürüttü" from "yürütmek" is "yürümek" with
-    the causative -t. A derivation without letters doesn't count, so "çıkardı" from
-    "çıkarmak" isn't the noun "çıkar" made a verb. Proper nouns and abbreviations
-    keep their own analyses.
+    The analysis among `analyses` that reads the word as `analysis` does, from its
+    inner root. Each step goes to the analysis that derives the stem of the one
+    before with the fewest letters added, until none does: "yapılandırılmış" from
+    "yapılandırmak" is "yapılanmak" with -dır, then "yapı" with -lan. A step at a
+    time keeps a stem that a longer root explains: "beklenmedik" is "beklemek" with
+    the passive -n, not "bek" with -len. Proper nouns and abbreviations keep their
+    own analyses.
     """
     if analysis.dict_item.secondary_pos in APOSTROPHE_ROOTS:
         return analysis
-    ids = [morpheme.id_ for morpheme, _ in analysis.morphemes]
-    stem = analysis.morphemes[0][1]
-    surfaces = [surface for _, surface in analysis.morphemes[1:]]
-    inner = analysis
-    for other in analyses:
-        if other.dict_item.secondary_pos in APOSTROPHE_ROOTS:
-            continue
-        morphemes = other.morphemes
-        if len(morphemes[0][1]) >= len(inner.morphemes[0][1]):
-            continue
-        for start in other.group_boundaries[1:]:
-            if (
-                morphemes[start][1]
-                and "".join(surface for _, surface in morphemes[: start + 1]) == stem
-                and [morpheme.id_ for morpheme, _ in morphemes[start + 1 :]] == ids
-                and [surface for _, surface in morphemes[start + 2 :]] == surfaces
-            ):
-                inner = other
-                break
-    return inner
+    while True:
+        roots = [
+            other
+            for other in analyses
+            if other.dict_item.secondary_pos not in APOSTROPHE_ROOTS
+            and len(other.morphemes[0][1]) < len(analysis.morphemes[0][1])
+            and _derives(other, analysis)
+        ]
+        if not roots:
+            return analysis
+        analysis = max(roots, key=lambda other: len(other.morphemes[0][1]))
 
 
 def _rust_formatter(formatter: Formatter) -> "zeyrek_rs.Formatter | None":
@@ -289,9 +300,9 @@ class MorphAnalyzer:
         return_all_lemmas: Whether `lemmatize` returns every possible lemma of each
             word, instead of the lemma of its most likely analysis.
         inner_roots: Whether to analyze a word that the dictionaries list, but that
-            a shorter root and a suffix also make, from that root: "yürüttü" as
-            "yürü" with the causative -t, rather than as "yürütmek", and "ilgili" as
-            "ilgi" with -li. Each word keeps its other analyses, and the most likely
+            a shorter root and a suffix also make, from that root, a suffix at a
+            time: "yürüttü" as "yürü" with the causative -t, rather than as
+            "yürütmek", and "ilgili" as "ilgi" with -li. Each word keeps its other analyses, and the most likely
             one is chosen as without the option, then gets its inner root. The
             analyzer derives only what its suffixes make, so "çıkarmak" stays a
             word, and lexicalized meanings go: "gözlük" is "göz" with -lük.
