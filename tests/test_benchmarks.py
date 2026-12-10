@@ -13,7 +13,9 @@ from score import (
     analysis_key,
     inflection_key,
     normalize_lemma,
+    notation_lemma,
     print_speed,
+    same_reading,
     score_file,
 )
 
@@ -122,6 +124,49 @@ def test_inflection_key_ignores_lexicalized_derivations():
     assert inflection_key("çık+Verb^DB+Verb+Caus+Pos+Past+A3sg") == inflection_key(
         "çıkar+Verb+Past+A3sg"
     )
+
+
+@pytest.mark.parametrize(
+    ("oflazer", "zemberek"),
+    [
+        ("yürü+Verb^DB+Verb+Caus+Pos+Past+A3sg", "yürüt+Verb+Past+A3sg"),
+        ("ilgi+Noun+A3sg+Pnon+Nom^DB+Adj+With", "ilgili+Adj"),
+        ("oyuncu+Noun+A3pl+P3sg+Gen", "oyun+Noun+A3sg^DB+Noun+Agt+A3pl+P3sg+Gen"),
+        ("Cumhurbaşkan+Noun+Prop+A3sg+P3sg+Gen", "cumhurbaşkanı+Noun+A3sg+Gen"),
+        ("darağac+Noun+A3sg+P3sg+Nom", "darağacı+Noun+A3sg"),
+        ("Kaya+Noun+Prop+A3sg+Pnon+Nom", "kaya+Noun+A3sg"),
+        ("i+Verb+Pos+Cond+A3sg", "ise+Conj"),
+        ("karşı+Adj^DB+Noun+Zero+A3sg+P3sg+Loc", "karşı+Noun+A3sg+P3sg+Loc"),
+        (
+            "seç+Verb^DB+Verb+Pass+Pos+Narr^DB+Adj+Zero",
+            "seç+Verb^DB+Verb+Pass^DB+Adj+NarrPart",
+        ),
+    ],
+)
+def test_same_reading_in_other_notation(oflazer, zemberek):
+    assert same_reading(oflazer, zemberek)
+
+
+@pytest.mark.parametrize(
+    ("oflazer", "zemberek"),
+    [
+        # "sorumluluğu" with a possessive is not the accusative.
+        (
+            "sorumlu+Noun+A3sg+Pnon+Nom^DB+Noun+Ness+A3sg+P3sg+Nom",
+            "sorumluluk+Noun+A3sg+Acc",
+        ),
+        # "tanı" is the possessed "tan", "dawn", or a word, "diagnosis", of its own.
+        ("tan+Noun+A3sg+P3sg+Nom", "tanı+Noun+A3sg"),
+        ("gösteri+Noun+A3sg+Pnon+Nom^DB+Noun+Agt+A3sg", "göster+Verb^DB+Adj+Agt"),
+        ("seç+Verb+Pos+Narr+A3sg", "seç+Verb^DB+Adj+NarrPart"),
+    ],
+)
+def test_same_reading_tells_readings_apart(oflazer, zemberek):
+    assert not same_reading(oflazer, zemberek)
+
+
+def test_notation_lemma():
+    assert notation_lemma("mı") == notation_lemma("Mü") == "mi"
 
 
 def test_normalize_lemma():
