@@ -126,6 +126,9 @@ pub struct Options {
     /// Whether to analyze words as if they had the diacritics they're missing, such
     /// as "siraci" as "sıracı" and "şıracı".
     pub ignore_diacritics: bool,
+    /// Whether to analyze a word that the dictionaries list, but that a shorter
+    /// root and a suffix also make, from that root, as "yürüttü" from "yürümek".
+    pub inner_roots: bool,
 }
 
 impl Default for Options {
@@ -136,6 +139,7 @@ impl Default for Options {
             cache_size: 10_000,
             informal: false,
             ignore_diacritics: false,
+            inner_roots: false,
         }
     }
 }
@@ -157,6 +161,9 @@ pub struct MorphAnalyzer {
     pub formatter: Formatter,
     /// Whether [`MorphAnalyzer::lemmatize`] returns every lemma of each word.
     pub return_all_lemmas: bool,
+    /// Whether a word that a shorter root and a suffix also make is analyzed from
+    /// that root.
+    pub inner_roots: bool,
     /// The analyses of the words analyzed before, as many as the `cache_size` option.
     /// Words that are already there are read together, by the threads that analyze
     /// the sentences of a text.
@@ -192,7 +199,58 @@ fn derived_lemmas(analysis: &WordAnalysis) -> Vec<String> {
     lemmas
 }
 
+fn is_proper(analysis: &WordAnalysis) -> bool {
+    matches!(analysis.item.secondary_pos.as_str(), "Prop" | "Abbrv")
+}
+
+/// The analysis among `analyses` that reads the word as `analysis` does, but from
+/// the shortest root: one that derives the stem `analysis` starts from with a
+/// suffix, then has the same morphemes. A derivation without letters doesn't count,
+/// and proper nouns and abbreviations keep their own analyses. Python: `_inner_root`.
+fn inner_root<'a>(analysis: &'a WordAnalysis, analyses: &'a [Analyzed]) -> &'a WordAnalysis {
+    if is_proper(analysis) {
+        return analysis;
+    }
+    let stem = &analysis.morphemes[0].surface;
+    let mut inner = analysis;
+    for other in analyses.iter().map(|a| &a.analysis) {
+        let morphemes = &other.morphemes;
+        if is_proper(other) || morphemes[0].surface.len() >= inner.morphemes[0].surface.len() {
+            continue;
+        }
+        let derives = |&start: &usize| {
+            !morphemes[start].surface.is_empty()
+                && morphemes[..=start]
+                    .iter()
+                    .map(|m| m.surface.as_str())
+                    .collect::<String>()
+                    == *stem
+                && morphemes[start + 1..]
+                    .iter()
+                    .map(|m| &m.id)
+                    .eq(analysis.morphemes.iter().map(|m| &m.id))
+                && morphemes[start + 2..]
+                    .iter()
+                    .map(|m| &m.surface)
+                    .eq(analysis.morphemes[1..].iter().map(|m| &m.surface))
+        };
+        if other.group_boundaries[1..].iter().any(derives) {
+            inner = other;
+        }
+    }
+    inner
+}
+
 impl MorphAnalyzer {
+    /// The analyses of a word, without those that `inner_roots` replaces.
+    fn analyses<'a>(&self, analyses: &'a [Analyzed]) -> Vec<&'a WordAnalysis> {
+        analyses
+            .iter()
+            .map(|a| &a.analysis)
+            .filter(|&a| !self.inner_roots || std::ptr::eq(inner_root(a, analyses), a))
+            .collect()
+    }
+
     pub fn new(resources: &Resources, options: Options) -> Result<MorphAnalyzer, Error> {
         let mut graphs = vec![("morphotactics.txt", resources.graph.as_str())];
         if options.informal {
@@ -212,6 +270,7 @@ impl MorphAnalyzer {
             weights: Weights::new(&resources.disambiguation_model)?,
             formatter: options.formatter,
             return_all_lemmas: options.return_all_lemmas,
+            inner_roots: options.inner_roots,
             cache: RwLock::new(Cache::new(options.cache_size)),
         })
     }
@@ -269,9 +328,10 @@ impl MorphAnalyzer {
         if analyses.is_empty() {
             return Ok(vec![self.to_parse(word, None)]);
         }
-        Ok(analyses
-            .iter()
-            .map(|a| self.to_parse(word, Some(&a.analysis)))
+        Ok(self
+            .analyses(&analyses)
+            .into_iter()
+            .map(|a| self.to_parse(word, Some(a)))
             .collect())
     }
 
@@ -307,7 +367,15 @@ impl MorphAnalyzer {
         Ok(best
             .iter()
             .zip(&analyses)
-            .map(|(k, word)| k.map(|k| word[k].analysis.clone()))
+            .map(|(k, word)| {
+                k.map(|k| {
+                    let best = &word[k].analysis;
+                    match self.inner_roots {
+                        true => inner_root(best, word).clone(),
+                        false => best.clone(),
+                    }
+                })
+            })
             .collect())
     }
 
@@ -414,9 +482,9 @@ impl MorphAnalyzer {
             .into_par_iter()
             .map(|word| {
                 let mut lemmas: Vec<String> = Vec::new();
-                for analyzed in self.parse(word)?.iter() {
-                    if !lemmas.contains(&analyzed.analysis.item.lemma) {
-                        lemmas.push(analyzed.analysis.item.lemma.clone());
+                for analysis in self.analyses(&self.parse(word)?) {
+                    if !lemmas.contains(&analysis.item.lemma) {
+                        lemmas.push(analysis.item.lemma.clone());
                     }
                 }
                 if lemmas.is_empty() {

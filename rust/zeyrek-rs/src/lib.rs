@@ -459,7 +459,7 @@ impl MorphAnalyzer {
     #[new]
     #[pyo3(signature = (
         formatter = None, return_all_lemmas = false, cache_size = 10_000, informal = false,
-        ignore_diacritics = false, result_types = None,
+        ignore_diacritics = false, result_types = None, inner_roots = false,
     ))]
     #[allow(clippy::too_many_arguments)]
     fn new(
@@ -470,6 +470,7 @@ impl MorphAnalyzer {
         informal: bool,
         ignore_diacritics: bool,
         result_types: Option<(Py<PyAny>, Py<PyAny>, Py<PyAny>)>,
+        inner_roots: bool,
     ) -> PyResult<Self> {
         let formatter = match formatter {
             Some(value) => formatter_of(value)?,
@@ -481,6 +482,7 @@ impl MorphAnalyzer {
             cache_size,
             informal,
             ignore_diacritics,
+            inner_roots,
         };
         let folder = zeyrek_resources(py)?;
         let inner = py
@@ -530,6 +532,16 @@ impl MorphAnalyzer {
     #[setter]
     fn set_return_all_lemmas(&mut self, value: bool) {
         self.inner.return_all_lemmas = value;
+    }
+
+    #[getter]
+    fn inner_roots(&self) -> bool {
+        self.inner.inner_roots
+    }
+
+    #[setter]
+    fn set_inner_roots(&mut self, value: bool) {
+        self.inner.inner_roots = value;
     }
 
     /// The analyses of one word, without tokenizing it.
@@ -879,7 +891,7 @@ impl SpellChecker {
             Some(analyzer) => analyzer,
             None => Py::new(
                 py,
-                MorphAnalyzer::new(py, None, false, 10_000, false, false, None)?,
+                MorphAnalyzer::new(py, None, false, 10_000, false, false, None, false)?,
             )?,
         };
         let endings = read_once(py, &ENDINGS, "endings.gz", zeyrek_core::gunzip)?;

@@ -73,8 +73,8 @@ def shared_python_analyzer(
 def analyzers(options: dict) -> tuple[zeyrek.MorphAnalyzer, zeyrek.MorphAnalyzer]:
     """An analyzer in Python and one in Rust with `options`. The one in Python is a
     copy of the shared analyzer for its `informal` and `ignore_diacritics`, given the
-    formatter and `return_all_lemmas` of the one in Rust, which only change how the
-    analyses are written. It keeps the shared cache whatever `cache_size` is: the
+    formatter, `return_all_lemmas` and `inner_roots` of the one in Rust, which only
+    change how the analyses are written. It keeps the shared cache whatever `cache_size` is: the
     size only changes how many analyses are kept, and it's the analyzer in Rust that
     is tested without a cache. The copy shares the lexicon too, so it mustn't add
     dictionaries."""
@@ -87,6 +87,7 @@ def analyzers(options: dict) -> tuple[zeyrek.MorphAnalyzer, zeyrek.MorphAnalyzer
     python = copy.copy(shared_python_analyzer(**analysis_options))
     python.formatter = rust.formatter
     python.return_all_lemmas = rust.return_all_lemmas
+    python.inner_roots = rust.inner_roots
     assert rust.uses_rust and not python.uses_rust
     return python, rust
 
@@ -117,6 +118,8 @@ def test_rust_api_gives_what_python_does():
         {"return_all_lemmas": True},
         {"ignore_diacritics": True},
         {"cache_size": 0},
+        {"inner_roots": True},
+        {"inner_roots": True, "return_all_lemmas": True},
     ],
     ids=str,
 )

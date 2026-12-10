@@ -112,6 +112,7 @@ class MorphAnalyzer:
 
     formatter: Formatter | str | None
     return_all_lemmas: bool
+    inner_roots: bool
 
     def __init__(
         self,
@@ -121,6 +122,7 @@ class MorphAnalyzer:
         informal: bool = False,
         ignore_diacritics: bool = False,
         result_types: tuple[type, type, type] | None = None,
+        inner_roots: bool = False,
     ) -> None:
         """An analyzer with the options of `zeyrek.MorphAnalyzer`. `formatter` is a
         name from `zeyrek.MorphAnalyzer.formatters` or a `Formatter`, and an unknown

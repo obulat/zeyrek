@@ -44,8 +44,9 @@ analyzer.analyzeSentences(text);
 ```
 
 The options are `informal`, to analyze spoken Turkish such as "geliyom" too,
-`ignoreDiacritics`, to analyze "siraci" as "sıracı" and "şıracı", and `cacheSize`,
-how many words' analyses to keep. Every option is optional.
+`ignoreDiacritics`, to analyze "siraci" as "sıracı" and "şıracı", `innerRoots`, to
+analyze "yürüttü" from "yürümek" rather than "yürütmek", and `cacheSize`, how many
+words' analyses to keep. Every option is optional.
 
 `start` and `end` are indices in the analyzed string, so
 `text.slice(word.start, word.end)` is the word.
