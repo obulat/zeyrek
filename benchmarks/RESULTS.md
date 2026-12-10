@@ -1,7 +1,7 @@
 # Benchmark results
 
 Measured on 2026-12-04 with `benchmarks/run.sh`, on the corpora at the commits in
-`fetch_data.sh`:
+`fetch_data.sh`, without corrections:
 
 * **zeyrek-0.2.0**: the latest release on PyPI. It has no disambiguator, so it
   chooses the first analysis left after the rule `lemmatize` uses: proper nouns

@@ -17,7 +17,10 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-DATA = Path(__file__).parent / "data"
+# The corpora, with the corrections in corpora/corrections.tsv applied.
+DATA = Path(__file__).parent / "corpora"
+# The corpora as fetch_data.sh downloads them, which correct_corpora.py corrects.
+UPSTREAM = Path(__file__).parent / "data"
 
 
 @dataclass(frozen=True)
