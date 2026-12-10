@@ -16,6 +16,12 @@ the stem after the last derivational suffix.
 
 Analyses are compared in Oflazer's style, after removing what Zemberek's tags
 don't mark: `Pnon`, `Nom` and `Pos`, and the position of `Prop`.
+
+The scores "notation aside" also count an analysis as correct when it reads the
+word as the annotation does and only writes it differently, as `same_reading`
+tells. Oflazer's analyzer derives stems that Zemberek's lexicon lists, as
+`yürü+Verb^DB+Verb+Caus` for "yürüt", and splits compounds, as `cumhurbaşkan+P3sg`
+for "cumhurbaşkanı". The treebanks write every question particle as "mi".
 """
 
 from __future__ import annotations
@@ -141,6 +147,108 @@ def inflection_key(analysis: str) -> tuple:
     return last[0] if last else None, tuple(t for t in last if t in _INFLECTIONS)
 
 
+_SOFTENED = str.maketrans("kpçt", "ğbcd")
+_QUESTION_PARTICLES = {"mı", "mu", "mü"}
+
+
+def notation_lemma(lemma: str) -> str:
+    """
+    A lemma, compared without the treebanks' convention of writing every question
+    particle as "mi".
+    """
+    lemma = normalize_lemma(lemma)
+    return "mi" if lemma in _QUESTION_PARTICLES else lemma
+
+
+def _notation_groups(analysis: str) -> tuple[str, bool, list[list[str]]]:
+    lemma, proper, tags = analysis_key(analysis)
+    groups = _groups(tags)
+    # "karşısında": Oflazer's `karşı+Adj^DB+Noun+Zero` is Zemberek's `karşı+Noun`.
+    if len(groups) > 1 and groups[0] == ["Adj"] and groups[1][:2] == ["Noun", "Zero"]:
+        groups = [["Noun", *groups[1][2:]], *groups[2:]]
+    # "seçilmiş": Oflazer's `Narr^DB+Adj+Zero` is Zemberek's `^DB+Adj+NarrPart`.
+    for i in range(len(groups) - 1):
+        if groups[i][-1:] == ["Narr"] and groups[i + 1][:2] == ["Adj", "Zero"]:
+            groups[i] = groups[i][:-1]
+            groups[i + 1] = ["Adj", "NarrPart", *groups[i + 1][2:]]
+    return lemma, proper, groups
+
+
+def _is_stem(stem: str, root: str) -> bool:
+    """Whether `stem` begins with `root`, whose last consonant may soften."""
+    softened = root[:-1] + root[-1:].translate(_SOFTENED)
+    return stem != root and stem.startswith((root, softened))
+
+
+def _derives(root, groups, stem, stem_groups) -> bool:
+    """
+    Whether an analysis from `root` derives `stem` and then reads as the analysis
+    from `stem`: Oflazer's `yürü+Verb^DB+Verb+Caus+Past+A3sg` is Zemberek's
+    `yürüt+Verb+Past+A3sg`, as it lists "yürütmek". The derivational suffix that
+    makes the stem is the tag after the part of speech of its group.
+    """
+    if not _is_stem(stem, root):
+        return False
+    first, *rest = stem_groups
+    for k in range(1, len(groups)):
+        group = groups[k]
+        if [group[0], *group[2:]] == first and groups[k + 1 :] == rest:
+            return True
+    return False
+
+
+def _read_compounds() -> dict[str, set[str]]:
+    """
+    The compounds that Zemberek's lexicon lists with their possessive suffix, as
+    "cumhurbaşkanı", and the ways Oflazer's analyzer writes their root.
+    """
+    compounds = {}
+    lexicon = Path(__file__).parent.parent / "src" / "zeyrek" / "resources" / "tr"
+    for path in lexicon.glob("*.dict"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "CompoundP3sg" not in line or "Roots:" not in line:
+                continue
+            word = normalize_lemma(line.split()[0])
+            root = normalize_lemma(line.split("Roots:")[1].rstrip("]").replace("-", ""))
+            compounds[word] = {root, root[:-1] + root[-1:].translate(_SOFTENED)}
+    return compounds
+
+
+_COMPOUNDS = _read_compounds()
+
+
+def _compound(lemma, groups, compound) -> list[list[str]] | None:
+    """
+    Oflazer's analysis of a compound such as "cumhurbaşkanı", which it splits as
+    `cumhurbaşkan+P3sg`, as Zemberek's analysis of `compound` would write it: the
+    possessive suffix is part of the stem, so the analysis has none.
+    """
+    if lemma not in _COMPOUNDS.get(compound, ()) or "P3sg" not in groups[0]:
+        return None
+    return [[tag for tag in groups[0] if tag != "P3sg"], *groups[1:]]
+
+
+def same_reading(gold: str, chosen: str) -> bool:
+    """
+    Whether two analyses in Oflazer's style read a word the same way and differ
+    only in notation: in whether a stem is listed or derived, in how a compound is
+    split, in the proper noun tag, and in a few tags that Oflazer's analyzer
+    and Zemberek write differently.
+    """
+    gold_lemma, _, gold_groups = _notation_groups(gold)
+    lemma, _, groups = _notation_groups(chosen)
+    if gold_groups == groups and gold_lemma == lemma:
+        return True
+    # "ise" is Oflazer's `i+Verb+Pos+Cond+A3sg`, a conjunction in Zemberek.
+    if gold_lemma == "i" and gold_groups == [["Verb", "Cond", "A3sg"]]:
+        return lemma == "ise" and len(groups) == 1
+    return (
+        _compound(gold_lemma, gold_groups, lemma) == groups
+        or _derives(gold_lemma, gold_groups, lemma, groups)
+        or _derives(lemma, groups, gold_lemma, gold_groups)
+    )
+
+
 @dataclass
 class Score:
     counts: Counter = field(default_factory=Counter)
@@ -161,8 +269,10 @@ class Score:
 METRICS = [
     ("lemma", "Lemma: root of the chosen analysis"),
     ("lemma_stem", "Lemma: any stem of the chosen analysis"),
+    ("lemma_notation", "Lemma: any stem of the chosen analysis, notation aside"),
     ("lemma_possible", "Lemma: among the stems of any analysis"),
     ("analysis", "Analysis: chosen one is correct"),
+    ("analysis_notation", "Analysis: chosen one is correct, notation aside"),
     ("inflection", "Analysis: part of speech and inflections are correct"),
     ("analysis_possible", "Analysis: correct one is among the analyses"),
     ("analysis_ambiguous", "Analysis: correct, among ambiguous words it covers"),
@@ -176,6 +286,10 @@ def score_token(gold: GoldToken, predicted: dict, score: Score, where: str):
     score.add("lemma", root == lemma)
     score.add("lemma_stem", lemma in stems)
     score.add(
+        "lemma_notation",
+        notation_lemma(gold.lemma) in {notation_lemma(stem) for stem in stems},
+    )
+    score.add(
         "lemma_possible",
         lemma in {normalize_lemma(stem) for stem in predicted["candidate_lemmas"]},
     )
@@ -187,6 +301,9 @@ def score_token(gold: GoldToken, predicted: dict, score: Score, where: str):
     chosen = predicted["analysis"]
     correct = chosen is not None and analysis_key(chosen) == key
     score.add("analysis", correct)
+    score.add(
+        "analysis_notation", chosen is not None and same_reading(gold.analysis, chosen)
+    )
     score.add(
         "inflection",
         chosen is not None and inflection_key(chosen) == inflection_key(gold.analysis),
