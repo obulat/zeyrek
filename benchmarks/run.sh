@@ -14,6 +14,8 @@
 # * `.`: zeyrek from this checkout, which analyzes in Rust, with zeyrek-rs.
 #   Building it needs Rust.
 # * `python`: zeyrek from this checkout, analyzing in Python.
+# * either of them followed by options of run_zeyrek.py, such as
+#   `inner=. --inner-roots`.
 # * anything else is a zeyrek requirement for pip, installed in an isolated
 #   environment with uv: a version (`zeyrek==0.2.0`), a wheel, or a branch
 #   (`git+https://github.com/obulat/zeyrek@some-branch`).
@@ -38,7 +40,8 @@ fi
 # uv doesn't notice when zeyrek-rs's Rust sources change, so `.` builds it again at
 # the start of each run.
 for system in "$@"; do
-  if [ "${system#*=}" = . ]; then
+  spec=${system#*=}
+  if [ "${spec%% *}" = . ]; then
     uv sync --quiet --reinstall-package zeyrek-rs
     break
   fi
@@ -55,6 +58,13 @@ for dataset in $DATASETS; do
   for system in "$@"; do
     name=${system%%=*}
     spec=${system#*=}
+    # The options after `.` or `python`, for run_zeyrek.py.
+    options=()
+    case $spec in
+      .\ * | python\ *)
+        read -ra options <<< "${spec#* }"
+        spec=${spec%% *} ;;
+    esac
     case $spec in
       run:*)
         # The command's own output, such as a build's, is kept in a log, and shown
@@ -67,10 +77,10 @@ for dataset in $DATASETS; do
         fi
         grep "words in" "$log" >&2 || true ;;
       .)
-        uv run --quiet python benchmarks/run_zeyrek.py --passes "$PASSES" "$out/sentences.txt" "$out/$name.jsonl" ;;
+        uv run --quiet python benchmarks/run_zeyrek.py --passes "$PASSES" ${options[@]+"${options[@]}"} "$out/sentences.txt" "$out/$name.jsonl" ;;
       python)
         ZEYREK_PURE_PYTHON=1 uv run --quiet \
-          python benchmarks/run_zeyrek.py --passes "$PASSES" "$out/sentences.txt" "$out/$name.jsonl" ;;
+          python benchmarks/run_zeyrek.py --passes "$PASSES" ${options[@]+"${options[@]}"} "$out/sentences.txt" "$out/$name.jsonl" ;;
       *)
         uv run --quiet --isolated --no-project --with "$spec" \
           python benchmarks/run_zeyrek.py --passes "$PASSES" "$out/sentences.txt" "$out/$name.jsonl" ;;

@@ -164,6 +164,52 @@ def _derived_lemmas(analysis: SingleAnalysis) -> list[str]:
     return lemmas
 
 
+def _derives(other: SingleAnalysis, analysis: SingleAnalysis) -> bool:
+    """
+    Whether `other` derives the stem that `analysis` starts from with a suffix, and
+    then has the same morphemes. A derivation without letters doesn't count, so
+    "çıkardı" from "çıkarmak" isn't the noun "çıkar" made a verb.
+    """
+    morphemes = other.morphemes
+    stem = analysis.morphemes[0][1]
+    ids = [morpheme.id_ for morpheme, _ in analysis.morphemes]
+    surfaces = [surface for _, surface in analysis.morphemes[1:]]
+    return any(
+        morphemes[start][1]
+        and "".join(surface for _, surface in morphemes[: start + 1]) == stem
+        and [morpheme.id_ for morpheme, _ in morphemes[start + 1 :]] == ids
+        and [surface for _, surface in morphemes[start + 2 :]] == surfaces
+        for start in other.group_boundaries[1:]
+    )
+
+
+def _inner_root(
+    analysis: SingleAnalysis, analyses: Sequence[SingleAnalysis]
+) -> SingleAnalysis:
+    """
+    The analysis among `analyses` that reads the word as `analysis` does, from its
+    inner root. Each step goes to the analysis that derives the stem of the one
+    before with the fewest letters added, until none does: "yapılandırılmış" from
+    "yapılandırmak" is "yapılanmak" with -dır, then "yapı" with -lan. A step at a
+    time keeps a stem that a longer root explains: "beklenmedik" is "beklemek" with
+    the passive -n, not "bek" with -len. Proper nouns and abbreviations keep their
+    own analyses.
+    """
+    if analysis.dict_item.secondary_pos in APOSTROPHE_ROOTS:
+        return analysis
+    while True:
+        roots = [
+            other
+            for other in analyses
+            if other.dict_item.secondary_pos not in APOSTROPHE_ROOTS
+            and len(other.morphemes[0][1]) < len(analysis.morphemes[0][1])
+            and _derives(other, analysis)
+        ]
+        if not roots:
+            return analysis
+        analysis = max(roots, key=lambda other: len(other.morphemes[0][1]))
+
+
 def _rust_formatter(formatter: Formatter) -> "zeyrek_rs.Formatter | None":
     """The formatter of zeyrek-rs that writes what `formatter` writes, or `None` for
     a formatter of another class, which only Python can use."""
@@ -253,6 +299,13 @@ class MorphAnalyzer:
             other names are Zemberek's other formats.
         return_all_lemmas: Whether `lemmatize` returns every possible lemma of each
             word, instead of the lemma of its most likely analysis.
+        inner_roots: Whether to analyze a word that the dictionaries list, but that
+            a shorter root and a suffix also make, from that root, a suffix at a
+            time: "yürüttü" as "yürü" with the causative -t, rather than as
+            "yürütmek", and "ilgili" as "ilgi" with -li. Each word keeps its other analyses, and the most likely
+            one is chosen as without the option, then gets its inner root. The
+            analyzer derives only what its suffixes make, so "çıkarmak" stays a
+            word, and lexicalized meanings go: "gözlük" is "göz" with -lük.
         cache_size: The number of words whose analyses are cached. `0` turns the
             cache off.
         informal: Whether to also analyze informal, spoken Turkish, such as
@@ -296,6 +349,7 @@ class MorphAnalyzer:
         informal: bool = False,
         ignore_diacritics: bool = False,
         pure_python: bool = False,
+        inner_roots: bool = False,
     ):
         self._lexicon = lexicon
         self._informal = informal
@@ -310,6 +364,7 @@ class MorphAnalyzer:
         else:
             self._formatter = MorphAnalyzer.formatters[formatter]()
         self._return_all_lemmas = return_all_lemmas
+        self._inner_roots = inner_roots
         self._cache_size = cache_size
         self._rust = None
         pure_python = pure_python or os.environ.get("ZEYREK_PURE_PYTHON") == "1"
@@ -332,6 +387,7 @@ class MorphAnalyzer:
             self._informal,
             self._ignore_diacritics,
             (Parse, WordAnalysis, SentenceAnalysis),
+            self._inner_roots,
         )
 
     def _make_analysis_cache(self) -> Callable[[str], tuple[SingleAnalysis, ...]]:
@@ -439,9 +495,26 @@ class MorphAnalyzer:
         if self._rust is not None:
             self._rust.return_all_lemmas = value
 
+    @property
+    def inner_roots(self) -> bool:
+        return self._inner_roots
+
+    @inner_roots.setter
+    def inner_roots(self, value: bool):
+        self._inner_roots = value
+        if self._rust is not None:
+            self._rust.inner_roots = value
+
     def _parse(self, word: str) -> tuple[SingleAnalysis, ...]:
         """Parses a word and returns SingleAnalysis result."""
         return self._cached_analyses(word)
+
+    def _analyses(self, word: str) -> list[SingleAnalysis]:
+        """The analyses of a word, without those that `inner_roots` replaces."""
+        analyses = self._parse(word)
+        if not self._inner_roots:
+            return list(analyses)
+        return [a for a in analyses if _inner_root(a, analyses) is a]
 
     def _analyze(self, word: str) -> list[SingleAnalysis]:
         """Analyzes a word as Zemberek's TurkishMorphology does."""
@@ -530,7 +603,7 @@ class MorphAnalyzer:
         """
         if self._rust is not None:
             return self._rust.analyze_word(word)
-        return [self._to_parse(word, a) for a in self._parse(word) or [None]]
+        return [self._to_parse(word, a) for a in self._analyses(word) or [None]]
 
     def analyze(self, text: str) -> list[list[Parse]]:
         """
@@ -554,7 +627,13 @@ class MorphAnalyzer:
         if self._disambiguator is None:
             self._disambiguator = Disambiguator()
         analyses = [list(self._parse(word)) for word in words]
-        return self._disambiguator.best_analyses(words, analyses)
+        best = self._disambiguator.best_analyses(words, analyses)
+        if not self._inner_roots:
+            return best
+        return [
+            analysis and _inner_root(analysis, word)
+            for analysis, word in zip(best, analyses, strict=True)
+        ]
 
     def _sentences(
         self, text: str
@@ -662,7 +741,7 @@ class MorphAnalyzer:
             ]
         result = []
         for word in _tokenize_text(text):
-            analysis = self._parse(word)
+            analysis = self._analyses(word)
             lemmas = list({a.dict_item.lemma: None for a in analysis}) or [word]
             result.append((word, lemmas))
         return result

@@ -323,6 +323,35 @@ A word gets the analyses of every word it can be read as, so `isik` is both `ı�
 To get the text itself with its Turkish letters back, see
 [Restoring Turkish letters](#restoring-turkish-letters).
 
+### Inner roots
+
+Zemberek's dictionaries list many words that a shorter root and a suffix also make, such as
+`yürütmek`, "to run (a project)", which is `yürümek`, "to walk", with the causative `-t`, and
+`ilgili`, "related", which is `ilgi`, "interest", with `-li`. An analysis starts from the listed
+word. With `inner_roots=True`, it starts from the root that the analyzer derives the word from
+instead, a suffix at a time: each step goes to the root that adds the fewest letters, until no
+root derives the stem. So `beklenmedik`, "unexpected", is `beklemek` with the passive `-n`, not
+`bek` with `-len`, and `yapılandırılmış` goes through `yapılanmak` to `yapı`:
+
+```pycon
+>>> inner = zeyrek.MorphAnalyzer(inner_roots=True)
+>>> inner.lemmatize("Projeyi yürüttü, ilgili gözlüklerini çıkardı.")
+['proje', 'yürümek', ',', 'ilgi', 'göz', 'çıkarmak', '.']
+>>> inner.analyze_word("yürüttü")[0].formatted
+'[yürümek:Verb] yürü:Verb|t:Caus→Verb+tü:Past+A3sg'
+>>> inner.lemmatize("Beklenmedik bir yapılandırılmış soru")
+['beklemek', 'bir', 'yapı', 'soru']
+```
+
+The most likely analysis is chosen as without the option, then gets its inner root, so the
+reading stays the same: the same morphemes follow the listed word's stem. `analyze_word` leaves
+out the analyses from a listed word when a shorter root reads the word the same way.
+
+The analyzer derives only what its suffixes make: `çıkarmak` is `çıkmak` with an irregular
+causative, so it stays a word, and a derivation without letters, such as a noun made a verb,
+doesn't count. Proper nouns keep their analyses. The meaning of a listed word goes with it:
+`gözlük`, "glasses", is `göz`, "eye", with `-lük`.
+
 ## Formatters
 
 A formatter turns an analysis into the `formatted` string of a `Parse`. Zeyrek has Zemberek's
