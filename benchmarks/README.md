@@ -124,5 +124,7 @@ and Akyürek et al.; they compare zeyrek with Zemberek, not with those systems.
    to them. Versions of zeyrek
    without the disambiguator choose the first analysis left after the rule that
    `lemmatize` uses. A `run:` command, such as a program that runs Zemberek,
-   writes the same files.
+   writes the same files. With `--inner-roots`, the analyzer has
+   `inner_roots=True`; in `run.sh`, a system such as `inner=. --inner-roots`
+   passes it.
 3. `score.py` compares the predictions with the annotations.

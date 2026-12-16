@@ -69,6 +69,9 @@ pub struct JsOptions {
     pub ignore_diacritics: bool,
     /// How many words' analyses to keep. zeyrek's default when it's missing.
     pub cache_size: Option<usize>,
+    /// Whether to analyze a word that the dictionaries list, but that a shorter
+    /// root and a suffix also make, from that root.
+    pub inner_roots: bool,
 }
 
 impl From<JsOptions> for Options {
@@ -77,6 +80,7 @@ impl From<JsOptions> for Options {
         Options {
             informal: options.informal,
             ignore_diacritics: options.ignore_diacritics,
+            inner_roots: options.inner_roots,
             cache_size: options.cache_size.unwrap_or(defaults.cache_size),
             ..defaults
         }
@@ -194,6 +198,8 @@ export interface Options {
     ignoreDiacritics?: boolean;
     /** How many words' analyses to keep. */
     cacheSize?: number;
+    /** Whether to analyze a word that a shorter root and a suffix also make from that root. */
+    innerRoots?: boolean;
 }
 
 /** One analysis of a word. */
