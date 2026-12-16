@@ -701,3 +701,53 @@ def test_reciprocal_verbs_of_zemberek_0_21(analyzer):
     assert "[ağlaşmak:Verb] ağlaş:Verb|Recip→Verb+ıyor:Prog1+lar:A3pl" in [
         parse.formatted for parse in analyzer.analyze_word("ağlaşıyorlar")
     ]
+
+
+@pytest.mark.parametrize(
+    "word, formatted",
+    [
+        ("öpmüş", "[öpmek:Verb] öp:Verb+müş:Narr+A3sg"),
+        ("deyince", "[demek:Verb] de:Verb|yince:When→Adv"),
+        ("yiyince", "[yemek:Verb] yi:Verb|yince:When→Adv"),
+        ("değillerdi", "[değil:Verb] değil:Verb+Neg+Pres+ler:A3pl+di:Past"),
+        ("yoklardı", "[yok:Adj] yok:Adj|Zero→Verb+Pres+lar:A3pl+dı:Past"),
+        ("varlardı", "[var:Adj] var:Adj|Zero→Verb+Pres+lar:A3pl+dı:Past"),
+        ("sanayiine", "[sanayi:Noun] sanayi:Noun+A3sg+i:P3sg+ne:Dat"),
+    ],
+)
+def test_words_zemberek_gives_no_correct_analysis(analyzer, word, formatted):
+    assert formatted in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+def test_opmek_is_not_reciprocal(analyzer):
+    assert [parse.formatted for parse in analyzer.analyze_word("öptü")] == [
+        "[öpmek:Verb] öp:Verb+tü:Past+A3sg"
+    ]
+
+
+@pytest.mark.parametrize(
+    "word, lemma",
+    [
+        ("sanayii", "sanayi"),
+        ("camii", "cami"),
+        ("bayii", "bayi"),
+        ("Camii'ne", "cami"),
+        ("Sanayii'nde", "sanayi"),
+    ],
+)
+def test_possessive_of_an_arabic_word_has_its_lemma(analyzer, word, lemma):
+    assert lemmas(analyzer, word) == [lemma]
+
+
+@pytest.mark.parametrize("word", ["sanayicii", "sanayilii", "camicii", "bayicilii"])
+def test_older_possessive_of_an_arabic_word_not_after_a_derivation(analyzer, word):
+    assert lemmas(analyzer, word) == ["Unk"]
+
+
+def test_older_possessive_of_an_arabic_word_has_one_analysis(analyzer):
+    assert [parse.formatted for parse in analyzer.analyze_word("camiine")] == [
+        "[cami:Noun] cami:Noun+A3sg+i:P3sg+ne:Dat"
+    ]
+    assert [parse.formatted for parse in analyzer.analyze_word("mevkiine")] == [
+        "[mevki:Noun] mevki:Noun+A3sg+i:P3sg+ne:Dat"
+    ]

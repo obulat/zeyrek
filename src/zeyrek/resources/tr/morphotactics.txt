@@ -504,6 +504,9 @@ from a3sg_S
   -> p2sg_S "In" if possessionCond and not PreviousGroupContainsMorpheme(JustLike)
   # evi, odası, CEO'su
   -> p3sg_S "+sI" if p3PossessionCond
+  # camii, sanayii. Not in Zemberek, which has these as words of their own.
+  # Not after a derivation: "sanayicii" is not a word.
+  -> p3sg_S "i" if P3sgWithoutS and not HasDerivation
   # "zeytinyağı" has two analyses. Pnon and P3sg.
   -> p3sg_S if CompoundP3sg
   # evimiz
@@ -1223,9 +1226,14 @@ from nA3pl_ST
   -> vAsIf_S ">cAsInA" if asIfCond
 
 # Nouns in a case take A3pl before Past, Narr, Cond and While: "evdelerdi".
+# So do "değil", "yok" and "var", unlike in Zemberek: "değillerdi", "yoklardı",
+# "varlardı".
 condition nA3plAfterCase = (
     PreviousStateIs(nPresent_S)
-    and PreviousGroupContains(loc_ST, abl_ST, dat_ST, ins_ST)
+    and (
+        PreviousGroupContains(loc_ST, abl_ST, dat_ST, ins_ST)
+        or DictionaryItemIsAny(değil_Verb, yok_Adj, yok_Adj_1, var_Adj)
+    )
 )
 
 from nA3pl_ST
@@ -2229,6 +2237,8 @@ from vDeYeRoot_S
   -> vByDoingSo_S "yerek" if diYiCondition
   -> vFeelLike_S "yesi" if diYiCondition
   -> vAfterDoing_S "yip" if RootSurfaceIsAny("de")
+  # Not in Zemberek, which gives "deyince" and "yiyince" no analysis.
+  -> vWhen_S "yince" if RootSurfaceIsAny("de", "yi")
   -> vWithoutBeingAbleToHaveDoneSo_S "yemeden" if diYiCondition
   -> vOpt_S "ye" if diYiCondition
 

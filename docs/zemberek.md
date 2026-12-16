@@ -189,6 +189,29 @@ Zeyrek's dictionaries add a few words and readings that Zemberek doesn't have:
 - *öbürü* and *umum* as quantifying pronouns, as in "öbürü de" and "umumun
   menfaati".
 
+Four more come from words that Zemberek analyzes wrongly in the TrMor and UD Turkish
+corpora. Each of these changes has a comment above it in the dictionary or graph
+file.
+
+- *öpmek* isn't a reciprocal verb. Zemberek's dictionary marks it `Reciprocal`, as it
+  does *öpüşmek*, so *öptü* and *öpmüş* were read as forms of *öpüşmek*: "they
+  kissed each other". The corpora have *öpmüş* in TrMor2016 and 31 forms of *öpmek* in
+  TrMor2018.
+- *deyince* and *yiyince*, "when one says" and "when one eats". Zemberek's graph lists
+  the suffixes that the stems *de*, *di*, *ye* and *yi* take, and -(y)IncA isn't among
+  them, so *deyince* was read as the noun *deyi*. It occurs in UD BOUN and UD IMST,
+  twice each, and 15 times in TrMor2018.
+- *değillerdi*, "they weren't". Zemberek puts -lAr before -dI only after a case, as in
+  *evdelerdi*, so it read *değillerdi* as a form of *değillemek*. *değildiler* was
+  already analyzed. The word occurs in UD BOUN. *yok* and *var* take -lAr there too:
+  *yoklardı*, *varlardı*. These two aren't in the corpora.
+- *sanayii*, *camii*, *bayii* and *mevkii* are analyzed as *sanayi*, *cami*, *bayi* and
+  *mevki* with the possessive -i, the older spelling of *sanayisi*, as the corpora
+  annotate them. The four words have a new root attribute, `P3sgWithoutS`. Zemberek
+  lists each -ii form as a word of its own, whose lemma is *sanayii*, and which also
+  reads *camiine* as *camii* with -n and -e. The corpora have them in UD IMST
+  (*sanayiine*), TrMor2016 and TrMor2018.
+
 Zemberek's graph also has a rule for the demonstrative *o* in words like *onsuz*, but
 it looks the item up under an id that doesn't exist, so the rule never applies.
 Zeyrek's applies it, and the annotations agree: "Sen, **onsuz** tamamlanmamış
