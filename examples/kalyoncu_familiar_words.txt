@@ -1,6 +1,9 @@
-# 4,600 words that Turkish readers know, by M. Rahman Kalyoncu.
-# Appendix 1 of "Türkçe İçin Yeni Bir Okunabilirlik Formülü" (2025), a thesis at
-# Ondokuz Mayıs Üniversitesi, YÖK Tez no. 965984. The words are as in the thesis.
+# 4,600 words that Turkish readers know: Appendix 1 of M. Rahman Kalyoncu's thesis,
+# with the words as they are there. Please cite it if you use the list:
+#
+# Kalyoncu, M. R. (2025). Türkçe için yeni bir okunabilirlik formülü [Yüksek lisans
+# tezi, Ondokuz Mayıs Üniversitesi]. YÖK Ulusal Tez Merkezi, Tez No. 965984.
+#
 # The list is Kalyoncu's work, and zeyrek's MIT licence doesn't cover it.
 A
 Aa
