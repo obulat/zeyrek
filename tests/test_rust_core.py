@@ -103,6 +103,11 @@ RULE_SENTENCES = [
     "Sirkin esas numaraları yine kirli olacak .",
     "Hükümet de bankacıların da önerisiyle dövize talebi önledi .",
     "Kullanmak istediğiniz varolan konsolu açın .",
+    "Yılın ilk yarısındaki satışları dönem satışlarıyla karşılaştırın .",
+    "Bir listenin veya veritabanının bir sütununda belirttiğiniz koşulları sayar .",
+    "Programın ya da komut dosyasının adını yazın .",
+    "Arama işleminin devre dışı hesapları içerip içermeyeceğini belirtir .",
+    "Maçın tek güzel tarafı taraftarlarının olay çıkarmaması oldu .",
 ]
 
 

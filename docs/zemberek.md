@@ -96,22 +96,34 @@ clause has a third-person genitive that no other word has taken.
 Here *doları* is "its dollars", the possessive, as zeyrek reads it. Zemberek reads it
 as the object.
 
-A genitive is taken by a possessive word right after it, even with *da* or *de* in
-between, as in "bankacıların da önerisiyle", and by a verb made a noun with a
-possessive, such as *olması*. Three more cases keep the accusative:
+A genitive is taken by a possessive word after it, even with *da* or *de* in between,
+as in "bankacıların da önerisiyle", or up to three adjectives, determiners or adverbs,
+as in "vaktinin her dakikasını" and "yılın ilk yarısındaki". A noun between them
+stops it: in "sayıların metin şeklinde temsilleri", *şeklinde* belongs to *metin*, and
+*temsilleri* takes the genitive. A verb made a noun with a possessive, such as
+*olması*, takes a genitive too. Four more cases keep the accusative:
 
 - A possessive genitive takes the genitive before it and is free itself, so a chain
   counts once. In "8 futbolcunun sözleşmesinin bitecek olması **yönetimi** şimdiden
   düşündürmeye başladı", *olması* takes the chain, and *yönetimi* is the object.
-- When the next word is a verb made a noun with a possessive, the genitive is its
-  subject and the -I word its object: "Öğrencilerin bu **kitabı** okumaları", "AB'nin
-  gruba yeni **üyeleri** dahil etmesi". *olmak* and *bulunmak* take no object, so
-  "Türkiye'nin en önemli **şehri** olduğunu" stays possessive.
+- Two genitives joined by *ve*, *veya*, *ile* or *ya da* count as one. In "Bir
+  listenin veya veritabanının bir sütununda belirttiğiniz **koşulları** karşılayan
+  hücreleri sayar", *sütununda* takes both, and *koşulları* is the object.
+- When a verb made a noun with a possessive comes later in the clause, the genitive
+  can be its subject and the -I word its object: "Öğrencilerin bu **kitabı**
+  okumaları", "AB'nin gruba yeni **üyeleri** dahil etmesi", "Arama işleminin devre
+  dışı bırakılmış **hesapları** içerip içermeyeceğini". Each such verb takes one
+  genitive. A participle used as an adjective, such as *verdiği*, modifies a noun and
+  doesn't count, and neither do *olmak* and *bulunmak*, which take no object, so
+  "Türkiye'nin en önemli **şehri** olduğunu" stays possessive. Nor does a verb take
+  the genitive when it comes right before the -I word or only modifiers come between
+  them, as in "Maçın tek güzel **tarafı** ise … taraftarlarının olay çıkarmaması":
+  the genitive is the -I word's own.
 - A name with -I after an apostrophe, such as *Serkan'ı* or *Filistin'i*, is an
   accusative.
 
-In the hand-annotated sentences, zeyrek is right 19 times where Zemberek isn't, and
-Zemberek 4 times.
+In the hand-annotated sentences, zeyrek is right 18 times where Zemberek isn't, and
+Zemberek 3 times.
 
 #### Where the rule is inconsistent
 
@@ -123,26 +135,23 @@ accusative, so the -I word is possessive, its subject; a verb that takes one, su
 *bulmak*, *almak* or *götürmek*, usually has the -I word as its object. The rule looks
 at the verb only to exempt *olmak* and *bulunmak*.
 
-- **A possessed word counts only right after its genitive.** In "Vatandaşların yardımı
-  ile kurtarılan bazı **yaralıları** hastaneye götürdü", *yardımı* takes the genitive,
-  and *yaralıları* is the object, as it should be. With one word more, "Vatandaşların
-  bize yardımı ile …", *yardımı* no longer counts, and *yaralıları* becomes possessive.
+- **A possessed word counts only after its genitive and modifiers.** In "Vatandaşların
+  yardımı ile kurtarılan bazı **yaralıları** hastaneye götürdü", *yardımı* takes the
+  genitive, and *yaralıları* is the object, as it should be. With a pronoun between,
+  "Vatandaşların bize yardımı ile …", *yardımı* no longer counts, and *yaralıları*
+  becomes possessive.
   The same thing makes "**Bunların** bize yıllık **geliri** en kötü şartlarda 28 milyon
   **doları** bulacak" wrong: *doları* is the object of *bulacak*, but zeyrek reads it
   as possessive.
-- **The same holds for coordination, in the other direction.** In "hata değerinin
-  olası nedenleri ve **çözümleri** gösterilmiştir", *çözümleri* is possessive, which is
-  right, but only because *olası* keeps *nedenleri* from counting. Without *olası*,
-  "hata değerinin nedenleri ve çözümleri gösterilmiştir", *nedenleri* takes the
-  genitive and *çözümleri* becomes an accusative, though *gösterilmiştir* is passive
-  and takes no object.
-- **A verb made a noun counts only right after the -I word, whatever the verb.** In
-  "Öğrencilerin bu **kitabı** okumaları", that makes *kitabı* the object of *okumaları*,
-  which is right. But "onların her yıl belli bir miktarda **lastiği** bizden satın
-  almalarını" has *bizden* between, so *lastiği* becomes possessive. And the rule
-  doesn't check that the verb takes an object: in "Annesinin bu sözler üzerine **yüzü**
-  sertleşmesi", it makes *yüzü* an accusative, though *sertleşmek*, to harden, takes
-  none.
+- **Each possessed word takes its own genitive.** In "hata değerinin olası nedenleri
+  ve **çözümleri** gösterilmiştir", *nedenleri* takes the genitive, and *çözümleri*
+  becomes an accusative, though the two share the genitive and *gösterilmiştir* is
+  passive and takes no object.
+- **A later verb made a noun takes the genitive, whatever the verb.** In "onların her
+  yıl belli bir miktarda **lastiği** bizden satın almalarını", that makes *lastiği* the
+  object of *almalarını*, which is right. But the rule doesn't check that the verb
+  takes an object: in "Annesinin bu sözler üzerine **yüzü** sertleşmesi", it makes
+  *yüzü* an accusative, though *sertleşmek*, to harden, takes none.
 - **Names are an exception by spelling.** A name with -I after an apostrophe, such as
   *Serkan'ı*, is always accusative, because that was right in 31 of 33 cases. A
   common noun in the same place goes through the rule.
@@ -150,8 +159,11 @@ at the verb only to exempt *olmak* and *bulunmak*.
 The obvious fixes for these trade one error for others. Counting every possessive word
 as taking a genitive made 68 right choices wrong in TrMor2018 and one wrong choice
 right, because several words can share a genitive, as *nedenleri* and *çözümleri* do.
-Taking any verb made a noun later in the clause as the genitive's was right only 5 times
-in 8 in a sample. Tracking the genitives in the model's search, instead of after it,
+Without the limits above, the other fixes also broke more than the gold shows. Letting
+nouns come between a genitive and its possessed word, as in *metin şeklinde*, broke 38
+words in TrMor2018 and fixed 54, by a model's reading of each changed word. Taking every
+later verb made a noun, participles included, as the genitive's broke 26 and fixed 40.
+The rule as it is broke 15 and fixed 52. Tracking the genitives in the model's search, instead of after it,
 was worse on every corpus. Looking at whether the verb takes an object would address
 all of these, but it needs a list of which verbs do, which the dictionaries don't
 have.
