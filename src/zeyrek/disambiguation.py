@@ -255,8 +255,10 @@ def drop_lowercase_proper_nouns(
 
 _NOMINALIZERS = {"PastPart", "FutPart", "Inf2", "Inf3", "NotState"}
 _THIRD_PERSON_POSSESSIVES = {"P3sg", "P3pl"}
+_THIRD_PERSON_NUMBERS = {"A3sg", "A3pl"}
 _FIRST_AND_SECOND_PERSONS = {"A1sg", "A2sg", "A1pl", "A2pl"}
 _UNKNOWN_GENITIVE = re.compile(r"['’]n?[ıiuü]n$")
+_PLURAL_GENITIVE = re.compile(r"l[ae]r[ıi]n$")
 _CLAUSE_PUNCTUATION = {".", ",", ";", ":", "!", "?", "(", ")", '"'}
 _PARTICLES = {"da", "de"}
 # Words that can come between a genitive and the word that takes it, at most three
@@ -476,6 +478,11 @@ def agreement_rules(
       possessed word, so when the clause has a genitive no other word has taken, -I
       is possessive, as `kalbi` in "polis memurumuzun olay yerinde kalbi durdu". A
       name with -I after an apostrophe, such as "İsrail'i", stays accusative.
+    - "Their book" or "his books": "kitaplarını" is either. After a singular
+      genitive it's "his books", as "eserlerini" in "Zeki Müren'in unutulmaz
+      eserlerini". The genitive can be the subject of "olmak" after the word
+      instead, as "gücün" in "gücün ellerinde olduğunu", "that the power is in
+      their hands", and then the word stays as it is.
     - A participle used as an adjective modifies the noun after it. When a verb
       comes after it instead, it's a noun, the object or subject of that verb:
       "dolandırıcılık yaptıkları iddia edilen", "olduğu görüldü".
@@ -500,6 +507,11 @@ def agreement_rules(
             if possessive:
                 result[i] = possessive
                 changed = True
+        if "P3pl" in ids and _after_singular_genitive(tokens, best, i):
+            singular = [a for a in analyses[i] if _plural_of_singular(choice, a)]
+            if singular:
+                result[i] = singular
+                changed = True
         if (
             {"PastPart", "FutPart"} & set(ids)
             and choice.pos == PrimaryPos.Adjective
@@ -510,6 +522,56 @@ def agreement_rules(
                 result[i] = nouns
                 changed = True
     return result if changed else None
+
+
+def _after_singular_genitive(
+    tokens: list[str], best: "list[SingleAnalysis | None]", i: int
+) -> bool:
+    """
+    Whether the word at `i` comes after a singular genitive, past modifiers, and the
+    genitive isn't the subject of "olmak" right after the word.
+    """
+    start = i
+    while start > 0 and not _ends_clause(tokens[start - 1], best[start - 1]):
+        start -= 1
+    k = _before_modifiers(tokens, best, i, start)
+    if k < start or not _is_genitive(tokens[k], best[k]):
+        return False
+    genitive = best[k]
+    if genitive is None:
+        if _PLURAL_GENITIVE.search(tokens[k]):
+            return False
+    elif _number(genitive) != "A3sg":
+        return False
+    following = best[i + 1] if i + 1 < len(best) else None
+    return not (
+        _ids(best[i])[-1] == "Loc"
+        and _is_possessed_clause(following)
+        and following.dict_item.lemma == "olmak"
+    )
+
+
+def _number(analysis: SingleAnalysis) -> str:
+    """The number of the word's last noun: "A3sg" or "A3pl"."""
+    numbers = [m for m in _ids(analysis) if m in _THIRD_PERSON_NUMBERS]
+    return numbers[-1] if numbers else "A3sg"
+
+
+def _plural_of_singular(analysis: SingleAnalysis, other: SingleAnalysis) -> bool:
+    """
+    Whether `other` is the "his books" reading of "their book" `analysis`: the same
+    item and suffixes, but A3pl and P3sg in place of A3sg and P3pl.
+    """
+    ignored = _THIRD_PERSON_NUMBERS | _THIRD_PERSON_POSSESSIVES
+    ids = _ids(other)
+    return (
+        analysis.dict_item == other.dict_item
+        and analysis.pos == other.pos
+        and [m for m in _ids(analysis) if m not in ignored]
+        == [m for m in ids if m not in ignored]
+        and _number(other) == "A3pl"
+        and [m for m in ids if m in _THIRD_PERSON_POSSESSIVES][-1:] == ["P3sg"]
+    )
 
 
 def _is_name_after_apostrophe(token: str, analysis: SingleAnalysis) -> bool:

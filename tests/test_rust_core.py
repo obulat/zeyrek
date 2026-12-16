@@ -108,6 +108,10 @@ RULE_SENTENCES = [
     "Programın ya da komut dosyasının adını yazın .",
     "Arama işleminin devre dışı hesapları içerip içermeyeceğini belirtir .",
     "Maçın tek güzel tarafı taraftarlarının olay çıkarmaması oldu .",
+    "Ali'nin evdeki kitaplarını okudum .",
+    "Kadın adamın söylediklerini yazdı .",
+    "Kimileri dünyadaki gücün ellerinde olduğunu bilir .",
+    "Çocukların kitaplarını okudum .",
 ]
 
 

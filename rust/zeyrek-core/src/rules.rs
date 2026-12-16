@@ -16,6 +16,10 @@ use crate::disambiguation::Word;
 
 const NOMINALIZERS: [&str; 5] = ["PastPart", "FutPart", "Inf2", "Inf3", "NotState"];
 const THIRD_PERSON_POSSESSIVES: [&str; 2] = ["P3sg", "P3pl"];
+const THIRD_PERSON_NUMBERS: [&str; 2] = ["A3sg", "A3pl"];
+/// Endings of a plural genitive, as in "kitapların". Python matches these with
+/// `l[ae]r[ıi]n$`.
+const PLURAL_GENITIVES: [&str; 4] = ["ların", "larin", "lerın", "lerin"];
 const FIRST_AND_SECOND_PERSONS: [&str; 4] = ["A1sg", "A2sg", "A1pl", "A2pl"];
 const CLAUSE_PUNCTUATION: [&str; 9] = [".", ",", ";", ":", "!", "?", "(", ")", "\""];
 const PARTICLES: [&str; 2] = ["da", "de"];
@@ -311,6 +315,65 @@ fn same_participle_noun(adjective: &Word, other: &Word) -> bool {
 /// each corrected word limited to its right readings and every other word to its
 /// choice, or `None` if no choice changes. The second search then picks among the
 /// corrected readings without changing the words around them.
+/// Whether the word at `i` comes after a singular genitive, past modifiers, and the
+/// genitive isn't the subject of "olmak" right after the word, as "gücün" in "gücün
+/// ellerinde olduğunu".
+fn after_singular_genitive(tokens: &[&str], best: &[Option<&Word>], i: usize) -> bool {
+    let mut start = i;
+    while start > 0 && !ends_clause(tokens[start - 1], best[start - 1]) {
+        start -= 1;
+    }
+    let k = before_modifiers(tokens, best, i, start);
+    if !(start..i).contains(&k) || !is_genitive(tokens[k], best[k]) {
+        return false;
+    }
+    let singular = match best[k] {
+        Some(genitive) => number(genitive) == "A3sg",
+        None => !PLURAL_GENITIVES
+            .iter()
+            .any(|ending| tokens[k].ends_with(ending)),
+    };
+    let following = best.get(i + 1).copied().flatten();
+    singular
+        && !(best[i].is_some_and(|word| last(word) == "Loc")
+            && is_possessed_clause(following)
+            && following.is_some_and(|word| word.lemma == "olmak"))
+}
+
+/// The number of the word's last noun: "A3sg" or "A3pl".
+fn number(word: &Word) -> &str {
+    word.morphemes
+        .iter()
+        .rev()
+        .find(|id| THIRD_PERSON_NUMBERS.contains(&id.as_str()))
+        .map_or("A3sg", String::as_str)
+}
+
+/// Whether `other` is the "his books" reading of "their book" `analysis`: the same
+/// item and suffixes, but A3pl and P3sg in place of A3sg and P3pl.
+fn plural_of_singular(analysis: &Word, other: &Word) -> bool {
+    let rest = |word: &Word| -> Vec<String> {
+        word.morphemes
+            .iter()
+            .filter(|id| {
+                !THIRD_PERSON_NUMBERS.contains(&id.as_str())
+                    && !THIRD_PERSON_POSSESSIVES.contains(&id.as_str())
+            })
+            .cloned()
+            .collect()
+    };
+    let possessive = other
+        .morphemes
+        .iter()
+        .rev()
+        .find(|id| THIRD_PERSON_POSSESSIVES.contains(&id.as_str()));
+    analysis.item == other.item
+        && analysis.pos == other.pos
+        && rest(analysis) == rest(other)
+        && number(other) == "A3pl"
+        && possessive.is_some_and(|id| id == "P3sg")
+}
+
 pub fn agreement_rules(
     tokens: &[&str],
     analyses: &[Vec<&Word>],
@@ -352,6 +415,9 @@ pub fn agreement_rules(
             && has_free_genitive(tokens, &chosen, i)
         {
             changed |= keep(&mut result[i], &|other| acc_or_p3sg(choice, other));
+        }
+        if has(choice, &["P3pl"]) && after_singular_genitive(tokens, &chosen, i) {
+            changed |= keep(&mut result[i], &|other| plural_of_singular(choice, other));
         }
         if has(choice, &["PastPart", "FutPart"])
             && choice.pos == "Adj"
