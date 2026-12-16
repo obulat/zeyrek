@@ -310,6 +310,10 @@ fn same_participle_noun(adjective: &Word, other: &Word) -> bool {
 /// such as "İsrail'i". A participle used as an adjective is read as a noun instead when
 /// a verb follows it.
 ///
+/// The words are corrected from the last to the first, as a verb made into a noun that
+/// becomes possessive takes the genitive from its object: "okumaları" from "kitabı" in
+/// "Öğrencilerin bu kitabı okumaları".
+///
 /// `candidates` has, for each word, the indexes of the analyses the search chose from,
 /// and `best` has the index it chose. Returns the candidates for a second search, with
 /// each corrected word limited to its right readings and every other word to its
@@ -380,7 +384,7 @@ pub fn agreement_rules(
     candidates: &[Vec<usize>],
     best: &[Option<usize>],
 ) -> Option<Vec<Vec<usize>>> {
-    let chosen: Vec<Option<&Word>> = best
+    let mut chosen: Vec<Option<&Word>> = best
         .iter()
         .enumerate()
         .map(|(i, choice)| choice.map(|k| analyses[i][k]))
@@ -391,8 +395,8 @@ pub fn agreement_rules(
         .map(|(choice, word)| choice.map_or_else(|| word.clone(), |k| vec![k]))
         .collect();
     let mut changed = false;
-    for (i, choice) in chosen.iter().enumerate() {
-        let Some(choice) = *choice else {
+    for i in (0..chosen.len()).rev() {
+        let Some(choice) = chosen[i] else {
             continue;
         };
         let keep = |result: &mut Vec<usize>, rule: &dyn Fn(&Word) -> bool| {
@@ -413,8 +417,10 @@ pub fn agreement_rules(
             && !is_possessed_clause(Some(choice))
             && !is_name_after_apostrophe(tokens[i], choice)
             && has_free_genitive(tokens, &chosen, i)
+            && keep(&mut result[i], &|other| acc_or_p3sg(choice, other))
         {
-            changed |= keep(&mut result[i], &|other| acc_or_p3sg(choice, other));
+            chosen[i] = Some(analyses[i][result[i][0]]);
+            changed = true;
         }
         if has(choice, &["P3pl"]) && after_singular_genitive(tokens, &chosen, i) {
             changed |= keep(&mut result[i], &|other| plural_of_singular(choice, other));

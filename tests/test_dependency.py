@@ -52,18 +52,16 @@ def monkeypatch_module():
         yield patch
 
 
-# Zemberek 0.21.0 has an older disambiguation model, which reads "kitabı" here as the
-# accusative. Zeyrek's model reads it as a possessive, so the parser gets other features.
-OTHER_ANALYSIS = "Öğrencilerin bu kitabı okumaları gerekiyor."
-
-
-@pytest.mark.parametrize(
-    "zemberek",
-    [tree for tree in ZEMBEREK_TREES if tree.text != OTHER_ANALYSIS],
-    ids=lambda tree: tree.text,
-)
+@pytest.mark.parametrize("zemberek", ZEMBEREK_TREES, ids=lambda tree: tree.text)
 def test_parse_gives_zemberek_tree(parser, zemberek):
-    assert parser.parse(zemberek.text).to_conllu() == zemberek.to_conllu()
+    expected = zemberek.to_conllu()
+    if zemberek.text == "Öğrencilerin bu kitabı okumaları gerekiyor.":
+        # Zemberek 0.21.0, with an older disambiguation model, reads "okumaları" as
+        # "their reading"; zeyrek reads it as "his readings".
+        theirs, his = "Number=Sing|Number[psor]=Plur", "Number=Plur|Number[psor]=Sing"
+        assert expected.count(theirs) == 1
+        expected = expected.replace(theirs, his)
+    assert parser.parse(zemberek.text).to_conllu() == expected
 
 
 def test_parse_conllu_gives_zemberek_heads_from_its_words(parser):

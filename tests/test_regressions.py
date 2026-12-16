@@ -467,9 +467,9 @@ def test_a_lowercase_word_loses_its_proper_nouns(text, lemmas):
             "Yaptıkları",
             "[yapmak:Verb] yap:Verb|tık:PastPart→Adj+ları:P3pl",
         ),
-        # "Çocuğun" is the subject of "okuması", and "kitabı" its object.
+        # "Öğrencilerin" is the subject of "okumaları", and "kitabı" its object.
         (
-            "Çocuğun bu kitabı okuması gerekiyor.",
+            "Öğrencilerin bu sergiden sonra bu kitabı okumaları gerekiyor.",
             "kitabı",
             "[kitap:Noun] kitab:Noun+A3sg+ı:Acc",
         ),

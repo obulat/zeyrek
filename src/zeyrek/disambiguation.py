@@ -482,7 +482,10 @@ def agreement_rules(
     - Accusative or possessive -I: a third-person genitive in the clause needs a
       possessed word, so when the clause has a genitive no other word has taken, -I
       is possessive, as `kalbi` in "polis memurumuzun olay yerinde kalbi durdu". A
-      name with -I after an apostrophe, such as "İsrail'i", stays accusative.
+      name with -I after an apostrophe, such as "İsrail'i", stays accusative. The
+      words are corrected from the last to the first, as a verb made a noun that
+      becomes possessive takes the genitive from its object: "okumaları" from
+      "kitabı" in "Öğrencilerin bu kitabı okumaları".
     - "Their book" or "his books": "kitaplarını" is either. After a singular
       genitive it's "his books", as "eserlerini" in "Zeki Müren'in unutulmaz
       eserlerini". The genitive can be the subject of "olmak" after the word
@@ -496,8 +499,10 @@ def agreement_rules(
         word if choice is None else [choice]
         for word, choice in zip(analyses, best, strict=True)
     ]
+    best = list(best)
     changed = False
-    for i, choice in enumerate(best):
+    for i in reversed(range(len(best))):
+        choice = best[i]
         if choice is None:
             continue
         ids = _ids(choice)
@@ -511,6 +516,7 @@ def agreement_rules(
             possessive = [a for a in analyses[i] if _acc_or_p3sg(choice, a)]
             if possessive:
                 result[i] = possessive
+                best[i] = possessive[0]
                 changed = True
         if "P3pl" in ids and _after_singular_genitive(tokens, best, i):
             singular = [a for a in analyses[i] if _plural_of_singular(choice, a)]
