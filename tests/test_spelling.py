@@ -166,9 +166,43 @@ def zemberek_context_suggestions():
             yield word, left or None, right or None, groups
 
 
+# Names of person-names.dict that Zemberek 0.21.0 doesn't have.
+ADDED_NAMES = {
+    "Akça",
+    "Ata",
+    "Ayvaz",
+    "Baki",
+    "Berk",
+    "Bilge",
+    "Cem",
+    "Duru",
+    "Ece",
+    "Efe",
+    "Eğin",
+    "Ela",
+    "Eser",
+    "Gökçen",
+    "Kani",
+    "Kaya",
+    "Kutan",
+    "Onur",
+    "Oya",
+    "Saki",
+    "Sidre",
+    "Uslu",
+    "Zeki",
+    "Şah",
+    "Şen",
+}
+
+
 def test_suggest_in_context_ranks_as_zemberek(checker):
     for word, left, right, groups in zemberek_context_suggestions():
-        suggestions = checker.suggest_in_context(word, left, right)
+        suggestions = [
+            suggestion
+            for suggestion in checker.suggest_in_context(word, left, right)
+            if suggestion.split("'")[0] not in ADDED_NAMES
+        ]
         ranked = []
         start = 0
         for group in groups:
