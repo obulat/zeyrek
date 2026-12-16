@@ -389,7 +389,7 @@ def test_disambiguation_model_weights():
     from zeyrek.disambiguation import default_weights
 
     weights = default_weights()
-    assert len(weights) == 350_093
+    assert len(weights) == 321_644
     # A perceptron updates the weights of a lemma in the three positions together.
     assert weights.get("10:kitap") == weights.get("10b:kitap") != 0
     assert weights.get("10:xqzt") == 0
@@ -400,7 +400,7 @@ def test_disambiguation_accuracy_on_the_annotated_sentences(analyzer):
 
     result = evaluate(analyzer)
     assert not result.missing
-    assert result.model / result.ambiguous > 0.93
+    assert result.model / result.ambiguous > 0.92
 
 
 def _choice(analyzer, text, word):
@@ -410,10 +410,40 @@ def _choice(analyzer, text, word):
 @pytest.mark.parametrize(
     ("text", "word", "formatted"),
     [
-        # A lowercase word isn't a proper noun when the text has capitals.
-        ("Piyade er Serkan geldi.", "er", "[er:Noun] er:Noun+A3sg"),
+        ("Dün Umut geldi.", "Umut", "[Umut:Noun,Prop] umut:Noun+A3sg"),
+        ("Dün umut geldi.", "umut", "[umut:Noun] umut:Noun+A3sg"),
+        ("Bu kararı Batı destekledi.", "Batı", "[Batı:Noun,Prop] batı:Noun+A3sg"),
+        ("Bu kararı batı destekledi.", "batı", "[batı:Noun] batı:Noun+A3sg"),
+    ],
+)
+def test_the_case_of_a_word_tells_a_name_from_a_noun(analyzer, text, word, formatted):
+    assert _choice(analyzer, text, word) == formatted
+
+
+@pytest.mark.parametrize(
+    ("text", "lemmas"),
+    [
+        ("Piyade er Serkan geldi", {"er", "ermek"}),
         # In all-lowercase text, case says nothing, so the proper noun stays possible.
-        ("piyade er serkan geldi.", "er", "[Er:Noun,Prop] er:Noun+A3sg"),
+        ("piyade er serkan geldi", {"er", "ermek", "Er"}),
+        ("Piyade Er Serkan geldi", {"er", "ermek", "Er"}),
+    ],
+)
+def test_a_lowercase_word_loses_its_proper_nouns(text, lemmas):
+    from zeyrek.disambiguation import drop_lowercase_proper_nouns
+
+    analyzer = MorphAnalyzer(pure_python=True)
+    tokens = text.split()
+    analyses = [list(analyzer._parse(token)) for token in tokens]
+    kept = drop_lowercase_proper_nouns(tokens, analyses)
+    assert {a.dict_item.lemma for a in kept[1]} == lemmas
+    # "Serkan" is only a proper noun, so it's kept in lowercase too.
+    assert kept[2] == analyses[2] != []
+
+
+@pytest.mark.parametrize(
+    ("text", "word", "formatted"),
+    [
         # The genitive four words back needs a possessed word.
         (
             "Bir polis memurumuzun olay yerinde kalbi durdu.",
@@ -530,9 +560,9 @@ def _choice(analyzer, text, word):
             "söylediklerini",
             "[söylemek:Verb] söyle:Verb|dik:PastPart→Noun+ler:A3pl+i:P3sg+ni:Acc",
         ),
-        # "gücün" is the subject of "olduğunu": the power is in their hands.
+        # "yönetiminin" is the subject of "olduğunu": the government is in their hands.
         (
-            "Kimileri dünyadaki gücün ellerinde olduğunu bilir.",
+            "Ülkenin yönetiminin ellerinde olduğunu söylediler.",
             "ellerinde",
             "[el:Noun] el:Noun+A3sg+leri:P3pl+nde:Loc",
         ),

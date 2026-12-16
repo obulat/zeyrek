@@ -710,17 +710,12 @@ impl<'a> Analysis<'a> {
         if let Some(name) = lexicon.secondary_pos_names.get(&item.secondary_pos) {
             groups[0].insert_str(0, name);
         }
-        let proper = !surface.is_empty()
-            && lexicon.secondary_pos.get("ProperNoun") == Some(&item.secondary_pos);
-        let first = surface.chars().next();
         Word {
             lemma_and_groups: format!("{}+{}", item.lemma, groups.join("+")),
             lemma: item.lemma.clone(),
             groups,
             is_verb: item.primary_pos == "Verb",
             ends_sentence: surface == ".",
-            upper_proper: proper && first.is_some_and(char::is_uppercase),
-            lower_proper: proper && first.is_some_and(char::is_lowercase),
             item: item.id.clone(),
             proper_noun: lexicon.secondary_pos.get("ProperNoun") == Some(&item.secondary_pos),
             pos,
@@ -867,14 +862,14 @@ mod tests {
     }
 
     /// The parts of each analysis's features, as `_word` in Python makes them.
-    fn words(word: &str) -> Vec<(String, Vec<String>, String, [bool; 4])> {
+    fn words(word: &str) -> Vec<(String, Vec<String>, String, [bool; 3])> {
         let analyzer = Analyzer::bundled(false).unwrap();
         let analyses = analyzer.analyze(word).unwrap();
         analyses
             .iter()
             .map(|analysis| {
                 let w = analysis.word();
-                let flags = [w.is_verb, w.ends_sentence, w.upper_proper, w.lower_proper];
+                let flags = [w.is_verb, w.ends_sentence, w.proper_noun];
                 (w.lemma, w.groups, w.lemma_and_groups, flags)
             })
             .collect()
@@ -883,8 +878,8 @@ mod tests {
     fn word(
         lemma: &str,
         groups: &[&str],
-        flags: [bool; 4],
-    ) -> (String, Vec<String>, String, [bool; 4]) {
+        flags: [bool; 3],
+    ) -> (String, Vec<String>, String, [bool; 3]) {
         let groups: Vec<String> = groups.iter().map(|&g| g.to_owned()).collect();
         let lemma_and_groups = format!("{lemma}+{}", groups.join("+"));
         (lemma.to_owned(), groups, lemma_and_groups, flags)
@@ -927,8 +922,8 @@ mod tests {
 
     #[test]
     fn words_have_the_features_python_makes() {
-        const VERB: [bool; 4] = [true, false, false, false];
-        const NONE: [bool; 4] = [false; 4];
+        const VERB: [bool; 3] = [true, false, false];
+        const NONE: [bool; 3] = [false; 3];
         // A derivational morpheme starts a new group.
         assert_eq!(
             words("okuyucu")[..2],
@@ -938,20 +933,17 @@ mod tests {
             ]
         );
         // The first group starts with the secondary part of speech's name, and a
-        // proper noun written in lowercase is marked.
+        // proper noun is marked.
         assert_eq!(
             words("ankaradan"),
             [word(
                 "Ankara",
                 &["ProperNounNounA3sgAbl"],
-                [false, false, false, true]
+                [false, false, true]
             )]
         );
         assert_eq!(words("yarın")[0], word("yarın", &["Adv"], NONE));
-        assert_eq!(
-            words(".")[0],
-            word(".", &["Punc"], [false, true, false, false])
-        );
+        assert_eq!(words(".")[0], word(".", &["Punc"], [false, true, false]));
     }
 
     #[test]

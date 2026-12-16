@@ -401,16 +401,12 @@ impl WordAnalyzer {
         }
         let surface: String = morphemes.iter().map(|m| m.surface.as_str()).collect();
         let proper_noun = item.secondary_pos == "Prop";
-        let proper = proper_noun && !surface.is_empty();
-        let first = surface.chars().next();
         Word {
             lemma_and_groups: format!("{}+{}", item.lemma, groups.join("+")),
             lemma: item.lemma.clone(),
             groups,
             is_verb: item.primary_pos == "Verb",
             ends_sentence: surface == ".",
-            upper_proper: proper && first.is_some_and(char::is_uppercase),
-            lower_proper: proper && first.is_some_and(char::is_lowercase),
             item: item.id.clone(),
             proper_noun,
             pos: analysis.pos.clone(),

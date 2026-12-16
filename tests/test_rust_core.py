@@ -97,6 +97,7 @@ RULE_SENTENCES = [
     "H.T.'nin evi yandı .",
     "Hareketinin sonucunu gördü .",
     "Öğrencilerin bu kitabı okumaları gerekiyor .",
+    "Dün Umut geldi , umut geldi .",
     "Sezon sonunda futbolcunun sözleşmesinin bitecek olması yönetimi düşündürdü .",
     "Bu yana Filistin'i tanıyan devletlerin sayısı arttı .",
     "Kopyalamak üzere seçtiğiniz alan gizlenmiş hücreler içeriyor .",
@@ -111,6 +112,7 @@ RULE_SENTENCES = [
     "Ali'nin evdeki kitaplarını okudum .",
     "Kadın adamın söylediklerini yazdı .",
     "Kimileri dünyadaki gücün ellerinde olduğunu bilir .",
+    "Ülkenin yönetiminin ellerinde olduğunu söylediler .",
     "Çocukların kitaplarını okudum .",
 ]
 

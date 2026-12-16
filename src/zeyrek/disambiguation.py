@@ -65,8 +65,7 @@ class _Word(NamedTuple):
     lemma_and_groups: str
     is_verb: bool
     ends_sentence: bool
-    upper_proper: bool
-    lower_proper: bool
+    proper_noun: bool
 
     @property
     def last_group(self) -> str:
@@ -74,7 +73,7 @@ class _Word(NamedTuple):
 
 
 def _boundary(token: str) -> _Word:
-    return _Word(token, (token,), f"{token}+{token}", False, False, False, False)
+    return _Word(token, (token,), f"{token}+{token}", False, False, False)
 
 
 SENTENCE_BEGIN = _boundary("<s>")
@@ -91,22 +90,20 @@ def _word(analysis: SingleAnalysis) -> _Word:
     if item.secondary_pos != SecondaryPos.NONE:
         groups[0] = item.secondary_pos.name + groups[0]
     surface = "".join(surface for _, surface in analysis.morphemes)
-    proper = item.secondary_pos == SecondaryPos.ProperNoun and surface
     return _Word(
         item.lemma,
         tuple(groups),
         f"{item.lemma}+{'+'.join(groups)}",
         item.primary_pos == PrimaryPos.Verb,
         surface == ".",
-        bool(proper and surface[0].isupper()),
-        bool(proper and surface[0].islower()),
+        item.secondary_pos == SecondaryPos.ProperNoun,
     )
 
 
 def _unknown(token: str) -> _Word:
     """Zemberek's `SingleAnalysis.unknown`, for a word without analyses."""
     return _Word(
-        "UNK", ("UnknownSecUnknown",), "UNK+UnknownSecUnknown", *[False] * 4
+        "UNK", ("UnknownSecUnknown",), "UNK+UnknownSecUnknown", *[False] * 3
     )._replace(ends_sentence=token == ".")
 
 
@@ -122,7 +119,7 @@ class Disambiguator:
             # An analysis made with lists instead of tuples can't be hashed.
             return _word(analysis)
 
-    def _unigram(self, word: _Word, sentence_initial: bool) -> float:
+    def _unigram(self, word: _Word, token: str, sentence_initial: bool) -> float:
         get = self.weights.get
         score = (
             get(f"4:{word.lemma_and_groups}")
@@ -130,12 +127,12 @@ class Disambiguator:
             + get(f"22:{len(word.groups)}")
         )
         score += sum(get(f"20:{k}-{group}") for k, group in enumerate(word.groups))
-        if word.upper_proper:
+        if word.proper_noun and token[:1].isupper():
             if sentence_initial:
                 score += get(f"P:INIT_PROPER:{word.lemma}")
             else:
                 score += get("P:PROPER") + get(f"P:PROPER:{word.lemma}")
-        elif word.lower_proper:
+        elif word.proper_noun and token[:1].islower():
             score += get("P:LOWER_PROPER")
         return score
 
@@ -192,23 +189,31 @@ class Disambiguator:
             [
                 [self._word(a) for a in word_analyses] or [_unknown(token)]
                 for token, word_analyses in zip(tokens, analyses, strict=True)
-            ]
+            ],
+            tokens,
         )
         return [
             word_analyses[k] if word_analyses else None
             for word_analyses, k in zip(analyses, path, strict=True)
         ]
 
-    def _best_path(self, sentence: list[list[_Word]]) -> list[int]:
-        """The index of the best candidate of each word of the sentence."""
+    def _best_path(self, sentence: list[list[_Word]], tokens: list[str]) -> list[int]:
+        """
+        The index of the best candidate of each word of the sentence. `tokens` are the
+        words as they are written, as the model looks at the case of proper nouns.
+        """
         words = [[SENTENCE_BEGIN], [SENTENCE_BEGIN], *sentence, [SENTENCE_END]]
+        tokens = ["", "", *tokens, ""]
         # A state is the indexes of the analyses of the last two words, with the
         # score of the best path to it and that path.
         states = {(0, 0): (0.0, ())}
         for position in range(2, len(words)):
             sentence_initial = position == 2
             firsts, previous_words, candidates = words[position - 2 : position + 1]
-            unigrams = [self._unigram(word, sentence_initial) for word in candidates]
+            unigrams = [
+                self._unigram(word, tokens[position], sentence_initial)
+                for word in candidates
+            ]
             bigrams = {}
             next_states = {}
             for (i, j), (score, path) in states.items():
@@ -233,10 +238,10 @@ def drop_lowercase_proper_nouns(
     Drops the proper-noun analyses of a word written in lowercase, such as `Er` for
     "piyade er", when it has others.
 
-    Zemberek's model can't tell them apart: words are lowercased before analysis, so
-    its features for capitalized proper nouns never fired in training. The rule is
-    only used when the sentence has capital letters, as in all-lowercase text the
-    case of a word says nothing.
+    The model already penalizes a proper noun written in lowercase, so the rule only
+    makes certain that its other features don't outweigh that. The rule is only used
+    when the sentence has capital letters, as in all-lowercase text the case of a word
+    says nothing.
     """
     if not any(char.isupper() for token in tokens for char in token):
         return analyses
@@ -477,7 +482,10 @@ def agreement_rules(
     - Accusative or possessive -I: a third-person genitive in the clause needs a
       possessed word, so when the clause has a genitive no other word has taken, -I
       is possessive, as `kalbi` in "polis memurumuzun olay yerinde kalbi durdu". A
-      name with -I after an apostrophe, such as "İsrail'i", stays accusative.
+      name with -I after an apostrophe, such as "İsrail'i", stays accusative. The
+      words are corrected from the last to the first, as a verb made a noun that
+      becomes possessive takes the genitive from its object: "okumaları" from
+      "kitabı" in "Öğrencilerin bu kitabı okumaları".
     - "Their book" or "his books": "kitaplarını" is either. After a singular
       genitive it's "his books", as "eserlerini" in "Zeki Müren'in unutulmaz
       eserlerini". The genitive can be the subject of "olmak" after the word
@@ -491,8 +499,10 @@ def agreement_rules(
         word if choice is None else [choice]
         for word, choice in zip(analyses, best, strict=True)
     ]
+    best = list(best)
     changed = False
-    for i, choice in enumerate(best):
+    for i in reversed(range(len(best))):
+        choice = best[i]
         if choice is None:
             continue
         ids = _ids(choice)
@@ -506,6 +516,7 @@ def agreement_rules(
             possessive = [a for a in analyses[i] if _acc_or_p3sg(choice, a)]
             if possessive:
                 result[i] = possessive
+                best[i] = possessive[0]
                 changed = True
         if "P3pl" in ids and _after_singular_genitive(tokens, best, i):
             singular = [a for a in analyses[i] if _plural_of_singular(choice, a)]
