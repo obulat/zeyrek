@@ -44,8 +44,13 @@ disagree.
 The analyses come from the same dictionaries and the same morphotactic graph, so a
 word gets the same analyses in both, with the exceptions below.
 
-The disambiguator is the same model. Without zeyrek's rules, its search picks
-Zemberek's analysis for every word of the corpora but four. In those four sentences,
+The counts on this page were measured with zeyrek 1.0.0, which had the disambiguation
+model of Zemberek 0.21.0. Zeyrek now has a later one, which Zemberek retrained in
+[use input token casing for proper-noun features - zemberek-nlp#491](https://github.com/ahmetaa/zemberek-nlp/pull/491)
+to use the case of proper nouns, so it chooses differently from 0.21.0 more often.
+
+With the same model, the disambiguator made the same choices: without zeyrek's rules, its
+search picked Zemberek's analysis for every word of the corpora but four. In those four sentences,
 Zemberek's own answer depends on what it analyzed before. Its disambiguator numbers
 each lemma and its groups as it meets them, and caches scores by that number. After
 16,384 numbers, it makes new ones from a hash, and those can collide, so a candidate
@@ -55,8 +60,9 @@ answers.
 ## Rules on top of the model
 
 Zemberek's model scores each word with the two words before it. Some choices in
-Turkish depend on words further away, and the model also never learned what a
-capital letter means. Zeyrek corrects it with a few rules, first added in
+Turkish depend on words further away, and the model of Zemberek 0.21.0 also never
+learned what a capital letter means. Zeyrek corrects it with a few
+rules, first added in
 [Correct the disambiguator with rules for genitives, participles and case - #63](https://github.com/obulat/zeyrek/pull/63).
 Most of the differences in choice come from them.
 
@@ -65,8 +71,9 @@ word's corrected readings, with every other word kept as the model chose it.
 
 ### A word written in lowercase isn't a proper noun
 
-Zemberek lowercases words before it analyzes them, so in its training data every
-proper noun was lowercase, and the model can't use case. When a word written in
+Zemberek lowercases words before it analyzes them. Until Zemberek retrained its model
+with the case of the original words, every proper noun in its training data was
+lowercase, and the model couldn't use case. When a word written in
 lowercase has a common reading, zeyrek drops its proper-noun readings. It only does
 this in sentences that have capital letters, since in all-lowercase text case says
 nothing.
@@ -143,10 +150,12 @@ at the verb only to exempt *olmak* and *bulunmak*.
   The same thing makes "**Bunların** bize yıllık **geliri** en kötü şartlarda 28 milyon
   **doları** bulacak" wrong: *doları* is the object of *bulacak*, but zeyrek reads it
   as possessive.
-- **Each possessed word takes its own genitive.** In "hata değerinin olası nedenleri
-  ve **çözümleri** gösterilmiştir", *nedenleri* takes the genitive, and *çözümleri*
-  becomes an accusative, though the two share the genitive and *gösterilmiştir* is
-  passive and takes no object.
+- **Each possessed word takes its own genitive.** Two words joined by *ve* can share
+  one, but the rule doesn't know that. When the model already reads the first as
+  possessive, it takes the genitive, and an accusative after *ve* stays. In "hata
+  değerinin olası nedenleri ve **çözümleri** gösterilmiştir", the model reads both as
+  accusatives. The rule corrects words from the last to the first, so both become
+  possessive, which is right.
 - **A later verb made a noun takes the genitive, whatever the verb.** In "onların her
   yıl belli bir miktarda **lastiği** bizden satın almalarını", that makes *lastiği* the
   object of *almalarını*, which is right. But the rule doesn't check that the verb
@@ -180,8 +189,9 @@ Here *söylediklerini* is "what the man said", and zeyrek reads it so. Zemberek 
 it as "what they said". The genitive is found as for the rule above, across up to
 three modifiers, as in "Ali'nin evdeki **kitaplarını**". A plural genitive, as in
 "Çocukların kitaplarını", leaves the word as the model chose it. So does a genitive
-that is the subject of *olmak* right after the word: "dünyadaki gücün **ellerinde**
-olduğunu" means "that the power is in their hands".
+that is the subject of *olmak* right after the word: "Ülkenin yönetiminin
+**ellerinde** olduğunu söylediler" means "They said that the country's government was
+in their hands".
 
 ### A participle before a verb is a noun
 
