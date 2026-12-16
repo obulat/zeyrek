@@ -167,35 +167,33 @@ def zemberek_context_suggestions():
 
 
 # Names of person-names.dict that Zemberek 0.21.0 doesn't have.
-ADDED_NAMES = set(
-    [
-        "Akça",
-        "Ata",
-        "Ayvaz",
-        "Baki",
-        "Berk",
-        "Bilge",
-        "Cem",
-        "Duru",
-        "Ece",
-        "Efe",
-        "Eğin",
-        "Ela",
-        "Eser",
-        "Gökçen",
-        "Kani",
-        "Kaya",
-        "Kutan",
-        "Onur",
-        "Oya",
-        "Saki",
-        "Sidre",
-        "Uslu",
-        "Zeki",
-        "Şah",
-        "Şen",
-    ]
-)
+ADDED_NAMES = {
+    "Akça",
+    "Ata",
+    "Ayvaz",
+    "Baki",
+    "Berk",
+    "Bilge",
+    "Cem",
+    "Duru",
+    "Ece",
+    "Efe",
+    "Eğin",
+    "Ela",
+    "Eser",
+    "Gökçen",
+    "Kani",
+    "Kaya",
+    "Kutan",
+    "Onur",
+    "Oya",
+    "Saki",
+    "Sidre",
+    "Uslu",
+    "Zeki",
+    "Şah",
+    "Şen",
+}
 
 
 def test_suggest_in_context_ranks_as_zemberek(checker):
