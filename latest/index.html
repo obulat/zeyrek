@@ -511,6 +511,32 @@ Turkish letters:</p>
 <p>To get the text itself with its Turkish letters back, see
 <a class="reference internal" href="#restoring-turkish-letters">Restoring Turkish letters</a>.</p>
 </section>
+<section id="inner-roots">
+<h3>Inner roots<a class="headerlink" href="#inner-roots" title="Link to this heading">¶</a></h3>
+<p>Zemberek’s dictionaries list many words that a shorter root and a suffix also make, such as
+<code class="docutils literal notranslate"><span class="pre">yürütmek</span></code>, “to run (a project)”, which is <code class="docutils literal notranslate"><span class="pre">yürümek</span></code>, “to walk”, with the causative <code class="docutils literal notranslate"><span class="pre">-t</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">ilgili</span></code>, “related”, which is <code class="docutils literal notranslate"><span class="pre">ilgi</span></code>, “interest”, with <code class="docutils literal notranslate"><span class="pre">-li</span></code>. An analysis starts from the listed
+word. With <code class="docutils literal notranslate"><span class="pre">inner_roots=True</span></code>, it starts from the root that the analyzer derives the word from
+instead, a suffix at a time: each step goes to the root that adds the fewest letters, until no
+root derives the stem. So <code class="docutils literal notranslate"><span class="pre">beklenmedik</span></code>, “unexpected”, is <code class="docutils literal notranslate"><span class="pre">beklemek</span></code> with the passive <code class="docutils literal notranslate"><span class="pre">-n</span></code>, not
+<code class="docutils literal notranslate"><span class="pre">bek</span></code> with <code class="docutils literal notranslate"><span class="pre">-len</span></code>, and <code class="docutils literal notranslate"><span class="pre">yapılandırılmış</span></code> goes through <code class="docutils literal notranslate"><span class="pre">yapılanmak</span></code> to <code class="docutils literal notranslate"><span class="pre">yapı</span></code>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">inner</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">MorphAnalyzer</span><span class="p">(</span><span class="n">inner_roots</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">inner</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"Projeyi yürüttü, ilgili gözlüklerini çıkardı."</span><span class="p">)</span>
+<span class="go">['proje', 'yürümek', ',', 'ilgi', 'göz', 'çıkarmak', '.']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">inner</span><span class="o">.</span><span class="n">analyze_word</span><span class="p">(</span><span class="s2">"yürüttü"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">formatted</span>
+<span class="go">'[yürümek:Verb] yürü:Verb|t:Caus→Verb+tü:Past+A3sg'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">inner</span><span class="o">.</span><span class="n">lemmatize</span><span class="p">(</span><span class="s2">"Beklenmedik bir yapılandırılmış soru"</span><span class="p">)</span>
+<span class="go">['beklemek', 'bir', 'yapı', 'soru']</span>
+</pre></div>
+</div>
+<p>The most likely analysis is chosen as without the option, then gets its inner root, so the
+reading stays the same: the same morphemes follow the listed word’s stem. <code class="docutils literal notranslate"><span class="pre">analyze_word</span></code> leaves
+out the analyses from a listed word when a shorter root reads the word the same way.</p>
+<p>The analyzer derives only what its suffixes make: <code class="docutils literal notranslate"><span class="pre">çıkarmak</span></code> is <code class="docutils literal notranslate"><span class="pre">çıkmak</span></code> with an irregular
+causative, so it stays a word, and a derivation without letters, such as a noun made a verb,
+doesn’t count. Proper nouns keep their analyses. The meaning of a listed word goes with it:
+<code class="docutils literal notranslate"><span class="pre">gözlük</span></code>, “glasses”, is <code class="docutils literal notranslate"><span class="pre">göz</span></code>, “eye”, with <code class="docutils literal notranslate"><span class="pre">-lük</span></code>.</p>
+</section>
 </section>
 <section id="formatters">
 <h2>Formatters<a class="headerlink" href="#formatters" title="Link to this heading">¶</a></h2>
@@ -1185,6 +1211,7 @@ their models come from.</p>
 <li><a class="reference internal" href="#words-the-dictionaries-don-t-have">Words the dictionaries don’t have</a></li>
 <li><a class="reference internal" href="#informal-turkish">Informal Turkish</a></li>
 <li><a class="reference internal" href="#words-without-turkish-letters">Words without Turkish letters</a></li>
+<li><a class="reference internal" href="#inner-roots">Inner roots</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#formatters">Formatters</a><ul>
