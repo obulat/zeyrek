@@ -37,8 +37,6 @@ pub struct Word {
     pub lemma_and_groups: String,
     pub is_verb: bool,
     pub ends_sentence: bool,
-    pub upper_proper: bool,
-    pub lower_proper: bool,
     /// The id of the dictionary item, such as `kitap_Noun`.
     pub item: String,
     /// Whether the dictionary item is a proper noun.
@@ -57,8 +55,6 @@ impl Word {
             lemma_and_groups: format!("{token}+{token}"),
             is_verb: false,
             ends_sentence,
-            upper_proper: false,
-            lower_proper: false,
             item: String::new(),
             proper_noun: false,
             pos: String::new(),
@@ -211,7 +207,7 @@ impl Weights {
                 None => word.iter().map(|&k| analyses[i][k]).collect(),
             })
             .collect();
-        let path = self.best_path(&sentence)?;
+        let path = self.best_path(tokens, &sentence)?;
         Ok(candidates
             .iter()
             .zip(path)
@@ -221,8 +217,12 @@ impl Weights {
 
     /// The index of the best analysis of each word of a sentence, given the
     /// candidates of each word: a Viterbi search over pairs of consecutive
-    /// candidates, as the features look at three words at a time.
-    pub fn best_path(&self, sentence: &[Vec<&Word>]) -> Result<Vec<usize>, Error> {
+    /// candidates, as the features look at three words at a time. `tokens` are the
+    /// words as they are written, as the model looks at the case of proper nouns.
+    pub fn best_path(&self, tokens: &[&str], sentence: &[Vec<&Word>]) -> Result<Vec<usize>, Error> {
+        if tokens.len() != sentence.len() {
+            return error("Each token needs a list of candidates.");
+        }
         if sentence.iter().any(Vec::is_empty) {
             return error("Each word needs at least one candidate.");
         }
@@ -288,11 +288,13 @@ impl Weights {
             let (firsts, previous_words, candidates) =
                 (&words[position - 2], &words[position - 1], &words[position]);
             let n = candidates.len();
+            // The last position, the end of the sentence, has no token.
+            let first_letter = tokens.get(position - 2).and_then(|t| t.chars().next());
             unigrams.clear();
             unigrams.extend(
                 candidates
                     .iter()
-                    .map(|word| scorer.unigram(word, position == 2)),
+                    .map(|word| scorer.unigram(word, first_letter, position == 2)),
             );
             has_bigrams.clear();
             has_bigrams.resize(previous_words.len(), false);
@@ -552,7 +554,12 @@ impl<'w> Scorer<'_> {
     // The scores below add the weights in the order `Disambiguator` adds them, and
     // each sum of the weights of a word's groups starts at 0 as Python's `sum` does.
 
-    fn unigram(&mut self, word: &Candidate, sentence_initial: bool) -> f64 {
+    fn unigram(
+        &mut self,
+        word: &Candidate,
+        first_letter: Option<char>,
+        sentence_initial: bool,
+    ) -> f64 {
         let mut score = self.weight(Kind::LemmaAndGroups, &[word.lemma_and_groups])
             + self.weight(Kind::Lemma, &[word.lemma])
             + self.weight(Kind::GroupCount, &[word.groups.len() as u32]);
@@ -561,13 +568,14 @@ impl<'w> Scorer<'_> {
             groups += self.weight(Kind::Group, &[k as u32, group]);
         }
         score += groups;
-        if word.word.upper_proper {
+        let proper_noun = word.word.proper_noun;
+        if proper_noun && first_letter.is_some_and(char::is_uppercase) {
             score += if sentence_initial {
                 self.weight(Kind::InitialProper, &[word.lemma])
             } else {
                 self.weight(Kind::Proper, &[]) + self.weight(Kind::ProperLemma, &[word.lemma])
             };
-        } else if word.word.lower_proper {
+        } else if proper_noun && first_letter.is_some_and(char::is_lowercase) {
             score += self.weight(Kind::LowerProper, &[]);
         }
         score
@@ -641,8 +649,6 @@ mod tests {
             lemma_and_groups: format!("{lemma}+{}", groups.join("+")),
             is_verb: false,
             ends_sentence: false,
-            upper_proper: false,
-            lower_proper: false,
             item: lemma.to_owned(),
             proper_noun: false,
             pos: groups.first().map_or("", |g| g).to_owned(),
@@ -653,9 +659,9 @@ mod tests {
     #[test]
     fn weights_are_the_ones_python_reads() {
         let weights = Weights::new(MODEL).unwrap();
-        assert_eq!(weights.len(), 350_093);
-        assert_eq!(weights.get("10:kitap").to_bits(), 0x3ff6_a23a);
-        assert_eq!(weights.get("P:ENDSVERB").to_bits(), 0x3ffa_16af);
+        assert_eq!(weights.len(), 321_644);
+        assert_eq!(weights.get("10:kitap").to_bits(), 0x4015_d86a);
+        assert_eq!(weights.get("P:ENDSVERB").to_bits(), 0x4014_b26b);
         assert_eq!(weights.get("yok böyle bir özellik"), 0.0);
     }
 
@@ -687,6 +693,25 @@ mod tests {
     }
 
     #[test]
+    fn a_proper_noun_is_chosen_by_the_case_of_its_token() {
+        let weights = Weights::new(MODEL).unwrap();
+        let day = word("dün", &["Adv"]);
+        let common = word("meclis", &["NounA3sg"]);
+        let proper = Word {
+            proper_noun: true,
+            ..word("Meclis", &["ProperNounNounA3sg"])
+        };
+        let path = |token| {
+            weights
+                .best_path(&["Dün", token], &[vec![&day], vec![&common, &proper]])
+                .unwrap()
+        };
+        assert_eq!(path("Meclis"), [0, 1]);
+        assert_eq!(path("meclis"), [0, 0]);
+        assert!(weights.best_path(&[], &[vec![&day]]).is_err());
+    }
+
+    #[test]
     fn other_files_are_errors() {
         assert!(Weights::new(b"ZYLX").is_err());
         assert!(Weights::new(&MODEL[..1000]).is_err());
@@ -697,11 +722,19 @@ mod tests {
         let weights = Weights::new(MODEL).unwrap();
         let (noun, verb) = (word("kitap", &["Noun"]), word("kitap", &["Verb"]));
         let path = weights
-            .best_path(&[vec![&noun, &verb], vec![&noun]])
+            .best_path(&["kitap", "kitap"], &[vec![&noun, &verb], vec![&noun]])
             .unwrap();
         assert_eq!(path.len(), 2);
         assert_eq!(path[1], 0);
-        assert!(weights.best_path(&[vec![&noun], vec![]]).is_err());
-        assert!(weights.best_path(&[vec![&word("kitap", &[])]]).is_err());
+        assert!(
+            weights
+                .best_path(&["kitap", ""], &[vec![&noun], vec![]])
+                .is_err()
+        );
+        assert!(
+            weights
+                .best_path(&["kitap"], &[vec![&word("kitap", &[])]])
+                .is_err()
+        );
     }
 }
