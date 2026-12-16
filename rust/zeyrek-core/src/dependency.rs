@@ -280,6 +280,14 @@ impl DependencyModel {
         let kernel_sizes = (0..kernel_count)
             .map(|_| r.count())
             .collect::<Result<Vec<_>, _>>()?;
+        // The character CNN pads each word to the longest kernel. A word has at most
+        // MAX_WORD_CHARS letters and two markers, so a longer kernel is only padding.
+        let longest = MAX_WORD_CHARS + 2;
+        if kernel_sizes.is_empty() || kernel_sizes.iter().any(|k| !(1..=longest).contains(k)) {
+            return error(format!(
+                "The model has a kernel size outside 1 to {longest}."
+            ));
+        }
         let filters = r.count()?;
         let upos_dim = r.count()?;
         let xpos_dim = r.count()?;

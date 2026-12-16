@@ -158,3 +158,15 @@ def test_sentence_spans_are_the_sentences_in_the_text():
     spans = sentence_spans(text)
     assert spans == [(2, 6), (9, 13), (15, 18), (20, 24)]
     assert [text[start:end] for start, end in spans] == sentences(text)
+
+
+# Lexing a run like these, and splitting it into sentences, took time quadratic in its
+# length.
+@pytest.mark.parametrize("text", ["a." * 50_000, "a+" * 50_000])
+def test_a_long_run_of_letters_and_separators_is_a_token_each(text):
+    assert len(tokenize(text)) == len(text)
+
+
+@pytest.mark.parametrize("text", ["!" * 100_000, "ab." * 30_000])
+def test_a_long_run_of_sentence_ends_without_spaces_is_one_sentence(text):
+    assert sentences(text) == [text]

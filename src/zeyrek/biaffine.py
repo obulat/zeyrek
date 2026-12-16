@@ -178,6 +178,13 @@ class BiaffineModel:
             raise ValueError(f"{path} is not a dependency model of Zemberek 0.21.0")
         lemma_dim, char_dim = r.count(), r.count()
         self.kernel_sizes = [r.count() for _ in range(r.count())]
+        # The character CNN pads each word to the longest kernel. A word has at most
+        # MAX_WORD_CHARS letters and two markers, so a longer kernel is only padding.
+        longest = MAX_WORD_CHARS + 2
+        if not self.kernel_sizes or not all(
+            1 <= k <= longest for k in self.kernel_sizes
+        ):
+            raise ValueError(f"{path} has a kernel size outside 1 to {longest}")
         filters, upos_dim, xpos_dim, feat_dim = (r.count() for _ in range(4))
         proj_dim, layers, self.hidden = (r.count() for _ in range(3))
         arc_dim, rel_dim = r.count(), r.count()

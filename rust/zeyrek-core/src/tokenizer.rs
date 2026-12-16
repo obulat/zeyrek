@@ -341,11 +341,15 @@ pub struct Tokenizer {
     /// The indexes of the patterns whose tokens can start with a character, cached by
     /// character.
     patterns_at: Mutex<FxHashMap<char, Arc<[usize]>>>,
+    /// What an e-mail address can have before its "@".
+    local_part: Regex,
     /// The abbreviations a word and a dot after it make, such as "Prof.".
     lexer_abbreviations: HashSet<String>,
     /// Words after which a dot doesn't end a sentence, such as "Prof".
     segmenter_abbreviations: HashSet<String>,
     weights: HashMap<String, f32>,
+    /// The length of the longest feature in `weights`, in characters.
+    longest_feature: usize,
 }
 
 fn compile(pattern: &str) -> Result<Regex, Error> {
@@ -358,6 +362,12 @@ impl Tokenizer {
     /// bytes of a sentence boundary model. Returns an error if the model ends too soon
     /// or has a string that isn't modified UTF-8, or if a pattern doesn't compile.
     pub fn new(abbreviations: &str, model: &[u8]) -> Result<Tokenizer, Error> {
+        let weights = boundary_weights(model)?;
+        let longest_feature = weights
+            .keys()
+            .map(|key| key.chars().count())
+            .max()
+            .unwrap_or(0);
         let mut patterns = Vec::new();
         let mut starts = Vec::new();
         for (kind, start, rule_patterns) in rules() {
@@ -371,9 +381,11 @@ impl Tokenizer {
             patterns,
             starts,
             patterns_at: Mutex::default(),
+            local_part: compile(&format!("[0-9{LETTERS}_.+\\-]*"))?,
             lexer_abbreviations: lexer_abbreviations(abbreviations),
             segmenter_abbreviations: segmenter_abbreviations(abbreviations),
-            weights: boundary_weights(model)?,
+            weights,
+            longest_feature,
         })
     }
 
@@ -410,10 +422,26 @@ impl Tokenizer {
     fn lex(&self, text: &str) -> Vec<Token> {
         let mut tokens = Vec::new();
         let mut position = 0;
+        let mut local_part_end = 0;
         while let Some(c) = text[position..].chars().next() {
+            // An e-mail address can start only in a run of the characters of a local
+            // part that ends at an "@". Finding where the run ends once, rather than
+            // letting the pattern scan to it from each letter, keeps lexing "a.a.a.…"
+            // linear.
+            if position >= local_part_end {
+                local_part_end = position
+                    + self
+                        .local_part
+                        .find(&text[position..])
+                        .map_or(0, |found| found.end());
+            }
+            let can_be_email = text[local_part_end..].starts_with('@');
             let (mut kind, mut end) = (TokenType::Unknown, position + c.len_utf8());
             for &i in self.patterns_at(c).iter() {
                 let (pattern_kind, pattern) = &self.patterns[i];
+                if *pattern_kind == TokenType::Email && !can_be_email {
+                    continue;
+                }
                 let Some(found) = pattern.find(&text[position..]) else {
                     continue;
                 };
@@ -501,15 +529,24 @@ impl Tokenizer {
     fn paragraph_spans(&self, paragraph: &[char]) -> Vec<(usize, usize)> {
         let mut spans = Vec::new();
         let mut begin = 0;
+        let mut chunk: Option<Chunk> = None;
+        let mut previous_dot = None;
         for (j, &c) in paragraph.iter().enumerate() {
             if !BOUNDARY_CHARS.contains(c) {
                 continue;
             }
-            let boundary = Boundary::new(paragraph, j);
+            if chunk.as_ref().is_none_or(|chunk| j >= chunk.end) {
+                chunk = Some(Chunk::new(paragraph, j, &self.segmenter_abbreviations));
+            }
+            let chunk = chunk.as_ref().expect("a chunk");
+            let boundary = Boundary::new(paragraph, chunk, j, previous_dot);
+            if c == '.' {
+                previous_dot = Some(j);
+            }
             if boundary.is_not_boundary(&self.segmenter_abbreviations) {
                 continue;
             }
-            if self.score(&boundary.features()) > 0.0 {
+            if self.score(&boundary.features(self.longest_feature)) > 0.0 {
                 if j + 1 > begin {
                     spans.push((begin, j + 1));
                 }
@@ -589,39 +626,89 @@ fn text(chars: &[char]) -> String {
     chars.iter().collect()
 }
 
-/// The text around a possible sentence boundary at `text[pointer]`. A position before
-/// the start or after the end of the text is written as "_". Python: `_Boundary`.
-struct Boundary {
+/// The feature `name` of the shape of `chars`, or `None` if it's longer than
+/// `longest`, the longest feature of the model. Such a feature has no weight, and
+/// leaving it out keeps a long chunk from being copied at each of its boundaries.
+fn shape_feature(name: &str, chars: &[char], longest: usize) -> Option<String> {
+    (name.len() + 1 + chars.len() <= longest).then(|| format!("{name}:{}", meta_chars(chars)))
+}
+
+/// The text of a paragraph between two spaces, with what the possible sentence
+/// boundaries in it share. Working it out once, rather than at each boundary, keeps a
+/// chunk such as "!!!…" linear. Python: `_Chunk`.
+struct Chunk {
+    start: usize,
+    end: usize,
+    is_abbreviation: bool,
+    has_web_word: bool,
+    /// The first vowel or digit, or `end` if there is none.
+    first_vowel_or_digit: usize,
+    last_vowel: Option<usize>,
+    /// Whether the chunk is all uppercase, or all digits, without the boundary: the
+    /// boundary character is neither, so it must be the only character that isn't.
+    is_upper: bool,
+    is_digits: bool,
+    next_word_first: Option<char>,
+}
+
+impl Chunk {
+    /// The chunk around `text[pointer]`.
+    fn new(text: &[char], pointer: usize, abbreviations: &HashSet<String>) -> Chunk {
+        let start = text[..pointer]
+            .iter()
+            .rposition(|&c| c == ' ')
+            .map_or(0, |i| i + 1);
+        let end = text[pointer..]
+            .iter()
+            .position(|&c| c == ' ')
+            .map_or(text.len(), |i| pointer + i);
+        let chars = &text[start..end];
+        let word = self::text(chars);
+        let all_but_one = |test: fn(char) -> bool| {
+            chars.len() > 1 && chars.iter().filter(|&&c| !test(c)).count() == 1
+        };
+        Chunk {
+            start,
+            end,
+            is_abbreviation: abbreviations.contains(&word),
+            has_web_word: WEB_WORDS.iter().any(|web| word.contains(web)),
+            first_vowel_or_digit: chars
+                .iter()
+                .position(|&c| LOWER_VOWELS.contains(c) || is_digit(c))
+                .map_or(end, |i| start + i),
+            last_vowel: chars
+                .iter()
+                .rposition(|&c| LOWER_VOWELS.contains(c))
+                .map(|i| start + i),
+            is_upper: all_but_one(char::is_uppercase),
+            is_digits: all_but_one(is_digit),
+            next_word_first: text.get(end + 1).copied().filter(|&c| c != ' '),
+        }
+    }
+}
+
+/// The text around a possible sentence boundary at `text[pointer]`, in `chunk`, with
+/// the last dot before it at `previous_dot`. A position before the start or after the
+/// end of the text is written as "_". Python: `_Boundary`.
+struct Boundary<'a> {
+    text: &'a [char],
+    chunk: &'a Chunk,
+    pointer: usize,
+    previous_dot: Option<usize>,
     c: char,
     previous: String,
     next: String,
     previous_two: String,
     next_two: String,
-    left_chunk: Vec<char>,
-    left_chunk_until_boundary: Vec<char>,
-    right_chunk: Vec<char>,
-    word: Vec<char>,
-    word_without_punctuation: Vec<char>,
-    next_word_first: Option<char>,
 }
 
-/// The index after the last space or `c` before `position`, or 0 if there is none.
-fn find_backwards(text: &[char], position: usize, c: char) -> usize {
-    text[..position]
-        .iter()
-        .rposition(|&t| t == ' ' || t == c)
-        .map_or(0, |i| i + 1)
-}
-
-fn find_forwards(text: &[char], position: usize) -> usize {
-    text[position + 1..]
-        .iter()
-        .position(|&t| t == ' ')
-        .map_or(text.len(), |i| position + 1 + i)
-}
-
-impl Boundary {
-    fn new(text: &[char], pointer: usize) -> Boundary {
+impl<'a> Boundary<'a> {
+    fn new(
+        text: &'a [char],
+        chunk: &'a Chunk,
+        pointer: usize,
+        previous_dot: Option<usize>,
+    ) -> Boundary<'a> {
         let n = text.len();
         let previous = if pointer > 0 {
             text[pointer - 1].to_string()
@@ -643,38 +730,16 @@ impl Boundary {
         } else {
             "__".to_owned()
         };
-        let previous_space = find_backwards(text, pointer, ' ');
-        let left_chunk = text[previous_space..pointer].to_vec();
-        let previous_boundary = find_backwards(text, pointer, '.');
-        let left_chunk_until_boundary = if previous_boundary == previous_space {
-            left_chunk.clone()
-        } else {
-            text[previous_boundary..pointer].to_vec()
-        };
-        let next_space = find_forwards(text, pointer);
-        let last = pointer + 1 >= n;
-        let right_chunk = if last {
-            Vec::new()
-        } else {
-            text[pointer + 1..next_space].to_vec()
-        };
-        let end = if last { pointer + 1 } else { next_space };
-        let word = text[previous_space..end].to_vec();
-        let mut word_without_punctuation = left_chunk.clone();
-        word_without_punctuation.extend_from_slice(&right_chunk);
-        let next_word_first = text.get(next_space + 1).copied().filter(|&c| c != ' ');
         Boundary {
+            text,
+            chunk,
+            pointer,
+            previous_dot,
             c: text[pointer],
             previous,
             next,
             previous_two,
             next_two,
-            left_chunk,
-            left_chunk_until_boundary,
-            right_chunk,
-            word,
-            word_without_punctuation,
-            next_word_first,
         }
     }
 
@@ -691,21 +756,28 @@ impl Boundary {
         if self.c != '.' {
             return self.next == "'" || self.next == ")" || next_is_boundary;
         }
-        let word = text(&self.word);
-        let until_boundary = text(&self.left_chunk_until_boundary);
-        self.left_chunk_until_boundary.len() == 1
-            || (self.previous == "." && self.left_chunk.len() == 2)
+        let chunk = self.chunk;
+        // Only dots get here, and the dots of a chunk split it, so these slices add up
+        // to its length.
+        let since_dot = self
+            .previous_dot
+            .map_or(chunk.start, |dot| chunk.start.max(dot + 1));
+        let since_dot = &self.text[since_dot..self.pointer];
+        since_dot.len() == 1
+            || (self.previous == "." && self.pointer - chunk.start == 2)
             || (self.previous_char().is_some_and(is_digit)
                 && self.next_char().is_some_and(is_digit))
             || self.next == "'"
             || next_is_boundary
-            || abbreviations.contains(&word)
-            || abbreviations.contains(&until_boundary)
-            || WEB_WORDS.iter().any(|web| word.contains(web))
+            || chunk.is_abbreviation
+            || abbreviations.contains(&text(since_dot))
+            || chunk.has_web_word
     }
 
-    fn features(&self) -> Vec<String> {
+    /// The features of the boundary, leaving out the ones longer than `longest`.
+    fn features(&self, longest: usize) -> Vec<String> {
         let upper = |c: Option<char>| c.is_some_and(char::is_uppercase);
+        let chunk = self.chunk;
         let mut features = vec![
             format!("1:{}", upper(self.previous_char())),
             format!("1b:{}", self.next_char().is_some_and(is_space)),
@@ -713,35 +785,32 @@ impl Boundary {
             format!("1b:{}", self.next),
             format!("2p:{}", self.previous_two),
             format!("2n:{}", self.next_two),
+            format!("7c:{}", self.text[chunk.start].is_uppercase()),
         ];
-        if let Some(&first) = self.word.first() {
-            features.push(format!("7c:{}", first.is_uppercase()));
-            features.push(format!("9c:{}", meta_chars(&self.word)));
-        }
-        if let Some(&first) = self.right_chunk.first() {
-            features.push(format!("7r:{}", first.is_uppercase()));
-            features.push(format!("9r:{}", meta_chars(&self.right_chunk)));
-            if !contains_vowel(&text(&self.right_chunk)) {
+        features.extend(shape_feature(
+            "9c",
+            &self.text[chunk.start..chunk.end],
+            longest,
+        ));
+        let right = self.pointer + 1;
+        if right < chunk.end {
+            features.push(format!("7r:{}", self.text[right].is_uppercase()));
+            features.extend(shape_feature("9r", &self.text[right..chunk.end], longest));
+            if chunk.last_vowel.is_none_or(|vowel| vowel < right) {
                 features.push("rcc:true".to_owned());
             }
         }
-        if let Some(first) = self.next_word_first {
+        if let Some(first) = chunk.next_word_first {
             features.push(format!("7n:{}", first.is_uppercase()));
         }
-        if !self.left_chunk.is_empty()
-            && !contains_vowel(&text(&self.left_chunk))
-            && !self.left_chunk.iter().any(|&c| is_digit(c))
-        {
+        if chunk.start < self.pointer && self.pointer <= chunk.first_vowel_or_digit {
             features.push("lcc:true".to_owned());
         }
-        let word = &self.word_without_punctuation;
-        if !word.is_empty() {
-            if word.iter().all(|&c| c.is_uppercase()) {
-                features.push("11u:true".to_owned());
-            }
-            if word.iter().all(|&c| is_digit(c)) {
-                features.push("11d:true".to_owned());
-            }
+        if chunk.is_upper {
+            features.push("11u:true".to_owned());
+        }
+        if chunk.is_digits {
+            features.push("11d:true".to_owned());
         }
         features
     }

@@ -70,3 +70,12 @@ def test_rust_sentence_extractor_gives_the_same_sentences():
     texts = ["\n".join(paragraphs), *made_texts(30_000, seed=14)]
     for text in texts:
         assert tokenizer.sentence_spans(text) == sentence_spans(text), repr(text)
+
+
+@pytest.mark.parametrize(
+    "text", ["a." * 50_000, "a+" * 50_000, "!" * 100_000, "ab." * 30_000]
+)
+def test_rust_splits_a_long_run_without_spaces_as_python(text):
+    tokenizer = core_tokenizer()
+    assert tokenizer.tokenize(text, False) == python_tokens(text, False)
+    assert tokenizer.sentence_spans(text) == sentence_spans(text)
