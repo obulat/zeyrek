@@ -414,10 +414,22 @@ def _choice(analyzer, text, word):
         ("Dün umut geldi.", "umut", "[umut:Noun] umut:Noun+A3sg"),
         ("Bu kararı Batı destekledi.", "Batı", "[Batı:Noun,Prop] batı:Noun+A3sg"),
         ("Bu kararı batı destekledi.", "batı", "[batı:Noun] batı:Noun+A3sg"),
+        ("Dün Deniz geldi.", "Deniz", "[Deniz:Noun,Prop] deniz:Noun+A3sg"),
+        ("Dün deniz duruldu.", "deniz", "[deniz:Noun] deniz:Noun+A3sg"),
+        ("Dün Hakan geldi.", "Hakan", "[Hakan:Noun,Prop] hakan:Noun+A3sg"),
+        # "Döndü" and "Duran" are names too, but the dictionaries leave them out, as
+        # the verbs are far more common at the start of a sentence.
+        ("Döndü ve baktı.", "Döndü", "[dönmek:Verb] dön:Verb+dü:Past+A3sg"),
     ],
 )
 def test_the_case_of_a_word_tells_a_name_from_a_noun(analyzer, text, word, formatted):
     assert _choice(analyzer, text, word) == formatted
+
+
+def test_celal_takes_front_vowels(analyzer):
+    assert "[Celal:Noun,Prop] celal:Noun+A3sg+e:Dat" in [
+        parse.formatted for parse in analyzer.analyze_word("Celal'e")
+    ]
 
 
 @pytest.mark.parametrize(
@@ -780,9 +792,10 @@ def test_words_the_dictionaries_write_without_a_circumflex_are_analyzed(analyzer
 
 
 def test_a_with_a_circumflex_is_a_back_vowel(analyzer):
-    """ "â" takes the suffixes of "a", as in "Mevlânâ'yı", not "Mevlânâ'yi"."""
-    assert [parse.formatted for parse in analyzer.analyze_word("Mevlânâ'yı")] == [
-        "[Mevlânâ:Noun,Prop] mevlânâ:Noun+A3sg+yı:Acc"
+    """ "â" takes the suffixes of "a", as in "Mevlânâ'yı", not "Mevlânâ'yi". The
+    dictionaries don't have "Meclâ"."""
+    assert [parse.formatted for parse in analyzer.analyze_word("Meclâ'yı")] == [
+        "[Meclâ:Noun,Prop] meclâ:Noun+A3sg+yı:Acc"
     ]
 
 
