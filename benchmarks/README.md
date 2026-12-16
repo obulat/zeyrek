@@ -9,9 +9,11 @@ with Zemberek. The latest results are in [RESULTS.md](RESULTS.md).
 You need [uv](https://docs.astral.sh/uv/).
 
 ```shell
-benchmarks/fetch_data.sh   # downloads the corpora into benchmarks/data
 benchmarks/run.sh          # writes benchmarks/out/results.md
 ```
+
+The corpora are in [corpora](corpora/README.md), each under its own licence, with
+corrections to their annotations.
 
 By default, `run.sh` compares the latest zeyrek on PyPI and the zeyrek of this
 checkout, analyzing in Python (`python`) and in Rust (`.`). `.` builds zeyrek-rs,
@@ -66,9 +68,24 @@ analysis are scored on their lemma only.
   its inflections. The corpora disagree on what a lemma is: BOUN gives "boz" for
   "bozulmasına", IMST gives "eski" for "eskimeyecek" but "yaşlan" for
   "yaşlanmayacağız", and TrMor gives "liderlik" for "liderliğinde".
+* **Lemma: any stem of the chosen analysis, notation aside**: the same, but a
+  question particle such as "mı" counts as "mi", as BOUN and IMST write all of
+  them.
 * **Lemma: among the stems of any analysis**: the best a disambiguator could do
   with the analyses the analyzer gives.
 * **Analysis: chosen one is correct**: the whole analysis is the annotated one.
+* **Analysis: chosen one is correct, notation aside**: the chosen analysis reads
+  the word as the annotation does, though it may write it differently:
+  * a stem that one lexicon lists and the other derives, such as "yürüt", which
+    Oflazer's analyzer derives from "yürü", and "oyuncu", which Zemberek derives
+    from "oyun";
+  * a compound that Zemberek's lexicon lists with its possessive suffix, which
+    Oflazer's analyzer splits: `cumhurbaşkan+P3sg` is "cumhurbaşkanı";
+  * the proper noun tag;
+  * "ise", which Oflazer's analyzer writes as `i+Verb+Pos+Cond+A3sg`;
+  * an adjective used as a noun, such as "karşı" in "karşısında", which Oflazer's
+    analyzer writes as `Adj^DB+Noun+Zero`, and the participle in -mIş, which it
+    writes as `Narr^DB+Adj+Zero`.
 * **Analysis: part of speech and inflections are correct**: the part of speech
   after the last derivation, and the number, person, possessive, case, tense and
   mood are correct. This doesn't depend on how the lexicon derives words:
