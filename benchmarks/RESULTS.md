@@ -1,18 +1,16 @@
 # Benchmark results
 
-Measured on 2026-12-04 with `benchmarks/run.sh`, on the corpora at the commits in
-`fetch_data.sh`, without corrections:
+Measured on 2026-12-17 with `benchmarks/run.sh`, on the
+[corpora in the repository](https://github.com/obulat/zeyrek/blob/main/benchmarks/corpora/README.md),
+with their checked corrections:
 
-* **zeyrek-0.2.0**: the latest release on PyPI. It has no disambiguator, so it
-  chooses the first analysis left after the rule `lemmatize` uses: proper nouns
-  for capitalized words, other analyses for lowercase ones.
-* **main, Python**: `main` at commit 7f7ef64, not released yet, with the
-  disambiguator, analyzing in Python, as it does on a platform zeyrek-rs has no
-  wheel for. (`zeyrek-checkout-python` in `run.sh`.)
-* **main**: the same code analyzing in Rust, with zeyrek-rs, as it does by
+* **1.0.0**: the previous release of zeyrek, from PyPI, analyzing in Rust.
+* **1.1.0, Python**: zeyrek 1.1.0 analyzing in Python, as it does on a platform
+  zeyrek-rs has no wheel for. (`zeyrek-checkout-python` in `run.sh`.)
+* **1.1.0**: the same version analyzing in Rust, with zeyrek-rs, as it does by
   default. (`run.sh` calls this column `zeyrek-checkout`: the code checked out
   where it runs.)
-* **zemberek**: Zemberek 0.21.0 (cf13c7c8), with its disambiguator, built from
+* **zemberek**: Zemberek 0.22.0 (86304da6), with its disambiguator, built from
   its source and run in Docker on Java 21.
 
 Each percentage is the share of the scored words where the system's choice
@@ -21,13 +19,14 @@ are compared after reducing Oflazer's and Zemberek's tags to what they have in
 common, so the TrMor scores compare zeyrek with Zemberek, not with the systems
 under "Published results", which were trained on these corpora.
 
-The speed was measured on an Apple M4 Pro, with CPython 3.14.10, in one run of
+The speed was measured on an Apple M4 Pro, with free-threaded CPython 3.14.9, in one run of
 `run.sh` with `PASSES=3`. Zemberek ran in Docker's Linux virtual machine, and zeyrek
-on macOS.
+on macOS. Other programs were running at the same time, so small differences mean
+little: run in turn on TrMor2018, 1.0.0 and 1.1.0 each took about 4 seconds.
 
 "Whole text" is the main measure. Each system gets the whole corpus as one text,
 as an application passes it, and splits it into sentences and words itself.
-zeyrek 0.2.0 has no `disambiguate`, so it has no whole-text figure. Zemberek
+Zemberek
 analyzes the whole text in a JVM of its own, which hasn't compiled its code yet, as
 in one run of an application.
 
@@ -36,7 +35,7 @@ words in some sentences, which then don't line up with the annotated ones. So ea
 system also analyzes the corpus's own words, sentence by sentence, three times, with
 a new analyzer each time and zeyrek's caches emptied. "Sentence by sentence" is the
 first pass, and "warmed up" the third. By then the JVM has compiled Zemberek's code,
-which makes it up to three times as fast on the small corpora, while
+which makes it up to three and a half times as fast on the small corpora, while
 zeyrek's passes take about the same time.
 
 ## Scores by corpus
@@ -46,122 +45,130 @@ zeyrek's passes take about the same time.
 TrMor2016 test: 1,286 news sentences, tagged by hand (Yildiz et al. 2016).
 Scored 16858 words of 1286 sentences.
 
-| | zeyrek-0.2.0 | main, Python | main | zemberek |
+| | 1.0.0 | 1.1.0, Python | 1.1.0 | zemberek |
 |---|---:|---:|---:|---:|
-| Lemma: root of the chosen analysis | 87.9% | 93.8% | 93.8% | 93.8% |
-| Lemma: any stem of the chosen analysis | 88.9% | 94.6% | 94.6% | 94.6% |
-| Lemma: among the stems of any analysis | 97.4% | 98.0% | 98.0% | 98.0% |
-| Analysis: chosen one is correct | 62.4% | 83.7% | 83.7% | 83.5% |
-| Analysis: part of speech and inflections are correct | 69.7% | 91.0% | 91.0% | 90.9% |
-| Analysis: correct one is among the analyses | 92.0% | 92.7% | 92.7% | 92.7% |
-| Analysis: correct, among ambiguous words it covers | 49.6% | 84.8% | 84.8% | 84.5% |
+| Lemma: root of the chosen analysis | 93.8% | 93.8% | 93.8% | 93.7% |
+| Lemma: any stem of the chosen analysis | 94.6% | 94.6% | 94.6% | 94.6% |
+| Lemma: any stem of the chosen analysis, notation aside | 94.6% | 94.6% | 94.6% | 94.6% |
+| Lemma: among the stems of any analysis | 98.0% | 98.0% | 98.0% | 98.0% |
+| Analysis: chosen one is correct | 83.7% | 84.6% | 84.6% | 83.9% |
+| Analysis: chosen one is correct, notation aside | 90.4% | 91.0% | 91.0% | 90.4% |
+| Analysis: part of speech and inflections are correct | 91.0% | 91.7% | 91.7% | 91.1% |
+| Analysis: correct one is among the analyses | 92.7% | 93.1% | 93.1% | 92.7% |
+| Analysis: correct, among ambiguous words it covers | 84.8% | 85.8% | 85.8% | 85.2% |
 
-| Speed | zeyrek-0.2.0 | main, Python | main | zemberek |
+| Speed | 1.0.0 | 1.1.0, Python | 1.1.0 | zemberek |
 |---|---:|---:|---:|---:|
-| Words per second, whole text | – | 3,074 | 356,704 | 55,351 |
-| Analysis time, whole text (s) | – | 6.3 | 0.1 | 0.3 |
-| Startup (s) | 0.5 | 0.1 | 0.0 | 0.3 |
-| Words per second, sentence by sentence | 4,436 | 3,082 | 101,915 | 48,888 |
-| Analysis time, sentence by sentence (s) | 4.3 | 6.2 | 0.2 | 0.4 |
-| Words per second, sentence by sentence, warmed up | 4,495 | 2,950 | 104,119 | 91,724 |
-| Analysis time, sentence by sentence, warmed up (s) | 4.3 | 6.5 | 0.2 | 0.2 |
-| Peak memory (MB) | 116 | 203 | 128 | 394 |
+| Words per second, whole text | 315,770 | 2,850 | 287,493 | 38,757 |
+| Analysis time, whole text (s) | 0.1 | 6.8 | 0.1 | 0.5 |
+| Startup (s) | 0.0 | 0.1 | 0.0 | 0.6 |
+| Words per second, sentence by sentence | 87,158 | 2,778 | 59,086 | 43,092 |
+| Analysis time, sentence by sentence (s) | 0.2 | 6.9 | 0.3 | 0.4 |
+| Words per second, sentence by sentence, warmed up | 95,831 | 2,856 | 67,350 | 78,943 |
+| Analysis time, sentence by sentence, warmed up (s) | 0.2 | 6.7 | 0.3 | 0.2 |
+| Peak memory (MB) | 139 | 206 | 131 | 382 |
 
 ### trmor2006
 
 TrMor2006 test: 42 news sentences, tagged by hand (Yuret & Türe 2006).
 Scored 787 words of 42 sentences.
 
-| | zeyrek-0.2.0 | main, Python | main | zemberek |
+| | 1.0.0 | 1.1.0, Python | 1.1.0 | zemberek |
 |---|---:|---:|---:|---:|
-| Lemma: root of the chosen analysis | 84.0% | 92.1% | 92.1% | 92.1% |
-| Lemma: any stem of the chosen analysis | 85.4% | 93.3% | 93.3% | 93.3% |
-| Lemma: among the stems of any analysis | 96.2% | 97.3% | 97.3% | 97.3% |
-| Analysis: chosen one is correct | 62.4% | 82.0% | 82.0% | 81.7% |
-| Analysis: part of speech and inflections are correct | 71.0% | 92.8% | 92.8% | 92.5% |
-| Analysis: correct one is among the analyses | 90.7% | 91.4% | 91.4% | 91.4% |
-| Analysis: correct, among ambiguous words it covers | 44.5% | 82.0% | 82.0% | 81.6% |
+| Lemma: root of the chosen analysis | 92.1% | 91.7% | 91.7% | 91.6% |
+| Lemma: any stem of the chosen analysis | 93.3% | 92.9% | 92.9% | 92.8% |
+| Lemma: any stem of the chosen analysis, notation aside | 93.3% | 92.9% | 92.9% | 92.8% |
+| Lemma: among the stems of any analysis | 97.3% | 97.2% | 97.2% | 97.2% |
+| Analysis: chosen one is correct | 82.0% | 82.1% | 82.1% | 80.9% |
+| Analysis: chosen one is correct, notation aside | 90.9% | 91.0% | 91.0% | 89.6% |
+| Analysis: part of speech and inflections are correct | 92.8% | 92.8% | 92.8% | 91.6% |
+| Analysis: correct one is among the analyses | 91.4% | 91.5% | 91.5% | 91.4% |
+| Analysis: correct, among ambiguous words it covers | 82.0% | 81.9% | 81.9% | 79.9% |
 
-| Speed | zeyrek-0.2.0 | main, Python | main | zemberek |
+| Speed | 1.0.0 | 1.1.0, Python | 1.1.0 | zemberek |
 |---|---:|---:|---:|---:|
-| Words per second, whole text | – | 2,477 | 86,200 | 14,610 |
-| Analysis time, whole text (s) | – | 0.3 | 0.0 | 0.1 |
-| Startup (s) | 0.5 | 0.1 | 0.0 | 0.3 |
-| Words per second, sentence by sentence | 4,289 | 2,528 | 78,364 | 14,610 |
-| Analysis time, sentence by sentence (s) | 0.2 | 0.3 | 0.0 | 0.1 |
-| Words per second, sentence by sentence, warmed up | 4,267 | 2,565 | 78,364 | 45,368 |
-| Analysis time, sentence by sentence, warmed up (s) | 0.2 | 0.3 | 0.0 | 0.0 |
-| Peak memory (MB) | 114 | 114 | 93 | 224 |
+| Words per second, whole text | 143,667 | 2,408 | 172,400 | 12,493 |
+| Analysis time, whole text (s) | 0.0 | 0.4 | 0.0 | 0.1 |
+| Startup (s) | 0.0 | 0.1 | 0.0 | 0.4 |
+| Words per second, sentence by sentence | 61,571 | 2,491 | 66,308 | 12,141 |
+| Analysis time, sentence by sentence (s) | 0.0 | 0.3 | 0.0 | 0.1 |
+| Words per second, sentence by sentence, warmed up | 78,364 | 2,506 | 71,833 | 41,048 |
+| Analysis time, sentence by sentence, warmed up (s) | 0.0 | 0.3 | 0.0 | 0.0 |
+| Peak memory (MB) | 102 | 130 | 102 | 222 |
 
 ### trmor2018
 
 TrMor2018: 34,673 mixed-genre sentences, tagged semi-automatically, about 95.6% correct (Akyürek et al. 2019).
 Scored 384952 words of 34673 sentences.
 
-| | zeyrek-0.2.0 | main, Python | main | zemberek |
+| | 1.0.0 | 1.1.0, Python | 1.1.0 | zemberek |
 |---|---:|---:|---:|---:|
-| Lemma: root of the chosen analysis | 87.8% | 93.2% | 93.2% | 93.1% |
-| Lemma: any stem of the chosen analysis | 88.9% | 94.3% | 94.3% | 94.2% |
-| Lemma: among the stems of any analysis | 97.8% | 98.1% | 98.1% | 98.1% |
-| Analysis: chosen one is correct | 61.8% | 83.8% | 83.8% | 83.7% |
-| Analysis: part of speech and inflections are correct | 68.7% | 90.2% | 90.2% | 90.2% |
-| Analysis: correct one is among the analyses | 94.2% | 94.5% | 94.5% | 94.5% |
-| Analysis: correct, among ambiguous words it covers | 46.8% | 82.5% | 82.5% | 82.3% |
+| Lemma: root of the chosen analysis | 93.2% | 93.2% | 93.2% | 93.1% |
+| Lemma: any stem of the chosen analysis | 94.3% | 94.3% | 94.3% | 94.2% |
+| Lemma: any stem of the chosen analysis, notation aside | 94.3% | 94.3% | 94.3% | 94.2% |
+| Lemma: among the stems of any analysis | 98.1% | 98.1% | 98.1% | 98.1% |
+| Analysis: chosen one is correct | 83.8% | 83.8% | 83.8% | 83.7% |
+| Analysis: chosen one is correct, notation aside | 89.0% | 89.3% | 89.3% | 89.0% |
+| Analysis: part of speech and inflections are correct | 90.2% | 90.4% | 90.4% | 90.3% |
+| Analysis: correct one is among the analyses | 94.5% | 94.6% | 94.6% | 94.5% |
+| Analysis: correct, among ambiguous words it covers | 82.4% | 82.3% | 82.3% | 82.3% |
 
-| Speed | zeyrek-0.2.0 | main, Python | main | zemberek |
+| Speed | 1.0.0 | 1.1.0, Python | 1.1.0 | zemberek |
 |---|---:|---:|---:|---:|
-| Words per second, whole text | – | 4,308 | 348,200 | 163,881 |
-| Analysis time, whole text (s) | – | 106.9 | 1.3 | 2.8 |
-| Startup (s) | 0.5 | 0.1 | 0.0 | 0.4 |
-| Words per second, sentence by sentence | 4,667 | 4,345 | 138,256 | 181,437 |
-| Analysis time, sentence by sentence (s) | 98.7 | 106.0 | 3.3 | 2.5 |
-| Words per second, sentence by sentence, warmed up | 4,628 | 4,221 | 134,580 | 232,075 |
-| Analysis time, sentence by sentence, warmed up (s) | 99.5 | 109.1 | 3.4 | 2.0 |
-| Peak memory (MB) | 145 | 532 | 238 | 885 |
+| Words per second, whole text | 376,671 | 4,343 | 357,108 | 120,720 |
+| Analysis time, whole text (s) | 1.2 | 106.1 | 1.3 | 3.8 |
+| Startup (s) | 0.0 | 0.1 | 0.0 | 0.5 |
+| Words per second, sentence by sentence | 117,040 | 4,407 | 120,468 | 146,198 |
+| Analysis time, sentence by sentence (s) | 3.9 | 104.5 | 3.8 | 3.2 |
+| Words per second, sentence by sentence, warmed up | 115,746 | 4,452 | 120,279 | 183,900 |
+| Analysis time, sentence by sentence, warmed up (s) | 4.0 | 103.5 | 3.8 | 2.5 |
+| Peak memory (MB) | 247 | 558 | 254 | 927 |
 
 ### ud-boun
 
 UD Turkish BOUN test: 979 sentences, lemmas corrected by hand.
 Scored 9987 words of 979 sentences.
 
-| | zeyrek-0.2.0 | main, Python | main | zemberek |
+| | 1.0.0 | 1.1.0, Python | 1.1.0 | zemberek |
 |---|---:|---:|---:|---:|
-| Lemma: root of the chosen analysis | 86.4% | 91.3% | 91.3% | 91.3% |
-| Lemma: any stem of the chosen analysis | 89.3% | 94.2% | 94.2% | 94.2% |
-| Lemma: among the stems of any analysis | 96.9% | 97.2% | 97.2% | 97.2% |
+| Lemma: root of the chosen analysis | 91.3% | 91.3% | 91.3% | 91.3% |
+| Lemma: any stem of the chosen analysis | 94.2% | 94.3% | 94.3% | 94.3% |
+| Lemma: any stem of the chosen analysis, notation aside | 94.4% | 94.5% | 94.5% | 94.5% |
+| Lemma: among the stems of any analysis | 97.2% | 97.2% | 97.2% | 97.2% |
 
-| Speed | zeyrek-0.2.0 | main, Python | main | zemberek |
+| Speed | 1.0.0 | 1.1.0, Python | 1.1.0 | zemberek |
 |---|---:|---:|---:|---:|
-| Words per second, whole text | – | 2,641 | 286,071 | 52,013 |
-| Analysis time, whole text (s) | – | 4.5 | 0.0 | 0.2 |
-| Startup (s) | 0.5 | 0.1 | 0.0 | 0.4 |
-| Words per second, sentence by sentence | 4,653 | 2,855 | 87,701 | 40,455 |
-| Analysis time, sentence by sentence (s) | 2.6 | 4.2 | 0.1 | 0.3 |
-| Words per second, sentence by sentence, warmed up | 4,567 | 2,822 | 87,065 | 85,821 |
-| Analysis time, sentence by sentence, warmed up (s) | 2.6 | 4.3 | 0.1 | 0.1 |
-| Peak memory (MB) | 114 | 176 | 123 | 348 |
+| Words per second, whole text | 261,196 | 2,902 | 250,312 | 35,442 |
+| Analysis time, whole text (s) | 0.0 | 4.1 | 0.0 | 0.3 |
+| Startup (s) | 0.0 | 0.1 | 0.0 | 0.5 |
+| Words per second, sentence by sentence | 78,529 | 2,996 | 81,735 | 31,870 |
+| Analysis time, sentence by sentence (s) | 0.2 | 4.0 | 0.1 | 0.4 |
+| Words per second, sentence by sentence, warmed up | 88,346 | 2,929 | 84,021 | 68,267 |
+| Analysis time, sentence by sentence, warmed up (s) | 0.1 | 4.1 | 0.1 | 0.2 |
+| Peak memory (MB) | 131 | 204 | 130 | 366 |
 
 ### ud-imst
 
 UD Turkish IMST test: 1,100 sentences, also used by SIGMORPHON 2019.
 Scored 7817 words of 1100 sentences.
 
-| | zeyrek-0.2.0 | main, Python | main | zemberek |
+| | 1.0.0 | 1.1.0, Python | 1.1.0 | zemberek |
 |---|---:|---:|---:|---:|
-| Lemma: root of the chosen analysis | 86.8% | 93.6% | 93.6% | 93.6% |
-| Lemma: any stem of the chosen analysis | 89.2% | 96.0% | 96.0% | 96.0% |
-| Lemma: among the stems of any analysis | 98.3% | 98.5% | 98.5% | 98.5% |
+| Lemma: root of the chosen analysis | 93.6% | 93.6% | 93.6% | 93.7% |
+| Lemma: any stem of the chosen analysis | 96.0% | 96.1% | 96.1% | 96.1% |
+| Lemma: any stem of the chosen analysis, notation aside | 96.5% | 96.6% | 96.6% | 96.6% |
+| Lemma: among the stems of any analysis | 98.5% | 98.6% | 98.6% | 98.6% |
 
-| Speed | zeyrek-0.2.0 | main, Python | main | zemberek |
+| Speed | 1.0.0 | 1.1.0, Python | 1.1.0 | zemberek |
 |---|---:|---:|---:|---:|
-| Words per second, whole text | – | 3,101 | 304,688 | 46,651 |
-| Analysis time, whole text (s) | – | 3.1 | 0.0 | 0.2 |
-| Startup (s) | 0.5 | 0.1 | 0.0 | 0.3 |
-| Words per second, sentence by sentence | 5,102 | 3,163 | 105,978 | 51,316 |
-| Analysis time, sentence by sentence (s) | 1.9 | 3.1 | 0.1 | 0.2 |
-| Words per second, sentence by sentence, warmed up | 4,885 | 3,168 | 110,795 | 105,978 |
-| Analysis time, sentence by sentence, warmed up (s) | 2.0 | 3.1 | 0.1 | 0.1 |
-| Peak memory (MB) | 113 | 164 | 105 | 315 |
+| Words per second, whole text | 237,805 | 2,902 | 237,805 | 43,919 |
+| Analysis time, whole text (s) | 0.0 | 3.4 | 0.0 | 0.2 |
+| Startup (s) | 0.0 | 0.1 | 0.0 | 0.4 |
+| Words per second, sentence by sentence | 91,981 | 3,114 | 94,660 | 39,959 |
+| Analysis time, sentence by sentence (s) | 0.1 | 3.1 | 0.1 | 0.2 |
+| Words per second, sentence by sentence, warmed up | 98,485 | 3,157 | 98,485 | 77,381 |
+| Analysis time, sentence by sentence, warmed up (s) | 0.1 | 3.1 | 0.1 | 0.1 |
+| Peak memory (MB) | 114 | 172 | 114 | 321 |
 
 ## Published results
 
