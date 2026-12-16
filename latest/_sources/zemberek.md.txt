@@ -223,6 +223,11 @@ Zeyrek's dictionaries add a few words and readings that Zemberek doesn't have:
 - *içeri* as a postposition, as in "kapıdan içeri girdi", as *dışarı* already is.
 - *yapıştırıcı*, as in "etiket yapıştırıcısı", and readings without voicing of
   *müteahhit*, *beraat*, *emlak* and *istirahat*: *müteahhiti*, *beraatı*.
+- 348 first names and surnames, most of them also common words, such as *Deniz*, *Gül*
+  and *Hakan*. Zemberek had them until 2018. Names that are more often an ordinary word
+  at the start of a sentence, such as *Döndü* and *Duran*, are still left out. A
+  capital at the start of a sentence can still make a common word a name, as in
+  "**Denizin** üzerinde bir gemi vardı."
 - *öbürü* and *umum* as quantifying pronouns, as in "öbürü de" and "umumun
   menfaati".
 
