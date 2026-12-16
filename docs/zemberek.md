@@ -150,10 +150,12 @@ at the verb only to exempt *olmak* and *bulunmak*.
   The same thing makes "**Bunların** bize yıllık **geliri** en kötü şartlarda 28 milyon
   **doları** bulacak" wrong: *doları* is the object of *bulacak*, but zeyrek reads it
   as possessive.
-- **Each possessed word takes its own genitive.** In "hata değerinin olası nedenleri
-  ve **çözümleri** gösterilmiştir", *nedenleri* takes the genitive, and *çözümleri*
-  becomes an accusative, though the two share the genitive and *gösterilmiştir* is
-  passive and takes no object.
+- **Each possessed word takes its own genitive.** Two words joined by *ve* can share
+  one, but the rule doesn't know that. When the model already reads the first as
+  possessive, it takes the genitive, and an accusative after *ve* stays. In "hata
+  değerinin olası nedenleri ve **çözümleri** gösterilmiştir", the model reads both as
+  accusatives. The rule corrects words from the last to the first, so both become
+  possessive, which is right.
 - **A later verb made a noun takes the genitive, whatever the verb.** In "onların her
   yıl belli bir miktarda **lastiği** bizden satın almalarını", that makes *lastiği* the
   object of *almalarını*, which is right. But the rule doesn't check that the verb
@@ -187,8 +189,9 @@ Here *söylediklerini* is "what the man said", and zeyrek reads it so. Zemberek 
 it as "what they said". The genitive is found as for the rule above, across up to
 three modifiers, as in "Ali'nin evdeki **kitaplarını**". A plural genitive, as in
 "Çocukların kitaplarını", leaves the word as the model chose it. So does a genitive
-that is the subject of *olmak* right after the word: "dünyadaki gücün **ellerinde**
-olduğunu" means "that the power is in their hands".
+that is the subject of *olmak* right after the word: "Ülkenin yönetiminin
+**ellerinde** olduğunu söylediler" means "They said that the country's government was
+in their hands".
 
 ### A participle before a verb is a noun
 

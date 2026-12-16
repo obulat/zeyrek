@@ -560,9 +560,9 @@ def test_a_lowercase_word_loses_its_proper_nouns(text, lemmas):
             "söylediklerini",
             "[söylemek:Verb] söyle:Verb|dik:PastPart→Noun+ler:A3pl+i:P3sg+ni:Acc",
         ),
-        # "gücün" is the subject of "olduğunu": the power is in their hands.
+        # "yönetiminin" is the subject of "olduğunu": the government is in their hands.
         (
-            "Kimileri dünyadaki gücün ellerinde olduğunu bilir.",
+            "Ülkenin yönetiminin ellerinde olduğunu söylediler.",
             "ellerinde",
             "[el:Noun] el:Noun+A3sg+leri:P3pl+nde:Loc",
         ),

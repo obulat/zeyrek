@@ -112,6 +112,7 @@ RULE_SENTENCES = [
     "Ali'nin evdeki kitaplarını okudum .",
     "Kadın adamın söylediklerini yazdı .",
     "Kimileri dünyadaki gücün ellerinde olduğunu bilir .",
+    "Ülkenin yönetiminin ellerinde olduğunu söylediler .",
     "Çocukların kitaplarını okudum .",
 ]
 
