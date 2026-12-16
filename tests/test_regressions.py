@@ -410,20 +410,40 @@ def _choice(analyzer, text, word):
 @pytest.mark.parametrize(
     ("text", "word", "formatted"),
     [
-        # A lowercase word isn't a proper noun when the text has capitals.
-        (
-            "Kadınlar hafif nazdan hoşlanırlar, zor olanı severler.",
-            "nazdan",
-            "[naz:Noun] naz:Noun+A3sg+dan:Abl",
-        ),
-        # The model chooses between a proper noun and a common one by the case.
-        ("Dün Meclis toplandı.", "Meclis", "[Meclis:Noun,Prop] meclis:Noun+A3sg"),
-        ("Dün meclis toplandı.", "meclis", "[meclis:Noun] meclis:Noun+A3sg"),
-        (
-            "Deniz'in kitabı geldi.",
-            "Deniz'in",
-            "[Deniz:Noun,Prop] deniz:Noun+A3sg+in:Gen",
-        ),
+        ("Dün Umut geldi.", "Umut", "[Umut:Noun,Prop] umut:Noun+A3sg"),
+        ("Dün umut geldi.", "umut", "[umut:Noun] umut:Noun+A3sg"),
+        ("Bu kararı Batı destekledi.", "Batı", "[Batı:Noun,Prop] batı:Noun+A3sg"),
+        ("Bu kararı batı destekledi.", "batı", "[batı:Noun] batı:Noun+A3sg"),
+    ],
+)
+def test_the_case_of_a_word_tells_a_name_from_a_noun(analyzer, text, word, formatted):
+    assert _choice(analyzer, text, word) == formatted
+
+
+@pytest.mark.parametrize(
+    ("text", "lemmas"),
+    [
+        ("Piyade er Serkan geldi", {"er", "ermek"}),
+        # In all-lowercase text, case says nothing, so the proper noun stays possible.
+        ("piyade er serkan geldi", {"er", "ermek", "Er"}),
+        ("Piyade Er Serkan geldi", {"er", "ermek", "Er"}),
+    ],
+)
+def test_a_lowercase_word_loses_its_proper_nouns(text, lemmas):
+    from zeyrek.disambiguation import drop_lowercase_proper_nouns
+
+    analyzer = MorphAnalyzer(pure_python=True)
+    tokens = text.split()
+    analyses = [list(analyzer._parse(token)) for token in tokens]
+    kept = drop_lowercase_proper_nouns(tokens, analyses)
+    assert {a.dict_item.lemma for a in kept[1]} == lemmas
+    # "Serkan" is only a proper noun, so it's kept in lowercase too.
+    assert kept[2] == analyses[2] != []
+
+
+@pytest.mark.parametrize(
+    ("text", "word", "formatted"),
+    [
         # The genitive four words back needs a possessed word.
         (
             "Bir polis memurumuzun olay yerinde kalbi durdu.",
