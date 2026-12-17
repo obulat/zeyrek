@@ -237,13 +237,24 @@ fn apostrophe_stem(part: &str) -> String {
     normalize_circumflex(&normalize_apostrophes(&turkish::lower(part)).replace('\'', ""))
 }
 
-/// Whether two words are the same with or without their diacritics: "kışı" and "kisi".
-fn same_ignoring_diacritics(word: &str, other: &str) -> bool {
-    word.chars().count() == other.chars().count()
-        && word
-            .chars()
-            .zip(other.chars())
-            .all(|(a, b)| a == b || ascii_counterpart(a) == Some(b))
+/// Whether `written` is `stem`, maybe without its diacritics: "Sisli" is "Şişli", but
+/// "Şaş" isn't "Sas". Python: `_is_without_diacritics`.
+fn is_without_diacritics(written: &str, stem: &str) -> bool {
+    written.chars().count() == stem.chars().count()
+        && written.chars().zip(stem.chars()).all(|(a, b)| {
+            a == b || (ascii_counterpart(a) == Some(b) && !matches!(a, 'ç' | 'ğ' | 'ö' | 'ş' | 'ü'))
+        })
+}
+
+/// Whether the analysis has the letters of the part before the apostrophe, and doesn't
+/// only look like it without diacritics. Python: `_is_written_as`.
+fn is_written_as(analysis: &WordAnalysis, stem: &str) -> bool {
+    let word: String = analysis
+        .morphemes
+        .iter()
+        .map(|m| m.surface.as_str())
+        .collect();
+    word.starts_with(stem)
 }
 
 /// Splits a token such as "10'da" or "10da" into the number and its suffixes.
@@ -585,25 +596,31 @@ impl WordAnalyzer {
         let stem = apostrophe_stem(&word[..index]);
         let is_stem = |other: &str| {
             if self.analyzer.ignore_diacritics {
-                same_ignoring_diacritics(other, &stem)
+                is_without_diacritics(&stem, other)
             } else {
                 other == stem
             }
         };
-        Ok(self
-            .analyze_normalized(&word.replace('\'', ""))?
-            .into_iter()
-            .filter(|a| {
-                a.item.primary_pos == "Noun"
-                    && (is_stem(&a.stem) || a.morphemes.iter().any(|m| m.id == "P3sg"))
-            })
-            .collect())
+        let mut analyses = self.analyze_normalized(&word.replace('\'', ""))?;
+        analyses.retain(|a| {
+            a.item.primary_pos == "Noun"
+                && (is_stem(&a.stem) || a.morphemes.iter().any(|m| m.id == "P3sg"))
+        });
+        // The word has its diacritics, so "Eğitim'in" is "eğitim", not "Egitim".
+        if self.analyzer.ignore_diacritics
+            && word.contains(['ç', 'ğ', 'ı', 'ö', 'ş', 'ü'])
+            && analyses.iter().any(|a| is_written_as(a, &stem))
+        {
+            analyses.retain(|a| is_written_as(a, &stem));
+        }
+        Ok(analyses)
     }
 
     /// Whether a word such as "Irak'ta" also gets a proper noun analysis besides
     /// "ırak" with "-ta". It does when no analysis has a secondary part of speech other
     /// than `Time`, and the part before the apostrophe is the stem of an analysis whose
-    /// item isn't `CompoundP3sg`.
+    /// item isn't `CompoundP3sg`, or when they are all abbreviations that only look like
+    /// the word without diacritics.
     fn should_add_proper_nouns(&self, word: &str, analyses: &[WordAnalysis]) -> bool {
         let Some(index) = word.rfind('\'') else {
             return false;
@@ -612,6 +629,13 @@ impl WordAnalyzer {
             return false;
         }
         let stem = apostrophe_stem(&word[..index]);
+        // "Sa'dan" can be a name, not only "Şa" without its diacritics.
+        if analyses
+            .iter()
+            .all(|a| a.item.secondary_pos == "Abbrv" && !is_written_as(a, &stem))
+        {
+            return true;
+        }
         let mut has_common_stem = false;
         for analysis in analyses {
             if !matches!(analysis.item.secondary_pos.as_str(), "" | "Time") {

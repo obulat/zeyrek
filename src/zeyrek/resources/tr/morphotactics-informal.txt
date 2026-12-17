@@ -112,15 +112,18 @@ from verbRoot_S, verbLastVowelDropUnmodRoot_S
   # yap-aca-m oku-yaca-m
   -> vFut_S_Inf2 "+yAcA"
 
+# "sımak" and "yumak" have no vowel left in these stems: "sıcak" isn't "s-ıcak".
+condition stem_without_vowel = RootSurfaceIsAny("s", "y")
+
 from verbRoot_VowelDrop_S
-  -> vFut_S_Inf "IycA~k"
-  -> vFut_S_Inf "IycA!ğ"
+  -> vFut_S_Inf "IycA~k" if not stem_without_vowel
+  -> vFut_S_Inf "IycA!ğ" if not stem_without_vowel
   # izl-icek ar-ıcak
-  -> vFut_S_Inf "IcA~k"
-  -> vFut_S_Inf "IcA!ğ"
-  -> vFut_S_Inf2 "IycA"
+  -> vFut_S_Inf "IcA~k" if not stem_without_vowel
+  -> vFut_S_Inf "IcA!ğ" if not stem_without_vowel
+  -> vFut_S_Inf2 "IycA" if not stem_without_vowel
   # bekl-ice-m anl-ıca-m
-  -> vFut_S_Inf2 "IcA"
+  -> vFut_S_Inf2 "IcA" if not stem_without_vowel
 
 # yap-mı-yacak-sın yap-mı-ycak-sın ol-mu-cak yap-mı-ca-m, and the same
 # after "yap-amı".
@@ -177,11 +180,13 @@ from verbRoot_S, verbLastVowelDropUnmodRoot_S
   -> vFutPart_S_Inf "+yIcA~k" if not LastLetterVowel
   -> vFutPart_S_Inf "+yIcA!ğ" if not LastLetterVowel
 
+condition stem_without_vowel = RootSurfaceIsAny("s", "y")
+
 from verbRoot_VowelDrop_S
-  -> vFutPart_S_Inf "IycA~k"
-  -> vFutPart_S_Inf "IycA!ğ"
-  -> vFutPart_S_Inf "IcA~k"
-  -> vFutPart_S_Inf "IcA!ğ"
+  -> vFutPart_S_Inf "IycA~k" if not stem_without_vowel
+  -> vFutPart_S_Inf "IycA!ğ" if not stem_without_vowel
+  -> vFutPart_S_Inf "IcA~k" if not stem_without_vowel
+  -> vFutPart_S_Inf "IcA!ğ" if not stem_without_vowel
 
 from vNeg_S_Inf, vUnable_S_Inf
   -> vFutPart_S_Inf "ycA~k"

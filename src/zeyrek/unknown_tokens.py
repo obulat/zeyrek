@@ -341,6 +341,13 @@ def should_add_proper_nouns(word: str, analyses: list[SingleAnalysis]) -> bool:
     if index <= 0 or index == len(word) - 1:
         return False
     stem = _apostrophe_stem(word, index)
+    if all(
+        a.dict_item.secondary_pos == SecondaryPos.Abbreviation
+        and not _is_written_as(a, stem)
+        for a in analyses
+    ):
+        # "Sa'dan" can be a name, not only "Şa" without its diacritics.
+        return True
     has_common_stem = False
     for analysis in analyses:
         if analysis.dict_item.secondary_pos not in (
@@ -353,6 +360,21 @@ def should_add_proper_nouns(word: str, analyses: list[SingleAnalysis]) -> bool:
         ):
             has_common_stem = True
     return has_common_stem
+
+
+def _is_written_as(analysis: SingleAnalysis, stem: str) -> bool:
+    """Whether the analysis has the letters of the part before the apostrophe, and
+    doesn't only look like it without diacritics."""
+    return "".join(surface for _, surface in analysis.morphemes).startswith(stem)
+
+
+def _is_without_diacritics(written: str, stem: str) -> bool:
+    """Whether `written` is `stem`, maybe without its diacritics: "Sisli" is "Şişli",
+    but "Şaş" isn't "Sas"."""
+    return len(written) == len(stem) and all(
+        letter == other or (tr.is_ascii_equal(letter, other) and letter not in "çğöşü")
+        for letter, other in zip(written, stem, strict=True)
+    )
 
 
 def analyze_with_apostrophe(
@@ -368,13 +390,17 @@ def analyze_with_apostrophe(
     stem = _apostrophe_stem(word, index)
 
     def is_stem(other: str) -> bool:
-        if analyzer.ignore_diacritics and len(other) == len(stem):
-            return tr.starts_with_ignore_diacritics(other, stem)
+        if analyzer.ignore_diacritics:
+            return _is_without_diacritics(stem, other)
         return other == stem
 
-    return [
+    analyses = [
         a
         for a in analyzer.analyze(word.replace("'", ""))
         if a.dict_item.primary_pos == PrimaryPos.Noun
         and (is_stem(a.stem) or any(m == p3sg for m, _ in a.morphemes))
     ]
+    if analyzer.ignore_diacritics and any(letter in "çğıöşü" for letter in word):
+        # The word has its diacritics, so "Eğitim'in" is "eğitim", not "Egitim".
+        return [a for a in analyses if _is_written_as(a, stem)] or analyses
+    return analyses

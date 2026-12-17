@@ -174,10 +174,6 @@ pub struct MorphAnalyzer {
 /// repeats. A verb's lemma loses its infinitive suffix. Python: `_derived_lemmas`.
 // Ported from `SingleAnalysis.getLemmas` in Zemberek 0.22.0.
 fn derived_lemmas(analysis: &WordAnalysis) -> Vec<String> {
-    let unvoice = |stem: String| match stem.strip_suffix('ğ') {
-        Some(rest) => format!("{rest}k"),
-        None => stem,
-    };
     let mut lemmas = vec![analysis.item.normalized_lemma().to_owned()];
     let surfaces: Vec<&str> = analysis
         .morphemes
@@ -187,29 +183,34 @@ fn derived_lemmas(analysis: &WordAnalysis) -> Vec<String> {
     let mut boundaries = analysis.group_boundaries.clone();
     boundaries.push(surfaces.len());
     let mut stem: String = surfaces[..boundaries[1]].concat();
-    if stem != analysis.item.root {
-        stem = unvoice(stem);
-    }
-    // "çocukluğ-umuz" is "çocukluk" without its suffixes, but "dağ" keeps its "ğ".
-    let mut softened = false;
+    // The stem as it's written with no suffix after it: "çocuk" for "çocuğ", but
+    // "dağ" and "zeytinyağ" keep the "ğ" of their roots.
+    let root_end = analysis.item.root.chars().next_back();
+    let mut bare = match (stem.strip_suffix('ğ'), root_end) {
+        (Some(rest), Some(last @ ('k' | 'g'))) => format!("{rest}{last}"),
+        _ => stem.clone(),
+    };
     for pair in boundaries[1..].windows(2) {
         let (start, end) = (pair[0], pair[1]);
         let suffix = surfaces[start];
-        if !suffix.is_empty() {
-            softened = suffix.ends_with('ğ');
-        }
-        let mut lemma = format!("{stem}{suffix}");
-        if softened {
-            lemma = unvoice(lemma);
-        }
+        let lemma = if suffix.is_empty() {
+            bare.clone()
+        } else {
+            let word = format!("{stem}{suffix}");
+            match word.strip_suffix('ğ') {
+                // "çocukluğ-umuz" is "çocukluk" without its suffixes.
+                Some(rest) => format!("{rest}k"),
+                None => word,
+            }
+        };
         if !lemmas.contains(&lemma) {
-            lemmas.push(lemma);
+            lemmas.push(lemma.clone());
         }
         let group = surfaces[start..end].concat();
         if !group.is_empty() {
-            softened = group == suffix && suffix.ends_with('ğ');
+            stem.push_str(&group);
+            bare = if group == suffix { lemma } else { stem.clone() };
         }
-        stem.push_str(&group);
     }
     lemmas
 }

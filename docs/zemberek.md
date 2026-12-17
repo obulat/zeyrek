@@ -284,6 +284,16 @@ applies. Zeyrek and Zemberek 0.22.0 apply it, and the annotations agree: "Sen,
 the personal pronoun, "with him", and the disambiguation model would choose the
 demonstrative more often.
 
+With informal analysis, Zemberek 0.22.0 reads *sıcak*, "hot", also as a spoken future of
+*sımak*. Zeyrek doesn't: without its last vowel, the stem *sı* has no vowel left.
+
+## Derived lemmas
+
+`derived_lemmas` follows Zemberek's `getLemmas`, except for words with *ğ*. Zemberek
+0.22.0 turns the *ğ* of a stem into *k* even when a suffix that starts with a vowel
+follows, so *çocuğumsu* gets *çocukumsu*, and *zeytinyağlı* gets *zeytinyaklı*. Zeyrek
+gives *çocuğumsu* and *zeytinyağlı*.
+
 ## Numbers
 
 Turkish separates thousands with dots. Zeyrek reads *1.000* as the number "bin", a

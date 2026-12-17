@@ -448,10 +448,12 @@ const COMPOUND_VERBS: [&str; 16] = [
 
 impl RootAttributes {
     /// Returns `attributes` with the attributes that a word's pronunciation and parts
-    /// of speech imply added. Python: `infer_morphemic_attributes`.
+    /// of speech imply added. `root` is the word as it's written. Python:
+    /// `infer_morphemic_attributes`.
     fn infer(
         &self,
         word: &str,
+        root: &str,
         primary: &str,
         secondary: &str,
         mut attributes: u64,
@@ -481,11 +483,14 @@ impl RootAttributes {
             }
         } else if matches!(primary, "Noun" | "Adj" | "Dup" | "Num") {
             let proper = matches!(secondary, "Prop" | "Abbrv");
+            // "antique" is read "antik", but has no written letter to soften.
+            let can_soften = root.chars().next_back().is_some_and(|c| voice(c) != c);
             let voiceless_stop = matches!(
                 turkish::lower(&last.to_string()).as_str(),
                 "ç" | "k" | "p" | "t"
             );
             if vowels > 1
+                && can_soften
                 && voiceless_stop
                 && !proper
                 && !has(attributes, self.no_voicing)
@@ -494,7 +499,7 @@ impl RootAttributes {
                 attributes |= self.voicing;
             }
             if word.ends_with("nk") || (word.ends_with("og") && vowels > 1) {
-                if !has(attributes, self.no_voicing) && !proper {
+                if can_soften && !has(attributes, self.no_voicing) && !proper {
                     attributes |= self.voicing;
                 }
             } else if vowels < 2 && !has(attributes, self.voicing) {
@@ -608,9 +613,9 @@ impl Processor<'_> {
             Some(data) => self.attributes.parse(data)?,
             None => 0,
         };
-        let mut attributes = self
-            .attributes
-            .infer(&pronunciation, primary, secondary, given)?;
+        let mut attributes =
+            self.attributes
+                .infer(&pronunciation, &root, primary, secondary, given)?;
         if guessed && matches!(secondary, "Prop" | "Abbrv") {
             attributes |= self.attributes.pronunciation_guessed;
         }
@@ -730,7 +735,7 @@ impl Processor<'_> {
             None => {
                 let (pos_primary, pos_secondary) = pos_data(metadata.pos, word)?;
                 self.attributes
-                    .infer(&root, pos_primary, pos_secondary, 0)?
+                    .infer(&root, &root, pos_primary, pos_secondary, 0)?
             }
         };
         let a = self.attributes;
