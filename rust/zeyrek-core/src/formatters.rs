@@ -1113,7 +1113,16 @@ fn conllu_token(analysis: &WordAnalysis, imst: bool) -> (String, &'static str, S
     let groups = groups(analysis);
 
     if item.primary_pos == "Punc" {
-        return (word, "PUNCT", "Punc".to_owned(), "_".to_owned());
+        let xpos = match word.as_str() {
+            _ if imst => "Punc",
+            "." => "Stop",
+            "," => "Comma",
+            "..." => "TDots",
+            "?" => "Ques",
+            "!" => "Excl",
+            _ => "Punc",
+        };
+        return (word, "PUNCT", xpos.to_owned(), "_".to_owned());
     }
 
     if item.primary_pos == "Ques" {
@@ -1188,6 +1197,7 @@ fn conllu_token(analysis: &WordAnalysis, imst: bool) -> (String, &'static str, S
     let (mut participle, mut verbal_noun, mut infinitive, mut converb) =
         (false, false, false, false);
     let (mut adjective_as_noun, mut number_as_noun) = (false, false);
+    let mut participle_as_noun = false;
     for group in &groups[1..] {
         let derivation = &group[0];
         let id = derivation.id.as_str();
@@ -1203,9 +1213,10 @@ fn conllu_token(analysis: &WordAnalysis, imst: bool) -> (String, &'static str, S
                 pos = new_pos;
             }
             (participle, verbal_noun, infinitive, converb) = (false, false, false, false);
-            (adjective_as_noun, number_as_noun) = (false, false);
+            (adjective_as_noun, number_as_noun, participle_as_noun) = (false, false, false);
         } else if PARTICIPLES.contains(&id) {
             participle = true;
+            participle_as_noun = new_pos == Some("Noun");
         } else if VERBAL_NOUNS.contains(&id) {
             verbal_noun = true;
             infinitive |= id == "Inf1";
@@ -1213,10 +1224,12 @@ fn conllu_token(analysis: &WordAnalysis, imst: bool) -> (String, &'static str, S
             converb = true;
         } else if let Some(new_pos) = new_pos.filter(|_| id != "Zero") {
             pos = new_pos;
-        } else if id == "Zero" && new_pos == Some("Noun") && !participle && !verbal_noun {
+        } else if id == "Zero" && new_pos == Some("Noun") && !verbal_noun {
             // A number with suffixes, as in "1990'da", stays a number. IMST keeps an
             // adjective used as a noun an adjective.
-            if pos == "Num" {
+            if participle {
+                participle_as_noun = true;
+            } else if pos == "Num" {
                 number_as_noun = true;
             } else if pos == "Adj" && imst {
                 adjective_as_noun = true;
@@ -1275,8 +1288,8 @@ fn conllu_token(analysis: &WordAnalysis, imst: bool) -> (String, &'static str, S
             set_default(&mut feats, "Case", "Nom");
             Some(if imst { plural } else { !infinitive })
         } else if participle {
-            // A participle used as a noun has a case or a plural.
-            if feats.contains_key("Case") || plural {
+            // In IMST, only a case or a plural shows that a participle is a noun.
+            if feats.contains_key("Case") || plural || (participle_as_noun && !imst) {
                 set_default(&mut feats, "Case", "Nom");
                 Some(plural || !imst)
             } else {
@@ -1381,8 +1394,10 @@ fn xpos(
         "NOUN" if imst => "Noun",
         "ADJ" => "Adj",
         "ADV" if imst => "Adverb",
-        "DET" if imst => "Det",
-        "CCONJ" | "SCONJ" if imst => "Conj",
+        "DET" if item.root == "bir" && !imst => "Indef",
+        "DET" => "Det",
+        "CCONJ" => "Conj",
+        "SCONJ" if imst => "Conj",
         _ => "_",
     };
     xpos.to_owned()

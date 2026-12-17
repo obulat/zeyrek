@@ -10,8 +10,9 @@ and "ki", "başlıyorlarmış" is "başlıyorlar" and "mış".
 
 from typing import NamedTuple
 
+from zeyrek.formatters import PUNCTUATION_XPOS
 from zeyrek.morphotactics import morphemes as MORPHEMES
-from zeyrek.spelling import _lower
+from zeyrek.spelling import APOSTROPHES, _lower
 
 LEXICAL_DERIVATIONS = {
     "Dim",
@@ -216,9 +217,9 @@ def format_feats(feats: dict[str, str]) -> str:
 
 def project_unknown(form: str) -> Projected:
     if form and not any(c.isalpha() or c.isdecimal() for c in form):
-        return Projected(form, "PUNCT", "Punc", "_")
+        return Projected(form, "PUNCT", PUNCTUATION_XPOS.get(form, "Punc"), "_")
     if form and form[0].isupper():
-        return Projected(form, "PROPN", "Prop", "Case=Nom|Number=Sing|Person=3")
+        return Projected(form, "PROPN", "_", "Case=Nom|Number=Sing|Person=3")
     return Projected(_lower(form), "X", "_", "_")
 
 
@@ -358,7 +359,6 @@ def project_bound_copula(morphemes: Morphemes) -> Projected:
         for key, value in (
             ("Number", "Sing"),
             ("Person", "3"),
-            ("Polarity", "Pos"),
             ("Tense", "Pres"),
         ):
             feats.setdefault(key, value)
@@ -479,7 +479,9 @@ def xpos_of(
         "Pron",
     ):
         return "Recip" if analysis.root == "birbiri" else analysis.secondary_pos
-    return "Adj" if upos == "ADJ" else "_"
+    if upos == "DET":
+        return "Indef" if analysis.root == "bir" else "Det"
+    return {"ADJ": "Adj", "CCONJ": "Conj"}.get(upos, "_")
 
 
 def lexical_feats(analysis: Analysis, upos: str, feats: dict[str, str]):
@@ -524,6 +526,7 @@ def lexical_feats(analysis: Analysis, upos: str, feats: dict[str, str]):
 def default_feats(
     upos: str,
     participle: bool,
+    nominal_participle: bool,
     verbal_noun: bool,
     infinitive: bool,
     converb: bool,
@@ -547,7 +550,7 @@ def default_feats(
             feats.setdefault("Number", "Sing")
             feats.setdefault("Person", "3")
     elif participle:
-        if "Case" in feats or feats.get("Number") == "Plur":
+        if nominal_participle or "Case" in feats or feats.get("Number") == "Plur":
             feats.setdefault("Case", "Nom")
             feats.setdefault("Number", "Sing")
             feats.setdefault("Person", "3")
@@ -582,7 +585,8 @@ def project(
             else [m for group in groups[: end_group + 1] for m in group]
         )
     if analysis.primary_pos == "Punc":
-        return Projected(analysis.surface, "PUNCT", "Punc", "_")
+        form = analysis.surface
+        return Projected(form, "PUNCT", PUNCTUATION_XPOS.get(form, "Punc"), "_")
     if analysis.primary_pos == "Ques":
         return project_question_particle(morphemes)
     if analysis.lemma == "imek" or (
@@ -602,7 +606,7 @@ def project(
     pos = analysis.primary_pos
     stem = surface(groups[0])
     participle = verbal_noun = infinitive = converb = False
-    nominal_numeral = False
+    nominal_numeral = nominal_participle = False
     for group in groups[1 : end_group + 1]:
         if not group:
             continue
@@ -614,9 +618,10 @@ def project(
             if pos_of_group != "Unk":
                 pos = pos_of_group
             participle = verbal_noun = infinitive = converb = False
-            nominal_numeral = False
+            nominal_numeral = nominal_participle = False
         elif morpheme_id in PARTICIPLES:
             participle = True
+            nominal_participle = pos_of_group == "Noun"
         elif morpheme_id in VERBAL_NOUNS:
             verbal_noun = True
             infinitive = infinitive or morpheme_id == "Inf1"
@@ -624,13 +629,10 @@ def project(
             converb = True
         elif pos_of_group != "Unk" and morpheme_id != "Zero":
             pos = pos_of_group
-        elif (
-            morpheme_id == "Zero"
-            and pos_of_group == "Noun"
-            and not participle
-            and not verbal_noun
-        ):
-            if pos == "Num":
+        elif morpheme_id == "Zero" and pos_of_group == "Noun" and not verbal_noun:
+            if participle:
+                nominal_participle = True
+            elif pos == "Num":
                 # "1990'da" and "ikisi" stay numerals.
                 nominal_numeral = True
             else:
@@ -661,7 +663,14 @@ def project(
         feats["Voice"] = "".join(voices)
     add_moods(feats, moods)
     default_feats(
-        upos, participle, verbal_noun, infinitive, converb, nominal_numeral, feats
+        upos,
+        participle,
+        nominal_participle,
+        verbal_noun,
+        infinitive,
+        converb,
+        nominal_numeral,
+        feats,
     )
     return Projected(lemma, upos, xpos, format_feats(feats), derived_from)
 
@@ -676,12 +685,15 @@ class Split(NamedTuple):
     derived_from: str | None
 
 
-def can_slice_tail(form: str, tail: str) -> bool:
-    """Whether the tail can be split off the word. As in Zemberek's `canSliceTail`,
-    not across an apostrophe, which would cut a proper noun's suffix off its name."""
-    if not tail or len(tail) >= len(form):
-        return False
-    return "'" not in form[-len(tail) :] and "’" not in form[-len(tail) :]
+def slice_tail(form: str, tail: str) -> tuple[str, str] | None:
+    """The word split before its tail, without the apostrophe between them: "Ali'ydi"
+    is "Ali" and "ydi". Not split inside a suffix that follows an apostrophe, nor when
+    nothing is left before the tail. Java: `canSliceTail` and `sliceHostForm`."""
+    cut = len(form) - len(tail)
+    host = form[:cut].rstrip(APOSTROPHES) if tail and cut > 0 else ""
+    if not host or any(c in APOSTROPHES for c in form[cut:]):
+        return None
+    return host, form[cut:]
 
 
 def split_word(form: str, analysis: Analysis) -> Split | None:
@@ -702,13 +714,13 @@ def split_word(form: str, analysis: Analysis) -> Split | None:
             and not any(m in ("While", "AsIf") for m, _ in last)
         ):
             # A noun made a verb: "İstanbul'daydı", "vardı", "evdeyim".
-            tail = surface(last)
-            if can_slice_tail(form, tail):
-                cut = len(form) - len(tail)
+            parts = slice_tail(form, surface(last))
+            if parts is not None:
+                host_form, tail_form = parts
                 return Split(
-                    form[:cut],
-                    project(analysis, form[:cut], count - 2),
-                    form[cut:],
+                    host_form,
+                    project(analysis, host_form, count - 2),
+                    tail_form,
                     project_bound_copula(last[2:]),
                     project(analysis, analysis.surface, count - 2).derived_from,
                 )
@@ -730,15 +742,15 @@ def split_copular_converb(form: str, analysis: Analysis) -> Split | None:
         and last[0][0] == "While"
     ):
         return None
-    tail = surface(previous) + surface(last)
-    if not can_slice_tail(form, tail):
+    parts = slice_tail(form, surface(previous) + surface(last))
+    if parts is None:
         return None
-    cut = len(form) - len(tail)
+    host_form, tail_form = parts
     end_group = len(groups) - 3
     return Split(
-        form[:cut],
-        project(analysis, form[:cut], end_group),
-        form[cut:],
+        host_form,
+        project(analysis, host_form, end_group),
+        tail_form,
         project_bound_copula([*previous[2:], *last]),
         project(analysis, analysis.surface, end_group).derived_from,
     )
@@ -757,16 +769,16 @@ def split_bound_ki(form: str, analysis: Analysis) -> Split | None:
     if rel_group < 0:
         return None
     tail_morphemes = [m for group in groups[rel_group:] for m in group]
-    tail = surface(tail_morphemes)
-    if not can_slice_tail(form, tail):
+    parts = slice_tail(form, surface(tail_morphemes))
+    if parts is None:
         return None
+    host_form, tail_form = parts
     pronominal = rel_group < len(groups) - 1 or group_pos(groups[rel_group]) == "Pron"
-    cut = len(form) - len(tail)
-    host = project(analysis, form[:cut], rel_group - 1)
+    host = project(analysis, host_form, rel_group - 1)
     return Split(
-        form[:cut],
+        host_form,
         host,
-        form[cut:],
+        tail_form,
         project_bound_ki(tail_morphemes[1:], pronominal),
         host.derived_from,
     )
@@ -798,19 +810,19 @@ def split_compound_tense(form: str, analysis: Analysis) -> Split | None:
     index = copula_index(last)
     if index <= 0:
         return None
-    tail = surface(last[index:])
-    if not can_slice_tail(form, tail):
+    parts = slice_tail(form, surface(last[index:]))
+    if parts is None:
         return None
-    cut = len(form) - len(tail)
+    host_form, tail_form = parts
     host_morphemes = [m for group in analysis.groups[:-1] for m in group]
     host_morphemes += last[:index]
     host = project(
-        analysis, form[:cut], len(analysis.groups) - 1, morphemes=host_morphemes
+        analysis, host_form, len(analysis.groups) - 1, morphemes=host_morphemes
     )
     return Split(
-        form[:cut],
+        host_form,
         host,
-        form[cut:],
+        tail_form,
         project_bound_copula(last[index:]),
         host.derived_from,
     )

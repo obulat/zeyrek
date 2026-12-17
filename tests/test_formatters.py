@@ -153,7 +153,7 @@ def test_zemberek_formats(formatter, word, formatted):
     assert analyzer.analyze_word(word)[0].formatted == formatted
 
 
-# Zemberek 0.21.0's output for every analysis of words that between them have every
+# Zemberek 0.22.0's output for every analysis of words that between them have every
 # feature, tag and tag pair that Zemberek writes for the 10,000 most frequent words.
 # Each line is a word, then CoNLL-U for BOUN and for IMST, Apertium and UniMorph.
 ZEMBEREK_FORMATS = Path(__file__).parent / "data" / "formats-zemberek.tsv"
@@ -165,12 +165,28 @@ ZEMBEREK_COLUMNS = {
 }
 
 
+# The start of the Apertium output of readings that zeyrek leaves out: "iki" as an abbreviation and
+# "onunla" as a demonstrative; see docs/zemberek.md. "yanısıra" has another tag.
+DIFFERENT_IN_ZEYREK = {
+    ("iki", "Iki"),
+    ("ikili", "Iki"),
+    ("ikisi", "Iki"),
+    ("ikiye", "Iki"),
+    ("onunla", "o<prn><dem>"),
+    ("yanısıra", "yanısıra"),
+}
+
+
 def zemberek_formats(column: str) -> dict[str, list[str]]:
     start, end = ZEMBEREK_COLUMNS[column]
     formats = defaultdict(list)
     for line in ZEMBEREK_FORMATS.read_text("utf8").splitlines():
         columns = line.split("\t")
-        formats[columns[0]].append("\t".join(columns[start:end]))
+        if not any(
+            word == columns[0] and columns[9].startswith(start)
+            for word, start in DIFFERENT_IN_ZEYREK
+        ):
+            formats[columns[0]].append("\t".join(columns[start:end]))
     return formats
 
 
@@ -243,3 +259,44 @@ def test_strict_oflazer_formatter_rejects_an_unknown_dialect():
 def test_segmented_formatter_rejects_an_unknown_separator():
     with pytest.raises(ValueError, match="separator"):
         SegmentedFormatter("-")
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+@pytest.mark.parametrize(
+    ("word", "boun", "imst"),
+    [
+        (",", "Comma", "Punc"),
+        ("?", "Ques", "Punc"),
+        (";", "Punc", "Punc"),
+        ("bir", "Indef", "Det"),
+        ("bu", "Det", "Det"),
+        ("ve", "Conj", "Conj"),
+    ],
+)
+def test_conllu_xpos_follows_the_treebank(word, boun, imst, pure_python):
+    for dialect, xpos in (("boun", boun), ("imst", imst)):
+        analyzer = MorphAnalyzer(
+            formatter=ConlluFormatter(dialect), pure_python=pure_python
+        )
+        formatted = [parse.formatted for parse in analyzer.analyze_word(word)]
+        assert xpos in [columns.split("\t")[2] for columns in formatted]
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+def test_conllu_participle_used_as_a_noun_has_a_case_in_boun(pure_python):
+    noun = (
+        "gel\tVERB\tPtcp\tAspect=Perf|Case=Nom|Number=Sing|Number[psor]=Sing"
+        "|Person=3|Person[psor]=1|Polarity=Pos|Tense=Past|VerbForm=Part"
+    )
+    adjective = noun.replace("Case=Nom|Number=Sing|", "").replace("|Person=3", "")
+    boun, imst = (
+        [
+            parse.formatted
+            for parse in MorphAnalyzer(
+                formatter=ConlluFormatter(dialect), pure_python=pure_python
+            ).analyze_word("geldiğim")
+        ]
+        for dialect in ("boun", "imst")
+    )
+    assert set(boun) == {noun, adjective}
+    assert not any("Case=" in columns for columns in imst)

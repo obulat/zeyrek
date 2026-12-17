@@ -1,4 +1,4 @@
-"""`DependencyParser` gives the trees of Zemberek 0.21.0's dependency parser, with the
+"""`DependencyParser` gives the trees of Zemberek 0.22.0's dependency parser, with the
 network in Python and, when zeyrek-rs is installed, in Rust.
 
 `tests/data/dependency-zemberek.conllu` has Zemberek's trees for its sentences. Each
@@ -56,12 +56,27 @@ def monkeypatch_module():
 def test_parse_gives_zemberek_tree(parser, zemberek):
     expected = zemberek.to_conllu()
     if zemberek.text == "Öğrencilerin bu kitabı okumaları gerekiyor.":
-        # Zemberek 0.21.0, with an older disambiguation model, reads "okumaları" as
+        # Zemberek 0.22.0, with an older disambiguation model, reads "okumaları" as
         # "their reading"; zeyrek reads it as "his readings".
         theirs, his = "Number=Sing|Number[psor]=Plur", "Number=Plur|Number[psor]=Sing"
         assert expected.count(theirs) == 1
         expected = expected.replace(theirs, his)
+    # "dahil" and "dâhil" are both nouns in the dictionary, with the same score.
+    expected = expected.replace("dâhil", "dahil")
     assert parser.parse(zemberek.text).to_conllu() == expected
+
+
+@pytest.mark.parametrize(
+    ("word", "parts"),
+    [
+        ("Ali'ydi", ["Ali", "ydi"]),
+        ("Ankara’daydı", ["Ankara'da", "ydı"]),
+        ("evdeki", ["evde", "ki"]),
+    ],
+)
+def test_the_host_of_a_split_word_has_no_final_apostrophe(parser, word, parts):
+    tree = parser.parse(word)
+    assert [node.form for node in tree] == parts
 
 
 def test_parse_conllu_gives_zemberek_heads_from_its_words(parser):
@@ -73,6 +88,20 @@ def test_parse_conllu_gives_zemberek_heads_from_its_words(parser):
     assert [[(node.head, node.deprel) for node in tree] for tree in trees] == [
         [(node.head, node.deprel) for node in tree] for tree in ZEMBEREK_TREES
     ]
+
+
+def test_tags_newer_than_the_model_dont_change_the_tree(parser):
+    """With Zemberek's tags for "hiçbir" and ".", "şey" would be the subject."""
+    sentence = "Bakın Deniz Feneri ile ilgili olarak hiçbir şey konuşmuyo."
+    tree = parser.parse(sentence)
+    assert [(node.form, node.xpos, node.deprel) for node in tree][6:] == [
+        ("hiçbir", "Det", "det"),
+        ("şey", "_", "obj"),
+        ("konuşmuyo", "_", "root"),
+        (".", "Stop", "punct"),
+    ]
+    (parsed,) = parser.parse_conllu(tree.to_conllu())
+    assert parsed.to_conllu() == tree.to_conllu()
 
 
 @needs_rust

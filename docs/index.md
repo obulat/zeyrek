@@ -945,8 +945,8 @@ token. `to_conllu` writes the tree in CoNLL-U, the format of the treebanks:
 3	çocuklar	çocuk	NOUN	_	Case=Nom|Number=Plur|Person=3	4	nsubj	_	_
 4-5	İstanbul'daydı	_	_	_	_	_	_	_	SpaceAfter=No
 4	İstanbul'da	İstanbul	PROPN	_	Case=Loc|Number=Sing|Person=3	0	root	_	_
-5	ydı	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Polarity=Pos|Tense=Past	4	cop	_	_
-6	.	.	PUNCT	Punc	_	4	punct	_	_
+5	ydı	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Tense=Past	4	cop	_	_
+6	.	.	PUNCT	Stop	_	4	punct	_	_
 <BLANKLINE>
 ```
 
