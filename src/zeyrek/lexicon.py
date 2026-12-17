@@ -135,7 +135,7 @@ class TextLexiconProcessor:
             parse_attr_data(attr_data) if attr_data is not None else None
         )
         attributes = infer_morphemic_attributes(
-            pronunciation, pos_info, parsed_attributes
+            pronunciation, pos_info, parsed_attributes, root=clean_word
         )
         if pronunciation_guessed and (
             secondary_pos in [SecondaryPos.ProperNoun, SecondaryPos.Abbreviation]

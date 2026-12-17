@@ -495,14 +495,16 @@ class StemTransitionsMapBased:
     def generate_modified_root_nodes(
         self, dict_item: DictionaryItem
     ) -> list["StemTransition"]:
-        result = list(dict_item.pronunciation)
+        # The stem changes as it's written, and its sounds as it's read: "tweetle" is
+        # "tweetl" in "tweetliyor", with the vowels of "tvitl".
+        result = list(dict_item.root)
         original_attrs = calculate_phonetic_attributes(dict_item.pronunciation)
         modified_attrs = original_attrs.copy()
         modified_root_state_value: MorphemeState | None = None
         unmodified_root_state = None
         for attr in sorted(dict_item.attributes, key=lambda attribute: attribute.value):
             if attr == RootAttribute.Voicing:
-                last = dict_item.pronunciation[-1]
+                last = dict_item.root[-1]
                 voiced = tr.voice(last)
                 if last == voiced:
                     raise ValueError(
@@ -552,8 +554,12 @@ class StemTransitionsMapBased:
             elif attr == RootAttribute.ProgressiveVowelDrop:
                 if len(result) > 1:
                     result.pop()
-                    if tr.contains_vowel("".join(result)):
-                        modified_attrs = calculate_phonetic_attributes("".join(result))
+                    shortened = dict_item.pronunciation[:-1]
+                    if tr.contains_vowel(shortened):
+                        modified_attrs = calculate_phonetic_attributes(shortened)
+                    else:
+                        modified_attrs.discard(PhoneticAttribute.LastLetterVowel)
+                        modified_attrs.add(PhoneticAttribute.LastLetterConsonant)
                     modified_attrs.add(PhoneticAttribute.LastLetterDropped)
             else:
                 continue
@@ -833,6 +839,13 @@ class TurkishMorphotactics:
             "imek_Verb": self.imekRoot_S,
             "su_Noun": self.nounSuRoot_S,
             "akarsu_Noun": self.nounSuRoot_S,
+            "aksu_Noun": self.nounSuRoot_S,
+            "karasu_Noun": self.nounSuRoot_S,
+            "tatlısu_Noun": self.nounSuRoot_S,
+            "özsu_Noun": self.nounSuRoot_S,
+            "atıksu_Noun": self.nounSuRoot_S,
+            "pissu_Noun": self.nounSuRoot_S,
+            "bengisu_Noun": self.nounSuRoot_S,
             "öyle_Adv": self.advForVerbDeriv_ST,
             "böyle_Adv": self.advForVerbDeriv_ST,
             "şöyle_Adv": self.advForVerbDeriv_ST,
@@ -1128,7 +1141,7 @@ class SuffixTransition(MorphemeTransition):
             c = not_have(PhoneticAttribute.ExpectsVowel)
 
         if (
-            lower.startswith("+") and len(lower) > 2 and tr.is_vowel(lower[2])
+            lower.startswith("+") and any(tr.is_vowel(letter) for letter in lower[1:3])
         ) or first_char_is_vowel:
             c = not_have(PhoneticAttribute.ExpectsConsonant)
 

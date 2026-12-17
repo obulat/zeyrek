@@ -846,7 +846,10 @@ condition time2 = DictionaryItemIsAny(dün_Noun_Time, gün_Noun_Time, bugün_Nou
 
 from nom_ST
   -> rel_S "ki" if time and not time2
-  -> rel_S "ki" if DictionaryItemIsAny(ileri_Noun, geri_Noun, öte_Noun, beri_Noun)
+  -> rel_S "ki" if (
+      DictionaryItemIsAny(ileri_Noun, geri_Noun, öte_Noun, beri_Noun)
+      and not HasAnySuffixSurface
+  )
   -> rel_S "kü" if time2 and time
 
 # After Genitive suffix, Rel suffix makes a Pronoun derivation.
@@ -1639,18 +1642,25 @@ from pP3pl_S
   -> pEqu_ST "+ncA" if hepsi_cnd
   -> pIns_ST "+ylA" if hepsi_cnd
 
+# "onlarsız" is a word, "onlarlı" and "nerelerli" are not.
+condition bareOrPluralThird = not HasAnySuffixSurface or (
+    not HasDerivation
+    and PreviousStateIs(pPnon_S)
+    and DictionaryItemIsAny(bu_Pron_Demons, şu_Pron_Demons, o_Pron_Demons_1, o_Pron_Pers)
+)
+
 from pNom_ST
-  -> with_S "+nlI" if DictionaryItemIsAny(
+  -> with_S "+nlI" if not HasAnySuffixSurface and DictionaryItemIsAny(
       bu_Pron_Demons, şu_Pron_Demons, o_Pron_Demons_1, ben_Pron_Pers, sen_Pron_Pers,
       o_Pron_Pers, biz_Pron_Pers, siz_Pron_Pers
   )
-  -> with_S "lI" if DictionaryItemIsAny(nere_Pron_Ques)
-  -> with_S "+ylI" if DictionaryItemIsAny(ne_Pron_Ques)
-  -> without_S "+nsIz" if DictionaryItemIsAny(
+  -> with_S "lI" if not HasAnySuffixSurface and DictionaryItemIsAny(nere_Pron_Ques)
+  -> with_S "+ylI" if not HasAnySuffixSurface and DictionaryItemIsAny(ne_Pron_Ques)
+  -> without_S "+nsIz" if bareOrPluralThird and DictionaryItemIsAny(
       nere_Pron_Ques, bu_Pron_Demons, şu_Pron_Demons, o_Pron_Demons_1, ben_Pron_Pers,
       sen_Pron_Pers, o_Pron_Pers, biz_Pron_Pers, siz_Pron_Pers
   )
-  -> without_S "+ysIz" if DictionaryItemIsAny(ne_Pron_Ques)
+  -> without_S "+ysIz" if not HasAnySuffixSurface and DictionaryItemIsAny(ne_Pron_Ques)
 
 from pGen_ST
   -> relToPron_S "ki" if DictionaryItemIsAny(
@@ -1695,20 +1705,33 @@ from pvVerbRoot_S
 
   -> vWhile_S "+yken"
 
-  -> pvPast_S "+ydI"
+  -> pvPast_S "+y>dI"
 
   -> pvNarr_S "+ymIş"
 
   -> pvCond_S "+ysA"
 
-# disallow `benin, bizim with A1sg analysis etc.`
-condition allowA1sgTrans = not PreviousGroupContains(pA1pl_S, pP1sg_S)
+# A pronoun without a case suffix agrees in number with its copula: not "bizim" as
+# "we" + A1sg, "beniz", "sizsin" or "sensiniz". Another person is fine, as in "bensin"
+# and "bizsiniz", and so is a pronoun with a case: "sendeyiz", "bizdeyim".
+condition prevNom = PreviousGroupContains(pNom_ST)
 
-condition allowA1plTrans = not PreviousGroupContains(pA1sg_S, pA2sg_S, pP1sg_S, pP2sg_S)
+condition allowA1sgTrans = (
+    not PreviousGroupContains(pP1sg_S)
+    and not (prevNom and PreviousGroupContains(pA1pl_S))
+)
 
-condition allowA2sgTrans = not PreviousGroupContains(pA2pl_S, pP2sg_S)
+condition allowA1plTrans = (
+    not PreviousGroupContains(pP1sg_S, pP2sg_S)
+    and not (prevNom and PreviousGroupContains(pA1sg_S, pA2sg_S))
+)
 
-condition allowA2plTrans = not PreviousGroupContains(pA2sg_S, pP2pl_S)
+condition allowA2sgTrans = (
+    not PreviousGroupContains(pP2sg_S)
+    and not (prevNom and PreviousGroupContains(pA2pl_S))
+)
+
+condition allowA2plTrans = not (prevNom and PreviousGroupContains(pA2sg_S))
 
 from pvPresent_S
   -> pvA1sg_ST "+yIm" if allowA1sgTrans
@@ -1716,14 +1739,14 @@ from pvPresent_S
   # We do not allow ending with A3sg from empty Present tense.
   -> pvA3sg_S
   -> pvA1pl_ST "+yIz" if allowA1plTrans
-  -> pvA2pl_ST "sInIz"
+  -> pvA2pl_ST "sInIz" if allowA2plTrans
   -> pvA3pl_ST "lAr" if PreviousGroupContains(pLoc_ST)
 
 from pvPast_S
   -> pvA1sg_ST "m" if allowA1sgTrans
   -> pvA2sg_ST "n" if allowA2sgTrans
   -> pvA1pl_ST "k" if allowA1plTrans
-  -> pvA2pl_ST "InIz"
+  -> pvA2pl_ST "InIz" if allowA2plTrans
   -> pvA3pl_ST "lAr"
   -> pvA3sg_ST
 
@@ -1731,7 +1754,7 @@ from pvNarr_S
   -> pvA1sg_ST "Im" if allowA1sgTrans
   -> pvA2sg_ST "sIn" if allowA2sgTrans
   -> pvA1pl_ST "Iz" if allowA1plTrans
-  -> pvA2pl_ST "sInIz"
+  -> pvA2pl_ST "sInIz" if allowA2plTrans
   -> pvA3pl_ST "lAr"
   -> pvA3sg_ST
   # narr+cons is allowed but not past+cond
@@ -1812,25 +1835,32 @@ from vImp_S
 # such as "pişmek - pişirmek". Oflazer parses them as causative.
 from verbRoot_S
   -> vCausT_S "t" if (
-      (Causative_t or LastDerivationIs(vCausTir_S))
+      (Causative_t and not HasAnySuffixSurface or LastDerivationIs(vCausTir_S))
       and not LastDerivationIsAny(vCausT_S, vPass_S, vAble_S)
   )
 
   -> vCausTir_S ">dIr" if (
       LastLetterConsonant
+      and not (Causative_t and not HasAnySuffixSurface)
       and not LastDerivationIsAny(vCausTir_S, vPass_S, vAble_S)
   )
 
 # The suffixes of a verb come in the order of Zemberek 0.21.0, which the order of the
 # analyses follows: voice and ability, then the tenses, then negation, the
 # infinitives and the participles.
+# Passive_In is about the bare stem: "anla-n", but "anlat-ıl". The auxiliaries of
+# "-agelmek" and "-akalmak" end in "l", so they take "In" after any verb.
+condition takesPassiveIn = (
+    Passive_In and not HasAnySuffixSurface
+    or PreviousStateIsAny(vEverSince_S, vStay_S)
+)
+
+condition canPass = not ContainsMorpheme(Pass) and not LastDerivationIs(vAble_S)
+
 from verbRoot_S
-  -> vPass_S "In" if Passive_In and not ContainsMorpheme(Pass)
-  -> vPass_S "InIl" if Passive_In and not ContainsMorpheme(Pass)
-  -> vPass_S "+nIl" if (
-      (PreviousStateIsAny(vCausT_S, vCausTir_S) or not Passive_In)
-      and not ContainsMorpheme(Pass)
-  )
+  -> vPass_S "In" if takesPassiveIn and canPass
+  -> vPass_S "InIl" if takesPassiveIn and canPass
+  -> vPass_S "+nIl" if not takesPassiveIn and canPass
 
 from verbRoot_S
   -> vAble_S "+yAbil" if not LastDerivationIs(vAble_S)
@@ -1885,9 +1915,16 @@ from vProgMakta_S
 # For single syllable words, it forms as "ar-er". For others "ir-ır-ur-ür"
 # However there are exceptions to it as well. So dictionary items are marked as Aorist_I and
 # Aorist_A.
+# The auxiliaries of "-ayazmak" and "-akoymak" take "Ar", as "yazmak" and "koymak" do.
+condition aoristAuxA = PreviousStateIsAny(vAlmost_S, vStart_S)
+
+condition aoristI = (Aorist_I or HasAnySuffixSurface) and not aoristAuxA
+
+condition aoristA = Aorist_A and not HasAnySuffixSurface or aoristAuxA
+
 from verbRoot_S
-  -> vAor_S "Ir" if Aorist_I or HasAnySuffixSurface
-  -> vAor_S "Ar" if Aorist_A and not HasAnySuffixSurface
+  -> vAor_S "Ir" if aoristI
+  -> vAor_S "Ar" if aoristA
 
 from verbRoot_S
   -> vPast_S ">dI"
@@ -2092,8 +2129,8 @@ from vNarrPart_S
 
 # AorPart "okunabilir-lik"
 from verbRoot_S
-  -> vAorPart_S "Ir" if Aorist_I or HasAnySuffixSurface
-  -> vAorPart_S "Ar" if Aorist_A and not HasAnySuffixSurface
+  -> vAorPart_S "Ir" if aoristI
+  -> vAorPart_S "Ar" if aoristA
 
 from vAorPart_S
   -> adjAfterVerb_ST
@@ -2251,12 +2288,14 @@ from vDeYeRoot_S
   -> vRepeat_S "yedur" if diYiCondition and cMultiVerb
   -> vRepeat_S "yegör" if diYiCondition and cMultiVerb
   -> vAlmost_S "yeyaz" if diYiCondition and cMultiVerb
+  -> vStay_S "yekal" if diYiCondition and cMultiVerb
   -> vStart_S "yekoy" if diYiCondition and cMultiVerb
   -> vSinceDoingSo_S "yeli" if diYiCondition
   -> vByDoingSo_S "yerek" if diYiCondition
+  -> vAdamantly_S "yesiye" if diYiCondition
   -> vFeelLike_S "yesi" if diYiCondition
+  -> vAgt_S "yici" if RootSurfaceIsAny("de", "yi")
   -> vAfterDoing_S "yip" if RootSurfaceIsAny("de")
-  # Not in Zemberek, which gives "deyince" and "yiyince" no analysis.
   -> vWhen_S "yince" if RootSurfaceIsAny("de", "yi")
   -> vWithoutBeingAbleToHaveDoneSo_S "yemeden" if diYiCondition
   -> vOpt_S "ye" if diYiCondition
@@ -2274,6 +2313,7 @@ from vDeYeRoot_S
   -> vInf1_S "mek" if deYeCondition
   -> vInf2_S "me" if deYeCondition
   -> vInf3_S "yiş" if RootSurfaceIsAny("de")
+  -> vActOf_S "mece" if deYeCondition
   -> vPastPart_S "di~k" if deYeCondition
   -> vPastPart_S "di!ğ" if deYeCondition
   -> vNarrPart_S "miş" if deYeCondition

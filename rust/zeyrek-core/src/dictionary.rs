@@ -13,8 +13,8 @@ use std::collections::HashMap;
 
 use crate::data::{Error, Graph, Item, ItemRow, Lexicon, StateId, error};
 use crate::phonetics::{
-    self, CANNOT_TERMINATE, EXPECTS_CONSONANT, EXPECTS_VOWEL, LAST_LETTER_VOICELESS_STOP,
-    LAST_VOWEL_BACK, LAST_VOWEL_FRONTAL,
+    self, CANNOT_TERMINATE, EXPECTS_CONSONANT, EXPECTS_VOWEL, LAST_LETTER_CONSONANT,
+    LAST_LETTER_VOICELESS_STOP, LAST_LETTER_VOWEL, LAST_VOWEL_BACK, LAST_VOWEL_FRONTAL,
 };
 use crate::turkish;
 
@@ -88,11 +88,18 @@ const SPECIAL_ROOTS: [&str; 17] = [
 
 /// The ids of the items whose stems start at a state of their own, with the name of
 /// that state. Python: `TurkishMorphotactics.item_root_states`.
-const ITEM_ROOT_STATES: [(&str, &str); 7] = [
+const ITEM_ROOT_STATES: [(&str, &str); 14] = [
     ("değil_Verb", "nVerbDegil_S"),
     ("imek_Verb", "imekRoot_S"),
     ("su_Noun", "nounSuRoot_S"),
     ("akarsu_Noun", "nounSuRoot_S"),
+    ("aksu_Noun", "nounSuRoot_S"),
+    ("karasu_Noun", "nounSuRoot_S"),
+    ("tatlısu_Noun", "nounSuRoot_S"),
+    ("özsu_Noun", "nounSuRoot_S"),
+    ("atıksu_Noun", "nounSuRoot_S"),
+    ("pissu_Noun", "nounSuRoot_S"),
+    ("bengisu_Noun", "nounSuRoot_S"),
     ("öyle_Adv", "advForVerbDeriv_ST"),
     ("böyle_Adv", "advForVerbDeriv_ST"),
     ("şöyle_Adv", "advForVerbDeriv_ST"),
@@ -441,10 +448,12 @@ const COMPOUND_VERBS: [&str; 16] = [
 
 impl RootAttributes {
     /// Returns `attributes` with the attributes that a word's pronunciation and parts
-    /// of speech imply added. Python: `infer_morphemic_attributes`.
+    /// of speech imply added. `root` is the word as it's written. Python:
+    /// `infer_morphemic_attributes`.
     fn infer(
         &self,
         word: &str,
+        root: &str,
         primary: &str,
         secondary: &str,
         mut attributes: u64,
@@ -474,11 +483,14 @@ impl RootAttributes {
             }
         } else if matches!(primary, "Noun" | "Adj" | "Dup" | "Num") {
             let proper = matches!(secondary, "Prop" | "Abbrv");
+            // "antique" is read "antik", but has no written letter to soften.
+            let can_soften = root.chars().next_back().is_some_and(|c| voice(c) != c);
             let voiceless_stop = matches!(
                 turkish::lower(&last.to_string()).as_str(),
                 "ç" | "k" | "p" | "t"
             );
             if vowels > 1
+                && can_soften
                 && voiceless_stop
                 && !proper
                 && !has(attributes, self.no_voicing)
@@ -487,7 +499,7 @@ impl RootAttributes {
                 attributes |= self.voicing;
             }
             if word.ends_with("nk") || (word.ends_with("og") && vowels > 1) {
-                if !has(attributes, self.no_voicing) && !proper {
+                if can_soften && !has(attributes, self.no_voicing) && !proper {
                     attributes |= self.voicing;
                 }
             } else if vowels < 2 && !has(attributes, self.voicing) {
@@ -601,9 +613,9 @@ impl Processor<'_> {
             Some(data) => self.attributes.parse(data)?,
             None => 0,
         };
-        let mut attributes = self
-            .attributes
-            .infer(&pronunciation, primary, secondary, given)?;
+        let mut attributes =
+            self.attributes
+                .infer(&pronunciation, &root, primary, secondary, given)?;
         if guessed && matches!(secondary, "Prop" | "Abbrv") {
             attributes |= self.attributes.pronunciation_guessed;
         }
@@ -723,7 +735,7 @@ impl Processor<'_> {
             None => {
                 let (pos_primary, pos_secondary) = pos_data(metadata.pos, word)?;
                 self.attributes
-                    .infer(&root, pos_primary, pos_secondary, 0)?
+                    .infer(&root, &root, pos_primary, pos_secondary, 0)?
             }
         };
         let a = self.attributes;
@@ -957,20 +969,22 @@ impl<'a> Stems<'a> {
     /// Python: `generate_modified_root_nodes`.
     fn modified(&self, item: &Item) -> Result<Vec<NewStem>, Error> {
         let a = self.attributes;
-        let mut letters: Vec<char> = item.pronunciation.chars().collect();
+        // The stem changes as it's written, and its sounds as it's read: "tweetle" is
+        // "tweetl" in "tweetliyor", with the vowels of "tvitl".
+        let mut letters: Vec<char> = item.root.chars().collect();
         let mut original = phonetics::calculate(&item.pronunciation, 0);
         let mut modified = original;
         let mut unmodified_state = None;
         let mut modified_state = None;
-        let short = || error(format!("The pronunciation of {} is too short", item.id));
+        let short = || error(format!("The root of {} is too short", item.id));
         for bit in (0..64).map(|i| 1u64 << i) {
             if item.attributes & bit == 0 {
                 continue;
             }
             if bit == a.voicing {
-                // This is the last letter of the pronunciation, even if a vowel drop
-                // already changed `letters`.
-                let Some(last) = item.pronunciation.chars().next_back() else {
+                // This is the last letter of the root, even if a vowel drop already
+                // changed `letters`.
+                let Some(last) = item.root.chars().next_back() else {
                     return short();
                 };
                 let mut voiced = voice(last);
@@ -1025,9 +1039,12 @@ impl<'a> Stems<'a> {
                 modified = (modified | LAST_VOWEL_FRONTAL) & !LAST_VOWEL_BACK;
             } else if bit == a.progressive_vowel_drop && letters.len() > 1 {
                 letters.pop();
-                let surface: String = letters.iter().collect();
-                if turkish::contains_vowel(&surface) {
-                    modified = phonetics::calculate(&surface, 0);
+                let mut shortened = item.pronunciation.clone();
+                shortened.pop();
+                if turkish::contains_vowel(&shortened) {
+                    modified = phonetics::calculate(&shortened, 0);
+                } else {
+                    modified = (modified | LAST_LETTER_CONSONANT) & !LAST_LETTER_VOWEL;
                 }
                 modified |= LAST_LETTER_DROPPED;
             }

@@ -172,13 +172,8 @@ pub struct MorphAnalyzer {
 
 /// The lemma, then the stem up to the end of each derivational suffix, without
 /// repeats. A verb's lemma loses its infinitive suffix. Python: `_derived_lemmas`.
-// Ported from `SingleAnalysis.getLemmas` in Zemberek 0.21.0.
+// Ported from `SingleAnalysis.getLemmas` in Zemberek 0.22.0.
 fn derived_lemmas(analysis: &WordAnalysis) -> Vec<String> {
-    // A stem that ends in "ğ" ends in "k" in its lemma: "çocukluğ-umuz" is "çocukluk".
-    let unvoice = |stem: String| match stem.strip_suffix('ğ') {
-        Some(rest) => format!("{rest}k"),
-        None => stem,
-    };
     let mut lemmas = vec![analysis.item.normalized_lemma().to_owned()];
     let surfaces: Vec<&str> = analysis
         .morphemes
@@ -188,13 +183,34 @@ fn derived_lemmas(analysis: &WordAnalysis) -> Vec<String> {
     let mut boundaries = analysis.group_boundaries.clone();
     boundaries.push(surfaces.len());
     let mut stem: String = surfaces[..boundaries[1]].concat();
+    // The stem as it's written with no suffix after it: "çocuk" for "çocuğ", but
+    // "dağ" and "zeytinyağ" keep the "ğ" of their roots.
+    let root_end = analysis.item.root.chars().next_back();
+    let mut bare = match (stem.strip_suffix('ğ'), root_end) {
+        (Some(rest), Some(last @ ('k' | 'g'))) => format!("{rest}{last}"),
+        _ => stem.clone(),
+    };
     for pair in boundaries[1..].windows(2) {
         let (start, end) = (pair[0], pair[1]);
-        let lemma = unvoice(format!("{stem}{}", surfaces[start]));
+        let suffix = surfaces[start];
+        let lemma = if suffix.is_empty() {
+            bare.clone()
+        } else {
+            let word = format!("{stem}{suffix}");
+            match word.strip_suffix('ğ') {
+                // "çocukluğ-umuz" is "çocukluk" without its suffixes.
+                Some(rest) => format!("{rest}k"),
+                None => word,
+            }
+        };
         if !lemmas.contains(&lemma) {
-            lemmas.push(lemma);
+            lemmas.push(lemma.clone());
         }
-        stem.push_str(&surfaces[start..end].concat());
+        let group = surfaces[start..end].concat();
+        if !group.is_empty() {
+            stem.push_str(&group);
+            bare = if group == suffix { lemma } else { stem.clone() };
+        }
     }
     lemmas
 }

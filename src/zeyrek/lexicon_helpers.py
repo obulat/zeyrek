@@ -52,22 +52,25 @@ def to_turkish_letter_pronunciation(word):
     return "".join(result)
 
 
-def to_turkish_letter_pronunciation_with_digit(word):
-    pieces = re.split(r"(\d+)", word)
-    result = []
-    i = 0
-    for piece in pieces:
-        if bool(re.search(r"\d", piece)):
-            result.append(digits_to_words(piece))
-            i += 1
-            continue
-        if i < len(pieces) - 1:
-            result.append(to_turkish_letter_pronunciation(piece))
-        else:
-            result.append(replace_english_specific_chars(piece))
-        i += 1
+# The longest number that has a name. A longer one is read by its last digits, which
+# decide the vowels of its suffixes.
+_MAX_DIGITS = 18
 
-    return "".join(result)  # replace('[ ]+', '')
+
+def to_turkish_letter_pronunciation_with_digit(word):
+    """How a word with digits is read: "5g" is "beşge" and "covid19" "covidondokuz"."""
+    pieces = [piece for piece in re.split(r"(\d+)", word) if piece]
+    result = []
+    for i, piece in enumerate(pieces):
+        if piece[0].isdecimal():
+            result.append(digits_to_words(piece[-_MAX_DIGITS:]))
+        elif i < len(pieces) - 1:
+            result.append(guess_for_abbreviation(piece))
+        elif tr.contains_vowel(piece):
+            result.append(replace_english_specific_chars(piece))
+        else:
+            result.append(to_turkish_letter_pronunciation(piece))
+    return "".join(result).replace(" ", "")
 
 
 def replace_english_specific_chars(word):

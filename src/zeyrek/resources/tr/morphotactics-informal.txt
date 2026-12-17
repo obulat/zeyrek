@@ -24,10 +24,13 @@ state vOpt_S_Inf Opt_Informal
 state vOpt_S_Empty_Inf Opt_Informal
 state vOpt_S_Empty_Inf2 Opt_Informal
 
+# verbLastVowelDropUnmodRoot_S is the whole stem of "kavurmak", which the formal graph
+# gives the suffixes of verbRoot_S, so it gets their informal ones too: "kavurcam".
+
 # ========== Informal progressive
 
 # yap-ıyo, yap-ıo, yap-ıor
-from verbRoot_S
+from verbRoot_S, verbLastVowelDropUnmodRoot_S
   -> vProgYor_S_Inf "Iyo" if not LastLetterVowel
   -> vProgYor_S_Inf "Io" if not LastLetterVowel
   -> vProgYor_S_Inf2 "Ior" if not LastLetterVowel
@@ -86,7 +89,7 @@ from vOpt_S
 condition back_rounded = LastVowelBack and LastVowelRounded
 condition front_rounded = LastVowelFrontal and LastVowelRounded
 
-from verbRoot_S
+from verbRoot_S, verbLastVowelDropUnmodRoot_S
   -> vNeg_S_Inf "mI"
   # ol-mı-cak / ol-mi-cak
   -> vNeg_S_Inf "mı" if back_rounded
@@ -109,15 +112,18 @@ from verbRoot_S
   # yap-aca-m oku-yaca-m
   -> vFut_S_Inf2 "+yAcA"
 
+# "sımak" and "yumak" have no vowel left in these stems: "sıcak" isn't "s-ıcak".
+condition stem_without_vowel = RootSurfaceIsAny("s", "y")
+
 from verbRoot_VowelDrop_S
-  -> vFut_S_Inf "IycA~k"
-  -> vFut_S_Inf "IycA!ğ"
+  -> vFut_S_Inf "IycA~k" if not stem_without_vowel
+  -> vFut_S_Inf "IycA!ğ" if not stem_without_vowel
   # izl-icek ar-ıcak
-  -> vFut_S_Inf "IcA~k"
-  -> vFut_S_Inf "IcA!ğ"
-  -> vFut_S_Inf2 "IycA"
+  -> vFut_S_Inf "IcA~k" if not stem_without_vowel
+  -> vFut_S_Inf "IcA!ğ" if not stem_without_vowel
+  -> vFut_S_Inf2 "IycA" if not stem_without_vowel
   # bekl-ice-m anl-ıca-m
-  -> vFut_S_Inf2 "IcA"
+  -> vFut_S_Inf2 "IcA" if not stem_without_vowel
 
 # yap-mı-yacak-sın yap-mı-ycak-sın ol-mu-cak yap-mı-ca-m, and the same
 # after "yap-amı".
@@ -131,10 +137,13 @@ from vNeg_S_Inf, vUnable_S_Inf
   -> vFut_S_Inf2 "ycA"
   -> vFut_S_Inf2 "cA"
 
-# yap-ma-yaca-m yap-ma-yacak, yap-ama-yaca-m yap-ama-yacak
+# yap-ma-yaca-m, yap-ama-yaca-m
 from vNeg_S, vUnable_S
-  -> vFut_S_Inf "yAcA"
-  -> vFut_S_Inf "yAcAk"
+  -> vFut_S_Inf2 "yAcA"
+  # yap-ma-yca-m yap-ma-ycak-sın yap-ma-ycağ-ım
+  -> vFut_S_Inf2 "ycA"
+  -> vFut_S_Inf "ycA~k"
+  -> vFut_S_Inf "ycA!ğ"
 
 from vFut_S_Inf
   -> vA1sg_ST "+Im"
@@ -165,17 +174,19 @@ from vFut_S_Inf
 
 # Informal future participle: kalk-cağ-ı-nı, gid-iceğ-im, yap-mı-ycağ-ı-nı,
 # di-yceğ-i
-from verbRoot_S
+from verbRoot_S, verbLastVowelDropUnmodRoot_S
   -> vFutPart_S_Inf "+ycA~k"
   -> vFutPart_S_Inf "+ycA!ğ"
   -> vFutPart_S_Inf "+yIcA~k" if not LastLetterVowel
   -> vFutPart_S_Inf "+yIcA!ğ" if not LastLetterVowel
 
+condition stem_without_vowel = RootSurfaceIsAny("s", "y")
+
 from verbRoot_VowelDrop_S
-  -> vFutPart_S_Inf "IycA~k"
-  -> vFutPart_S_Inf "IycA!ğ"
-  -> vFutPart_S_Inf "IcA~k"
-  -> vFutPart_S_Inf "IcA!ğ"
+  -> vFutPart_S_Inf "IycA~k" if not stem_without_vowel
+  -> vFutPart_S_Inf "IycA!ğ" if not stem_without_vowel
+  -> vFutPart_S_Inf "IcA~k" if not stem_without_vowel
+  -> vFutPart_S_Inf "IcA!ğ" if not stem_without_vowel
 
 from vNeg_S_Inf, vUnable_S_Inf
   -> vFutPart_S_Inf "ycA~k"
@@ -191,9 +202,22 @@ from vNeg_S, vUnable_S
 
 condition di_yi_condition = RootSurfaceIsAny("di", "yi")
 
+condition de_ye_condition = RootSurfaceIsAny("de", "ye")
+
+# de-mi-ycem, di-yim, di-ycek, di-yce-m, di-yece-m
 from vDeYeRoot_S
+  -> vNeg_S_Inf "mi" if de_ye_condition
+  -> vOpt_S_Empty_Inf if di_yi_condition
+  -> vFut_S_Inf "yce~k" if di_yi_condition
+  -> vFut_S_Inf "yce!ğ" if di_yi_condition
+  -> vFut_S_Inf2 "yce" if di_yi_condition
+  -> vFut_S_Inf2 "yece" if di_yi_condition
   -> vFutPart_S_Inf "yce~k" if di_yi_condition
   -> vFutPart_S_Inf "yce!ğ" if di_yi_condition
+
+# yap-abil-mi-ycem
+from vAbleNegDerivRoot_S
+  -> vNeg_S_Inf "mI"
 
 from vFutPart_S_Inf
   -> noun_S if HasTail
@@ -213,14 +237,14 @@ from adjAfterVerb_S_Inf
 # ========== Informal optative a1sg
 
 # yapıyim, okuyim, bakıyim. Zemberek notes this isn't finished yet.
-from verbRoot_S
+from verbRoot_S, verbLastVowelDropUnmodRoot_S
   -> vOpt_S_Inf "I" if LastLetterConsonant
 
 # arıyim, okuyim
 from verbRoot_VowelDrop_S
   -> vOpt_S_Inf "I"
 
-from verbRoot_S
+from verbRoot_S, verbLastVowelDropUnmodRoot_S
   -> vOpt_S_Empty_Inf if LastLetterVowel
 
 from vOpt_S_Inf

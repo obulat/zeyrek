@@ -323,6 +323,16 @@ no_vowel_attrs = [
     PhoneticAttribute.HasNoVowel,
 ]
 
+# What a surface without vowels, such as "-m", doesn't take from the one before it.
+not_inherited_attrs = {
+    PhoneticAttribute.LastLetterVowel,
+    PhoneticAttribute.FirstLetterVowel,
+    PhoneticAttribute.LastLetterVoiceless,
+    PhoneticAttribute.LastLetterVoicelessStop,
+    PhoneticAttribute.ExpectsConsonant,
+    PhoneticAttribute.ExpectsVowel,
+}
+
 
 def calculate_phonetic_attributes(
     word: str, predecessor_attrs: "tuple[PhoneticAttribute] | None" = None
@@ -366,10 +376,8 @@ def _cached_phonetic_attributes(
     else:
         result.add(PhoneticAttribute.FirstLetterConsonant)
     if last_vowel is None:
-        result.update(p_attrs)
+        result.update(p_attrs - not_inherited_attrs)
         result.update(no_vowel_attrs)
-        result.discard(PhoneticAttribute.LastLetterVowel)
-        result.discard(PhoneticAttribute.ExpectsConsonant)
 
     return frozenset(result)
 
@@ -401,9 +409,17 @@ def is_compound_verb(stem: str) -> bool:
 
 
 def infer_morphemic_attributes(
-    word: str, pos_data, attrs: "set[RootAttribute] | None" = None
+    word: str,
+    pos_data,
+    attrs: "set[RootAttribute] | None" = None,
+    root: str | None = None,
 ) -> set[RootAttribute]:
+    """Adds the attributes that the pronunciation `word` implies to `attrs`. `root` is
+    the word as it's written, if that differs."""
     result = attrs if attrs is not None else set()
+    written_last = (root or word)[-1]
+    # "antique" is read "antik", but has no written letter to soften.
+    can_soften = tr.voice(written_last) != written_last
     last = word[-1]
     last_char_is_vowel = tr.is_vowel(last)
     vowel_count = tr.vowel_count(word)
@@ -433,6 +449,7 @@ def infer_morphemic_attributes(
         # if a noun, adjective or numeral has more than one syllable and last letter is a stop consonant, add voicing.
         if (
             vowel_count > 1
+            and can_soften
             and tr.is_voiceless_stop_consonant(last)
             and pos_data.secondary_pos
             not in [SecondaryPos.ProperNoun, SecondaryPos.Abbreviation]
@@ -441,10 +458,15 @@ def infer_morphemic_attributes(
         ):
             result.add(RootAttribute.Voicing)
         if word.endswith("nk") or (word.endswith("og") and vowel_count > 1):
-            if RootAttribute.NoVoicing not in result and pos_data.secondary_pos not in [
-                SecondaryPos.ProperNoun,
-                SecondaryPos.Abbreviation,
-            ]:
+            if (
+                can_soften
+                and RootAttribute.NoVoicing not in result
+                and pos_data.secondary_pos
+                not in [
+                    SecondaryPos.ProperNoun,
+                    SecondaryPos.Abbreviation,
+                ]
+            ):
                 result.add(RootAttribute.Voicing)
         elif vowel_count < 2 and RootAttribute.Voicing not in result:
             result.add(RootAttribute.NoVoicing)

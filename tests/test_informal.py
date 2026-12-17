@@ -238,7 +238,7 @@ def test_formal_analyses_are_not_converted(analyzer):
 
 def test_an_analysis_whose_formal_morphemes_make_no_word_converts_to_none(analyzer):
     # The participle "-iceğ" made a verb has no formal word, as in Zemberek.
-    assert analyzer.to_formal("gidiceğim")[2] is None
+    assert analyzer.to_formal("gidiceğim")[-1] is None
     # Nor has a word whose item isn't in the lexicon.
     assert analyzer.to_formal("Zorbex'leşiyom") == [None]
 
@@ -247,3 +247,26 @@ def test_a_formal_analyzer_converts_nothing():
     analyzer = MorphAnalyzer()
     for word in ["yapıcam", "kitabı", "geliyorum"]:
         assert analyzer.to_formal(word) == analyzer.analyze_word(word)
+
+
+@pytest.mark.parametrize(
+    ("word", "formal"),
+    [
+        ("gidiceğim", "gideceğim"),
+        ("yapmaycam", "yapmayacağım"),
+        ("yapamaycağım", "yapamayacağım"),
+        ("diycem", "diyeceğim"),
+        ("yiycek", "yiyecek"),
+        ("demiycem", "demeyeceğim"),
+        ("diyim", "diyeyim"),
+        ("kavurcam", "kavuracağım"),
+    ],
+)
+def test_informal_futures_and_optatives(analyzer, word, formal):
+    assert formal in [parse.word for parse in analyzer.to_formal(word) if parse]
+
+
+def test_an_informal_negative_after_ability(analyzer):
+    assert [parse.formatted for parse in analyzer.analyze_word("yapabilmiycem")] == [
+        "[yapmak:Verb] yap:Verb|abil:Able→Verb+mi:Neg_Informal+yce:Fut_Informal+m:A1sg"
+    ]

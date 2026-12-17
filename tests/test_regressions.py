@@ -667,8 +667,8 @@ def test_morphotactics_reject_what_zemberek_rejects(analyzer, word, formatted):
         ("S3'te", "[S3:Noun,Abbrv] s3:Noun+A3sg+te:Loc"),
         ("meb.gov.tr'ye", "[meb.gov.tr:Noun,Url] mebgovtr:Noun+A3sg+ye:Dat"),
         (
-            "100000000000000'dan",
-            "[100000000000000:Noun,Prop] 100000000000000:Noun+A3sg+dan:Abl",
+            "1000000000000000000'dan",
+            "[1000000000000000000:Noun,Prop] 1000000000000000000:Noun+A3sg+dan:Abl",
         ),
         ("😀", "[😀:Noun,Emoticon] 😀:Noun+A3sg"),
         ("’", "[':Punc] ':Punc"),
@@ -678,7 +678,9 @@ def test_unknown_tokens_like_zemberek(analyzer, word, formatted):
     assert formatted in [parse.formatted for parse in analyzer.analyze_word(word)]
 
 
-@pytest.mark.parametrize("word", ["1000000000000", "IIII'te", "XIX'", "'te", "XYZ."])
+@pytest.mark.parametrize(
+    "word", ["1.000.000.000.000.000.000'de", "IIII'te", "XIX'", "'te", "XYZ."]
+)
 def test_unknown_tokens_zemberek_does_not_analyze(analyzer, word):
     assert [parse.formatted for parse in analyzer.analyze_word(word)] == ["Unk"]
 
@@ -920,4 +922,148 @@ def test_older_possessive_of_an_arabic_word_has_one_analysis(analyzer):
     ]
     assert [parse.formatted for parse in analyzer.analyze_word("mevkiine")] == [
         "[mevki:Noun] mevki:Noun+A3sg+i:P3sg+ne:Dat"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("word", "reading"),
+    [
+        (
+            "anlatın",
+            "[anlamak:Verb] anla:Verb|t:Caus→Verb|ın:Pass→Verb+Imp+A2sg",
+        ),
+        (
+            "gelebilindi",
+            "[gelmek:Verb] gel:Verb|ebil:Able→Verb|in:Pass→Verb+di:Past+A3sg",
+        ),
+        ("oturdurdu", "[oturmak:Verb] otur:Verb|dur:Caus→Verb+du:Past+A3sg"),
+        ("onlarlı", "[o:Pron,Pers] o:Pron+nlar:A3pl|lı:With→Adj"),
+        ("gerilerki", "[geri:Noun] geri:Noun+ler:A3pl|ki:Rel→Adj"),
+        ("düşeyazır", "[düşmek:Verb] düş:Verb|eyaz:Almost→Verb+ır:Aor+A3sg"),
+    ],
+)
+def test_suffixes_that_do_not_go_together(analyzer, word, reading):
+    assert reading not in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+@pytest.mark.parametrize(
+    ("word", "reading"),
+    [
+        (
+            "seninleyiz",
+            "[sen:Pron,Pers] sen:Pron+A2sg+inle:Ins|Zero→Verb+Pres+yiz:A1pl",
+        ),
+        ("sendeyiz", "[sen:Pron,Pers] sen:Pron+A2sg+de:Loc|Zero→Verb+Pres+yiz:A1pl"),
+        ("onlarsız", "[o:Pron,Pers] o:Pron+nlar:A3pl|sız:Without→Adj"),
+        ("düşeyazar", "[düşmek:Verb] düş:Verb|eyaz:Almost→Verb+ar:Aor+A3sg"),
+        ("aksuyun", "[aksu:Noun] aksu:Noun+A3sg+yun:Gen"),
+        ("yiyekaldı", "[yemek:Verb] yi:Verb|yekal:Stay→Verb+dı:Past+A3sg"),
+        ("yiyesiye", "[yemek:Verb] yi:Verb|yesiye:Adamantly→Adv"),
+        ("demece", "[demek:Verb] de:Verb|mece:ActOf→Noun+A3sg"),
+        (
+            "süregelinen",
+            "[sürmek:Verb] sür:Verb|egel:EverSince→Verb|in:Pass→Verb|en:PresPart→Adj",
+        ),
+        ("tweetliyor", "[tweetlemek:Verb] tweetl:Verb+iyor:Prog1+A3sg"),
+        ("5G'ye", "[5g:Noun,Prop] 5g:Noun+A3sg+ye:Dat"),
+        (
+            "1000000000000'a",
+            "[1000000000000:Num,Card] 1000000000000:Num|Zero→Noun+A3sg+a:Dat",
+        ),
+    ],
+)
+def test_suffix_rules_of_zemberek_0_22(analyzer, word, reading):
+    assert reading in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+def test_a_root_keeps_its_final_g_in_derived_lemmas(analyzer):
+    assert ["dağ", "dağlı"] in analyzer.derived_lemmas("dağlı")
+    assert ["çocuk", "çocukluk"] in analyzer.derived_lemmas("çocukluğumuz")
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+@pytest.mark.parametrize(
+    ("word", "lemmas"),
+    [
+        ("çocuğumsu", ["çocuk", "çocuğumsu"]),
+        ("çocukluğumsu", ["çocuk", "çocukluk", "çocukluğumsu"]),
+        ("tabağındakileri", ["tabak", "tabağındaki"]),
+        ("psikoloğumsu", ["psikolog", "psikoloğumsu"]),
+        ("zeytinyağlı", ["zeytinyağı", "zeytinyağlı"]),
+        ("boyunbağlı", ["boyunbağı", "boyunbağlı"]),
+    ],
+)
+def test_derived_lemmas_are_words(pure_python, word, lemmas):
+    analyzer = MorphAnalyzer(pure_python=pure_python)
+    derived = analyzer.derived_lemmas(word)
+    assert lemmas in derived
+    # No analysis has a "k" before a vowel or a "k" for the "ğ" of "yağ".
+    assert {each[-1] for each in derived} <= {lemmas[-1]}
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+@pytest.mark.parametrize(
+    ("line", "word"),
+    [
+        ("antique [Pr:antik]", "antique"),
+        ("boutique [Pr:butik]", "boutique"),
+        ("banque [Pr:bank]", "banque"),
+        ("zodiaq", "zodiaq"),
+    ],
+)
+def test_words_read_with_a_final_stop_they_are_not_written_with(
+    tmp_path, pure_python, line, word
+):
+    dictionary = tmp_path / "words.txt"
+    dictionary.write_text(f"{line}\n", encoding="utf8")
+    analyzer = MorphAnalyzer(pure_python=pure_python)
+    analyzer.add_dictionary(str(dictionary))
+    assert f"[{word}:Noun] {word}:Noun+A3sg" in [
+        parse.formatted for parse in analyzer.analyze_word(word)
+    ]
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+@pytest.mark.parametrize("word", ["sizlersiz", "bizlersiz"])
+def test_plural_biz_and_siz_do_not_take_without(pure_python, word):
+    analyzer = MorphAnalyzer(pure_python=pure_python)
+    assert [parse.formatted for parse in analyzer.analyze_word(word)] == ["Unk"]
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+@pytest.mark.parametrize("word", ["sıcak", "sıcaktan", "sıcaklığını"])
+def test_sicak_is_not_an_informal_future(pure_python, word):
+    analyzer = MorphAnalyzer(informal=True, pure_python=pure_python)
+    assert "sımak" not in {parse.lemma for parse in analyzer.analyze_word(word)}
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+@pytest.mark.parametrize(
+    ("word", "lemma"),
+    [
+        ("Şaş'ın", "Şaş"),
+        ("Çorum'da", "Çorum"),
+        ("Savaşı'nın", "savaş"),
+        ("Eğitim'in", "eğitim"),
+        ("Cin'de", "Çin"),
+        ("Tubitak'in", "TÜBİTAK"),
+    ],
+)
+def test_diacritics_before_an_apostrophe(pure_python, word, lemma):
+    analyzer = MorphAnalyzer(ignore_diacritics=True, pure_python=pure_python)
+    assert analyzer.lemmatize(word) == [lemma]
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+def test_a_name_that_looks_like_an_abbreviation_without_diacritics(pure_python):
+    analyzer = MorphAnalyzer(ignore_diacritics=True, pure_python=pure_python)
+    assert "[Sa:Noun,Prop] sa:Noun+A3sg+dan:Abl" in [
+        parse.formatted for parse in analyzer.analyze_word("Sa'dan")
+    ]
+
+
+def test_an_apostrophe_word_without_its_diacritics():
+    analyzer = MorphAnalyzer(ignore_diacritics=True)
+    assert "[üniversite:Noun] üniversite:Noun+A3sg+nin:Gen" in [
+        parse.formatted for parse in analyzer.analyze_word("Universite'nin")
     ]

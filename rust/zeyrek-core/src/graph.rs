@@ -81,7 +81,13 @@ fn template_condition(template: &str) -> Option<Condition> {
     if first == '>' || !starts_with_vowel {
         condition = Some(not(phonetics::EXPECTS_VOWEL));
     }
-    if (first == '+' && lower.len() > 2 && phonetics::is_vowel(lower[2])) || starts_with_vowel {
+    let optional_then_vowel = first == '+'
+        && lower
+            .iter()
+            .skip(1)
+            .take(2)
+            .any(|&c| phonetics::is_vowel(c));
+    if optional_then_vowel || starts_with_vowel {
         condition = Some(not(phonetics::EXPECTS_CONSONANT));
     }
     condition
@@ -507,7 +513,7 @@ mod tests {
         assert_eq!(expects("lAr"), Some(phonetics::EXPECTS_VOWEL));
         assert_eq!(expects("Im"), Some(phonetics::EXPECTS_CONSONANT));
         assert_eq!(expects("+yIm"), Some(phonetics::EXPECTS_CONSONANT));
-        assert_eq!(expects("+Im"), Some(phonetics::EXPECTS_VOWEL));
+        assert_eq!(expects("+Im"), Some(phonetics::EXPECTS_CONSONANT));
         assert_eq!(expects("+yAcA"), Some(phonetics::EXPECTS_CONSONANT));
         assert_eq!(expects(">cI"), Some(phonetics::EXPECTS_VOWEL));
         assert!(template_condition("").is_none());
