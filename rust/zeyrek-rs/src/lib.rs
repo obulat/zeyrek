@@ -624,8 +624,8 @@ impl MorphAnalyzer {
             .map_err(value_error)
     }
 
-    /// The words that the morphemes make with each stem that `stem` starts with, as
-    /// parses whose `word` is the generated word. Raises `ValueError` for a morpheme
+    /// The words that the morphemes make with the dictionary items that `stem` names,
+    /// as parses whose `word` is the generated word. Raises `ValueError` for a morpheme
     /// the graph doesn't have.
     fn generate<'py>(
         &self,
