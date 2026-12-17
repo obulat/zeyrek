@@ -600,6 +600,11 @@ its dependency parser too. The parser’s model was trained before them and does
 zeyrek writes the new tags but gives the model the ones it learned, <code class="docutils literal notranslate"><span class="pre">Punc</span></code> and <code class="docutils literal notranslate"><span class="pre">_</span></code>. A few words get
 another head or relation than in Zemberek: in “Bakın Deniz Feneri ile ilgili olarak hiçbir şey
 konuşmuyo.”, <em>şey</em> is the object, where with the new tags it is the subject.</p>
+<p><code class="docutils literal notranslate"><span class="pre">parse_with_diagnostics</span></code> also finds the next best head of a word, and how far behind it
+was, in another way than Zemberek’s <code class="docutils literal notranslate"><span class="pre">parseWithDiagnostics</span></code>. The parser chooses a head by
+its score and that of the best relation to it, and zeyrek compares the heads by the same
+sum. Zemberek compares them without the relations, so a head that barely won can look
+certain.</p>
 </section>
 <section id="ottoman-compounds">
 <h2>Ottoman compounds<a class="headerlink" href="#ottoman-compounds" title="Link to this heading">¶</a></h2>

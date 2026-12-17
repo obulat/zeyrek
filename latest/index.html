@@ -1088,8 +1088,10 @@ so <code class="docutils literal notranslate"><span class="pre">unk</span></code
 <p><code class="docutils literal notranslate"><span class="pre">DependencyParser</span></code> finds the syntactic head of each word of a sentence, and the word’s
 <a class="reference external" href="https://universaldependencies.org/u/dep/index.html">Universal Dependencies relation</a> to it,
 with the model of Zemberek’s dependency parser. It was trained on the
-<a class="reference external" href="https://github.com/UniversalDependencies/UD_Turkish-BOUN">UD_Turkish-BOUN</a> treebank, and Zemberek
-reports 80.5% of heads and 73.3% of heads with relations right on its test set.</p>
+<a class="reference external" href="https://github.com/UniversalDependencies/UD_Turkish-BOUN">UD_Turkish-BOUN</a> treebank. On its test
+set, Zemberek <a class="reference external" href="https://github.com/ahmetaa/zemberek-nlp/blob/0.22.0/docs/boun-dependency-benchmark.md">reports</a>
+80.5% of heads and 73.7% of heads with relations right when the words are already split, and 74.5%
+and 68.5% from plain text.</p>
 <p>The model, 4.2 MB, comes in a package of its own, which the <code class="docutils literal notranslate"><span class="pre">dependency</span></code> extra installs:</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"zeyrek[dependency]"</span>
 </pre></div>
@@ -1127,6 +1129,24 @@ token. <code class="docutils literal notranslate"><span class="pre">to_conllu</s
 <span class="go">5	ydı	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Tense=Past	4	cop	_	_</span>
 <span class="go">6	.	.	PUNCT	Stop	_	4	punct	_	_</span>
 
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">parse_with_diagnostics</span></code> also says how sure the parser is of each word. A <code class="docutils literal notranslate"><span class="pre">Confidence</span></code> has the
+probabilities of the word’s head and relation, how far ahead of the next best ones they were, and
+what those are. <code class="docutils literal notranslate"><span class="pre">uncertain_words</span></code> gives the words that won by less than a margin, to check by hand
+or leave out. Here the parser attaches <em>sarı</em> to <em>Küçük</em>, but the next best head is the right one,
+<em>kuş</em>:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">diagnostics</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_with_diagnostics</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="s2">"Küçük sarı kuş yavaşça penceremin kenarına kondu."</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">diagnostics</span><span class="o">.</span><span class="n">uncertain_words</span><span class="p">(</span><span class="n">margin</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">confidence</span> <span class="o">=</span> <span class="n">diagnostics</span><span class="o">.</span><span class="n">confidences</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">id</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">head</span><span class="p">,</span> <span class="n">node</span><span class="o">.</span><span class="n">deprel</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">confidence</span><span class="o">.</span><span class="n">probability</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">confidence</span><span class="o">.</span><span class="n">other_head</span><span class="p">,</span> <span class="n">confidence</span><span class="o">.</span><span class="n">other_head_deprel</span><span class="p">)</span>
+<span class="go">sarı 1 compound:redup 0.7</span>
+<span class="go">3 amod</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">diagnostics</span><span class="o">.</span><span class="n">mean_probability</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="go">0.95</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">parse_conllu</span></code> parses sentences that are already Universal Dependencies words in CoNLL-U, such

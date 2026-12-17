@@ -902,8 +902,10 @@ so `unk` only comes back for a text too short to identify.
 `DependencyParser` finds the syntactic head of each word of a sentence, and the word's
 [Universal Dependencies relation](https://universaldependencies.org/u/dep/index.html) to it,
 with the model of Zemberek's dependency parser. It was trained on the
-[UD_Turkish-BOUN](https://github.com/UniversalDependencies/UD_Turkish-BOUN) treebank, and Zemberek
-reports 80.5% of heads and 73.3% of heads with relations right on its test set.
+[UD_Turkish-BOUN](https://github.com/UniversalDependencies/UD_Turkish-BOUN) treebank. On its test
+set, Zemberek [reports](https://github.com/ahmetaa/zemberek-nlp/blob/0.22.0/docs/boun-dependency-benchmark.md)
+80.5% of heads and 73.7% of heads with relations right when the words are already split, and 74.5%
+and 68.5% from plain text.
 
 The model, 4.2 MB, comes in a package of its own, which the `dependency` extra installs:
 
@@ -948,6 +950,26 @@ token. `to_conllu` writes the tree in CoNLL-U, the format of the treebanks:
 5	ydı	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Tense=Past	4	cop	_	_
 6	.	.	PUNCT	Stop	_	4	punct	_	_
 <BLANKLINE>
+```
+
+`parse_with_diagnostics` also says how sure the parser is of each word. A `Confidence` has the
+probabilities of the word's head and relation, how far ahead of the next best ones they were, and
+what those are. `uncertain_words` gives the words that won by less than a margin, to check by hand
+or leave out. Here the parser attaches *sarı* to *Küçük*, but the next best head is the right one,
+*kuş*:
+
+```pycon
+>>> diagnostics = parser.parse_with_diagnostics(
+...     "Küçük sarı kuş yavaşça penceremin kenarına kondu."
+... )
+>>> for node in diagnostics.uncertain_words(margin=1.0):
+...     confidence = diagnostics.confidences[node.id - 1]
+...     print(node.form, node.head, node.deprel, round(confidence.probability, 2))
+...     print(confidence.other_head, confidence.other_head_deprel)
+sarı 1 compound:redup 0.7
+3 amod
+>>> round(diagnostics.mean_probability, 2)
+0.95
 ```
 
 `parse_conllu` parses sentences that are already Universal Dependencies words in CoNLL-U, such

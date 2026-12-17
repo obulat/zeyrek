@@ -950,7 +950,7 @@ of the model, read when the first of them is made.</p>
 <li><p><strong>analyzer</strong> (<a class="reference internal" href="#zeyrek.MorphAnalyzer" title="zeyrek.morphology.MorphAnalyzer"><em>MorphAnalyzer</em></a><em> | </em><em>None</em>) – The analyzer that chooses the analysis of each word. Defaults
 to a new <a class="reference internal" href="#zeyrek.MorphAnalyzer" title="zeyrek.MorphAnalyzer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MorphAnalyzer()</span></code></a>.</p></li>
 <li><p><strong>model</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>) – The path of a model file in Zemberek’s format. Defaults to the
-model of Zemberek 0.21.0, which <code class="xref py py-obj docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;zeyrek[dependency]&quot;</span></code>
+model of Zemberek 0.22.0, which <code class="xref py py-obj docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;zeyrek[dependency]&quot;</span></code>
 installs.</p></li>
 </ul>
 </dd>
@@ -983,6 +983,31 @@ longer texts with <a class="reference internal" href="#zeyrek.tokenization.sente
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#zeyrek.dependency.DependencyTree" title="zeyrek.dependency.DependencyTree"><em>DependencyTree</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.DependencyParser.parse_with_diagnostics">
+<span class="sig-name descname"><span class="pre">parse_with_diagnostics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sentence</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.DependencyParser.parse_with_diagnostics" title="Link to this definition">¶</a></dt>
+<dd><p>The dependency tree of a sentence, with how sure the parser is of the head and
+relation of each word, and the next best ones. Java: <code class="xref py py-obj docutils literal notranslate"><span class="pre">parseWithDiagnostics</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">diagnostics</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_with_diagnostics</span><span class="p">(</span><span class="s2">"Kitapları masaya koydum."</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">diagnostics</span><span class="o">.</span><span class="n">mean_probability</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="go">0.97</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">form</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">diagnostics</span><span class="o">.</span><span class="n">uncertain_words</span><span class="p">(</span><span class="n">margin</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)]</span>
+<span class="go">[]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>sentence</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The sentence to parse, as for <a class="reference internal" href="#zeyrek.DependencyParser.parse" title="zeyrek.DependencyParser.parse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse</span></code></a>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The tree and a <code class="xref py py-obj docutils literal notranslate"><span class="pre">Confidence</span></code> for each of its words.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#zeyrek.dependency.ParseDiagnostics" title="zeyrek.dependency.ParseDiagnostics"><em>ParseDiagnostics</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1185,6 +1210,176 @@ if it has none, as <a class="reference internal" href="#zeyrek.dependency.read_c
 <dt class="sig sig-object py" id="zeyrek.dependency.DependencyNode.to_conllu">
 <span class="sig-name descname"><span class="pre">to_conllu</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.DependencyNode.to_conllu" title="Link to this definition">¶</a></dt>
 <dd><p>The word as a line of CoNLL-U, without a line break.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.dependency.ParseDiagnostics">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.dependency.</span></span><span class="sig-name descname"><span class="pre">ParseDiagnostics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tree</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">confidences</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.ParseDiagnostics" title="Link to this definition">¶</a></dt>
+<dd><p>The dependency tree of a sentence, with how sure the parser is of it.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.ParseDiagnostics.tree">
+<span class="sig-name descname"><span class="pre">tree</span></span><a class="headerlink" href="#zeyrek.dependency.ParseDiagnostics.tree" title="Link to this definition">¶</a></dt>
+<dd><p>The tree of the sentence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#zeyrek.dependency.DependencyTree" title="zeyrek.dependency.DependencyTree">zeyrek.dependency.DependencyTree</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.dependency.ParseDiagnostics.confidences">
+<span class="sig-name descname"><span class="pre">confidences</span></span><a class="headerlink" href="#zeyrek.dependency.ParseDiagnostics.confidences" title="Link to this definition">¶</a></dt>
+<dd><p>A <code class="xref py py-obj docutils literal notranslate"><span class="pre">Confidence</span></code> for each word of the tree, in order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#zeyrek.biaffine.Confidence" title="zeyrek.biaffine.Confidence">zeyrek.biaffine.Confidence</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zeyrek.dependency.ParseDiagnostics.mean_probability">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">mean_probability</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#zeyrek.dependency.ParseDiagnostics.mean_probability" title="Link to this definition">¶</a></dt>
+<dd><p>The mean <code class="xref py py-obj docutils literal notranslate"><span class="pre">probability</span></code> of the words, or 1 for an empty sentence.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.dependency.ParseDiagnostics.uncertain_words">
+<span class="sig-name descname"><span class="pre">uncertain_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">margin</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.dependency.ParseDiagnostics.uncertain_words" title="Link to this definition">¶</a></dt>
+<dd><p>The words, without punctuation, whose head or relation won by less than
+<code class="xref py py-obj docutils literal notranslate"><span class="pre">margin</span></code>.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">zeyrek.biaffine.</span></span><span class="sig-name descname"><span class="pre">Confidence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">head</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deprel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">head_probability</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deprel_probability</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">head_margin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deprel_margin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other_head</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other_head_deprel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other_deprel</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.biaffine.Confidence" title="Link to this definition">¶</a></dt>
+<dd><p>How sure the network is of a word’s head and relation, and the next best ones.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.head">
+<span class="sig-name descname"><span class="pre">head</span></span><a class="headerlink" href="#zeyrek.biaffine.Confidence.head" title="Link to this definition">¶</a></dt>
+<dd><p>The id of the word’s head, 0 for the root.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.deprel">
+<span class="sig-name descname"><span class="pre">deprel</span></span><a class="headerlink" href="#zeyrek.biaffine.Confidence.deprel" title="Link to this definition">¶</a></dt>
+<dd><p>The relation to it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.head_probability">
+<span class="sig-name descname"><span class="pre">head_probability</span></span><a class="headerlink" href="#zeyrek.biaffine.Confidence.head_probability" title="Link to this definition">¶</a></dt>
+<dd><p>The probability of the head.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.deprel_probability">
+<span class="sig-name descname"><span class="pre">deprel_probability</span></span><a class="headerlink" href="#zeyrek.biaffine.Confidence.deprel_probability" title="Link to this definition">¶</a></dt>
+<dd><p>The probability of the relation, given the head.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.head_margin">
+<span class="sig-name descname"><span class="pre">head_margin</span></span><a class="headerlink" href="#zeyrek.biaffine.Confidence.head_margin" title="Link to this definition">¶</a></dt>
+<dd><p>How much higher the head’s score, with its relation’s, is than
+the other best head’s, or less than 0 if it is lower and the head was
+chosen to make a tree.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.deprel_margin">
+<span class="sig-name descname"><span class="pre">deprel_margin</span></span><a class="headerlink" href="#zeyrek.biaffine.Confidence.deprel_margin" title="Link to this definition">¶</a></dt>
+<dd><p>How much higher the relation’s score is than the next best’s.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.other_head">
+<span class="sig-name descname"><span class="pre">other_head</span></span><a class="headerlink" href="#zeyrek.biaffine.Confidence.other_head" title="Link to this definition">¶</a></dt>
+<dd><p>The best head but this one, or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a> if the sentence has a
+single word.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.other_head_deprel">
+<span class="sig-name descname"><span class="pre">other_head_deprel</span></span><a class="headerlink" href="#zeyrek.biaffine.Confidence.other_head_deprel" title="Link to this definition">¶</a></dt>
+<dd><p>The relation the word would have to that head.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.other_deprel">
+<span class="sig-name descname"><span class="pre">other_deprel</span></span><a class="headerlink" href="#zeyrek.biaffine.Confidence.other_deprel" title="Link to this definition">¶</a></dt>
+<dd><p>The next best relation to the word’s head, or <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a> if the
+head is the root.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.probability">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">probability</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#zeyrek.biaffine.Confidence.probability" title="Link to this definition">¶</a></dt>
+<dd><p>The geometric mean of the probabilities of the head and the relation.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="zeyrek.biaffine.Confidence.is_uncertain">
+<span class="sig-name descname"><span class="pre">is_uncertain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">margin</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#zeyrek.biaffine.Confidence.is_uncertain" title="Link to this definition">¶</a></dt>
+<dd><p>Whether the head or the relation won by less than <code class="xref py py-obj docutils literal notranslate"><span class="pre">margin</span></code>.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2599,6 +2794,7 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.DependencyParser"><code class="docutils literal notranslate"><span class="pre">DependencyParser</span></code></a><ul>
 <li><a class="reference internal" href="#zeyrek.DependencyParser.uses_rust"><code class="docutils literal notranslate"><span class="pre">DependencyParser.uses_rust</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.DependencyParser.parse"><code class="docutils literal notranslate"><span class="pre">DependencyParser.parse()</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.DependencyParser.parse_with_diagnostics"><code class="docutils literal notranslate"><span class="pre">DependencyParser.parse_with_diagnostics()</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.DependencyParser.parse_conllu"><code class="docutils literal notranslate"><span class="pre">DependencyParser.parse_conllu()</span></code></a></li>
 </ul>
 </li>
@@ -2622,6 +2818,27 @@ starts.</p>
 <li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.deprel"><code class="docutils literal notranslate"><span class="pre">DependencyNode.deprel</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.misc"><code class="docutils literal notranslate"><span class="pre">DependencyNode.misc</span></code></a></li>
 <li><a class="reference internal" href="#zeyrek.dependency.DependencyNode.to_conllu"><code class="docutils literal notranslate"><span class="pre">DependencyNode.to_conllu()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#zeyrek.dependency.ParseDiagnostics"><code class="docutils literal notranslate"><span class="pre">ParseDiagnostics</span></code></a><ul>
+<li><a class="reference internal" href="#zeyrek.dependency.ParseDiagnostics.tree"><code class="docutils literal notranslate"><span class="pre">ParseDiagnostics.tree</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.ParseDiagnostics.confidences"><code class="docutils literal notranslate"><span class="pre">ParseDiagnostics.confidences</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.ParseDiagnostics.mean_probability"><code class="docutils literal notranslate"><span class="pre">ParseDiagnostics.mean_probability</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.dependency.ParseDiagnostics.uncertain_words"><code class="docutils literal notranslate"><span class="pre">ParseDiagnostics.uncertain_words()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence"><code class="docutils literal notranslate"><span class="pre">Confidence</span></code></a><ul>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.head"><code class="docutils literal notranslate"><span class="pre">Confidence.head</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.deprel"><code class="docutils literal notranslate"><span class="pre">Confidence.deprel</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.head_probability"><code class="docutils literal notranslate"><span class="pre">Confidence.head_probability</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.deprel_probability"><code class="docutils literal notranslate"><span class="pre">Confidence.deprel_probability</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.head_margin"><code class="docutils literal notranslate"><span class="pre">Confidence.head_margin</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.deprel_margin"><code class="docutils literal notranslate"><span class="pre">Confidence.deprel_margin</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.other_head"><code class="docutils literal notranslate"><span class="pre">Confidence.other_head</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.other_head_deprel"><code class="docutils literal notranslate"><span class="pre">Confidence.other_head_deprel</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.other_deprel"><code class="docutils literal notranslate"><span class="pre">Confidence.other_deprel</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.probability"><code class="docutils literal notranslate"><span class="pre">Confidence.probability</span></code></a></li>
+<li><a class="reference internal" href="#zeyrek.biaffine.Confidence.is_uncertain"><code class="docutils literal notranslate"><span class="pre">Confidence.is_uncertain()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#zeyrek.dependency.MultiwordToken"><code class="docutils literal notranslate"><span class="pre">MultiwordToken</span></code></a><ul>
