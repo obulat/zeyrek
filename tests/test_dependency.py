@@ -7,7 +7,8 @@ relations from Zemberek's own UD words, which tests the network apart from the
 analysis it reads. For seven of them, the relations a word can have decide its head.
 
 `tests/data/dependency-diagnostics-zemberek.tsv` has the fields of the diagnostics
-Zemberek's `parseWithDiagnostics` gives each word of these sentences.
+Zemberek's `parseWithDiagnostics` gives each word of these sentences. Its head margin
+and other head are not compared: zeyrek takes them from the scores that choose the head.
 """
 
 import gzip
@@ -123,28 +124,49 @@ def test_tags_newer_than_the_model_dont_change_the_tree(parser):
 
 
 def test_confidences_are_those_of_zemberek(parser):
-    """Zemberek writes -1 and null for a missing head and relation."""
+    """Zemberek writes null for a missing relation."""
     text = ZEMBEREK_DIAGNOSTICS.read_text(encoding="utf-8")
     for tree, lines in zip(ZEMBEREK_TREES, text.split("\n\n"), strict=True):
         confidences = parser._model.confidences([node[1:6] for node in tree])
         rows = [line.split("\t") for line in lines.splitlines()]
         for confidence, row in zip(confidences, rows, strict=True):
             mine = Confidence(*confidence)
-            other = -1 if mine.other_head is None else mine.other_head
             assert [
                 str(mine.head),
                 mine.deprel,
-                str(other),
-                mine.other_head_deprel or "null",
                 mine.other_deprel or "null",
-            ] == [row[1], row[2], *row[8:]]
+            ] == [row[1], row[2], row[10]]
             assert [
                 mine.head_probability,
                 mine.deprel_probability,
                 mine.probability,
-                mine.head_margin,
                 mine.deprel_margin,
-            ] == pytest.approx([float(value) for value in row[3:8]], abs=1e-4)
+            ] == pytest.approx(
+                [float(value) for value in (*row[3:6], row[7])], abs=1e-4
+            )
+
+
+@pytest.mark.parametrize(
+    ("start", "form", "other_head", "margin"),
+    [
+        # By the head scores alone, as in Zemberek, these win by 1.19 and 1.41.
+        ("QuasarXyz123", "demeyin", 0, 0.726),
+        ("Yarın hava", "olur", 12, 0.485),
+    ],
+)
+def test_a_head_that_barely_won_with_its_relation_is_uncertain(
+    parser, start, form, other_head, margin
+):
+    (tree,) = [tree for tree in ZEMBEREK_TREES if tree.text.startswith(start)]
+    confidences = parser._model.confidences([node[1:6] for node in tree])
+    (confidence,) = [
+        Confidence(*confidence)
+        for node, confidence in zip(tree, confidences, strict=True)
+        if node.form == form
+    ]
+    assert confidence.other_head == other_head
+    assert confidence.head_margin == pytest.approx(margin, abs=1e-3)
+    assert confidence.is_uncertain(1.0)
 
 
 def test_diagnostics_have_the_tree_and_its_uncertain_words(parser):
@@ -197,6 +219,11 @@ def test_rust_and_python_networks_agree_on_any_words():
     python = zeyrek.DependencyParser(zeyrek.MorphAnalyzer(pure_python=True))._model
     for words in sentences:
         assert rust.parse(words) == python.parse(words), words
+        for theirs, mine in zip(
+            rust.confidences(words), python.confidences(words), strict=True
+        ):
+            assert theirs[:2] + theirs[6:] == mine[:2] + mine[6:], words
+            assert theirs[2:6] == pytest.approx(mine[2:6], abs=1e-3), words
 
 
 def test_conllu_is_read_and_written_back_as_it_was():

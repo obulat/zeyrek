@@ -334,6 +334,12 @@ zeyrek writes the new tags but gives the model the ones it learned, `Punc` and `
 another head or relation than in Zemberek: in "Bakın Deniz Feneri ile ilgili olarak hiçbir şey
 konuşmuyo.", *şey* is the object, where with the new tags it is the subject.
 
+`parse_with_diagnostics` also finds the next best head of a word, and how far behind it
+was, in another way than Zemberek's `parseWithDiagnostics`. The parser chooses a head by
+its score and that of the best relation to it, and zeyrek compares the heads by the same
+sum. Zemberek compares them without the relations, so a head that barely won can look
+certain.
+
 ## Ottoman compounds
 
 Ottoman Turkish joins nouns with the Persian izafet, as in "bakiye-i ömür", and with

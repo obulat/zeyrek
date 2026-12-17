@@ -129,16 +129,21 @@ class Attachment(NamedTuple):
         head: The id of the head, 0 for the root.
         label: The index of the relation to it.
         head_scores: The score of each head the word can have, by id.
+        joint_scores: The same scores, with the best relation's score added to those
+            of the likeliest heads. The tree is chosen by these.
         label_scores: The score of each relation to the head.
-        candidates: The heads with the highest scores, the highest first, with the
-            scores of the relations to each.
+        other_head: The head with the highest joint score but this one, or `None` if
+            the sentence has a single word.
+        other_label: The index of the best relation to that head.
     """
 
     head: int
     label: int
     head_scores: list[float]
+    joint_scores: list[float]
     label_scores: list[float]
-    candidates: dict[int, list[float]]
+    other_head: int | None
+    other_label: int | None
 
 
 class Confidence(NamedTuple):
@@ -150,8 +155,9 @@ class Confidence(NamedTuple):
         deprel: The relation to it.
         head_probability: The probability of the head.
         deprel_probability: The probability of the relation, given the head.
-        head_margin: How much higher the head's score is than the other best head's,
-            or less than 0 if it is lower.
+        head_margin: How much higher the head's score, with its relation's, is than
+            the other best head's, or less than 0 if it is lower and the head was
+            chosen to make a tree.
         deprel_margin: How much higher the relation's score is than the next best's.
         other_head: The best head but this one, or `None` if the sentence has a
             single word.
@@ -422,14 +428,30 @@ class BiaffineModel:
                 if math.isfinite(score):
                     joint[dep][head] += JOINT_RELATION_WEIGHT * score
 
+        def relations(dep: int, head: int) -> list[float]:
+            return candidates[dep - 1].get(head) or [
+                dot(p, rel_heads[head]) for p in projections[dep - 1]
+            ]
+
         result = []
         for dep, head in enumerate(decode_single_root(joint)[1:], 1):
-            label_scores = candidates[dep - 1].get(head)
-            if label_scores is None:
-                label_scores = [dot(p, rel_heads[head]) for p in projections[dep - 1]]
+            label_scores = relations(dep, head)
             label = self.best_label(label_scores, head)
+            others = [h for h in range(len(states)) if h not in (dep, head)]
+            other = max(others, key=joint[dep].__getitem__, default=None)
+            other_label = None
+            if other is not None:
+                other_label = self.best_label(relations(dep, other), other)
             result.append(
-                Attachment(head, label, scores[dep], label_scores, candidates[dep - 1])
+                Attachment(
+                    head,
+                    label,
+                    scores[dep],
+                    joint[dep],
+                    label_scores,
+                    other,
+                    other_label,
+                )
             )
         return result
 
@@ -453,14 +475,15 @@ class BiaffineModel:
         ]
 
     def confidence(self, dep: int, attachment: Attachment) -> Confidence:
-        head, label, head_scores, label_scores, candidates = attachment
-        other_head = next((h for h in candidates if h != head), None)
+        head, label, head_scores, joint_scores, label_scores, *other_best = attachment
+        other_head, other_label = other_best
         other_head_deprel = None
         head_margin = math.inf
         if other_head is not None:
-            other_label = self.best_label(candidates[other_head], other_head)
             other_head_deprel = self.labels[other_label]
-            head_margin = head_scores[head] - head_scores[other_head]
+            # Unlike Zemberek, which compares the head scores alone: the joint scores
+            # choose the head, so only their margin shows how close the choice was.
+            head_margin = joint_scores[head] - joint_scores[other_head]
         heads = [score for h, score in enumerate(head_scores) if h != dep]
 
         deprel_probability, deprel_margin, other_deprel = 1.0, math.inf, None

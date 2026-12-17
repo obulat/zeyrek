@@ -42,11 +42,13 @@ struct Attachment {
     label: usize,
     /// The score of each head the word can have.
     head_scores: Vec<f64>,
+    /// The same scores, with the best relation's score added to those of the likeliest
+    /// heads. The tree is chosen by these.
+    joint_scores: Vec<f64>,
     /// The score of each relation to the head.
     label_scores: Vec<f32>,
-    /// The heads with the highest scores, the highest first, with the scores of the
-    /// relations to each.
-    candidates: Vec<(usize, Vec<f32>)>,
+    /// The head with the highest joint score but this one, and the best relation to it.
+    other: Option<(usize, usize)>,
 }
 
 /// How sure the network is of a word's head and relation, and the next best ones.
@@ -594,24 +596,39 @@ impl DependencyModel {
         decode_single_root(&joint)
             .into_iter()
             .zip(scores)
+            .zip(joint)
             .enumerate()
             .skip(1)
             .zip(candidates)
-            .map(|((dep, (head, head_scores)), candidates)| {
-                let label_scores = match candidates.iter().find(|(h, _)| *h == head) {
-                    Some((_, label_scores)) => label_scores.clone(),
-                    None => self
-                        .rel_biaffine
-                        .iter()
-                        .map(|matrix| matrix.bilinear(&rel_deps[dep], &rel_heads[head]))
-                        .collect(),
+            .map(|((dep, ((head, head_scores), joint_scores)), candidates)| {
+                let relations = |head: usize| -> Vec<f32> {
+                    match candidates.iter().find(|(h, _)| *h == head) {
+                        Some((_, label_scores)) => label_scores.clone(),
+                        None => self
+                            .rel_biaffine
+                            .iter()
+                            .map(|matrix| matrix.bilinear(&rel_deps[dep], &rel_heads[head]))
+                            .collect(),
+                    }
                 };
+                let label_scores = relations(head);
+                let other = (0..size)
+                    .filter(|&h| h != dep && h != head)
+                    .reduce(|best, h| {
+                        if joint_scores[h] > joint_scores[best] {
+                            h
+                        } else {
+                            best
+                        }
+                    })
+                    .map(|other| (other, self.best_label(&relations(other), other)));
                 Attachment {
                     head,
                     label: self.best_label(&label_scores, head),
                     head_scores,
+                    joint_scores,
                     label_scores,
-                    candidates,
+                    other,
                 }
             })
             .collect()
@@ -655,8 +672,9 @@ impl DependencyModel {
             head,
             label,
             head_scores,
+            joint_scores,
             label_scores,
-            candidates,
+            other,
         } = attachment;
         let heads = head_scores.iter().enumerate().filter(|(h, _)| *h != dep);
         let mut confidence = Confidence {
@@ -670,11 +688,12 @@ impl DependencyModel {
             other_head_deprel: None,
             other_deprel: None,
         };
-        if let Some((other, other_scores)) = candidates.iter().find(|(h, _)| h != head) {
-            let other_label = self.best_label(other_scores, *other);
-            confidence.other_head = Some(*other);
+        if let Some((other, other_label)) = *other {
+            confidence.other_head = Some(other);
             confidence.other_head_deprel = Some(self.labels[other_label].clone());
-            confidence.head_margin = (head_scores[*head] - head_scores[*other]) as f32;
+            // Unlike Zemberek, which compares the head scores alone: the joint scores
+            // choose the head, so only their margin shows how close the choice was.
+            confidence.head_margin = (joint_scores[*head] - joint_scores[other]) as f32;
         }
         if *head != 0 {
             let labels = label_scores
