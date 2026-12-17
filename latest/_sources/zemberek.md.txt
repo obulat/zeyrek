@@ -315,10 +315,8 @@ either.
 
 The CoNLL-U, Apertium, UniMorph, strict Oflazer and segmented formatters write what
 Zemberek's write, compared on words that between them have every feature and tag Zemberek
-writes for the 10,000 most frequent words, with one difference: informal morphemes, as in "geliyom", get
-the tags of the formal morphemes they stand for, as they do in zeyrek's other
-formatters. Zemberek's formatters don't know the informal morphemes, so they leave
-out their tense and person.
+writes for the 10,000 most frequent words. Informal morphemes, as in "geliyom", get
+the tags of the formal morphemes they stand for, in Zemberek since 0.22.0.
 
 Zemberek's CoNLL-U formatter also writes whole sentences, splitting a copula or
 "-ki" off its word as a multiword token, and its Apertium formatter writes a
@@ -327,6 +325,14 @@ analysis at a time, as its other formatters do.
 
 Zemberek's `SegmentedSurfaceFormatter` also writes Leipzig glosses. Zeyrek's `"leipzig"`
 formatter writes its own, with a gloss for every morpheme.
+
+## Dependency parsing
+
+Zemberek 0.22.0 writes more detailed XPOS tags, such as `Stop`, `Det` and `Conj`, and gives them to
+its dependency parser too. The parser's model was trained before them and doesn't know them, so
+zeyrek writes the new tags but gives the model the ones it learned, `Punc` and `_`. A few words get
+another head or relation than in Zemberek: in "Bakın Deniz Feneri ile ilgili olarak hiçbir şey
+konuşmuyo.", *şey* is the object, where with the new tags it is the subject.
 
 ## Ottoman compounds
 
