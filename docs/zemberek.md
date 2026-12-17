@@ -244,6 +244,8 @@ them are rare or wrong in the corpora:
   they give *diğeri* and *başkası* the lemmas *diğer* and *başka*.
 - *I*, *In*, *It*, *Ilk*, *Iki*, *Italy* and a dozen more aren't read as English words.
   In 0.22.0, *iki* is also the abbreviation *Iki*, and *İtalya* the dative of *Italy*.
+- *adrenal* and *anal* take back vowels, as in *adrenalın*. With front vowels,
+  *adrenalin* would also be "of the adrenal", and chosen in "Bu spor **adrenalin** dolu".
 - *Seyahat* isn't a first name, which it would be at the start of every sentence about a
   journey.
 
@@ -277,7 +279,10 @@ the TrMor and UD Turkish corpora. Zemberek 0.22.0 analyzes them as zeyrek does.
 The graph of Zemberek 0.21.0 also has a rule for the demonstrative *o* in words like
 *onsuz*, but it looks the item up under an id that doesn't exist, so the rule never
 applies. Zeyrek and Zemberek 0.22.0 apply it, and the annotations agree: "Sen,
-**onsuz** tamamlanmamış olacaktın" has the demonstrative.
+**onsuz** tamamlanmamış olacaktın" has the demonstrative. Zemberek 0.22.0 also reads
+*onunla* as a demonstrative. Zeyrek doesn't, since the annotators almost always tag it as
+the personal pronoun, "with him", and the disambiguation model would choose the
+demonstrative more often.
 
 ## Numbers
 
