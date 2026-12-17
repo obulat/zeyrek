@@ -47,6 +47,10 @@ def test_a_stem_gives_its_words_with_the_morphemes(analyzer, morphemes):
         ("zeytinyağı", ["A3pl"], ["zeytinyağları"]),
         # "hala" is a noun, and the adverb "hâlâ" without its circumflexes.
         ("hala", ["Adv"], ["hala"]),
+        # A lowercase stem gives a name and a word with circumflexes: "Erkan" and
+        # "erkân", "Kağıt" and "kâğıt".
+        ("erkan", ["Acc"], ["erkanı", "erkanı"]),
+        ("kağıt", ["Dat"], ["kağıda", "kağıta", "kağıda"]),
         # The analyzer reads "bıtcoın" too, but it isn't a word to generate.
         ("bitcoin", ["Loc"], ["bitcoinde"]),
         ("elmaz", ["Dat"], []),
