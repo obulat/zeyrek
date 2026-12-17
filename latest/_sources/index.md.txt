@@ -955,7 +955,7 @@ parses only a few sentences a second.
 
 ## Differences from Zemberek
 
-Zeyrek gives the same analyses as Zemberek 0.21.0 for almost every word. Its
+Zeyrek gives the same analyses as Zemberek for almost every word. Its
 disambiguator adds a few rules to Zemberek's model, its dictionaries add a few words,
 and it reads numbers such as `1.000` as cardinals. [Zeyrek and Zemberek](zemberek.md)
 lists every difference, with example sentences, and says which answer the annotated

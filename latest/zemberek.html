@@ -237,8 +237,8 @@
           <section id="zeyrek-and-zemberek">
 <h1>Zeyrek and Zemberek<a class="headerlink" href="#zeyrek-and-zemberek" title="Link to this heading">¶</a></h1>
 <p>Zeyrek is a port of <a class="reference external" href="https://github.com/ahmetaa/zemberek-nlp">Zemberek</a> 0.21.0, the Java
-library for Turkish. It uses Zemberek’s dictionaries, its morphotactics and its
-disambiguation model, and it gives the same analyses for almost every word. This page
+library for Turkish, with the dictionaries of Zemberek 0.22.0 and a later disambiguation
+model than that of 0.21.0. It gives the same analyses for almost every word. This page
 says where it doesn’t, why, and which answer the annotated corpora support.</p>
 <section id="how-the-two-were-compared">
 <h2>How the two were compared<a class="headerlink" href="#how-the-two-were-compared" title="Link to this heading">¶</a></h2>
@@ -320,8 +320,9 @@ disagree.</p>
 <span id="whats-the-same"></span><h2>What’s the same<a class="headerlink" href="#what-s-the-same" title="Link to this heading">¶</a></h2>
 <p>The analyses come from the same dictionaries and the same morphotactic graph, so a
 word gets the same analyses in both, with the exceptions below.</p>
-<p>The counts on this page were measured with zeyrek 1.0.0, which had the disambiguation
-model of Zemberek 0.21.0. Zeyrek now has a later one, which Zemberek retrained in
+<p>The counts on this page were measured with zeyrek 1.0.0, which had the dictionaries and
+the disambiguation model of Zemberek 0.21.0. Zeyrek now has the dictionaries of 0.22.0,
+with the differences listed <a class="reference internal" href="#dictionary-and-graph-changes">below</a>, and a later model, which Zemberek retrained in
 <a class="reference external" href="https://github.com/ahmetaa/zemberek-nlp/pull/491">use input token casing for proper-noun features - zemberek-nlp#491</a>
 to use the case of proper nouns, so it chooses differently from 0.21.0 more often.</p>
 <p>With the same model, the disambiguator made the same choices: without zeyrek’s rules, its
@@ -492,47 +493,60 @@ mu?”, where zeyrek’s noun is the grammatical reading.</p>
 <li><p><em>içişleri</em>, internal affairs, as in “İçişleri Bakanı’nın imzasıyla”. Zemberek reads
 it as a form of the verb <em>içmek</em>, drinking.</p></li>
 <li><p><em>içeri</em> as a postposition, as in “kapıdan içeri girdi”, as <em>dışarı</em> already is.</p></li>
-<li><p><em>yapıştırıcı</em>, as in “etiket yapıştırıcısı”, and readings without voicing of
-<em>müteahhit</em>, <em>beraat</em>, <em>emlak</em> and <em>istirahat</em>: <em>müteahhiti</em>, <em>beraatı</em>.</p></li>
+<li><p><em>yapıştırıcı</em>, as in “etiket yapıştırıcısı”, and second forms of three nouns:
+<em>müteahhiti</em>, <em>emlakı</em> and <em>büyükşehirin</em> beside <em>müteahhidi</em>, <em>emlaki</em> and
+<em>büyükşehrin</em>.</p></li>
+<li><p><em>yanısıra</em> with a genitive before it, which Zemberek 0.21.0 had and 0.22.0 doesn’t.</p></li>
 <li><p>348 first names and surnames, most of them also common words, such as <em>Deniz</em>, <em>Gül</em>
 and <em>Hakan</em>. Zemberek had them until 2018. Names that are more often an ordinary word
 at the start of a sentence, such as <em>Döndü</em> and <em>Duran</em>, are still left out. A
 capital at the start of a sentence can still make a common word a name, as in
 “<strong>Denizin</strong> üzerinde bir gemi vardı.”</p></li>
-<li><p><em>öbürü</em> and <em>umum</em> as quantifying pronouns, as in “öbürü de” and “umumun
-menfaati”.</p></li>
 </ul>
-<p>Four more come from words that Zemberek analyzes wrongly in the TrMor and UD Turkish
-corpora. Each of these changes has a comment above it in the dictionary or graph
-file.</p>
+<p>A few entries stay as they were in Zemberek 0.21.0, because the forms that 0.22.0 gives
+them are rare or wrong in the corpora:</p>
 <ul class="simple">
-<li><p><em>öpmek</em> isn’t a reciprocal verb. Zemberek’s dictionary marks it <code class="docutils literal notranslate"><span class="pre">Reciprocal</span></code>, as it
+<li><p><em>frank</em>, <em>ayırt</em>, <em>ağıt</em>, <em>klik</em>, <em>marmelat</em> and <em>mujik</em> keep their voicing: <em>frangı</em>,
+“farkın ayırdında”.</p></li>
+<li><p><em>topu</em>, <em>diğeri</em> and <em>başkası</em> aren’t pronouns of their own. As one, <em>topu</em> would be
+chosen in “Çocuk <strong>topu</strong> attı” too. The annotators tagged <em>topu</em> as the noun <em>top</em> in
+all 24 of its sentences in TrMor2018, including “hepi <strong>topu</strong> bir masası var”, and
+they give <em>diğeri</em> and <em>başkası</em> the lemmas <em>diğer</em> and <em>başka</em>.</p></li>
+<li><p><em>I</em>, <em>In</em>, <em>It</em>, <em>Ilk</em>, <em>Iki</em>, <em>Italy</em> and a dozen more aren’t read as English words.
+In 0.22.0, <em>iki</em> is also the abbreviation <em>Iki</em>, and <em>İtalya</em> the dative of <em>Italy</em>.</p></li>
+<li><p><em>Seyahat</em> isn’t a first name, which it would be at the start of every sentence about a
+journey.</p></li>
+</ul>
+<p>Names such as <em>Kocaeli</em> and <em>Boğaziçi</em> take the cases with -n, as in <em>Boğaziçi’ne</em> and
+<em>Kocaeli’nde</em>, as in Zemberek 0.22.0. Zeyrek also accepts them without it, as
+<em>Kocaeli’de</em> is written too. And a name whose last letter softens, such as <em>Kürt</em>, can
+keep it before an apostrophe: <em>Kürdü</em> and <em>Kürt’ü</em>.</p>
+<p>Four more differences from Zemberek 0.21.0 come from words that it analyzes wrongly in
+the TrMor and UD Turkish corpora. Zemberek 0.22.0 analyzes them as zeyrek does.</p>
+<ul class="simple">
+<li><p><em>öpmek</em> isn’t a reciprocal verb. Zemberek’s dictionary marked it <code class="docutils literal notranslate"><span class="pre">Reciprocal</span></code>, as it
 does <em>öpüşmek</em>, so <em>öptü</em> and <em>öpmüş</em> were read as forms of <em>öpüşmek</em>: “they
 kissed each other”. The corpora have <em>öpmüş</em> in TrMor2016 and 31 forms of <em>öpmek</em> in
 TrMor2018.</p></li>
-<li><p><em>deyince</em> and <em>yiyince</em>, “when one says” and “when one eats”. Zemberek’s graph lists
-the suffixes that the stems <em>de</em>, <em>di</em>, <em>ye</em> and <em>yi</em> take, and -(y)IncA isn’t among
+<li><p><em>deyince</em> and <em>yiyince</em>, “when one says” and “when one eats”. Zemberek’s graph listed
+the suffixes that the stems <em>de</em>, <em>di</em>, <em>ye</em> and <em>yi</em> take, and -(y)IncA wasn’t among
 them, so <em>deyince</em> was read as the noun <em>deyi</em>. It occurs in UD BOUN and UD IMST,
 twice each, and 15 times in TrMor2018.</p></li>
-<li><p><em>değillerdi</em>, “they weren’t”. Zemberek puts -lAr before -dI only after a case, as in
+<li><p><em>değillerdi</em>, “they weren’t”. Zemberek put -lAr before -dI only after a case, as in
 <em>evdelerdi</em>, so it read <em>değillerdi</em> as a form of <em>değillemek</em>. <em>değildiler</em> was
 already analyzed. The word occurs in UD BOUN. <em>yok</em> and <em>var</em> take -lAr there too:
 <em>yoklardı</em>, <em>varlardı</em>. These two aren’t in the corpora.</p></li>
 <li><p><em>sanayii</em>, <em>camii</em>, <em>bayii</em> and <em>mevkii</em> are analyzed as <em>sanayi</em>, <em>cami</em>, <em>bayi</em> and
 <em>mevki</em> with the possessive -i, the older spelling of <em>sanayisi</em>, as the corpora
 annotate them. The four words have a new root attribute, <code class="docutils literal notranslate"><span class="pre">P3sgWithoutS</span></code>. Zemberek
-lists each -ii form as a word of its own, whose lemma is <em>sanayii</em>, and which also
-reads <em>camiine</em> as <em>camii</em> with -n and -e. The corpora have them in UD IMST
+listed each -ii form as a word of its own, whose lemma was <em>sanayii</em>, and which also
+read <em>camiine</em> as <em>camii</em> with -n and -e. The corpora have them in UD IMST
 (<em>sanayiine</em>), TrMor2016 and TrMor2018.</p></li>
 </ul>
-<p>Zemberek’s graph also has a rule for the demonstrative <em>o</em> in words like <em>onsuz</em>, but
-it looks the item up under an id that doesn’t exist, so the rule never applies.
-Zeyrek’s applies it, and the annotations agree: “Sen, <strong>onsuz</strong> tamamlanmamış
-olacaktın” has the demonstrative.</p>
-<p>Like Zemberek, zeyrek has no pronoun <em>topu</em>, as in “hepi topu”, all in all. The graph
-names one, but TrMor2018’s annotators tagged <em>topu</em> as the noun <em>top</em> in all 24 of its
-sentences, including the one with “hepi topu”: “Acemi olduğu için hepi <strong>topu</strong> bir
-masası var.”</p>
+<p>The graph of Zemberek 0.21.0 also has a rule for the demonstrative <em>o</em> in words like
+<em>onsuz</em>, but it looks the item up under an id that doesn’t exist, so the rule never
+applies. Zeyrek and Zemberek 0.22.0 apply it, and the annotations agree: “Sen,
+<strong>onsuz</strong> tamamlanmamış olacaktın” has the demonstrative.</p>
 </section>
 <section id="numbers">
 <h2>Numbers<a class="headerlink" href="#numbers" title="Link to this heading">¶</a></h2>
@@ -619,13 +633,9 @@ normalizer tests and examples, each as it is and typed without Turkish letters,
 informally, with typos, with words split and joined, in other casings and as on social
 media. Zeyrek gives Zemberek’s sentence for all but 11 of them, in Python and in Rust.
 The tests check 468 of them, in <code class="docutils literal notranslate"><span class="pre">tests/data/sentence-normalizer-zemberek.tsv</span></code>.</p>
-<p>The other 11 differ because zeyrek’s analyzer does, as described above:</p>
+<p>That was with the dictionaries of Zemberek 0.21.0. The other 11 differed because
+zeyrek’s analyzer does. These differences remain with the dictionaries of 0.22.0:</p>
 <ul class="simple">
-<li><p>zeyrek’s dictionary has the pronoun <em>öbürü</em>, which changes the candidates of
-“oburu”: “ne o ne oburu” stays as it is, where Zemberek writes “ne o ne öbürü”.</p></li>
-<li><p>zeyrek’s dictionary has a variant of <em>beraat</em>, acquittal, without voicing, as it
-has for <em>emlak</em> and <em>istirahat</em>, so “beraatina” becomes “beraatına”, where Zemberek
-writes “beraatine”.</p></li>
 <li><p>zeyrek analyzes the noun of an Ottoman compound such as <em>devlet-i</em>, so it keeps
 “devlet-i Aliyye”, where Zemberek, with no analysis, writes “devleti Aliyye”. For
 the same reason it writes the title “Âfâk-ı Irak” as “âfâk-ı Irak”.</p></li>
