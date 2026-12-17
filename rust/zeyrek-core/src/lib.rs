@@ -388,26 +388,50 @@ impl Analyzer {
         self.generate_from_stems(&self.stems_named(stem), &morphemes)
     }
 
-    /// The rows of the stems of the items that `stem` names. If there are none, the
-    /// stems written as `stem`, such as "kitab". Python: `WordGenerator._stems_named`.
+    /// The rows of the stems of the items that `stem` names. `stem` can leave out the
+    /// circumflexes of the lemma, as "hala" does for "hâlâ". A compound such as
+    /// "zeytinyağı" comes with the `Dummy` item "zeytinyağ", which makes its plural.
+    ///
+    /// If no item has the lemma `stem` as it is typed, the stems written as `stem` are
+    /// included, such as "kitab", or the name "Erkan" for "erkan".
+    /// Python: `WordGenerator._stems_named`.
     fn stems_named(&self, stem: &str) -> Vec<u32> {
-        let stems: Vec<u32> = self
-            .items_named(stem)
+        let mut items = self.items_with_lemma(stem);
+        let has_lemma = !items.is_empty();
+        items.extend(self.items_without_circumflexes(stem));
+        let compound_roots = self.compound_roots.get_or_init(|| {
+            let mut index: HashMap<ItemRow, Vec<ItemRow>> = HashMap::new();
+            for (row, item) in self.lexicon.items.iter().enumerate() {
+                if let Some(compound) = item.ref_item {
+                    if item.attributes & self.lexicon.dummy != 0 {
+                        index.entry(compound).or_default().push(row as ItemRow);
+                    }
+                }
+            }
+            index
+        });
+        let roots: Vec<ItemRow> = items
+            .iter()
+            .filter_map(|row| compound_roots.get(row))
+            .flatten()
+            .copied()
+            .collect();
+        items.extend(roots);
+        let mut stems: Vec<u32> = items
             .into_iter()
             .flat_map(|item| self.stems_without_turkish_spellings(item))
             .collect();
-        if stems.is_empty() {
-            return self.stems_written(stem).to_vec();
+        if !has_lemma {
+            stems.extend(self.stems_written(stem));
         }
+        let mut seen = HashSet::new();
+        stems.retain(|&stem| seen.insert(stem));
         stems
     }
 
     /// The rows of the items with the lemma `stem`, and of the verbs with the lemma
-    /// `stem` and "-mak" or "-mek". `stem` can leave out the circumflexes of the lemma,
-    /// as "hala" does for "hâlâ". A compound such as "zeytinyağı" comes with the
-    /// `Dummy` item "zeytinyağ", which makes its plural.
-    /// Python: `WordGenerator._items_named`.
-    fn items_named(&self, stem: &str) -> Vec<ItemRow> {
+    /// `stem` and "-mak" or "-mek". Python: `WordGenerator._items_with_lemma`.
+    fn items_with_lemma(&self, stem: &str) -> Vec<ItemRow> {
         let by_lemma = self.items_by_lemma.get_or_init(|| {
             let mut index: HashMap<String, Vec<ItemRow>> = HashMap::new();
             for (row, item) in self.lexicon.items.iter().enumerate() {
@@ -425,27 +449,6 @@ impl Analyzer {
             let verbs = with_lemma(&format!("{stem}{ending}"));
             named.extend(verbs.into_iter().filter(is_verb));
         }
-        named.extend(self.items_without_circumflexes(stem));
-        let compound_roots = self.compound_roots.get_or_init(|| {
-            let mut index: HashMap<ItemRow, Vec<ItemRow>> = HashMap::new();
-            for (row, item) in self.lexicon.items.iter().enumerate() {
-                if let Some(compound) = item.ref_item {
-                    if item.attributes & self.lexicon.dummy != 0 {
-                        index.entry(compound).or_default().push(row as ItemRow);
-                    }
-                }
-            }
-            index
-        });
-        let roots: Vec<ItemRow> = named
-            .iter()
-            .filter_map(|row| compound_roots.get(row))
-            .flatten()
-            .copied()
-            .collect();
-        named.extend(roots);
-        let mut seen = HashSet::new();
-        named.retain(|&row| seen.insert(row));
         named
     }
 

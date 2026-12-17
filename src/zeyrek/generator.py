@@ -67,32 +67,38 @@ class WordGenerator:
         return self._generate(self._stems_named(stem), morphemes)
 
     def _stems_named(self, stem: str) -> list[StemTransition]:
-        """The stems of the items that `stem` names. If there are none, the stems
-        written as `stem`, such as "kitab"."""
+        """The stems of the items that `stem` names. `stem` can leave out the
+        circumflexes of the lemma, as "hala" does for "hâlâ". A compound such as
+        "zeytinyağı" comes with the `Dummy` item "zeytinyağ", which makes its plural.
+
+        If no item has the lemma `stem` as it is typed, the stems written as `stem` are
+        included, such as "kitab", or the name "Erkan" for "erkan"."""
+        lexicon = self.morphotactics.lexicon
         stem_transitions = self.morphotactics.stem_transitions
+        with_lemma = self._items_with_lemma(stem)
+        items = dict.fromkeys(with_lemma + self._items_without_circumflexes(stem))
+        for item in list(items):
+            items.update(dict.fromkeys(lexicon.compound_roots(item)))
         stems = [
             transition
-            for item in self._items_named(stem)
+            for item in items
             for transition in _without_turkish_spellings(
                 item, stem_transitions.transitions_from_item(item)
             )
         ]
-        return stems or stem_transitions.transitions_from_stem(stem)
+        if not with_lemma:
+            stems += stem_transitions.transitions_from_stem(stem)
+        return list(dict.fromkeys(stems))
 
-    def _items_named(self, stem: str) -> list[DictionaryItem]:
+    def _items_with_lemma(self, stem: str) -> list[DictionaryItem]:
         """The items with the lemma `stem`, and the verbs with the lemma `stem` and
-        "-mak" or "-mek". `stem` can leave out the circumflexes of the lemma, as "hala"
-        does for "hâlâ". A compound such as "zeytinyağı" comes with the `Dummy` item
-        "zeytinyağ", which makes its plural."""
+        "-mak" or "-mek"."""
         lexicon = self.morphotactics.lexicon
         items = dict.fromkeys(lexicon.get_matching_items(stem))
         for ending in ("mak", "mek"):
             for item in lexicon.get_matching_items(stem + ending):
                 if item.primary_pos == PrimaryPos.Verb:
                     items[item] = None
-        items.update(dict.fromkeys(self._items_without_circumflexes(stem)))
-        for item in list(items):
-            items.update(dict.fromkeys(lexicon.compound_roots(item)))
         return list(items)
 
     def _items_without_circumflexes(self, stem: str) -> list[DictionaryItem]:
