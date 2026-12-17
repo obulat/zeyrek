@@ -77,8 +77,8 @@ pub fn devoice(c: char) -> char {
 
 /// The attributes of a lowercase surface that follows one with `predecessor`.
 ///
-/// A surface without vowels keeps every attribute of its predecessor, as in
-/// zeyrek, which never sets `HasVowel` or `LastLetterVoiced` either.
+/// A surface without vowels, such as "-m", has the vowel of its predecessor, but its
+/// own first and last letters. Zeyrek never sets `HasVowel` or `LastLetterVoiced`.
 pub fn calculate(word: &str, predecessor: u64) -> u64 {
     let (Some(first), Some(last)) = (word.chars().next(), word.chars().next_back()) else {
         return predecessor;
@@ -115,8 +115,16 @@ pub fn calculate(word: &str, predecessor: u64) -> u64 {
         FIRST_LETTER_CONSONANT
     };
     if last_vowel.is_none() {
-        result |= predecessor | LAST_LETTER_CONSONANT | FIRST_LETTER_CONSONANT | HAS_NO_VOWEL;
-        result &= !(LAST_LETTER_VOWEL | EXPECTS_CONSONANT);
+        const NOT_INHERITED: u64 = LAST_LETTER_VOWEL
+            | FIRST_LETTER_VOWEL
+            | LAST_LETTER_VOICELESS
+            | LAST_LETTER_VOICELESS_STOP
+            | EXPECTS_CONSONANT
+            | EXPECTS_VOWEL;
+        result |= predecessor & !NOT_INHERITED
+            | LAST_LETTER_CONSONANT
+            | FIRST_LETTER_CONSONANT
+            | HAS_NO_VOWEL;
     }
     result
 }

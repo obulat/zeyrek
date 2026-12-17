@@ -148,19 +148,27 @@ def _derived_lemmas(analysis: SingleAnalysis) -> list[str]:
     `SingleAnalysis.getLemmas` does.
     """
 
-    def unvoice(stem: str) -> str:
-        # "çocukluğ-umuz" is "çocukluk" without its suffixes.
-        return stem[:-1] + "k" if stem.endswith("ğ") else stem
-
     lemmas = [analysis.dict_item.normalized_lemma]
     surfaces = [surface for _, surface in analysis.morphemes]
     boundaries = [*analysis.group_boundaries, len(surfaces)]
     stem = "".join(surfaces[: boundaries[1]])
+    if stem != analysis.dict_item.root and stem.endswith("ğ"):
+        stem = stem[:-1] + "k"
+    # "çocukluğ-umuz" is "çocukluk" without its suffixes, but "dağ" keeps its "ğ".
+    softened = False
     for start, end in itertools.pairwise(boundaries[1:]):
-        lemma = unvoice(stem + surfaces[start])
+        suffix = surfaces[start]
+        if suffix:
+            softened = suffix.endswith("ğ")
+        lemma = stem + suffix
+        if softened and lemma.endswith("ğ"):
+            lemma = lemma[:-1] + "k"
         if lemma not in lemmas:
             lemmas.append(lemma)
-        stem += "".join(surfaces[start:end])
+        group = "".join(surfaces[start:end])
+        if group:
+            softened = group == suffix and suffix.endswith("ğ")
+        stem += group
     return lemmas
 
 

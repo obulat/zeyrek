@@ -415,40 +415,37 @@ pub fn letter_pronunciation(word: &str) -> Result<String, NumberTooLarge> {
     Ok(result)
 }
 
-/// How a word with digits is read. Each number is read as a number. The text before
-/// the last number is read letter by letter, and the text after it is spelled by
-/// `replace_english_letters`. Python: `to_turkish_letter_pronunciation_with_digit`.
+/// The longest number that has a name. A longer one is read by its last digits, which
+/// decide the vowels of its suffixes.
+const MAX_DIGITS: usize = 18;
+
+/// How a word with digits is read: "5g" is "beşge" and "covid19" "covidondokuz".
+/// Python: `to_turkish_letter_pronunciation_with_digit`.
 fn letter_pronunciation_with_digits(word: &str) -> Result<String, NumberTooLarge> {
-    // Runs of text and runs of digits, with `true` for digits. They alternate, and the
-    // first and last are text, which can be empty. Python gets the same pieces from
-    // `re.split(r"(\d+)", word)`.
-    let mut pieces: Vec<(bool, String)> = vec![(false, String::new())];
+    // Runs of text and runs of digits, with `true` for digits.
+    let mut pieces: Vec<(bool, Vec<char>)> = Vec::new();
     for c in word.chars() {
         let digit = decimal_value(c).is_some();
-        if digit != pieces.last().expect("a piece").0 {
-            if !digit {
-                pieces.push((false, String::new()));
-            } else {
-                pieces.push((true, String::new()));
-            }
+        match pieces.last_mut() {
+            Some((digits, piece)) if *digits == digit => piece.push(c),
+            _ => pieces.push((digit, vec![c])),
         }
-        pieces.last_mut().expect("a piece").1.push(c);
-    }
-    if pieces.last().expect("a piece").0 {
-        pieces.push((false, String::new()));
     }
     let mut result = String::new();
-    let count = pieces.len();
     for (i, (digits, piece)) in pieces.iter().enumerate() {
-        if *digits {
-            result.push_str(&numbers_to_string(piece)?);
-        } else if i < count - 1 {
-            result.push_str(&letter_pronunciation(piece)?);
+        let text: String = piece.iter().collect();
+        result.push_str(&if *digits {
+            let start = piece.len().saturating_sub(MAX_DIGITS);
+            numbers_to_string(&piece[start..].iter().collect::<String>())?
+        } else if i < pieces.len() - 1 {
+            guess_for_abbreviation(&text)?
+        } else if contains_vowel(&text) {
+            replace_english_letters(&text)
         } else {
-            result.push_str(&replace_english_letters(piece));
-        }
+            letter_pronunciation(&text)?
+        });
     }
-    Ok(result)
+    Ok(result.replace(' ', ""))
 }
 
 /// The word with the lowercase letters that Turkish doesn't use spelled with Turkish

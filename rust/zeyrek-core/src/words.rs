@@ -18,10 +18,10 @@ use regex::Regex;
 
 use crate::data::{Error, Item, error};
 use crate::graph::formal_morpheme;
+use crate::phonetics::ascii_counterpart;
 use crate::turkish::{
     self, NumberTooLarge, capitalize, contains_vowel, guess_for_abbreviation, is_digit, is_letter,
-    is_vowel, is_word_char, letter_pronunciation, normalize_circumflex, numbers_to_string,
-    replace_english_letters,
+    is_vowel, is_word_char, letter_pronunciation, normalize_circumflex, replace_english_letters,
 };
 use crate::{Analysis, Analyzer, POS_MORPHEMES, TokenType, Tokenizer, Word};
 
@@ -35,8 +35,24 @@ const TENS: [&str; 10] = [
 /// The last word of a number that ends in zeros when it's read aloud, by the count
 /// of its trailing zeros minus one, such as "yüz" for 100. The first word is for a
 /// number that is only a zero.
-const ZEROS: [&str; 11] = [
-    "sıfır", "yüz", "bin", "bin", "bin", "milyon", "milyon", "milyon", "milyar", "milyar", "milyar",
+const ZEROS: [&str; 17] = [
+    "sıfır",
+    "yüz",
+    "bin",
+    "bin",
+    "bin",
+    "milyon",
+    "milyon",
+    "milyon",
+    "milyar",
+    "milyar",
+    "milyar",
+    "trilyon",
+    "trilyon",
+    "trilyon",
+    "katrilyon",
+    "katrilyon",
+    "katrilyon",
 ];
 const LETTERS: &str = "a-zA-ZçğıöşüâîûÇĞİÖŞÜÂÎÛ";
 
@@ -213,11 +229,21 @@ fn numeral_ending(number: &str) -> &'static str {
             }
         }
     }
-    if zeros >= 0 {
-        ZEROS[zeros as usize]
-    } else {
-        ""
-    }
+    if zeros >= 0 { "sıfır" } else { "" }
+}
+
+/// The part of a word before its apostrophe, as stems are written: "5G" is "5g".
+fn apostrophe_stem(part: &str) -> String {
+    normalize_circumflex(&normalize_apostrophes(&turkish::lower(part)).replace('\'', ""))
+}
+
+/// Whether two words are the same with or without their diacritics: "kışı" and "kisi".
+fn same_ignoring_diacritics(word: &str, other: &str) -> bool {
+    word.chars().count() == other.chars().count()
+        && word
+            .chars()
+            .zip(other.chars())
+            .all(|(a, b)| a == b || ascii_counterpart(a) == Some(b))
 }
 
 /// Splits a token such as "10'da" or "10da" into the number and its suffixes.
@@ -450,8 +476,7 @@ impl WordAnalyzer {
             .map(|formal| Cow::Owned(WordAnalysis::of(formal))))
     }
 
-    /// The analyses of any word or token. Returns an error for a number too large to
-    /// read. Python: `MorphAnalyzer._analyze`.
+    /// The analyses of any word or token. Python: `MorphAnalyzer._analyze`.
     pub fn analyze(&self, word: &str) -> Result<Vec<WordAnalysis>, Error> {
         let only_letters = !word.is_empty() && word.chars().all(is_letter_of_word);
         // A word made only of letters is a single token, so it's only tokenized when
@@ -557,13 +582,20 @@ impl WordAnalyzer {
         if index == 0 || index + 1 == word.len() {
             return Ok(Vec::new());
         }
-        let stem = normalize_circumflex(&normalize(&word[..index].replace('\'', "")));
+        let stem = apostrophe_stem(&word[..index]);
+        let is_stem = |other: &str| {
+            if self.analyzer.ignore_diacritics {
+                same_ignoring_diacritics(other, &stem)
+            } else {
+                other == stem
+            }
+        };
         Ok(self
             .analyze_normalized(&word.replace('\'', ""))?
             .into_iter()
             .filter(|a| {
                 a.item.primary_pos == "Noun"
-                    && (a.stem == stem || a.morphemes.iter().any(|m| m.id == "P3sg"))
+                    && (is_stem(&a.stem) || a.morphemes.iter().any(|m| m.id == "P3sg"))
             })
             .collect())
     }
@@ -579,7 +611,7 @@ impl WordAnalyzer {
         if index == 0 || index + 1 == word.len() {
             return false;
         }
-        let stem = normalize(&word[..index].replace('\'', ""));
+        let stem = apostrophe_stem(&word[..index]);
         let mut has_common_stem = false;
         for analysis in analyses {
             if !matches!(analysis.item.secondary_pos.as_str(), "" | "Time") {
@@ -713,9 +745,7 @@ impl WordAnalyzer {
         let (stem, ending) = split_numeral(&text);
         let (kinds, lemma): (Vec<&str>, String) = if self.thousands.is_match(stem) {
             let digits = stem.trim_start_matches(['+', '-']).replace('.', "");
-            let read = numbers_to_string(&digits).map_err(too_large)?;
-            let last = read.split(' ').next_back().unwrap_or("").to_owned();
-            (vec!["Card"], last)
+            (vec!["Card"], numeral_ending(&digits).to_owned())
         } else {
             let kinds = self
                 .numerals
@@ -862,13 +892,14 @@ mod tests {
         );
         // The participle "-iceğ" made a verb has no formal word, and neither has an
         // item that isn't in the lexicon.
-        assert_eq!(formal("gidiceğim")[2], None);
+        assert_eq!(formal("gidiceğim")[3], None);
         assert_eq!(formal("Zorbex'leşiyom"), [None]);
     }
 
     #[test]
-    fn a_number_too_large_to_read_is_an_error() {
+    fn a_number_too_large_to_read_has_no_analyses() {
         let analyzer = WordAnalyzer::bundled(false).unwrap();
-        assert!(analyzer.analyze("1.000.000.000.000.000.000'de").is_err());
+        let word = "1.000.000.000.000.000.000'de";
+        assert!(analyzer.analyze(word).unwrap().is_empty());
     }
 }

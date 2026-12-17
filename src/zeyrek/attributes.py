@@ -323,6 +323,16 @@ no_vowel_attrs = [
     PhoneticAttribute.HasNoVowel,
 ]
 
+# What a surface without vowels, such as "-m", doesn't take from the one before it.
+not_inherited_attrs = {
+    PhoneticAttribute.LastLetterVowel,
+    PhoneticAttribute.FirstLetterVowel,
+    PhoneticAttribute.LastLetterVoiceless,
+    PhoneticAttribute.LastLetterVoicelessStop,
+    PhoneticAttribute.ExpectsConsonant,
+    PhoneticAttribute.ExpectsVowel,
+}
+
 
 def calculate_phonetic_attributes(
     word: str, predecessor_attrs: "tuple[PhoneticAttribute] | None" = None
@@ -366,10 +376,8 @@ def _cached_phonetic_attributes(
     else:
         result.add(PhoneticAttribute.FirstLetterConsonant)
     if last_vowel is None:
-        result.update(p_attrs)
+        result.update(p_attrs - not_inherited_attrs)
         result.update(no_vowel_attrs)
-        result.discard(PhoneticAttribute.LastLetterVowel)
-        result.discard(PhoneticAttribute.ExpectsConsonant)
 
     return frozenset(result)
 

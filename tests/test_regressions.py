@@ -667,8 +667,8 @@ def test_morphotactics_reject_what_zemberek_rejects(analyzer, word, formatted):
         ("S3'te", "[S3:Noun,Abbrv] s3:Noun+A3sg+te:Loc"),
         ("meb.gov.tr'ye", "[meb.gov.tr:Noun,Url] mebgovtr:Noun+A3sg+ye:Dat"),
         (
-            "100000000000000'dan",
-            "[100000000000000:Noun,Prop] 100000000000000:Noun+A3sg+dan:Abl",
+            "1000000000000000000'dan",
+            "[1000000000000000000:Noun,Prop] 1000000000000000000:Noun+A3sg+dan:Abl",
         ),
         ("😀", "[😀:Noun,Emoticon] 😀:Noun+A3sg"),
         ("’", "[':Punc] ':Punc"),
@@ -678,7 +678,9 @@ def test_unknown_tokens_like_zemberek(analyzer, word, formatted):
     assert formatted in [parse.formatted for parse in analyzer.analyze_word(word)]
 
 
-@pytest.mark.parametrize("word", ["1000000000000", "IIII'te", "XIX'", "'te", "XYZ."])
+@pytest.mark.parametrize(
+    "word", ["1.000.000.000.000.000.000'de", "IIII'te", "XIX'", "'te", "XYZ."]
+)
 def test_unknown_tokens_zemberek_does_not_analyze(analyzer, word):
     assert [parse.formatted for parse in analyzer.analyze_word(word)] == ["Unk"]
 
@@ -920,4 +922,67 @@ def test_older_possessive_of_an_arabic_word_has_one_analysis(analyzer):
     ]
     assert [parse.formatted for parse in analyzer.analyze_word("mevkiine")] == [
         "[mevki:Noun] mevki:Noun+A3sg+i:P3sg+ne:Dat"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("word", "reading"),
+    [
+        (
+            "anlatın",
+            "[anlamak:Verb] anla:Verb|t:Caus→Verb|ın:Pass→Verb+Imp+A2sg",
+        ),
+        (
+            "gelebilindi",
+            "[gelmek:Verb] gel:Verb|ebil:Able→Verb|in:Pass→Verb+di:Past+A3sg",
+        ),
+        ("oturdurdu", "[oturmak:Verb] otur:Verb|dur:Caus→Verb+du:Past+A3sg"),
+        ("onlarlı", "[o:Pron,Pers] o:Pron+nlar:A3pl|lı:With→Adj"),
+        ("gerilerki", "[geri:Noun] geri:Noun+ler:A3pl|ki:Rel→Adj"),
+        ("düşeyazır", "[düşmek:Verb] düş:Verb|eyaz:Almost→Verb+ır:Aor+A3sg"),
+    ],
+)
+def test_suffixes_that_do_not_go_together(analyzer, word, reading):
+    assert reading not in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+@pytest.mark.parametrize(
+    ("word", "reading"),
+    [
+        (
+            "seninleyiz",
+            "[sen:Pron,Pers] sen:Pron+A2sg+inle:Ins|Zero→Verb+Pres+yiz:A1pl",
+        ),
+        ("sendeyiz", "[sen:Pron,Pers] sen:Pron+A2sg+de:Loc|Zero→Verb+Pres+yiz:A1pl"),
+        ("onlarsız", "[o:Pron,Pers] o:Pron+nlar:A3pl|sız:Without→Adj"),
+        ("düşeyazar", "[düşmek:Verb] düş:Verb|eyaz:Almost→Verb+ar:Aor+A3sg"),
+        ("aksuyun", "[aksu:Noun] aksu:Noun+A3sg+yun:Gen"),
+        ("yiyekaldı", "[yemek:Verb] yi:Verb|yekal:Stay→Verb+dı:Past+A3sg"),
+        ("yiyesiye", "[yemek:Verb] yi:Verb|yesiye:Adamantly→Adv"),
+        ("demece", "[demek:Verb] de:Verb|mece:ActOf→Noun+A3sg"),
+        (
+            "süregelinen",
+            "[sürmek:Verb] sür:Verb|egel:EverSince→Verb|in:Pass→Verb|en:PresPart→Adj",
+        ),
+        ("tweetliyor", "[tweetlemek:Verb] tweetl:Verb+iyor:Prog1+A3sg"),
+        ("5G'ye", "[5g:Noun,Prop] 5g:Noun+A3sg+ye:Dat"),
+        (
+            "1000000000000'a",
+            "[1000000000000:Num,Card] 1000000000000:Num|Zero→Noun+A3sg+a:Dat",
+        ),
+    ],
+)
+def test_suffix_rules_of_zemberek_0_22(analyzer, word, reading):
+    assert reading in [parse.formatted for parse in analyzer.analyze_word(word)]
+
+
+def test_a_root_keeps_its_final_g_in_derived_lemmas(analyzer):
+    assert ["dağ", "dağlı"] in analyzer.derived_lemmas("dağlı")
+    assert ["çocuk", "çocukluk"] in analyzer.derived_lemmas("çocukluğumuz")
+
+
+def test_an_apostrophe_word_without_its_diacritics():
+    analyzer = MorphAnalyzer(ignore_diacritics=True)
+    assert "[üniversite:Noun] üniversite:Noun+A3sg+nin:Gen" in [
+        parse.formatted for parse in analyzer.analyze_word("Universite'nin")
     ]

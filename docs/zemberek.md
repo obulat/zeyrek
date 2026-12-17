@@ -1,8 +1,8 @@
 # Zeyrek and Zemberek
 
 Zeyrek is a port of [Zemberek](https://github.com/ahmetaa/zemberek-nlp) 0.21.0, the Java
-library for Turkish, with the dictionaries of Zemberek 0.22.0 and a later disambiguation
-model than that of 0.21.0. It gives the same analyses for almost every word. This page
+library for Turkish, with the dictionaries and suffix rules of Zemberek 0.22.0 and a later
+disambiguation model than that of 0.21.0. It gives the same analyses for almost every word. This page
 says where it doesn't, why, and which answer the annotated corpora support.
 
 ## How the two were compared
@@ -45,7 +45,8 @@ The analyses come from the same dictionaries and the same morphotactic graph, so
 word gets the same analyses in both, with the exceptions below.
 
 The counts on this page were measured with zeyrek 1.0.0, which had the dictionaries and
-the disambiguation model of Zemberek 0.21.0. Zeyrek now has the dictionaries of 0.22.0,
+the disambiguation model of Zemberek 0.21.0. Zeyrek now has the dictionaries
+and suffix rules of 0.22.0,
 with the differences listed [below](#dictionary-and-graph-changes), and a later model, which Zemberek retrained in
 [use input token casing for proper-noun features - zemberek-nlp#491](https://github.com/ahmetaa/zemberek-nlp/pull/491)
 to use the case of proper nouns, so it chooses differently from 0.21.0 more often.

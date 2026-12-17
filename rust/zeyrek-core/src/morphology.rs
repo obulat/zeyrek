@@ -172,9 +172,8 @@ pub struct MorphAnalyzer {
 
 /// The lemma, then the stem up to the end of each derivational suffix, without
 /// repeats. A verb's lemma loses its infinitive suffix. Python: `_derived_lemmas`.
-// Ported from `SingleAnalysis.getLemmas` in Zemberek 0.21.0.
+// Ported from `SingleAnalysis.getLemmas` in Zemberek 0.22.0.
 fn derived_lemmas(analysis: &WordAnalysis) -> Vec<String> {
-    // A stem that ends in "ğ" ends in "k" in its lemma: "çocukluğ-umuz" is "çocukluk".
     let unvoice = |stem: String| match stem.strip_suffix('ğ') {
         Some(rest) => format!("{rest}k"),
         None => stem,
@@ -188,13 +187,29 @@ fn derived_lemmas(analysis: &WordAnalysis) -> Vec<String> {
     let mut boundaries = analysis.group_boundaries.clone();
     boundaries.push(surfaces.len());
     let mut stem: String = surfaces[..boundaries[1]].concat();
+    if stem != analysis.item.root {
+        stem = unvoice(stem);
+    }
+    // "çocukluğ-umuz" is "çocukluk" without its suffixes, but "dağ" keeps its "ğ".
+    let mut softened = false;
     for pair in boundaries[1..].windows(2) {
         let (start, end) = (pair[0], pair[1]);
-        let lemma = unvoice(format!("{stem}{}", surfaces[start]));
+        let suffix = surfaces[start];
+        if !suffix.is_empty() {
+            softened = suffix.ends_with('ğ');
+        }
+        let mut lemma = format!("{stem}{suffix}");
+        if softened {
+            lemma = unvoice(lemma);
+        }
         if !lemmas.contains(&lemma) {
             lemmas.push(lemma);
         }
-        stem.push_str(&surfaces[start..end].concat());
+        let group = surfaces[start..end].concat();
+        if !group.is_empty() {
+            softened = group == suffix && suffix.ends_with('ğ');
+        }
+        stem.push_str(&group);
     }
     lemmas
 }
