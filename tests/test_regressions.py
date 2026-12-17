@@ -764,7 +764,6 @@ def test_a_compound_takes_no_case_without_n(analyzer):
         ("buçuğu", "buçuk_Num_Card", "Num+Zero+Noun+A3sg+Acc"),
         ("frangı", "frank_Noun", "Noun+A3sg+Acc"),
         ("ayırdında", "ayırt_Noun", "Noun+A3sg+P3sg+Loc"),
-        ("biraraya", "birara_Noun", "Noun+A3sg+Dat"),
         ("büyükşehrin", "büyükşehir_Noun", "Noun+A3sg+Gen"),
         ("büyükşehirin", "büyükşehir_Noun_1", "Noun+A3sg+Gen"),
     ],

@@ -225,8 +225,7 @@ Zeyrek's dictionaries add a few words and readings that Zemberek doesn't have:
 - *yapıştırıcı*, as in "etiket yapıştırıcısı", and second forms of three nouns:
   *müteahhiti*, *emlakı* and *büyükşehirin* beside *müteahhidi*, *emlaki* and
   *büyükşehrin*.
-- *biraraya*, *Internet* and *yanısıra* with a genitive before it, which Zemberek 0.21.0
-  had and 0.22.0 doesn't.
+- *yanısıra* with a genitive before it, which Zemberek 0.21.0 had and 0.22.0 doesn't.
 - 348 first names and surnames, most of them also common words, such as *Deniz*, *Gül*
   and *Hakan*. Zemberek had them until 2018. Names that are more often an ordinary word
   at the start of a sentence, such as *Döndü* and *Duran*, are still left out. A
