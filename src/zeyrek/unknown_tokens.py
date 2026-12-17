@@ -339,10 +339,13 @@ def _apostrophe_stem(word: str, index: int) -> str:
     return tr.normalize_circumflex(stem)
 
 
-def should_add_proper_nouns(word: str, analyses: list[SingleAnalysis]) -> bool:
+def should_add_proper_nouns(
+    word: str, analyses: list[SingleAnalysis], typed: str
+) -> bool:
     """Whether "Irak'ta" should get a proper noun reading besides "ırak" + -ta.
 
-    It does when the stem before the apostrophe is a common word.
+    It does when the stem before the apostrophe is a common word. `typed` is the word
+    before it was lowercased.
     """
     index = word.rfind("'")
     if index <= 0 or index == len(word) - 1:
@@ -350,7 +353,7 @@ def should_add_proper_nouns(word: str, analyses: list[SingleAnalysis]) -> bool:
     stem = _apostrophe_stem(word, index)
     if all(
         a.dict_item.secondary_pos == SecondaryPos.Abbreviation
-        and not _is_written_as(a, stem)
+        and not _is_written_as(a, stem, _has_either_i(typed))
         for a in analyses
     ):
         # "Sa'dan" can be a name, not only "Şa" without its diacritics.
@@ -369,10 +372,25 @@ def should_add_proper_nouns(word: str, analyses: list[SingleAnalysis]) -> bool:
     return has_common_stem
 
 
-def _is_written_as(analysis: SingleAnalysis, stem: str) -> bool:
+def _has_turkish_letters(typed: str) -> bool:
+    return any(letter in "çğıöşüÇĞÖŞÜ" for letter in typed)
+
+
+def _has_either_i(typed: str) -> bool:
+    """Whether the word has an "I" that can be an "i" too, as in "UNICEF".
+
+    It can't in a word typed with Turkish letters, such as "DİYARBAKIR".
+    """
+    return "I" in typed and "İ" not in typed and not _has_turkish_letters(typed)
+
+
+def _is_written_as(analysis: SingleAnalysis, stem: str, either_i: bool = False) -> bool:
     """Whether the analysis has the letters of the part before the apostrophe, and
     doesn't only look like it without diacritics."""
-    return "".join(surface for _, surface in analysis.morphemes).startswith(stem)
+    surface = "".join(surface for _, surface in analysis.morphemes)
+    if either_i:
+        surface, stem = surface.replace("ı", "i"), stem.replace("ı", "i")
+    return surface.startswith(stem)
 
 
 def _is_without_diacritics(written: str, stem: str) -> bool:
@@ -385,11 +403,12 @@ def _is_without_diacritics(written: str, stem: str) -> bool:
 
 
 def analyze_with_apostrophe(
-    analyzer: RuleBasedAnalyzer, word: str
+    analyzer: RuleBasedAnalyzer, word: str, typed: str
 ) -> list[SingleAnalysis]:
     """Analyzes "Hastanesi'ne" as "hastanesine".
 
     Keeps the nouns whose stem is the part before the apostrophe, or that have P3sg.
+    `typed` is the word before it was lowercased.
     """
     index = word.rfind("'")
     if index <= 0 or index == len(word) - 1:
@@ -407,7 +426,7 @@ def analyze_with_apostrophe(
         if a.dict_item.primary_pos == PrimaryPos.Noun
         and (is_stem(a.stem) or any(m == p3sg for m, _ in a.morphemes))
     ]
-    if analyzer.ignore_diacritics and any(letter in "çğıöşü" for letter in word):
+    if analyzer.ignore_diacritics and _has_turkish_letters(typed):
         # The word has its diacritics, so "Eğitim'in" is "eğitim", not "Egitim".
         return [a for a in analyses if _is_written_as(a, stem)] or analyses
     return analyses

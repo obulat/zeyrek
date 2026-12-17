@@ -1062,6 +1062,23 @@ def test_a_name_that_looks_like_an_abbreviation_without_diacritics(pure_python):
     ]
 
 
+@pytest.mark.parametrize("pure_python", [True, False])
+@pytest.mark.parametrize(
+    ("word", "lemmas"),
+    [
+        ("UNICEF'te", {"Unicef"}),
+        ("BITCOIN'de", {"bitcoin", "Bitcoin"}),
+        ("DİYARBAKIR'da", {"Diyarbakır"}),
+        ("ABDULAZİZ'de", {"Abdülaziz", "Abdulaziz"}),
+    ],
+)
+def test_a_capital_i_without_diacritics_does_not_make_up_a_name(
+    pure_python, word, lemmas
+):
+    analyzer = MorphAnalyzer(ignore_diacritics=True, pure_python=pure_python)
+    assert {parse.lemma for parse in analyzer.analyze_word(word)} == lemmas
+
+
 def test_an_apostrophe_word_without_its_diacritics():
     analyzer = MorphAnalyzer(ignore_diacritics=True)
     assert "[üniversite:Noun] üniversite:Noun+A3sg+nin:Gen" in [

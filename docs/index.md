@@ -1,7 +1,7 @@
 # Zeyrek
 
 Zeyrek is a Python library for Turkish natural language processing. It is a port of
-[Zemberek](https://github.com/ahmetaa/zemberek-nlp) 0.21.0, the Java library, and uses its
+[Zemberek](https://github.com/ahmetaa/zemberek-nlp) 0.22.0, the Java library, and uses its
 dictionaries and models. It has:
 
 - [morphological analysis](#morphological-analysis), with disambiguation and lemmatization,

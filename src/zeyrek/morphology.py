@@ -546,7 +546,7 @@ class MorphAnalyzer:
         # The search keeps the circumflexes, to check them against the stems.
         normalized = tr.normalize_circumflex(raw)
         if "'" in raw and len(raw) > 1:
-            analyses = unknown_tokens.analyze_with_apostrophe(self.analyzer, raw)
+            analyses = unknown_tokens.analyze_with_apostrophe(self.analyzer, raw, word)
         else:
             analyses = self.analyzer.analyze(raw)
         analyses = analyses or self._parse_ottoman_link(raw)
@@ -560,7 +560,7 @@ class MorphAnalyzer:
         if (
             normalized.find("'") > 0
             and word[:1].isupper()
-            and unknown_tokens.should_add_proper_nouns(normalized, analyses)
+            and unknown_tokens.should_add_proper_nouns(normalized, analyses, word)
         ):
             for proper in self.unknown_tokens.analyze(token):
                 if proper.dict_item.secondary_pos in APOSTROPHE_ROOTS:
