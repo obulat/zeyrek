@@ -866,7 +866,8 @@ def _conllu_token(analysis: SingleAnalysis, imst: bool) -> tuple[str, str, str, 
     groups = _groups(analysis)
 
     if item.primary_pos == PrimaryPos.Punctuation:
-        return surface, "PUNCT", "Punc", "_"
+        xpos = "Punc" if imst else PUNCTUATION_XPOS.get(surface, "Punc")
+        return surface, "PUNCT", xpos, "_"
 
     if item.primary_pos == PrimaryPos.Question:
         feats, _, moods = _inflectional_features(ids, imst)
@@ -916,7 +917,7 @@ def _conllu_token(analysis: SingleAnalysis, imst: bool) -> tuple[str, str, str, 
     pos = item.primary_pos
     stem = _surface(groups[0])
     participle = verbal_noun = infinitive = converb = False
-    adjective_as_noun = number_as_noun = False
+    adjective_as_noun = number_as_noun = participle_as_noun = False
     for group in groups[1:]:
         derivation, derivation_surface = group[0]
         id_ = derivation.id_
@@ -930,9 +931,10 @@ def _conllu_token(analysis: SingleAnalysis, imst: bool) -> tuple[str, str, str, 
             if group_pos is not None:
                 pos = group_pos
             participle = verbal_noun = infinitive = converb = False
-            adjective_as_noun = number_as_noun = False
+            adjective_as_noun = number_as_noun = participle_as_noun = False
         elif id_ in PARTICIPLES:
             participle = True
+            participle_as_noun = group_pos == PrimaryPos.Noun
         elif id_ in VERBAL_NOUNS:
             verbal_noun = True
             infinitive = infinitive or id_ == "Inf1"
@@ -940,15 +942,12 @@ def _conllu_token(analysis: SingleAnalysis, imst: bool) -> tuple[str, str, str, 
             converb = True
         elif group_pos is not None and id_ != "Zero":
             pos = group_pos
-        elif (
-            id_ == "Zero"
-            and group_pos == PrimaryPos.Noun
-            and not participle
-            and not verbal_noun
-        ):
+        elif id_ == "Zero" and group_pos == PrimaryPos.Noun and not verbal_noun:
             # A number with suffixes, as in "1990'da", stays a number. IMST keeps an
             # adjective used as a noun an adjective.
-            if pos == PrimaryPos.Numeral:
+            if participle:
+                participle_as_noun = True
+            elif pos == PrimaryPos.Numeral:
                 number_as_noun = True
             elif pos == PrimaryPos.Adjective and imst:
                 adjective_as_noun = True
@@ -989,8 +988,8 @@ def _conllu_token(analysis: SingleAnalysis, imst: bool) -> tuple[str, str, str, 
             feats.setdefault("Case", "Nom")
             has_person = plural if imst else not infinitive
         elif participle:
-            # A participle used as a noun has a case or a plural.
-            if "Case" in feats or plural:
+            # In IMST, only a case or a plural shows that a participle is a noun.
+            if "Case" in feats or plural or (participle_as_noun and not imst):
                 feats.setdefault("Case", "Nom")
                 has_person = plural or not imst
             else:
@@ -1019,6 +1018,14 @@ UPOS = {
     PrimaryPos.Interjection: "INTJ",
     PrimaryPos.Question: "AUX",
     PrimaryPos.Punctuation: "PUNCT",
+}
+# The XPOS of punctuation in UD Turkish BOUN. The other marks are `Punc`.
+PUNCTUATION_XPOS = {
+    ".": "Stop",
+    ",": "Comma",
+    "...": "TDots",
+    "?": "Ques",
+    "!": "Excl",
 }
 
 
@@ -1079,7 +1086,9 @@ def _xpos(
             "CCONJ": "Conj",
             "SCONJ": "Conj",
         }.get(upos, "_")
-    return "Adj" if upos == "ADJ" else "_"
+    if upos == "DET":
+        return "Indef" if item.root == "bir" else "Det"
+    return {"ADJ": "Adj", "CCONJ": "Conj"}.get(upos, "_")
 
 
 def _root_features(item, upos: str, imst: bool) -> dict[str, str]:

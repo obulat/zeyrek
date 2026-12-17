@@ -175,8 +175,8 @@ class DependencyTree:
         # text = Evdeydi.
         1-2	Evdeydi	_	_	_	_	_	_	_	SpaceAfter=No
         1	Evde	ev	NOUN	_	Case=Loc|Number=Sing|Person=3	0	root	_	_
-        2	ydi	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Polarity=Pos|Tense=Past	1	cop	_	_
-        3	.	.	PUNCT	Punc	_	1	punct	_	_
+        2	ydi	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Tense=Past	1	cop	_	_
+        3	.	.	PUNCT	Stop	_	1	punct	_	_
         <BLANKLINE>
         """
         lines = [f"# text = {self.text}"] if self.text else []
