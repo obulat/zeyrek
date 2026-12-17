@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Changelog" href="changelog.html"><link rel="prev" title="API reference" href="api.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Benchmark results - Zeyrek 1.0.0 documentation</title>
+        <title>Benchmark results - Zeyrek 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">Zeyrek 1.0.0 documentation</div></a>
+      <a href="index.html"><div class="brand">Zeyrek 1.1.0 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">Zeyrek 1.0.0 documentation</span>
+  <span class="sidebar-brand-text">Zeyrek 1.1.0 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -236,19 +236,17 @@
         <article role="main" id="furo-main-content">
           <section id="benchmark-results">
 <h1>Benchmark results<a class="headerlink" href="#benchmark-results" title="Link to this heading">¶</a></h1>
-<p>Measured on 2026-12-04 with <code class="docutils literal notranslate"><span class="pre">benchmarks/run.sh</span></code>, on the corpora at the commits in
-<code class="docutils literal notranslate"><span class="pre">fetch_data.sh</span></code>, without corrections:</p>
+<p>Measured on 2026-12-17 with <code class="docutils literal notranslate"><span class="pre">benchmarks/run.sh</span></code>, on the
+<a class="reference external" href="https://github.com/obulat/zeyrek/blob/main/benchmarks/corpora/README.md">corpora in the repository</a>,
+with their checked corrections:</p>
 <ul class="simple">
-<li><p><strong>zeyrek-0.2.0</strong>: the latest release on PyPI. It has no disambiguator, so it
-chooses the first analysis left after the rule <code class="docutils literal notranslate"><span class="pre">lemmatize</span></code> uses: proper nouns
-for capitalized words, other analyses for lowercase ones.</p></li>
-<li><p><strong>main, Python</strong>: <code class="docutils literal notranslate"><span class="pre">main</span></code> at commit 7f7ef64, not released yet, with the
-disambiguator, analyzing in Python, as it does on a platform zeyrek-rs has no
-wheel for. (<code class="docutils literal notranslate"><span class="pre">zeyrek-checkout-python</span></code> in <code class="docutils literal notranslate"><span class="pre">run.sh</span></code>.)</p></li>
-<li><p><strong>main</strong>: the same code analyzing in Rust, with zeyrek-rs, as it does by
+<li><p><strong>1.0.0</strong>: the previous release of zeyrek, from PyPI, analyzing in Rust.</p></li>
+<li><p><strong>1.1.0, Python</strong>: zeyrek 1.1.0 analyzing in Python, as it does on a platform
+zeyrek-rs has no wheel for. (<code class="docutils literal notranslate"><span class="pre">zeyrek-checkout-python</span></code> in <code class="docutils literal notranslate"><span class="pre">run.sh</span></code>.)</p></li>
+<li><p><strong>1.1.0</strong>: the same version analyzing in Rust, with zeyrek-rs, as it does by
 default. (<code class="docutils literal notranslate"><span class="pre">run.sh</span></code> calls this column <code class="docutils literal notranslate"><span class="pre">zeyrek-checkout</span></code>: the code checked out
 where it runs.)</p></li>
-<li><p><strong>zemberek</strong>: Zemberek 0.21.0 (cf13c7c8), with its disambiguator, built from
+<li><p><strong>zemberek</strong>: Zemberek 0.22.0 (86304da6), with its disambiguator, built from
 its source and run in Docker on Java 21.</p></li>
 </ul>
 <p>Each percentage is the share of the scored words where the system’s choice
@@ -256,12 +254,13 @@ matches the annotation; see the <a class="reference external" href="https://gith
 are compared after reducing Oflazer’s and Zemberek’s tags to what they have in
 common, so the TrMor scores compare zeyrek with Zemberek, not with the systems
 under “Published results”, which were trained on these corpora.</p>
-<p>The speed was measured on an Apple M4 Pro, with CPython 3.14.10, in one run of
+<p>The speed was measured on an Apple M4 Pro, with free-threaded CPython 3.14.9, in one run of
 <code class="docutils literal notranslate"><span class="pre">run.sh</span></code> with <code class="docutils literal notranslate"><span class="pre">PASSES=3</span></code>. Zemberek ran in Docker’s Linux virtual machine, and zeyrek
-on macOS.</p>
+on macOS. Other programs were running at the same time, so small differences mean
+little: run in turn on TrMor2018, 1.0.0 and 1.1.0 each took about 4 seconds.</p>
 <p>“Whole text” is the main measure. Each system gets the whole corpus as one text,
 as an application passes it, and splits it into sentences and words itself.
-zeyrek 0.2.0 has no <code class="docutils literal notranslate"><span class="pre">disambiguate</span></code>, so it has no whole-text figure. Zemberek
+Zemberek
 analyzes the whole text in a JVM of its own, which hasn’t compiled its code yet, as
 in one run of an application.</p>
 <p>The scores can’t come from that pass: splitting the joined text again gives other
@@ -269,7 +268,7 @@ words in some sentences, which then don’t line up with the annotated ones. So 
 system also analyzes the corpus’s own words, sentence by sentence, three times, with
 a new analyzer each time and zeyrek’s caches emptied. “Sentence by sentence” is the
 first pass, and “warmed up” the third. By then the JVM has compiled Zemberek’s code,
-which makes it up to three times as fast on the small corpora, while
+which makes it up to three and a half times as fast on the small corpora, while
 zeyrek’s passes take about the same time.</p>
 <section id="scores-by-corpus">
 <h2>Scores by corpus<a class="headerlink" href="#scores-by-corpus" title="Link to this heading">¶</a></h2>
@@ -281,54 +280,66 @@ Scored 16858 words of 1286 sentences.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p></p></th>
-<th class="head text-right"><p>zeyrek-0.2.0</p></th>
-<th class="head text-right"><p>main, Python</p></th>
-<th class="head text-right"><p>main</p></th>
+<th class="head text-right"><p>1.0.0</p></th>
+<th class="head text-right"><p>1.1.0, Python</p></th>
+<th class="head text-right"><p>1.1.0</p></th>
 <th class="head text-right"><p>zemberek</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Lemma: root of the chosen analysis</p></td>
-<td class="text-right"><p>87.9%</p></td>
 <td class="text-right"><p>93.8%</p></td>
 <td class="text-right"><p>93.8%</p></td>
 <td class="text-right"><p>93.8%</p></td>
+<td class="text-right"><p>93.7%</p></td>
 </tr>
 <tr class="row-odd"><td><p>Lemma: any stem of the chosen analysis</p></td>
-<td class="text-right"><p>88.9%</p></td>
+<td class="text-right"><p>94.6%</p></td>
 <td class="text-right"><p>94.6%</p></td>
 <td class="text-right"><p>94.6%</p></td>
 <td class="text-right"><p>94.6%</p></td>
 </tr>
-<tr class="row-even"><td><p>Lemma: among the stems of any analysis</p></td>
-<td class="text-right"><p>97.4%</p></td>
+<tr class="row-even"><td><p>Lemma: any stem of the chosen analysis, notation aside</p></td>
+<td class="text-right"><p>94.6%</p></td>
+<td class="text-right"><p>94.6%</p></td>
+<td class="text-right"><p>94.6%</p></td>
+<td class="text-right"><p>94.6%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lemma: among the stems of any analysis</p></td>
+<td class="text-right"><p>98.0%</p></td>
 <td class="text-right"><p>98.0%</p></td>
 <td class="text-right"><p>98.0%</p></td>
 <td class="text-right"><p>98.0%</p></td>
 </tr>
-<tr class="row-odd"><td><p>Analysis: chosen one is correct</p></td>
-<td class="text-right"><p>62.4%</p></td>
+<tr class="row-even"><td><p>Analysis: chosen one is correct</p></td>
 <td class="text-right"><p>83.7%</p></td>
-<td class="text-right"><p>83.7%</p></td>
-<td class="text-right"><p>83.5%</p></td>
+<td class="text-right"><p>84.6%</p></td>
+<td class="text-right"><p>84.6%</p></td>
+<td class="text-right"><p>83.9%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Analysis: chosen one is correct, notation aside</p></td>
+<td class="text-right"><p>90.4%</p></td>
+<td class="text-right"><p>91.0%</p></td>
+<td class="text-right"><p>91.0%</p></td>
+<td class="text-right"><p>90.4%</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis: part of speech and inflections are correct</p></td>
-<td class="text-right"><p>69.7%</p></td>
 <td class="text-right"><p>91.0%</p></td>
-<td class="text-right"><p>91.0%</p></td>
-<td class="text-right"><p>90.9%</p></td>
+<td class="text-right"><p>91.7%</p></td>
+<td class="text-right"><p>91.7%</p></td>
+<td class="text-right"><p>91.1%</p></td>
 </tr>
 <tr class="row-odd"><td><p>Analysis: correct one is among the analyses</p></td>
-<td class="text-right"><p>92.0%</p></td>
 <td class="text-right"><p>92.7%</p></td>
-<td class="text-right"><p>92.7%</p></td>
+<td class="text-right"><p>93.1%</p></td>
+<td class="text-right"><p>93.1%</p></td>
 <td class="text-right"><p>92.7%</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis: correct, among ambiguous words it covers</p></td>
-<td class="text-right"><p>49.6%</p></td>
 <td class="text-right"><p>84.8%</p></td>
-<td class="text-right"><p>84.8%</p></td>
-<td class="text-right"><p>84.5%</p></td>
+<td class="text-right"><p>85.8%</p></td>
+<td class="text-right"><p>85.8%</p></td>
+<td class="text-right"><p>85.2%</p></td>
 </tr>
 </tbody>
 </table>
@@ -337,60 +348,60 @@ Scored 16858 words of 1286 sentences.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Speed</p></th>
-<th class="head text-right"><p>zeyrek-0.2.0</p></th>
-<th class="head text-right"><p>main, Python</p></th>
-<th class="head text-right"><p>main</p></th>
+<th class="head text-right"><p>1.0.0</p></th>
+<th class="head text-right"><p>1.1.0, Python</p></th>
+<th class="head text-right"><p>1.1.0</p></th>
 <th class="head text-right"><p>zemberek</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Words per second, whole text</p></td>
-<td class="text-right"><p>–</p></td>
-<td class="text-right"><p>3,074</p></td>
-<td class="text-right"><p>356,704</p></td>
-<td class="text-right"><p>55,351</p></td>
+<td class="text-right"><p>315,770</p></td>
+<td class="text-right"><p>2,850</p></td>
+<td class="text-right"><p>287,493</p></td>
+<td class="text-right"><p>38,757</p></td>
 </tr>
 <tr class="row-odd"><td><p>Analysis time, whole text (s)</p></td>
-<td class="text-right"><p>–</p></td>
-<td class="text-right"><p>6.3</p></td>
 <td class="text-right"><p>0.1</p></td>
-<td class="text-right"><p>0.3</p></td>
+<td class="text-right"><p>6.8</p></td>
+<td class="text-right"><p>0.1</p></td>
+<td class="text-right"><p>0.5</p></td>
 </tr>
 <tr class="row-even"><td><p>Startup (s)</p></td>
-<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>0.0</p></td>
 <td class="text-right"><p>0.1</p></td>
 <td class="text-right"><p>0.0</p></td>
-<td class="text-right"><p>0.3</p></td>
+<td class="text-right"><p>0.6</p></td>
 </tr>
 <tr class="row-odd"><td><p>Words per second, sentence by sentence</p></td>
-<td class="text-right"><p>4,436</p></td>
-<td class="text-right"><p>3,082</p></td>
-<td class="text-right"><p>101,915</p></td>
-<td class="text-right"><p>48,888</p></td>
+<td class="text-right"><p>87,158</p></td>
+<td class="text-right"><p>2,778</p></td>
+<td class="text-right"><p>59,086</p></td>
+<td class="text-right"><p>43,092</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis time, sentence by sentence (s)</p></td>
-<td class="text-right"><p>4.3</p></td>
-<td class="text-right"><p>6.2</p></td>
 <td class="text-right"><p>0.2</p></td>
+<td class="text-right"><p>6.9</p></td>
+<td class="text-right"><p>0.3</p></td>
 <td class="text-right"><p>0.4</p></td>
 </tr>
 <tr class="row-odd"><td><p>Words per second, sentence by sentence, warmed up</p></td>
-<td class="text-right"><p>4,495</p></td>
-<td class="text-right"><p>2,950</p></td>
-<td class="text-right"><p>104,119</p></td>
-<td class="text-right"><p>91,724</p></td>
+<td class="text-right"><p>95,831</p></td>
+<td class="text-right"><p>2,856</p></td>
+<td class="text-right"><p>67,350</p></td>
+<td class="text-right"><p>78,943</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis time, sentence by sentence, warmed up (s)</p></td>
-<td class="text-right"><p>4.3</p></td>
-<td class="text-right"><p>6.5</p></td>
 <td class="text-right"><p>0.2</p></td>
+<td class="text-right"><p>6.7</p></td>
+<td class="text-right"><p>0.3</p></td>
 <td class="text-right"><p>0.2</p></td>
 </tr>
 <tr class="row-odd"><td><p>Peak memory (MB)</p></td>
-<td class="text-right"><p>116</p></td>
-<td class="text-right"><p>203</p></td>
-<td class="text-right"><p>128</p></td>
-<td class="text-right"><p>394</p></td>
+<td class="text-right"><p>139</p></td>
+<td class="text-right"><p>206</p></td>
+<td class="text-right"><p>131</p></td>
+<td class="text-right"><p>382</p></td>
 </tr>
 </tbody>
 </table>
@@ -404,54 +415,66 @@ Scored 787 words of 42 sentences.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p></p></th>
-<th class="head text-right"><p>zeyrek-0.2.0</p></th>
-<th class="head text-right"><p>main, Python</p></th>
-<th class="head text-right"><p>main</p></th>
+<th class="head text-right"><p>1.0.0</p></th>
+<th class="head text-right"><p>1.1.0, Python</p></th>
+<th class="head text-right"><p>1.1.0</p></th>
 <th class="head text-right"><p>zemberek</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Lemma: root of the chosen analysis</p></td>
-<td class="text-right"><p>84.0%</p></td>
 <td class="text-right"><p>92.1%</p></td>
-<td class="text-right"><p>92.1%</p></td>
-<td class="text-right"><p>92.1%</p></td>
+<td class="text-right"><p>91.7%</p></td>
+<td class="text-right"><p>91.7%</p></td>
+<td class="text-right"><p>91.6%</p></td>
 </tr>
 <tr class="row-odd"><td><p>Lemma: any stem of the chosen analysis</p></td>
-<td class="text-right"><p>85.4%</p></td>
 <td class="text-right"><p>93.3%</p></td>
-<td class="text-right"><p>93.3%</p></td>
-<td class="text-right"><p>93.3%</p></td>
+<td class="text-right"><p>92.9%</p></td>
+<td class="text-right"><p>92.9%</p></td>
+<td class="text-right"><p>92.8%</p></td>
 </tr>
-<tr class="row-even"><td><p>Lemma: among the stems of any analysis</p></td>
-<td class="text-right"><p>96.2%</p></td>
-<td class="text-right"><p>97.3%</p></td>
-<td class="text-right"><p>97.3%</p></td>
-<td class="text-right"><p>97.3%</p></td>
+<tr class="row-even"><td><p>Lemma: any stem of the chosen analysis, notation aside</p></td>
+<td class="text-right"><p>93.3%</p></td>
+<td class="text-right"><p>92.9%</p></td>
+<td class="text-right"><p>92.9%</p></td>
+<td class="text-right"><p>92.8%</p></td>
 </tr>
-<tr class="row-odd"><td><p>Analysis: chosen one is correct</p></td>
-<td class="text-right"><p>62.4%</p></td>
+<tr class="row-odd"><td><p>Lemma: among the stems of any analysis</p></td>
+<td class="text-right"><p>97.3%</p></td>
+<td class="text-right"><p>97.2%</p></td>
+<td class="text-right"><p>97.2%</p></td>
+<td class="text-right"><p>97.2%</p></td>
+</tr>
+<tr class="row-even"><td><p>Analysis: chosen one is correct</p></td>
 <td class="text-right"><p>82.0%</p></td>
-<td class="text-right"><p>82.0%</p></td>
-<td class="text-right"><p>81.7%</p></td>
+<td class="text-right"><p>82.1%</p></td>
+<td class="text-right"><p>82.1%</p></td>
+<td class="text-right"><p>80.9%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Analysis: chosen one is correct, notation aside</p></td>
+<td class="text-right"><p>90.9%</p></td>
+<td class="text-right"><p>91.0%</p></td>
+<td class="text-right"><p>91.0%</p></td>
+<td class="text-right"><p>89.6%</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis: part of speech and inflections are correct</p></td>
-<td class="text-right"><p>71.0%</p></td>
 <td class="text-right"><p>92.8%</p></td>
 <td class="text-right"><p>92.8%</p></td>
-<td class="text-right"><p>92.5%</p></td>
+<td class="text-right"><p>92.8%</p></td>
+<td class="text-right"><p>91.6%</p></td>
 </tr>
 <tr class="row-odd"><td><p>Analysis: correct one is among the analyses</p></td>
-<td class="text-right"><p>90.7%</p></td>
 <td class="text-right"><p>91.4%</p></td>
-<td class="text-right"><p>91.4%</p></td>
+<td class="text-right"><p>91.5%</p></td>
+<td class="text-right"><p>91.5%</p></td>
 <td class="text-right"><p>91.4%</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis: correct, among ambiguous words it covers</p></td>
-<td class="text-right"><p>44.5%</p></td>
 <td class="text-right"><p>82.0%</p></td>
-<td class="text-right"><p>82.0%</p></td>
-<td class="text-right"><p>81.6%</p></td>
+<td class="text-right"><p>81.9%</p></td>
+<td class="text-right"><p>81.9%</p></td>
+<td class="text-right"><p>79.9%</p></td>
 </tr>
 </tbody>
 </table>
@@ -460,60 +483,60 @@ Scored 787 words of 42 sentences.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Speed</p></th>
-<th class="head text-right"><p>zeyrek-0.2.0</p></th>
-<th class="head text-right"><p>main, Python</p></th>
-<th class="head text-right"><p>main</p></th>
+<th class="head text-right"><p>1.0.0</p></th>
+<th class="head text-right"><p>1.1.0, Python</p></th>
+<th class="head text-right"><p>1.1.0</p></th>
 <th class="head text-right"><p>zemberek</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Words per second, whole text</p></td>
-<td class="text-right"><p>–</p></td>
-<td class="text-right"><p>2,477</p></td>
-<td class="text-right"><p>86,200</p></td>
-<td class="text-right"><p>14,610</p></td>
+<td class="text-right"><p>143,667</p></td>
+<td class="text-right"><p>2,408</p></td>
+<td class="text-right"><p>172,400</p></td>
+<td class="text-right"><p>12,493</p></td>
 </tr>
 <tr class="row-odd"><td><p>Analysis time, whole text (s)</p></td>
-<td class="text-right"><p>–</p></td>
-<td class="text-right"><p>0.3</p></td>
+<td class="text-right"><p>0.0</p></td>
+<td class="text-right"><p>0.4</p></td>
 <td class="text-right"><p>0.0</p></td>
 <td class="text-right"><p>0.1</p></td>
 </tr>
 <tr class="row-even"><td><p>Startup (s)</p></td>
-<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>0.0</p></td>
 <td class="text-right"><p>0.1</p></td>
 <td class="text-right"><p>0.0</p></td>
-<td class="text-right"><p>0.3</p></td>
+<td class="text-right"><p>0.4</p></td>
 </tr>
 <tr class="row-odd"><td><p>Words per second, sentence by sentence</p></td>
-<td class="text-right"><p>4,289</p></td>
-<td class="text-right"><p>2,528</p></td>
-<td class="text-right"><p>78,364</p></td>
-<td class="text-right"><p>14,610</p></td>
+<td class="text-right"><p>61,571</p></td>
+<td class="text-right"><p>2,491</p></td>
+<td class="text-right"><p>66,308</p></td>
+<td class="text-right"><p>12,141</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis time, sentence by sentence (s)</p></td>
-<td class="text-right"><p>0.2</p></td>
+<td class="text-right"><p>0.0</p></td>
 <td class="text-right"><p>0.3</p></td>
 <td class="text-right"><p>0.0</p></td>
 <td class="text-right"><p>0.1</p></td>
 </tr>
 <tr class="row-odd"><td><p>Words per second, sentence by sentence, warmed up</p></td>
-<td class="text-right"><p>4,267</p></td>
-<td class="text-right"><p>2,565</p></td>
 <td class="text-right"><p>78,364</p></td>
-<td class="text-right"><p>45,368</p></td>
+<td class="text-right"><p>2,506</p></td>
+<td class="text-right"><p>71,833</p></td>
+<td class="text-right"><p>41,048</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis time, sentence by sentence, warmed up (s)</p></td>
-<td class="text-right"><p>0.2</p></td>
+<td class="text-right"><p>0.0</p></td>
 <td class="text-right"><p>0.3</p></td>
 <td class="text-right"><p>0.0</p></td>
 <td class="text-right"><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p>Peak memory (MB)</p></td>
-<td class="text-right"><p>114</p></td>
-<td class="text-right"><p>114</p></td>
-<td class="text-right"><p>93</p></td>
-<td class="text-right"><p>224</p></td>
+<td class="text-right"><p>102</p></td>
+<td class="text-right"><p>130</p></td>
+<td class="text-right"><p>102</p></td>
+<td class="text-right"><p>222</p></td>
 </tr>
 </tbody>
 </table>
@@ -527,53 +550,65 @@ Scored 384952 words of 34673 sentences.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p></p></th>
-<th class="head text-right"><p>zeyrek-0.2.0</p></th>
-<th class="head text-right"><p>main, Python</p></th>
-<th class="head text-right"><p>main</p></th>
+<th class="head text-right"><p>1.0.0</p></th>
+<th class="head text-right"><p>1.1.0, Python</p></th>
+<th class="head text-right"><p>1.1.0</p></th>
 <th class="head text-right"><p>zemberek</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Lemma: root of the chosen analysis</p></td>
-<td class="text-right"><p>87.8%</p></td>
+<td class="text-right"><p>93.2%</p></td>
 <td class="text-right"><p>93.2%</p></td>
 <td class="text-right"><p>93.2%</p></td>
 <td class="text-right"><p>93.1%</p></td>
 </tr>
 <tr class="row-odd"><td><p>Lemma: any stem of the chosen analysis</p></td>
-<td class="text-right"><p>88.9%</p></td>
+<td class="text-right"><p>94.3%</p></td>
 <td class="text-right"><p>94.3%</p></td>
 <td class="text-right"><p>94.3%</p></td>
 <td class="text-right"><p>94.2%</p></td>
 </tr>
-<tr class="row-even"><td><p>Lemma: among the stems of any analysis</p></td>
-<td class="text-right"><p>97.8%</p></td>
+<tr class="row-even"><td><p>Lemma: any stem of the chosen analysis, notation aside</p></td>
+<td class="text-right"><p>94.3%</p></td>
+<td class="text-right"><p>94.3%</p></td>
+<td class="text-right"><p>94.3%</p></td>
+<td class="text-right"><p>94.2%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lemma: among the stems of any analysis</p></td>
+<td class="text-right"><p>98.1%</p></td>
 <td class="text-right"><p>98.1%</p></td>
 <td class="text-right"><p>98.1%</p></td>
 <td class="text-right"><p>98.1%</p></td>
 </tr>
-<tr class="row-odd"><td><p>Analysis: chosen one is correct</p></td>
-<td class="text-right"><p>61.8%</p></td>
+<tr class="row-even"><td><p>Analysis: chosen one is correct</p></td>
+<td class="text-right"><p>83.8%</p></td>
 <td class="text-right"><p>83.8%</p></td>
 <td class="text-right"><p>83.8%</p></td>
 <td class="text-right"><p>83.7%</p></td>
 </tr>
+<tr class="row-odd"><td><p>Analysis: chosen one is correct, notation aside</p></td>
+<td class="text-right"><p>89.0%</p></td>
+<td class="text-right"><p>89.3%</p></td>
+<td class="text-right"><p>89.3%</p></td>
+<td class="text-right"><p>89.0%</p></td>
+</tr>
 <tr class="row-even"><td><p>Analysis: part of speech and inflections are correct</p></td>
-<td class="text-right"><p>68.7%</p></td>
 <td class="text-right"><p>90.2%</p></td>
-<td class="text-right"><p>90.2%</p></td>
-<td class="text-right"><p>90.2%</p></td>
+<td class="text-right"><p>90.4%</p></td>
+<td class="text-right"><p>90.4%</p></td>
+<td class="text-right"><p>90.3%</p></td>
 </tr>
 <tr class="row-odd"><td><p>Analysis: correct one is among the analyses</p></td>
-<td class="text-right"><p>94.2%</p></td>
 <td class="text-right"><p>94.5%</p></td>
-<td class="text-right"><p>94.5%</p></td>
+<td class="text-right"><p>94.6%</p></td>
+<td class="text-right"><p>94.6%</p></td>
 <td class="text-right"><p>94.5%</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis: correct, among ambiguous words it covers</p></td>
-<td class="text-right"><p>46.8%</p></td>
-<td class="text-right"><p>82.5%</p></td>
-<td class="text-right"><p>82.5%</p></td>
+<td class="text-right"><p>82.4%</p></td>
+<td class="text-right"><p>82.3%</p></td>
+<td class="text-right"><p>82.3%</p></td>
 <td class="text-right"><p>82.3%</p></td>
 </tr>
 </tbody>
@@ -583,60 +618,60 @@ Scored 384952 words of 34673 sentences.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Speed</p></th>
-<th class="head text-right"><p>zeyrek-0.2.0</p></th>
-<th class="head text-right"><p>main, Python</p></th>
-<th class="head text-right"><p>main</p></th>
+<th class="head text-right"><p>1.0.0</p></th>
+<th class="head text-right"><p>1.1.0, Python</p></th>
+<th class="head text-right"><p>1.1.0</p></th>
 <th class="head text-right"><p>zemberek</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Words per second, whole text</p></td>
-<td class="text-right"><p>–</p></td>
-<td class="text-right"><p>4,308</p></td>
-<td class="text-right"><p>348,200</p></td>
-<td class="text-right"><p>163,881</p></td>
+<td class="text-right"><p>376,671</p></td>
+<td class="text-right"><p>4,343</p></td>
+<td class="text-right"><p>357,108</p></td>
+<td class="text-right"><p>120,720</p></td>
 </tr>
 <tr class="row-odd"><td><p>Analysis time, whole text (s)</p></td>
-<td class="text-right"><p>–</p></td>
-<td class="text-right"><p>106.9</p></td>
+<td class="text-right"><p>1.2</p></td>
+<td class="text-right"><p>106.1</p></td>
 <td class="text-right"><p>1.3</p></td>
-<td class="text-right"><p>2.8</p></td>
+<td class="text-right"><p>3.8</p></td>
 </tr>
 <tr class="row-even"><td><p>Startup (s)</p></td>
-<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>0.0</p></td>
 <td class="text-right"><p>0.1</p></td>
 <td class="text-right"><p>0.0</p></td>
-<td class="text-right"><p>0.4</p></td>
+<td class="text-right"><p>0.5</p></td>
 </tr>
 <tr class="row-odd"><td><p>Words per second, sentence by sentence</p></td>
-<td class="text-right"><p>4,667</p></td>
-<td class="text-right"><p>4,345</p></td>
-<td class="text-right"><p>138,256</p></td>
-<td class="text-right"><p>181,437</p></td>
+<td class="text-right"><p>117,040</p></td>
+<td class="text-right"><p>4,407</p></td>
+<td class="text-right"><p>120,468</p></td>
+<td class="text-right"><p>146,198</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis time, sentence by sentence (s)</p></td>
-<td class="text-right"><p>98.7</p></td>
-<td class="text-right"><p>106.0</p></td>
-<td class="text-right"><p>3.3</p></td>
-<td class="text-right"><p>2.5</p></td>
+<td class="text-right"><p>3.9</p></td>
+<td class="text-right"><p>104.5</p></td>
+<td class="text-right"><p>3.8</p></td>
+<td class="text-right"><p>3.2</p></td>
 </tr>
 <tr class="row-odd"><td><p>Words per second, sentence by sentence, warmed up</p></td>
-<td class="text-right"><p>4,628</p></td>
-<td class="text-right"><p>4,221</p></td>
-<td class="text-right"><p>134,580</p></td>
-<td class="text-right"><p>232,075</p></td>
+<td class="text-right"><p>115,746</p></td>
+<td class="text-right"><p>4,452</p></td>
+<td class="text-right"><p>120,279</p></td>
+<td class="text-right"><p>183,900</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis time, sentence by sentence, warmed up (s)</p></td>
-<td class="text-right"><p>99.5</p></td>
-<td class="text-right"><p>109.1</p></td>
-<td class="text-right"><p>3.4</p></td>
-<td class="text-right"><p>2.0</p></td>
+<td class="text-right"><p>4.0</p></td>
+<td class="text-right"><p>103.5</p></td>
+<td class="text-right"><p>3.8</p></td>
+<td class="text-right"><p>2.5</p></td>
 </tr>
 <tr class="row-odd"><td><p>Peak memory (MB)</p></td>
-<td class="text-right"><p>145</p></td>
-<td class="text-right"><p>532</p></td>
-<td class="text-right"><p>238</p></td>
-<td class="text-right"><p>885</p></td>
+<td class="text-right"><p>247</p></td>
+<td class="text-right"><p>558</p></td>
+<td class="text-right"><p>254</p></td>
+<td class="text-right"><p>927</p></td>
 </tr>
 </tbody>
 </table>
@@ -650,27 +685,33 @@ Scored 9987 words of 979 sentences.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p></p></th>
-<th class="head text-right"><p>zeyrek-0.2.0</p></th>
-<th class="head text-right"><p>main, Python</p></th>
-<th class="head text-right"><p>main</p></th>
+<th class="head text-right"><p>1.0.0</p></th>
+<th class="head text-right"><p>1.1.0, Python</p></th>
+<th class="head text-right"><p>1.1.0</p></th>
 <th class="head text-right"><p>zemberek</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Lemma: root of the chosen analysis</p></td>
-<td class="text-right"><p>86.4%</p></td>
+<td class="text-right"><p>91.3%</p></td>
 <td class="text-right"><p>91.3%</p></td>
 <td class="text-right"><p>91.3%</p></td>
 <td class="text-right"><p>91.3%</p></td>
 </tr>
 <tr class="row-odd"><td><p>Lemma: any stem of the chosen analysis</p></td>
-<td class="text-right"><p>89.3%</p></td>
 <td class="text-right"><p>94.2%</p></td>
-<td class="text-right"><p>94.2%</p></td>
-<td class="text-right"><p>94.2%</p></td>
+<td class="text-right"><p>94.3%</p></td>
+<td class="text-right"><p>94.3%</p></td>
+<td class="text-right"><p>94.3%</p></td>
 </tr>
-<tr class="row-even"><td><p>Lemma: among the stems of any analysis</p></td>
-<td class="text-right"><p>96.9%</p></td>
+<tr class="row-even"><td><p>Lemma: any stem of the chosen analysis, notation aside</p></td>
+<td class="text-right"><p>94.4%</p></td>
+<td class="text-right"><p>94.5%</p></td>
+<td class="text-right"><p>94.5%</p></td>
+<td class="text-right"><p>94.5%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lemma: among the stems of any analysis</p></td>
+<td class="text-right"><p>97.2%</p></td>
 <td class="text-right"><p>97.2%</p></td>
 <td class="text-right"><p>97.2%</p></td>
 <td class="text-right"><p>97.2%</p></td>
@@ -682,60 +723,60 @@ Scored 9987 words of 979 sentences.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Speed</p></th>
-<th class="head text-right"><p>zeyrek-0.2.0</p></th>
-<th class="head text-right"><p>main, Python</p></th>
-<th class="head text-right"><p>main</p></th>
+<th class="head text-right"><p>1.0.0</p></th>
+<th class="head text-right"><p>1.1.0, Python</p></th>
+<th class="head text-right"><p>1.1.0</p></th>
 <th class="head text-right"><p>zemberek</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Words per second, whole text</p></td>
-<td class="text-right"><p>–</p></td>
-<td class="text-right"><p>2,641</p></td>
-<td class="text-right"><p>286,071</p></td>
-<td class="text-right"><p>52,013</p></td>
+<td class="text-right"><p>261,196</p></td>
+<td class="text-right"><p>2,902</p></td>
+<td class="text-right"><p>250,312</p></td>
+<td class="text-right"><p>35,442</p></td>
 </tr>
 <tr class="row-odd"><td><p>Analysis time, whole text (s)</p></td>
-<td class="text-right"><p>–</p></td>
-<td class="text-right"><p>4.5</p></td>
 <td class="text-right"><p>0.0</p></td>
-<td class="text-right"><p>0.2</p></td>
-</tr>
-<tr class="row-even"><td><p>Startup (s)</p></td>
-<td class="text-right"><p>0.5</p></td>
-<td class="text-right"><p>0.1</p></td>
+<td class="text-right"><p>4.1</p></td>
 <td class="text-right"><p>0.0</p></td>
-<td class="text-right"><p>0.4</p></td>
-</tr>
-<tr class="row-odd"><td><p>Words per second, sentence by sentence</p></td>
-<td class="text-right"><p>4,653</p></td>
-<td class="text-right"><p>2,855</p></td>
-<td class="text-right"><p>87,701</p></td>
-<td class="text-right"><p>40,455</p></td>
-</tr>
-<tr class="row-even"><td><p>Analysis time, sentence by sentence (s)</p></td>
-<td class="text-right"><p>2.6</p></td>
-<td class="text-right"><p>4.2</p></td>
-<td class="text-right"><p>0.1</p></td>
 <td class="text-right"><p>0.3</p></td>
 </tr>
+<tr class="row-even"><td><p>Startup (s)</p></td>
+<td class="text-right"><p>0.0</p></td>
+<td class="text-right"><p>0.1</p></td>
+<td class="text-right"><p>0.0</p></td>
+<td class="text-right"><p>0.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per second, sentence by sentence</p></td>
+<td class="text-right"><p>78,529</p></td>
+<td class="text-right"><p>2,996</p></td>
+<td class="text-right"><p>81,735</p></td>
+<td class="text-right"><p>31,870</p></td>
+</tr>
+<tr class="row-even"><td><p>Analysis time, sentence by sentence (s)</p></td>
+<td class="text-right"><p>0.2</p></td>
+<td class="text-right"><p>4.0</p></td>
+<td class="text-right"><p>0.1</p></td>
+<td class="text-right"><p>0.4</p></td>
+</tr>
 <tr class="row-odd"><td><p>Words per second, sentence by sentence, warmed up</p></td>
-<td class="text-right"><p>4,567</p></td>
-<td class="text-right"><p>2,822</p></td>
-<td class="text-right"><p>87,065</p></td>
-<td class="text-right"><p>85,821</p></td>
+<td class="text-right"><p>88,346</p></td>
+<td class="text-right"><p>2,929</p></td>
+<td class="text-right"><p>84,021</p></td>
+<td class="text-right"><p>68,267</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis time, sentence by sentence, warmed up (s)</p></td>
-<td class="text-right"><p>2.6</p></td>
-<td class="text-right"><p>4.3</p></td>
 <td class="text-right"><p>0.1</p></td>
+<td class="text-right"><p>4.1</p></td>
 <td class="text-right"><p>0.1</p></td>
+<td class="text-right"><p>0.2</p></td>
 </tr>
 <tr class="row-odd"><td><p>Peak memory (MB)</p></td>
-<td class="text-right"><p>114</p></td>
-<td class="text-right"><p>176</p></td>
-<td class="text-right"><p>123</p></td>
-<td class="text-right"><p>348</p></td>
+<td class="text-right"><p>131</p></td>
+<td class="text-right"><p>204</p></td>
+<td class="text-right"><p>130</p></td>
+<td class="text-right"><p>366</p></td>
 </tr>
 </tbody>
 </table>
@@ -749,30 +790,36 @@ Scored 7817 words of 1100 sentences.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p></p></th>
-<th class="head text-right"><p>zeyrek-0.2.0</p></th>
-<th class="head text-right"><p>main, Python</p></th>
-<th class="head text-right"><p>main</p></th>
+<th class="head text-right"><p>1.0.0</p></th>
+<th class="head text-right"><p>1.1.0, Python</p></th>
+<th class="head text-right"><p>1.1.0</p></th>
 <th class="head text-right"><p>zemberek</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Lemma: root of the chosen analysis</p></td>
-<td class="text-right"><p>86.8%</p></td>
 <td class="text-right"><p>93.6%</p></td>
 <td class="text-right"><p>93.6%</p></td>
 <td class="text-right"><p>93.6%</p></td>
+<td class="text-right"><p>93.7%</p></td>
 </tr>
 <tr class="row-odd"><td><p>Lemma: any stem of the chosen analysis</p></td>
-<td class="text-right"><p>89.2%</p></td>
 <td class="text-right"><p>96.0%</p></td>
-<td class="text-right"><p>96.0%</p></td>
-<td class="text-right"><p>96.0%</p></td>
+<td class="text-right"><p>96.1%</p></td>
+<td class="text-right"><p>96.1%</p></td>
+<td class="text-right"><p>96.1%</p></td>
 </tr>
-<tr class="row-even"><td><p>Lemma: among the stems of any analysis</p></td>
-<td class="text-right"><p>98.3%</p></td>
+<tr class="row-even"><td><p>Lemma: any stem of the chosen analysis, notation aside</p></td>
+<td class="text-right"><p>96.5%</p></td>
+<td class="text-right"><p>96.6%</p></td>
+<td class="text-right"><p>96.6%</p></td>
+<td class="text-right"><p>96.6%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lemma: among the stems of any analysis</p></td>
 <td class="text-right"><p>98.5%</p></td>
-<td class="text-right"><p>98.5%</p></td>
-<td class="text-right"><p>98.5%</p></td>
+<td class="text-right"><p>98.6%</p></td>
+<td class="text-right"><p>98.6%</p></td>
+<td class="text-right"><p>98.6%</p></td>
 </tr>
 </tbody>
 </table>
@@ -781,60 +828,60 @@ Scored 7817 words of 1100 sentences.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Speed</p></th>
-<th class="head text-right"><p>zeyrek-0.2.0</p></th>
-<th class="head text-right"><p>main, Python</p></th>
-<th class="head text-right"><p>main</p></th>
+<th class="head text-right"><p>1.0.0</p></th>
+<th class="head text-right"><p>1.1.0, Python</p></th>
+<th class="head text-right"><p>1.1.0</p></th>
 <th class="head text-right"><p>zemberek</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Words per second, whole text</p></td>
-<td class="text-right"><p>–</p></td>
-<td class="text-right"><p>3,101</p></td>
-<td class="text-right"><p>304,688</p></td>
-<td class="text-right"><p>46,651</p></td>
+<td class="text-right"><p>237,805</p></td>
+<td class="text-right"><p>2,902</p></td>
+<td class="text-right"><p>237,805</p></td>
+<td class="text-right"><p>43,919</p></td>
 </tr>
 <tr class="row-odd"><td><p>Analysis time, whole text (s)</p></td>
-<td class="text-right"><p>–</p></td>
-<td class="text-right"><p>3.1</p></td>
+<td class="text-right"><p>0.0</p></td>
+<td class="text-right"><p>3.4</p></td>
 <td class="text-right"><p>0.0</p></td>
 <td class="text-right"><p>0.2</p></td>
 </tr>
 <tr class="row-even"><td><p>Startup (s)</p></td>
-<td class="text-right"><p>0.5</p></td>
+<td class="text-right"><p>0.0</p></td>
 <td class="text-right"><p>0.1</p></td>
 <td class="text-right"><p>0.0</p></td>
-<td class="text-right"><p>0.3</p></td>
+<td class="text-right"><p>0.4</p></td>
 </tr>
 <tr class="row-odd"><td><p>Words per second, sentence by sentence</p></td>
-<td class="text-right"><p>5,102</p></td>
-<td class="text-right"><p>3,163</p></td>
-<td class="text-right"><p>105,978</p></td>
-<td class="text-right"><p>51,316</p></td>
+<td class="text-right"><p>91,981</p></td>
+<td class="text-right"><p>3,114</p></td>
+<td class="text-right"><p>94,660</p></td>
+<td class="text-right"><p>39,959</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis time, sentence by sentence (s)</p></td>
-<td class="text-right"><p>1.9</p></td>
+<td class="text-right"><p>0.1</p></td>
 <td class="text-right"><p>3.1</p></td>
 <td class="text-right"><p>0.1</p></td>
 <td class="text-right"><p>0.2</p></td>
 </tr>
 <tr class="row-odd"><td><p>Words per second, sentence by sentence, warmed up</p></td>
-<td class="text-right"><p>4,885</p></td>
-<td class="text-right"><p>3,168</p></td>
-<td class="text-right"><p>110,795</p></td>
-<td class="text-right"><p>105,978</p></td>
+<td class="text-right"><p>98,485</p></td>
+<td class="text-right"><p>3,157</p></td>
+<td class="text-right"><p>98,485</p></td>
+<td class="text-right"><p>77,381</p></td>
 </tr>
 <tr class="row-even"><td><p>Analysis time, sentence by sentence, warmed up (s)</p></td>
-<td class="text-right"><p>2.0</p></td>
+<td class="text-right"><p>0.1</p></td>
 <td class="text-right"><p>3.1</p></td>
 <td class="text-right"><p>0.1</p></td>
 <td class="text-right"><p>0.1</p></td>
 </tr>
 <tr class="row-odd"><td><p>Peak memory (MB)</p></td>
-<td class="text-right"><p>113</p></td>
-<td class="text-right"><p>164</p></td>
-<td class="text-right"><p>105</p></td>
-<td class="text-right"><p>315</p></td>
+<td class="text-right"><p>114</p></td>
+<td class="text-right"><p>172</p></td>
+<td class="text-right"><p>114</p></td>
+<td class="text-right"><p>321</p></td>
 </tr>
 </tbody>
 </table>
@@ -1082,7 +1129,7 @@ https://stanfordnlp.github.io/stanza/performance.html</p></li>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=8d563738"></script>
+</div><script src="_static/documentation_options.js?v=fc837d61"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
