@@ -70,6 +70,8 @@ pub struct Analyzer {
     /// The rows of each item's stems, by the item's row, made when generation first
     /// needs it.
     stems_by_item: OnceLock<HashMap<ItemRow, Vec<u32>>>,
+    /// The rows of the items with each lemma, made when generation first needs them.
+    items_by_lemma: OnceLock<HashMap<String, Vec<ItemRow>>>,
 }
 
 /// One way a word goes through the graph.
@@ -97,6 +99,7 @@ impl Analyzer {
             ignore_diacritics: false,
             ascii_index: OnceLock::new(),
             stems_by_item: OnceLock::new(),
+            items_by_lemma: OnceLock::new(),
         })
     }
 
@@ -236,6 +239,10 @@ impl Analyzer {
         let lexicon = &mut self.lexicon;
         let size_before = lexicon.items.len();
         for item in additions.items {
+            if let Some(index) = self.items_by_lemma.get_mut() {
+                let row = lexicon.items.len() as ItemRow;
+                index.entry(item.lemma.clone()).or_default().push(row);
+            }
             lexicon
                 .rows_by_id
                 .insert(item.id.clone(), lexicon.items.len() as ItemRow);
@@ -360,31 +367,60 @@ impl Analyzer {
         Ok(kept)
     }
 
-    /// The paths of the words that the morphemes make with each stem that `stem`
-    /// starts with, such as "el" and "elma" for "elma", as `WordGenerator.generate`
-    /// finds them. Suffixes without letters are passed
-    /// through whether `morphemes` has them or not, and `morphemes` can start with
-    /// the part of speech of the stem. Empty ids are skipped.
+    /// The paths of the words that the morphemes make with the dictionary items that
+    /// `stem` names, as `WordGenerator.generate` finds them. Suffixes without letters
+    /// are passed through whether `morphemes` has them or not, and `morphemes` can
+    /// start with the part of speech of the stem. Empty ids are skipped.
     ///
     /// Returns an error for a morpheme that no state of the graph has.
     pub fn generate(&self, stem: &str, morphemes: &[&str]) -> Result<Vec<Analysis<'_>>, Error> {
         let morphemes = self.morpheme_ids(morphemes)?;
-        if stem.is_empty() {
-            return Ok(Vec::new());
-        }
-        let prefixes = search::Search {
-            graph: &self.graph,
-            lexicon: &self.lexicon,
-            word: stem,
-            ascii_index: None,
-            temporary: None,
-        };
-        let stems: Vec<u32> = prefixes
-            .initial_paths()
+        self.generate_from_stems(&self.stems_named(stem), &morphemes)
+    }
+
+    /// The rows of all the stems of the items with the lemma `stem`, and of the verbs
+    /// with the lemma `stem` and "-mak" or "-mek". If there are none, the stems written
+    /// as `stem`, such as "kitab". Python: `WordGenerator._stems_named`.
+    fn stems_named(&self, stem: &str) -> Vec<u32> {
+        let by_lemma = self.items_by_lemma.get_or_init(|| {
+            let mut index: HashMap<String, Vec<ItemRow>> = HashMap::new();
+            for (row, item) in self.lexicon.items.iter().enumerate() {
+                index
+                    .entry(item.lemma.clone())
+                    .or_default()
+                    .push(row as ItemRow);
+            }
+            index
+        });
+        let items = |lemma: &str| by_lemma.get(lemma).map_or(&[][..], Vec::as_slice);
+        let is_verb = |row: &&ItemRow| self.lexicon.items[**row as usize].primary_pos == "Verb";
+        let (mak, mek) = (format!("{stem}mak"), format!("{stem}mek"));
+        let verbs = items(&mak).iter().chain(items(&mek)).filter(is_verb);
+        let stems: Vec<u32> = items(stem)
             .iter()
-            .map(|path| path.stem)
+            .chain(verbs)
+            .flat_map(|&item| self.stems_of(item))
+            .copied()
             .collect();
-        self.generate_from_stems(&stems, &morphemes)
+        if stems.is_empty() {
+            let written = self.lexicon.stems_by_surface.get(stem);
+            return written.cloned().unwrap_or_default();
+        }
+        stems
+    }
+
+    /// The rows of an item's stems.
+    fn stems_of(&self, item: ItemRow) -> &[u32] {
+        self.stems_by_item
+            .get_or_init(|| {
+                let mut index: HashMap<ItemRow, Vec<u32>> = HashMap::new();
+                for (row, stem) in self.lexicon.stems.iter().enumerate() {
+                    index.entry(stem.item).or_default().push(row as u32);
+                }
+                index
+            })
+            .get(&item)
+            .map_or(&[], Vec::as_slice)
     }
 
     /// The paths of the words that the stems of the item with the id `item_id` make
@@ -402,18 +438,7 @@ impl Analyzer {
             return data::error(format!("Unknown dictionary item {item_id:?}"));
         };
         let morphemes = self.morpheme_ids(morphemes)?;
-        let stems = self
-            .stems_by_item
-            .get_or_init(|| {
-                let mut index: HashMap<ItemRow, Vec<u32>> = HashMap::new();
-                for (row, stem) in self.lexicon.stems.iter().enumerate() {
-                    index.entry(stem.item).or_default().push(row as u32);
-                }
-                index
-            })
-            .get(&item)
-            .map_or(&[][..], Vec::as_slice);
-        self.generate_from_stems(stems, &morphemes)
+        self.generate_from_stems(self.stems_of(item), &morphemes)
     }
 
     /// The morphemes with these ids, without empty ids, or an error for an id that no
@@ -807,14 +832,17 @@ mod tests {
     }
 
     #[test]
-    fn generation_adds_the_morphemes_to_each_stem() {
+    fn generation_adds_the_morphemes_to_the_stem() {
         let analyzer = Analyzer::bundled(false).unwrap();
-        // Every stem that "elma" starts with, with or without its part of speech first.
+        // With or without the part of speech of the stem first.
         for morphemes in [&["A3pl", "P1pl"][..], &["Noun", "A3pl", "P1pl"]] {
             assert_eq!(
                 generated(analyzer.generate("elma", morphemes)),
-                ["ellerimiz", "elmalarımız"]
+                ["elmalarımız"]
             );
+        }
+        for stem in ["git", "gitmek", "gid"] {
+            assert_eq!(generated(analyzer.generate(stem, &["Prog1"])), ["gidiyor"]);
         }
         let from_item = |id, morphemes| generated(analyzer.generate_from_item(id, morphemes));
         assert_eq!(

@@ -772,26 +772,28 @@ class MorphAnalyzer:
 
     def generate(self, stem: str, morphemes: Sequence[str]) -> list[Parse]:
         """
-        Generates the words that a list of morphemes makes with each stem that `stem`
-        starts with, as Zemberek's `WordGenerator` does. Each result is a `Parse` whose
-        `word` is the generated word.
+        Generates the words that a list of morphemes makes with a stem, as Zemberek's
+        `WordGenerator` does. Each result is a `Parse` whose `word` is the generated
+        word.
 
         The morphemes are their short names, as in `Parse.morphemes`. Morphemes
         without letters, such as `A3sg`, `Pnon` and `Nom`, can be left out, and the
-        list can start with the part of speech of the stem, such as `Noun`. "elma"
-        starts with the stems "el" and "elma":
+        list can start with the part of speech of the stem, such as `Noun`.
 
             >>> [parse.word for parse in analyzer.generate("elma", ["A3pl", "P1pl"])]
-            ['ellerimiz', 'elmalarımız']
-            >>> analyzer.generate("elma", ["Dat"])[-1].formatted
+            ['elmalarımız']
+            >>> analyzer.generate("elma", ["Dat"])[0].formatted
             '[elma:Noun] elma:Noun+A3sg+ya:Dat'
+            >>> [parse.word for parse in analyzer.generate("git", ["Prog1", "A1sg"])]
+            ['gidiyorum']
 
-        A stem is written as in the word, so "kitabımı" comes from "kitab", not
-        "kitap". `generate_from_item` generates from the stems of one dictionary
-        item.
+        The stem is a word of the dictionaries, or a verb without its "-mak" or "-mek".
+        Several dictionary items can have the same stem, and each makes its words.
+        `generate_from_item` generates from a single item. If no item has the stem, it
+        can be one that a word takes before a suffix, such as "kitab".
 
         Args:
-            stem: The stem, such as `kitab`, or `oku` for the verb `okumak`.
+            stem: The stem, such as `kitap`, or `oku` or `okumak` for the verb.
             morphemes: The ids of the morphemes, in order. Empty ids are skipped.
 
         Returns:

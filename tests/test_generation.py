@@ -12,17 +12,46 @@ def words(parses):
     return [parse.word for parse in parses]
 
 
-# The cases of Zemberek's `WordGeneratorTest`. Its lexicon has only the one item, so
-# the stem "elma" doesn't also give the words of "el" there.
 @pytest.mark.parametrize(
     "morphemes", [["A3pl", "P1pl"], ["Noun", "A3pl", "P1pl"]], ids=str
 )
-def test_a_stem_gives_the_words_of_each_stem_it_starts_with(analyzer, morphemes):
-    parses = analyzer.generate("elma", morphemes)
-    assert words(parses) == ["ellerimiz", "elmalarımız"]
-    assert parses[1].formatted == "[elma:Noun] elma:Noun+lar:A3pl+ımız:P1pl"
-    assert parses[1].lemma == "elma"
-    assert parses[1].morphemes == ["Noun", "A3pl", "P1pl"]
+def test_a_stem_gives_its_words_with_the_morphemes(analyzer, morphemes):
+    (parse,) = analyzer.generate("elma", morphemes)
+    assert parse.word == "elmalarımız"
+    assert parse.formatted == "[elma:Noun] elma:Noun+lar:A3pl+ımız:P1pl"
+    assert parse.lemma == "elma"
+    assert parse.morphemes == ["Noun", "A3pl", "P1pl"]
+
+
+# The cases of Zemberek's `WordGeneratorTest`, and some more.
+@pytest.mark.parametrize("pure_python", [True, False])
+@pytest.mark.parametrize(
+    ("stem", "morphemes", "expected"),
+    [
+        ("elma", ["Dat"], ["elmaya"]),
+        ("kitap", ["Dat"], ["kitaba"]),
+        ("kitap", ["P1sg", "Acc"], ["kitabımı"]),
+        ("oku", ["Prog1", "A1sg"], ["okuyorum"]),
+        ("okumak", ["Prog1", "A1sg"], ["okuyorum"]),
+        ("git", ["Prog1", "A3sg"], ["gidiyor"]),
+        ("gitmek", ["Prog1", "A3sg"], ["gidiyor"]),
+        # A stem that a word takes before a suffix, when no item has it as its lemma.
+        ("gid", ["Prog1", "A3sg"], ["gidiyor"]),
+        # "yemek" is a noun, and a verb with or without "-mek".
+        ("yemek", ["Noun", "Dat"], ["yemeğe"]),
+        ("yemek", ["Prog1"], ["yiyor"]),
+        # "Ankara" is in the dictionaries with a capital letter.
+        ("Ankara", ["Loc"], ["ankarada"]),
+        ("ankara", ["Loc"], ["ankarada"]),
+        ("elmaz", ["Dat"], []),
+        ("", ["Dat"], []),
+    ],
+)
+def test_a_stem_names_the_items_to_generate_from(
+    pure_python, stem, morphemes, expected
+):
+    analyzer = MorphAnalyzer(pure_python=pure_python)
+    assert words(analyzer.generate(stem, morphemes)) == expected
 
 
 def test_a_derivation_ends_with_the_part_of_speech_it_makes(analyzer):
@@ -56,12 +85,6 @@ def test_a_derivation_ends_with_the_part_of_speech_it_makes(analyzer):
 )
 def test_an_item_gives_the_words_of_its_stems(analyzer, item_id, morphemes, expected):
     assert words(analyzer.generate_from_item(item_id, morphemes)) == expected
-
-
-def test_a_stem_gives_no_word_its_stems_cannot_make(analyzer):
-    # "kitap" isn't the stem of "kitabımı", which is "kitab".
-    assert "kitabımı" not in words(analyzer.generate("kitap", ["P1sg", "Acc"]))
-    assert analyzer.generate("", ["Dat"]) == []
 
 
 def test_the_morphemes_of_zemberek_generate_words_example(analyzer):
@@ -110,6 +133,8 @@ def test_words_of_added_dictionaries_are_generated(tmp_path):
     analyzer = MorphAnalyzer()
     # Words of items added after a first generation are generated too.
     assert words(analyzer.generate_from_item("kitap_Noun", ["Dat"])) == ["kitaba"]
+    assert words(analyzer.generate("kitap", ["Dat"])) == ["kitaba"]
     analyzer.add_dictionary(str(path))
     parses = analyzer.generate_from_item("pırtıbık_Noun", ["A3pl", "Dat"])
     assert words(parses) == ["pırtıbıklara"]
+    assert words(analyzer.generate("pırtıbık", ["Acc"])) == ["pırtıbığı"]

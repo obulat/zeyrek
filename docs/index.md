@@ -636,12 +636,14 @@ Parse(word='kitaplarımdan', lemma='kitap', pos='Noun', morphemes=['Noun', 'A3pl
 ['çocukçuğum', 'çocukcağızım']
 ```
 
-`generate` starts from a stem instead, and tries every stem the string starts with, so `elma`
-also gives the words of `el`:
+`generate` starts from a word of the dictionaries instead, or from a verb without its "-mak" or
+"-mek", and makes the words of every item written like it:
 
 ```pycon
->>> [parse.word for parse in analyzer.generate("elma", ["A3pl", "P1pl"])]
-['ellerimiz', 'elmalarımız']
+>>> [parse.word for parse in analyzer.generate("kitap", ["P1sg"])]
+['kitabım']
+>>> [parse.word for parse in analyzer.generate("git", ["Prog1", "A1sg"])]
+['gidiyorum']
 ```
 
 A suffix with letters is only added when the list names its morpheme, so `ev` with `["Rel"]`

@@ -137,8 +137,8 @@ class MorphAnalyzer:
     def lemmatize(self, text: str) -> list[str] | list[tuple[str, list[str]]]: ...
     def derived_lemmas(self, word: str) -> list[list[str]]: ...
     def generate(self, stem: str, morphemes: list[str]) -> list[Parse]:
-        """The words that the morphemes make with each stem that `stem` starts with,
-        as parses whose `word` is the generated word. Raises `ValueError` for a
+        """The words that the morphemes make with the dictionary items that `stem`
+        names, as parses whose `word` is the generated word. Raises `ValueError` for a
         morpheme the graph doesn't have. Python: `zeyrek.MorphAnalyzer.generate`."""
     def generate_from_item(self, item_id: str, morphemes: list[str]) -> list[Parse]:
         """The words that the stems of a dictionary item make with the morphemes,

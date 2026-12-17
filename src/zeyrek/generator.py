@@ -11,7 +11,11 @@ letters has to add the next morpheme of the list. Suffixes without letters, such
 
 from collections.abc import Sequence
 
-from zeyrek.attributes import PhoneticAttribute, calculate_phonetic_attributes
+from zeyrek.attributes import (
+    PhoneticAttribute,
+    PrimaryPos,
+    calculate_phonetic_attributes,
+)
 from zeyrek.lexicon import DictionaryItem
 from zeyrek.morphotactics import (
     Morpheme,
@@ -39,12 +43,30 @@ class WordGenerator:
         }
 
     def generate(self, stem: str, morpheme_ids: Sequence[str]) -> list[SingleAnalysis]:
-        """The analyses of the words that the morphemes make with each stem that
-        `stem` starts with, as Zemberek's `generate(String, List<String>)` finds them: "el"
-        and "elma" for "elma"."""
+        """The analyses of the words that the morphemes make with the dictionary items
+        that `stem` names, as Zemberek's `generate(String, List<String>)` finds them."""
         morphemes = self._morphemes_of(morpheme_ids)
-        candidates = self.morphotactics.stem_transitions.prefix_matches(stem)
-        return self._generate(candidates, morphemes)
+        return self._generate(self._stems_named(stem), morphemes)
+
+    def _stems_named(self, stem: str) -> list[StemTransition]:
+        """All the stems of the items with the lemma `stem`, and of the verbs with the
+        lemma `stem` and "-mak" or "-mek". If there are none, the stems written as
+        `stem`, such as "kitab"."""
+        lexicon = self.morphotactics.lexicon
+        items = list(lexicon.get_matching_items(stem))
+        for ending in ("mak", "mek"):
+            items += [
+                item
+                for item in lexicon.get_matching_items(stem + ending)
+                if item.primary_pos == PrimaryPos.Verb
+            ]
+        stem_transitions = self.morphotactics.stem_transitions
+        stems = [
+            transition
+            for item in items
+            for transition in stem_transitions.transitions_from_item(item)
+        ]
+        return stems or stem_transitions.transitions_from_stem(stem)
 
     def generate_from_item(
         self, item: DictionaryItem, morpheme_ids: Sequence[str]
