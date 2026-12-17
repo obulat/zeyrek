@@ -16,14 +16,16 @@ them.
 
 import functools
 import os
+import unicodedata
 from collections.abc import Iterator
 from pathlib import Path
 from typing import NamedTuple
 
 from zeyrek import tokenization, ud, unknown_tokens
-from zeyrek.biaffine import BiaffineModel
+from zeyrek.biaffine import BiaffineModel, Confidence
 from zeyrek.extras import extra_files
 from zeyrek.morphology import MorphAnalyzer
+from zeyrek.spelling import _lower
 
 try:
     import zeyrek_rs
@@ -188,6 +190,35 @@ class DependencyTree:
         return "".join(f"{line}\n" for line in lines)
 
 
+class ParseDiagnostics(NamedTuple):
+    """
+    The dependency tree of a sentence, with how sure the parser is of it.
+
+    Attributes:
+        tree: The tree of the sentence.
+        confidences: A `Confidence` for each word of the tree, in order.
+    """
+
+    tree: DependencyTree
+    confidences: list[Confidence]
+
+    @property
+    def mean_probability(self) -> float:
+        """The mean `probability` of the words, or 1 for an empty sentence."""
+        if not self.confidences:
+            return 1.0
+        return sum(c.probability for c in self.confidences) / len(self.confidences)
+
+    def uncertain_words(self, margin: float) -> list[DependencyNode]:
+        """The words, without punctuation, whose head or relation won by less than
+        `margin`."""
+        return [
+            node
+            for node, confidence in zip(self.tree, self.confidences, strict=True)
+            if node.upos != "PUNCT" and confidence.is_uncertain(margin)
+        ]
+
+
 _QUOTES_AND_DASHES = str.maketrans(
     dict.fromkeys("“”»«″\u0093\u0094", '"') | dict.fromkeys("\u0096\u0097–", "-")
 )
@@ -201,17 +232,24 @@ def _normalize_quotes(text: str) -> str:
     return unknown_tokens.normalize_apostrophes(text)
 
 
+def _compose(text: str) -> str:
+    """The text with each letter and its marks as one character where Unicode has
+    one, and without the dot that lowercasing "İ" can leave after "i"."""
+    return unicodedata.normalize("NFC", text).replace("i\u0307", "i")
+
+
 def _network_word(
     form: str, lemma: str, upos: str, xpos: str, feats: str
 ) -> tuple[str, str, str, str, str]:
-    """A UD word with the XPOS the network was trained on."""
+    """A UD word as the network reads it, with the composed letters and the XPOS it
+    was trained on."""
     # Zemberek 0.22.0 gives the network its new tags ("Stop", "Det", "Conj"...), but
     # the model was trained before them, and reads them as unknown, or "?" as "mi".
     if upos == "PUNCT":
         xpos = "Punc"
     elif xpos in ("Det", "Indef", "Conj"):
         xpos = "_"
-    return form, lemma, upos, xpos, feats
+    return _compose(form), _compose(_lower(_compose(lemma))), upos, xpos, feats
 
 
 @functools.cache
@@ -263,6 +301,19 @@ def read_conllu(text: str) -> list[DependencyTree]:
     return trees
 
 
+def _tree(
+    sentence: str,
+    words: list[ud.Word],
+    tokens: list[tuple[int, int, str, str]],
+    heads: list[tuple[int, str]],
+) -> DependencyTree:
+    nodes = [
+        DependencyNode(i, *word[:5], head, deprel, word.misc)
+        for i, (word, (head, deprel)) in enumerate(zip(words, heads, strict=True), 1)
+    ]
+    return DependencyTree(sentence, nodes, [MultiwordToken(*t) for t in tokens])
+
+
 class DependencyParser:
     """
     Finds the dependency tree of a sentence, with the model of Zemberek's
@@ -282,7 +333,7 @@ class DependencyParser:
         analyzer: The analyzer that chooses the analysis of each word. Defaults
             to a new `MorphAnalyzer()`.
         model: The path of a model file in Zemberek's format. Defaults to the
-            model of Zemberek 0.21.0, which `pip install "zeyrek[dependency]"`
+            model of Zemberek 0.22.0, which `pip install "zeyrek[dependency]"`
             installs.
 
     Raises:
@@ -351,21 +402,46 @@ class DependencyParser:
         Returns:
             The tree of the sentence. An empty sentence has no words.
         """
+        words, tokens = self._project(sentence)
+        heads = self._model.parse([_network_word(*word[:5]) for word in words])
+        return _tree(sentence, words, tokens, heads)
+
+    def parse_with_diagnostics(self, sentence: str) -> ParseDiagnostics:
+        """
+        The dependency tree of a sentence, with how sure the parser is of the head and
+        relation of each word, and the next best ones. Java: `parseWithDiagnostics`.
+
+        >>> diagnostics = parser.parse_with_diagnostics("Kitapları masaya koydum.")
+        >>> round(diagnostics.mean_probability, 2)
+        0.97
+        >>> [node.form for node in diagnostics.uncertain_words(margin=1.0)]
+        []
+
+        Args:
+            sentence: The sentence to parse, as for `parse`.
+
+        Returns:
+            The tree and a `Confidence` for each of its words.
+        """
+        words, tokens = self._project(sentence)
+        confidences = [
+            Confidence(*confidence)
+            for confidence in self._model.confidences(
+                [_network_word(*word[:5]) for word in words]
+            )
+        ]
+        heads = [(confidence.head, confidence.deprel) for confidence in confidences]
+        return ParseDiagnostics(_tree(sentence, words, tokens, heads), confidences)
+
+    def _project(
+        self, sentence: str
+    ) -> tuple[list[ud.Word], list[tuple[int, int, str, str]]]:
+        """The UD words of a sentence and its multiword tokens."""
         forms = [t.text for t in tokenization.tokenize(_normalize_quotes(sentence))]
         # Zemberek looks for the words in the sentence as it was written, so a quote
         # it normalized isn't found, and neither it nor the word before it gets
         # SpaceAfter=No.
-        words, tokens = ud.project_sentence(sentence, forms, self._analyses(forms))
-        heads = self._model.parse([_network_word(*word[:5]) for word in words])
-        nodes = [
-            DependencyNode(i, *word[:5], head, deprel, word.misc)
-            for i, (word, (head, deprel)) in enumerate(
-                zip(words, heads, strict=True), 1
-            )
-        ]
-        return DependencyTree(
-            sentence, nodes, [MultiwordToken(*token) for token in tokens]
-        )
+        return ud.project_sentence(sentence, forms, self._analyses(forms))
 
     def parse_conllu(self, text: str) -> list[DependencyTree]:
         """

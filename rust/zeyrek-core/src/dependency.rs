@@ -4,9 +4,10 @@
 //!
 //! Each UD word is its lemma, the letters of its form, its UPOS, XPOS and features.
 //! A bidirectional GRU, two layers in the bundled model, reads the words of the
-//! sentence, a biaffine scorer scores every head each word can have, and the best
-//! tree with a single root is chosen with the Chu-Liu/Edmonds algorithm. Another biaffine scorer then labels
-//! each word's relation to its head.
+//! sentence, and a biaffine scorer scores every head each word can have. Another
+//! scores the relations a word can have to a head. For the four best heads of each
+//! word, half the score of their best relation is added to the head's score. The best
+//! tree with a single root is then chosen with the Chu-Liu/Edmonds algorithm.
 //!
 //! The arithmetic is Zemberek's: 32-bit floats, with fused multiply-adds where Java
 //! calls `Math.fma` and in the same order, so the scores are Java's, bit for bit.
@@ -27,10 +28,40 @@ const CHAR_UNK_ID: usize = 3;
 const MAX_WORD_CHARS: usize = 32;
 const LEAKY_RELU_SLOPE: f32 = 0.1;
 const LAYER_NORM_EPS: f32 = 1e-5;
+const JOINT_HEADS: usize = 4;
+const JOINT_RELATION_WEIGHT: f32 = 0.5;
 
 /// A UD word: its form, lemma, UPOS, XPOS and features, such as
 /// `("kitapları", "kitap", "NOUN", "_", "Case=Acc|Number=Plur|Person=3")`.
 pub type UdWord<'a> = (&'a str, &'a str, &'a str, &'a str, &'a str);
+
+/// The head of a word in the tree, with the scores it was chosen by. Python:
+/// `zeyrek.biaffine.Attachment`.
+struct Attachment {
+    head: usize,
+    label: usize,
+    /// The score of each head the word can have.
+    head_scores: Vec<f64>,
+    /// The score of each relation to the head.
+    label_scores: Vec<f32>,
+    /// The heads with the highest scores, the highest first, with the scores of the
+    /// relations to each.
+    candidates: Vec<(usize, Vec<f32>)>,
+}
+
+/// How sure the network is of a word's head and relation, and the next best ones.
+/// Python: `zeyrek.biaffine.Confidence`, which describes the fields.
+pub struct Confidence {
+    pub head: usize,
+    pub deprel: String,
+    pub head_probability: f32,
+    pub deprel_probability: f32,
+    pub head_margin: f32,
+    pub deprel_margin: f32,
+    pub other_head: Option<usize>,
+    pub other_head_deprel: Option<String>,
+    pub other_deprel: Option<String>,
+}
 
 /// A matrix of 32-bit floats, one row after another.
 struct Matrix {
@@ -486,6 +517,14 @@ impl DependencyModel {
     /// The head and relation of each word: the head's number, from 1, or 0 for the
     /// root of the sentence.
     pub fn parse(&self, words: &[UdWord]) -> Vec<(usize, String)> {
+        self.attach(words)
+            .into_iter()
+            .map(|a| (a.head, self.labels[a.label].clone()))
+            .collect()
+    }
+
+    /// The head of each word and the scores it was chosen by.
+    fn attach(&self, words: &[UdWord]) -> Vec<Attachment> {
         if words.is_empty() {
             return Vec::new();
         }
@@ -525,27 +564,147 @@ impl DependencyModel {
                 .collect();
             scores.push(row);
         }
-        let heads = decode_single_root(&scores);
 
         let rel_deps = mlp(&self.rel_dep, &states);
         let rel_heads = mlp(&self.rel_head, &states);
-        (1..size)
-            .map(|dep| {
-                let head = heads[dep];
-                if head == 0 {
-                    return (0, self.labels[self.root_label].clone());
+        let mut joint = scores.clone();
+        let mut candidates = Vec::with_capacity(size);
+        for dep in 1..size {
+            let projected: Vec<Vec<f32>> = self
+                .rel_biaffine
+                .iter()
+                .map(|matrix| matrix.vec_mat(&rel_deps[dep]))
+                .collect();
+            let best: Vec<(usize, Vec<f32>)> = best_heads(&scores[dep], dep)
+                .into_iter()
+                .map(|head| {
+                    let logits = projected.iter().map(|p| dot4(p, &rel_heads[head]));
+                    (head, logits.collect())
+                })
+                .collect();
+            for (head, label_scores) in &best {
+                let score = label_scores[self.best_label(label_scores, *head)];
+                if score.is_finite() {
+                    joint[dep][*head] += f64::from(JOINT_RELATION_WEIGHT * score);
                 }
-                let (mut best, mut best_score) = (0, f32::NEG_INFINITY);
-                for (label, matrix) in self.rel_biaffine.iter().enumerate() {
-                    let score = matrix.bilinear(&rel_deps[dep], &rel_heads[head]);
-                    if label != self.root_label && score > best_score {
-                        (best, best_score) = (label, score);
-                    }
+            }
+            candidates.push(best);
+        }
+
+        decode_single_root(&joint)
+            .into_iter()
+            .zip(scores)
+            .enumerate()
+            .skip(1)
+            .zip(candidates)
+            .map(|((dep, (head, head_scores)), candidates)| {
+                let label_scores = match candidates.iter().find(|(h, _)| *h == head) {
+                    Some((_, label_scores)) => label_scores.clone(),
+                    None => self
+                        .rel_biaffine
+                        .iter()
+                        .map(|matrix| matrix.bilinear(&rel_deps[dep], &rel_heads[head]))
+                        .collect(),
+                };
+                Attachment {
+                    head,
+                    label: self.best_label(&label_scores, head),
+                    head_scores,
+                    label_scores,
+                    candidates,
                 }
-                (head, self.labels[best].clone())
             })
             .collect()
     }
+
+    /// The relation with the highest score. Only the root of the sentence has the
+    /// relation `root`.
+    fn best_label(&self, label_scores: &[f32], head: usize) -> usize {
+        if head == 0 {
+            return self.root_label;
+        }
+        self.highest_label(label_scores, None).unwrap_or(0)
+    }
+
+    /// The relation other than `root` and `except` with the highest score.
+    fn highest_label(&self, label_scores: &[f32], except: Option<usize>) -> Option<usize> {
+        let mut best: Option<(usize, f32)> = None;
+        for (label, &score) in label_scores.iter().enumerate() {
+            if label != self.root_label
+                && Some(label) != except
+                && best.is_none_or(|(_, highest)| score > highest)
+            {
+                best = Some((label, score));
+            }
+        }
+        best.map(|(label, _)| label)
+    }
+
+    /// The head and relation of each word, as `parse` gives them, with how sure the
+    /// network is of them. Java: `parseWithDiagnostics`.
+    pub fn confidences(&self, words: &[UdWord]) -> Vec<Confidence> {
+        self.attach(words)
+            .iter()
+            .enumerate()
+            .map(|(i, attachment)| self.confidence(i + 1, attachment))
+            .collect()
+    }
+
+    fn confidence(&self, dep: usize, attachment: &Attachment) -> Confidence {
+        let Attachment {
+            head,
+            label,
+            head_scores,
+            label_scores,
+            candidates,
+        } = attachment;
+        let heads = head_scores.iter().enumerate().filter(|(h, _)| *h != dep);
+        let mut confidence = Confidence {
+            head: *head,
+            deprel: self.labels[*label].clone(),
+            head_probability: probability(head_scores[*head], heads.map(|(_, &score)| score)),
+            deprel_probability: 1.0,
+            head_margin: f32::INFINITY,
+            deprel_margin: f32::INFINITY,
+            other_head: None,
+            other_head_deprel: None,
+            other_deprel: None,
+        };
+        if let Some((other, other_scores)) = candidates.iter().find(|(h, _)| h != head) {
+            let other_label = self.best_label(other_scores, *other);
+            confidence.other_head = Some(*other);
+            confidence.other_head_deprel = Some(self.labels[other_label].clone());
+            confidence.head_margin = (head_scores[*head] - head_scores[*other]) as f32;
+        }
+        if *head != 0 {
+            let labels = label_scores
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| *i != self.root_label)
+                .map(|(_, &score)| f64::from(score));
+            confidence.deprel_probability = probability(f64::from(label_scores[*label]), labels);
+            if let Some(other) = self.highest_label(label_scores, Some(*label)) {
+                confidence.deprel_margin = label_scores[*label] - label_scores[other];
+                confidence.other_deprel = Some(self.labels[other].clone());
+            }
+        }
+        confidence
+    }
+}
+
+/// The heads with the highest scores, the highest first. Of heads with the same score,
+/// the one with the smaller id comes first.
+fn best_heads(scores: &[f64], dep: usize) -> Vec<usize> {
+    let mut heads: Vec<usize> = (0..scores.len()).filter(|&head| head != dep).collect();
+    heads.sort_by(|&a, &b| scores[b].total_cmp(&scores[a]));
+    heads.truncate(JOINT_HEADS);
+    heads
+}
+
+/// The softmax probability of one of the scores.
+fn probability(score: f64, scores: impl Iterator<Item = f64> + Clone) -> f32 {
+    let highest = scores.clone().fold(f64::NEG_INFINITY, f64::max);
+    ((score - highest).exp() / scores.map(|s| (s - highest).exp()).sum::<f64>()) as f32
 }
 
 /// The heads of the best tree with a single word under the root, from the score of

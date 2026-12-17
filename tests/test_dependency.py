@@ -4,22 +4,27 @@ network in Python and, when zeyrek-rs is installed, in Rust.
 `tests/data/dependency-zemberek.conllu` has Zemberek's trees for its sentences. Each
 backend must give the same CoNLL-U from the sentence, and the same heads and
 relations from Zemberek's own UD words, which tests the network apart from the
-analysis it reads.
+analysis it reads. For seven of them, the relations a word can have decide its head.
+
+`tests/data/dependency-diagnostics-zemberek.tsv` has the fields of the diagnostics
+Zemberek's `parseWithDiagnostics` gives each word of these sentences.
 """
 
 import gzip
+import math
 import pickle
 import random
 import struct
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 import pytest
 
 import zeyrek
 from tests.pyodide import needs_processes
-from zeyrek.biaffine import FP32, MAGIC
+from zeyrek.biaffine import FP32, MAGIC, Confidence
 from zeyrek.dependency import DependencyTree, default_model, read_conllu
 
 try:
@@ -29,6 +34,18 @@ except ImportError:
 
 ZEMBEREK_OUTPUT = Path(__file__).parent / "data" / "dependency-zemberek.conllu"
 ZEMBEREK_TREES = read_conllu(ZEMBEREK_OUTPUT.read_text(encoding="utf-8"))
+ZEMBEREK_DIAGNOSTICS = ZEMBEREK_OUTPUT.with_name("dependency-diagnostics-zemberek.tsv")
+
+
+def expected_tree(tree: DependencyTree) -> DependencyTree:
+    """Zemberek's tree, but for a head that its new XPOS tags change: its "Ben" depends
+    on the auxiliary "değilim" instead of the root, "kanısında"."""
+    if not tree.text.startswith("Ben bu adi katillerin"):
+        return tree
+    assert (tree[1].form, tree[1].head, tree.root.id) == ("Ben", 12, 11)
+    nodes = [tree[1]._replace(head=11), *list(tree)[1:]]
+    return DependencyTree(tree.text, nodes, tree.multiword_tokens)
+
 
 needs_rust = pytest.mark.skipif(zeyrek_rs is None, reason="zeyrek-rs isn't installed")
 
@@ -54,7 +71,7 @@ def monkeypatch_module():
 
 @pytest.mark.parametrize("zemberek", ZEMBEREK_TREES, ids=lambda tree: tree.text)
 def test_parse_gives_zemberek_tree(parser, zemberek):
-    expected = zemberek.to_conllu()
+    expected = expected_tree(zemberek).to_conllu()
     if zemberek.text == "Öğrencilerin bu kitabı okumaları gerekiyor.":
         # Zemberek 0.22.0, with an older disambiguation model, reads "okumaları" as
         # "their reading"; zeyrek reads it as "his readings".
@@ -86,7 +103,8 @@ def test_parse_conllu_gives_zemberek_heads_from_its_words(parser):
     ]
     trees = parser.parse_conllu("\n".join(tree.to_conllu() for tree in words))
     assert [[(node.head, node.deprel) for node in tree] for tree in trees] == [
-        [(node.head, node.deprel) for node in tree] for tree in ZEMBEREK_TREES
+        [(node.head, node.deprel) for node in expected_tree(tree)]
+        for tree in ZEMBEREK_TREES
     ]
 
 
@@ -102,6 +120,59 @@ def test_tags_newer_than_the_model_dont_change_the_tree(parser):
     ]
     (parsed,) = parser.parse_conllu(tree.to_conllu())
     assert parsed.to_conllu() == tree.to_conllu()
+
+
+def test_confidences_are_those_of_zemberek(parser):
+    """Zemberek writes -1 and null for a missing head and relation."""
+    text = ZEMBEREK_DIAGNOSTICS.read_text(encoding="utf-8")
+    for tree, lines in zip(ZEMBEREK_TREES, text.split("\n\n"), strict=True):
+        confidences = parser._model.confidences([node[1:6] for node in tree])
+        rows = [line.split("\t") for line in lines.splitlines()]
+        for confidence, row in zip(confidences, rows, strict=True):
+            mine = Confidence(*confidence)
+            other = -1 if mine.other_head is None else mine.other_head
+            assert [
+                str(mine.head),
+                mine.deprel,
+                str(other),
+                mine.other_head_deprel or "null",
+                mine.other_deprel or "null",
+            ] == [row[1], row[2], *row[8:]]
+            assert [
+                mine.head_probability,
+                mine.deprel_probability,
+                mine.probability,
+                mine.head_margin,
+                mine.deprel_margin,
+            ] == pytest.approx([float(value) for value in row[3:8]], abs=1e-4)
+
+
+def test_diagnostics_have_the_tree_and_its_uncertain_words(parser):
+    sentence = "Küçük sarı kuş yavaşça penceremin kenarına kondu."
+    diagnostics = parser.parse_with_diagnostics(sentence)
+    assert diagnostics.tree.to_conllu() == parser.parse(sentence).to_conllu()
+    assert diagnostics.mean_probability == pytest.approx(0.948, abs=1e-3)
+    assert [node.form for node in diagnostics.uncertain_words(1.0)] == ["sarı"]
+    assert diagnostics.uncertain_words(0.1) == []
+    yellow = diagnostics.confidences[1]
+    assert (yellow.head, yellow.other_head, yellow.other_head_deprel) == (1, 3, "amod")
+
+
+def test_diagnostics_of_one_word_and_of_none(parser):
+    (confidence,) = parser.parse_with_diagnostics("Geldim").confidences
+    assert confidence == Confidence(
+        0, "root", 1.0, 1.0, math.inf, math.inf, None, None, None
+    )
+    empty = parser.parse_with_diagnostics("")
+    assert (len(empty.tree), empty.confidences, empty.mean_probability) == (0, [], 1)
+
+
+def test_letters_with_separate_marks_are_parsed_like_composed_ones(parser):
+    tree = next(tree for tree in ZEMBEREK_TREES if tree.text.startswith("Küçük"))
+    heads = [(node.head, node.deprel) for node in tree]
+    (parsed,) = parser.parse_conllu(unicodedata.normalize("NFD", tree.to_conllu()))
+    assert [(node.head, node.deprel) for node in parsed] == heads
+    assert parsed[1].form == unicodedata.normalize("NFD", "Küçük")
 
 
 @needs_rust

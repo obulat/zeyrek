@@ -218,3 +218,20 @@ class DependencyModel:
     ) -> list[tuple[int, str]]:
         """The head and relation of each UD word, given as its form, lemma, UPOS,
         XPOS and features: the head's id, from 1, or 0 for the root."""
+    def confidences(
+        self, words: list[tuple[str, str, str, str, str]]
+    ) -> list[
+        tuple[
+            int,
+            str,
+            float,
+            float,
+            float,
+            float,
+            int | None,
+            str | None,
+            str | None,
+        ]
+    ]:
+        """The head and relation of each word, with how sure the network is of them,
+        as the fields of `zeyrek.biaffine.Confidence`."""

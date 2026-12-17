@@ -303,3 +303,73 @@
 6	2002'de	2002	NUM	NNum	Case=Loc|Number=Sing|NumType=Card|Person=3	7	obl	_	_
 7	çıktı	çık	VERB	_	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Polarity=Pos|Tense=Past	0	root	_	SpaceAfter=No
 8	.	.	PUNCT	Stop	_	7	punct	_	_
+
+# text = Maçoları yemek çok zevklidir
+1	Maçoları	maço	NOUN	_	Case=Nom|Number=Plur|Number[psor]=Sing|Person=3|Person[psor]=3	4	nsubj	_	_
+2	yemek	yemek	NOUN	_	Case=Nom|Number=Sing|Person=3	4	nsubj	_	_
+3	çok	çok	ADV	_	_	4	advmod	_	_
+4-5	zevklidir	_	_	_	_	_	_	_	DerivedFrom=zevk
+4	zevkli	zevkli	ADJ	Adj	_	0	root	_	_
+5	dir	i	AUX	Zero	Mood=Gen|Number=Sing|Person=3|Tense=Pres	4	cop	_	_
+
+# text = Onu elinden almak istiyorlar
+1	Onu	o	PRON	Pers	Case=Acc|Number=Sing|Person=3|PronType=Prs	3	obj	_	_
+2	elinden	el	NOUN	_	Case=Abl|Number=Sing|Number[psor]=Sing|Person=3|Person[psor]=3	4	xcomp	_	_
+3	almak	al	VERB	Vnoun	Case=Nom|Polarity=Pos|VerbForm=Vnoun	4	xcomp	_	_
+4	istiyorlar	iste	VERB	_	Aspect=Prog|Number=Plur|Person=3|Polarity=Pos|Tense=Pres	0	root	_	_
+
+# text = Her yönden başarılı bir erkek
+1	Her	her	DET	Det	PronType=Dem	2	det	_	_
+2	yönden	yön	NOUN	_	Case=Abl|Number=Sing|Person=3	3	obl	_	_
+3	başarılı	başarılı	ADJ	Adj	_	5	amod	_	DerivedFrom=başarı
+4	bir	bir	DET	Indef	PronType=Ind	5	det	_	_
+5	erkek	erkek	NOUN	_	Case=Nom|Number=Sing|Person=3	0	root	_	_
+
+# text = Dil için ulusun kendisi kavga vermelidir
+1	Dil	dil	NOUN	_	Case=Nom|Number=Sing|Person=3	6	obl	_	_
+2	için	için	ADP	PCNom	_	1	case	_	_
+3	ulusun	ulus	NOUN	_	Case=Gen|Number=Sing|Person=3	4	nmod:poss	_	_
+4	kendisi	kendi	PRON	Reflex	Case=Nom|Number=Sing|Number[psor]=Sing|Person=3|Person[psor]=3|PronType=Prs	6	nsubj	_	_
+5	kavga	kavga	NOUN	_	Case=Nom|Number=Sing|Person=3	6	obj	_	_
+6	vermelidir	ver	VERB	_	Mood=GenNec|Number=Sing|Person=3|Polarity=Pos|Tense=Pres	0	root	_	_
+
+# text = Mahkemelerin üstüne çeteleşmiş siyasetin gölgesi düştükçe adil yargının gerçekleşmesi kolay görünmüyor
+1	Mahkemelerin	mahkeme	NOUN	_	Case=Gen|Number=Plur|Person=3	2	nmod:poss	_	_
+2	üstüne	üst	NOUN	_	Case=Dat|Number=Sing|Number[psor]=Sing|Person=3|Person[psor]=3	3	obl	_	_
+3	çeteleşmiş	çeteleş	VERB	Ptcp	Aspect=Perf|Evident=Nfh|Polarity=Pos|Tense=Past|VerbForm=Part	4	acl	_	DerivedFrom=çete
+4	siyasetin	siyaset	NOUN	_	Case=Gen|Number=Sing|Person=3	5	nmod:poss	_	_
+5	gölgesi	gölge	NOUN	_	Case=Nom|Number=Sing|Number[psor]=Sing|Person=3|Person[psor]=3	6	nsubj	_	_
+6	düştükçe	düş	VERB	Conv	Polarity=Pos|VerbForm=Conv	11	advcl	_	_
+7	adil	adil	ADJ	Adj	_	8	amod	_	_
+8	yargının	yargı	NOUN	_	Case=Gen|Number=Sing|Person=3	9	nsubj	_	_
+9	gerçekleşmesi	gerçekleş	VERB	Vnoun	Case=Nom|Number=Sing|Number[psor]=Sing|Person=3|Person[psor]=3|Polarity=Pos|VerbForm=Vnoun	11	csubj	_	DerivedFrom=gerçek
+10	kolay	kolay	ADJ	Adj	_	11	advmod	_	_
+11	görünmüyor	görün	VERB	_	Aspect=Prog|Number=Sing|Person=3|Polarity=Neg|Tense=Pres	0	root	_	_
+
+# text = İtalya'da bir savcı öldürüldüğünde 100 bin kişi meydana çıkıp protesto gösterisi yapıyor
+1	İtalya'da	İtalya	PROPN	_	Case=Loc|Number=Sing|Person=3	4	obl	_	_
+2	bir	bir	DET	Indef	PronType=Ind	3	det	_	_
+3	savcı	savcı	NOUN	_	Case=Nom|Number=Sing|Person=3	4	nsubj	_	_
+4	öldürüldüğünde	öldür	VERB	Ptcp	Aspect=Perf|Case=Loc|Number=Sing|Number[psor]=Sing|Person=3|Person[psor]=3|Polarity=Pos|Tense=Past|VerbForm=Part|Voice=Pass	12	advcl	_	_
+5	100	100	NUM	ANum	NumType=Card	7	nummod	_	_
+6	bin	bin	NUM	ANum	NumType=Card	5	flat	_	_
+7	kişi	kişi	NOUN	_	Case=Nom|Number=Sing|Person=3	12	nsubj	_	_
+8	meydana	meydan	NOUN	_	Case=Dat|Number=Sing|Person=3	12	advcl	_	_
+9	çıkıp	çık	VERB	Conv	Polarity=Pos|VerbForm=Conv	8	compound	_	_
+10	protesto	protesto	NOUN	_	Case=Nom|Number=Sing|Person=3	11	nmod:poss	_	_
+11	gösterisi	gösteri	NOUN	_	Case=Nom|Number=Sing|Number[psor]=Sing|Person=3|Person[psor]=3	12	obj	_	_
+12	yapıyor	yap	VERB	_	Aspect=Prog|Number=Sing|Person=3|Polarity=Pos|Tense=Pres	0	root	_	_
+
+# text = Ben bu adi katillerin yakalandığı ya da gerekli cezalara çarptırıldığı kanısında değilim
+1	Ben	ben	PRON	Pers	Case=Nom|Number=Sing|Person=1|PronType=Prs	12	nsubj	_	_
+2	bu	bu	DET	Det	PronType=Dem	4	det	_	_
+3	adi	adi	ADJ	Adj	_	4	amod	_	_
+4	katillerin	katil	NOUN	_	Case=Gen|Number=Plur|Person=3	5	nsubj	_	_
+5	yakalandığı	yakala	VERB	Ptcp	Aspect=Perf|Case=Nom|Number=Sing|Number[psor]=Sing|Person=3|Person[psor]=3|Polarity=Pos|Tense=Past|VerbForm=Part|Voice=Pass	11	nmod:poss	_	_
+6	ya	ya	CCONJ	Conj	_	10	cc	_	_
+7	da	da	PART	Emph	_	10	cc	_	_
+8	gerekli	gerekli	ADJ	Adj	_	9	amod	_	_
+9	cezalara	ceza	NOUN	_	Case=Dat|Number=Plur|Person=3	10	obl	_	_
+10	çarptırıldığı	çarp	VERB	Ptcp	Aspect=Perf|Case=Nom|Number=Sing|Number[psor]=Sing|Person=3|Person[psor]=3|Polarity=Pos|Tense=Past|VerbForm=Part|Voice=CauPass	5	conj	_	_
+11	kanısında	kanı	NOUN	_	Case=Loc|Number=Sing|Number[psor]=Sing|Person=3|Person[psor]=3	0	root	_	_
+12	değilim	değil	AUX	Overt	Number=Sing|Person=1|Polarity=Neg|Tense=Pres	11	aux	_	_

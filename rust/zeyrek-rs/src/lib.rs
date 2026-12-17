@@ -293,6 +293,37 @@ impl WordAnalyzer {
     }
 }
 
+/// A UD word: its form, lemma, UPOS, XPOS and features.
+type UdWordParts = (String, String, String, String, String);
+
+fn ud_words(words: &[UdWordParts]) -> Vec<zeyrek_core::UdWord<'_>> {
+    words
+        .iter()
+        .map(|(form, lemma, upos, xpos, feats)| {
+            (
+                form.as_str(),
+                lemma.as_str(),
+                upos.as_str(),
+                xpos.as_str(),
+                feats.as_str(),
+            )
+        })
+        .collect()
+}
+
+/// The fields of `zeyrek.biaffine.Confidence`.
+type ConfidenceParts = (
+    usize,
+    String,
+    f32,
+    f32,
+    f32,
+    f32,
+    Option<usize>,
+    Option<String>,
+    Option<String>,
+);
+
 /// The neural network of Zemberek's dependency parser. Python:
 /// `zeyrek.biaffine.BiaffineModel`.
 #[pyclass(frozen, module = "zeyrek_rs")]
@@ -312,24 +343,29 @@ impl DependencyModel {
 
     /// The head and relation of each UD word, given as its form, lemma, UPOS, XPOS
     /// and features: the head's id, from 1, or 0 for the root.
-    fn parse(
-        &self,
-        py: Python<'_>,
-        words: Vec<(String, String, String, String, String)>,
-    ) -> Vec<(usize, String)> {
-        let words: Vec<zeyrek_core::UdWord> = words
-            .iter()
-            .map(|(form, lemma, upos, xpos, feats)| {
+    fn parse(&self, py: Python<'_>, words: Vec<UdWordParts>) -> Vec<(usize, String)> {
+        py.detach(|| self.0.parse(&ud_words(&words)))
+    }
+
+    /// The head and relation of each word, with how sure the network is of them, as
+    /// the fields of `zeyrek.biaffine.Confidence`.
+    fn confidences(&self, py: Python<'_>, words: Vec<UdWordParts>) -> Vec<ConfidenceParts> {
+        py.detach(|| self.0.confidences(&ud_words(&words)))
+            .into_iter()
+            .map(|c| {
                 (
-                    form.as_str(),
-                    lemma.as_str(),
-                    upos.as_str(),
-                    xpos.as_str(),
-                    feats.as_str(),
+                    c.head,
+                    c.deprel,
+                    c.head_probability,
+                    c.deprel_probability,
+                    c.head_margin,
+                    c.deprel_margin,
+                    c.other_head,
+                    c.other_head_deprel,
+                    c.other_deprel,
                 )
             })
-            .collect();
-        py.detach(|| self.0.parse(&words))
+            .collect()
     }
 }
 

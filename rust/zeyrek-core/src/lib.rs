@@ -49,7 +49,7 @@ pub use data::Error;
 pub use data::Item;
 use data::{Graph, ItemRow, Lexicon, MorphemeId, StateId};
 pub use deasciifier::Deasciifier;
-pub use dependency::{DependencyModel, UdWord};
+pub use dependency::{Confidence, DependencyModel, UdWord};
 pub use disambiguation::{Weights, Word};
 pub use formatters::{Dialect, Formatter, OflazerDialect, Style};
 pub use lattice::{CircumflexMode, LatticeDeasciifier};
