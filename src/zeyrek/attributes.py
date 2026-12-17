@@ -385,6 +385,21 @@ def parse_attr_data(data: str) -> set[RootAttribute]:
     return attrs
 
 
+COMPOUND_VERBS = {
+    *("başvur", "dışavur", "usavur"),
+    *("elver", "sözver", "yerver", "boşver", "koyver", "koyuver", "salıver", "deyiver"),
+    *("devral", "feyzal", "satınal", "yeral", "yapadur"),
+}
+
+
+def is_compound_verb(stem: str) -> bool:
+    """
+    Whether a verb stem is a compound with a verb of one syllable, such as "başvur". Its
+    causative is the one of that verb, "başvurdur", not "başvurt".
+    """
+    return stem.endswith(("ol", "gel", "kal", "gör", "bul")) or stem in COMPOUND_VERBS
+
+
 def infer_morphemic_attributes(
     word: str, pos_data, attrs: "set[RootAttribute] | None" = None
 ) -> set[RootAttribute]:
@@ -405,14 +420,17 @@ def infer_morphemic_attributes(
             result.add(RootAttribute.Aorist_A)
         if last == "l":
             result.add(RootAttribute.Passive_In)
-        if last_char_is_vowel or last in ["l", "r"] and vowel_count > 1:
+        if last_char_is_vowel or (
+            last in ["l", "r"] and vowel_count > 1 and not is_compound_verb(word)
+        ):
             result.add(RootAttribute.Causative_t)
     elif pos_data.primary_pos in (
         PrimaryPos.Noun,
         PrimaryPos.Adjective,
         PrimaryPos.Duplicator,
+        PrimaryPos.Numeral,
     ):
-        # if a noun or adjective has more than one syllable and last letter is a stop consonant, add voicing.
+        # if a noun, adjective or numeral has more than one syllable and last letter is a stop consonant, add voicing.
         if (
             vowel_count > 1
             and tr.is_voiceless_stop_consonant(last)
@@ -422,12 +440,12 @@ def infer_morphemic_attributes(
             and RootAttribute.InverseHarmony not in result
         ):
             result.add(RootAttribute.Voicing)
-        if len(word) > 1 and (word.endswith(("nk", "og"))):
+        if word.endswith("nk") or (word.endswith("og") and vowel_count > 1):
             if RootAttribute.NoVoicing not in result and pos_data.secondary_pos not in [
                 SecondaryPos.ProperNoun,
                 SecondaryPos.Abbreviation,
             ]:
                 result.add(RootAttribute.Voicing)
-            elif vowel_count < 2 and RootAttribute.Voicing not in result:
-                result.add(RootAttribute.NoVoicing)
+        elif vowel_count < 2 and RootAttribute.Voicing not in result:
+            result.add(RootAttribute.NoVoicing)
     return result

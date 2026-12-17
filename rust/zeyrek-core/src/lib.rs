@@ -794,15 +794,7 @@ mod tests {
         // Zemberek's order of the stems with the same letters without diacritics.
         let mut items: Vec<_> = analyses.iter().map(Analysis::item_id).collect();
         items.dedup();
-        assert_eq!(
-            items,
-            [
-                "Çoçuk_Noun_Prop",
-                "çocuk_Noun",
-                "Çocuk_Noun_Prop",
-                "çocuk_Adj"
-            ]
-        );
+        assert_eq!(items, ["çocuk_Noun", "Çocuk_Noun_Prop", "çocuk_Adj"]);
     }
 
     /// The words of the analyses, as their morphemes' letters joined.

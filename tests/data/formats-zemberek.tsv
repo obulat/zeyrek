@@ -406,7 +406,6 @@ aşama	aşama	NOUN	_	Case=Nom|Number=Sing|Person=3	aşama	NOUN	Noun	Case=Nom|Num
 milyonluk	milyonluk	NOUN	_	Case=Nom|Number=Sing|Person=3	milyonluk	NOUN	Noun	Case=Nom|Number=Sing|Person=3	milyon<num><abstr><n><nom>	milyonluk	milyonluk	N;NOM;SG
 milyonluk	milyonluk	NOUN	_	Case=Nom|Number=Sing|Person=3	milyonluk	NOUN	Noun	Case=Nom|Number=Sing|Person=3	milyon<num><subst><nom><abstr><n><nom>	milyonluk	milyonluk	N;NOM;SG
 yanısıra	yanısıra	ADP	PCGen	_	yanısıra	ADP	PCGen	_	yanısıra<post>	yanısıra	yanısıra	ADP
-yanısıra	yanısıra	ADP	_	_	yanısıra	ADP	_	_	yanısıra<post>	yanısıra	yanısıra	ADP
 gerektirir	gerek	VERB	_	Aspect=Hab|Number=Sing|Person=3|Polarity=Pos|Tense=Pres|Voice=Cau	gerek	VERB	Verb	Aspect=Hab|Mood=Ind|Number=Sing|Person=3|Polarity=Pos|Tense=Pres|Voice=Cau	gerek<v><caus><aor><p3><sg>	gerekmek	gerektirir	V;CAUS;IND;PRS;HAB;3;SG;POS;DECL
 gerektirir	gerek	VERB	Ptcp	Aspect=Hab|Polarity=Pos|Tense=Pres|VerbForm=Part|Voice=Cau	gerek	VERB	Verb	Aspect=Hab|Mood=Ind|Polarity=Pos|Tense=Pres|VerbForm=Part|Voice=Cau	gerek<v><caus><gpr_aor>	gerekmek	gerektirir	V.PTCP;CAUS;HAB;POS
 böyledir	böyle	ADJ	Adj	Mood=Gen|Number=Sing|Person=3|Tense=Pres	böyle	ADJ	Adj	Mood=Gen|Number=Sing|Person=3|Tense=Pres	böyle<adj><cop><p3><sg><gm>	böyle	böyledir	ADJ;LGSPEC1;PRS;3;SG;POS;DECL

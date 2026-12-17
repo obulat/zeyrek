@@ -26,7 +26,6 @@ def formatted(analyzer, word):
             "cocuk",
             [
                 "[Çocuk:Noun,Prop] çocuk:Noun+A3sg",
-                "[Çoçuk:Noun,Prop] çoçuk:Noun+A3sg",
                 "[çocuk:Adj] çocuk:Adj",
                 "[çocuk:Noun] çocuk:Noun+A3sg",
             ],
@@ -56,7 +55,6 @@ def formatted(analyzer, word):
         (
             "Istanbul",
             [
-                "[Istanbul:Noun,Prop] ıstanbul:Noun+A3sg",
                 "[İstanbul:Noun,Prop] istanbul:Noun+A3sg",
             ],
         ),

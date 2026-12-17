@@ -77,6 +77,8 @@ def replace_english_specific_chars(word):
 
 def guess_for_abbreviation(word):
     """Tries to guess turkish abbreviation pronunciation."""
+    if re.search(r"\d", word):
+        return to_turkish_letter_pronunciation(word)
     first_two_cons = len(word) > 2 and not tr.contains_vowel(word[:2])
     if not syllables(word, strict=True) or len(word) < 3 or first_two_cons:
         return to_turkish_letter_pronunciation(word)
@@ -116,19 +118,12 @@ def parse_line_data(line):
     return {"word": word, "metadata": metadata}
 
 
-def generate_dict_id(
-    lemma: str, primary_pos: PrimaryPos, secondary_pos: SecondaryPos, index: int
-):
-    result = f"{lemma}_{primary_pos.name}"
-    if secondary_pos is not None and secondary_pos != SecondaryPos.NONE:
-        result = f"{result}_{secondary_pos.name}"
-    if index > 0:
-        result = f"{result}_{index}"
-    return result
-
-
 def is_verb(word):
     return len(word) > 3 and (word.endswith(("mek", "mak"))) and tr.is_lower(word[0])
+
+
+def without_infinitive(word):
+    return word[:-3] if is_verb(word) else word
 
 
 def infer_primary_pos(word):
@@ -151,8 +146,8 @@ def generate_root(word, pos_info, english=False):
     if pos_info.primary_pos == PrimaryPos.Punctuation:
         return word
     #  Strip -mek -mak from verbs.
-    if pos_info.primary_pos == PrimaryPos.Verb and is_verb(word):
-        word = word[:-3]
+    if pos_info.primary_pos == PrimaryPos.Verb:
+        word = without_infinitive(word)
     word = tr.normalize_circumflex(word.lower() if english else tr.lower(word))
     return word.replace("'", "").replace(".", "")
 
