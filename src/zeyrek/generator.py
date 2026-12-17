@@ -11,9 +11,11 @@ letters has to add the next morpheme of the list. Suffixes without letters, such
 
 from collections.abc import Sequence
 
+from zeyrek import tr
 from zeyrek.attributes import (
     PhoneticAttribute,
     PrimaryPos,
+    RootAttribute,
     calculate_phonetic_attributes,
 )
 from zeyrek.lexicon import DictionaryItem
@@ -30,6 +32,22 @@ from zeyrek.rulebasedanalyzer import SingleAnalysis, mark_suffix_end, parse_anal
 
 # A path and the morphemes it still has to add.
 _GenerationPath = tuple[SearchPath, tuple[Morpheme, ...]]
+
+
+def _without_turkish_spellings(
+    item: DictionaryItem, transitions: list[StemTransition]
+) -> list[StemTransition]:
+    """The stems of an item without those that `add_spelling_variants` makes to read
+    an English word written with "ı", such as "bıtcoın" for "bitcoin"."""
+    if not item.has_attribute(RootAttribute.LocaleEn):
+        return transitions
+    surfaces = {transition.surface for transition in transitions}
+    return [
+        transition
+        for transition in transitions
+        if "ı" not in transition.surface
+        or transition.surface.replace("ı", "i") not in surfaces
+    ]
 
 
 class WordGenerator:
@@ -49,24 +67,51 @@ class WordGenerator:
         return self._generate(self._stems_named(stem), morphemes)
 
     def _stems_named(self, stem: str) -> list[StemTransition]:
-        """All the stems of the items with the lemma `stem`, and of the verbs with the
-        lemma `stem` and "-mak" or "-mek". If there are none, the stems written as
-        `stem`, such as "kitab"."""
-        lexicon = self.morphotactics.lexicon
-        items = list(lexicon.get_matching_items(stem))
-        for ending in ("mak", "mek"):
-            items += [
-                item
-                for item in lexicon.get_matching_items(stem + ending)
-                if item.primary_pos == PrimaryPos.Verb
-            ]
+        """The stems of the items that `stem` names. If there are none, the stems
+        written as `stem`, such as "kitab"."""
         stem_transitions = self.morphotactics.stem_transitions
         stems = [
             transition
-            for item in items
-            for transition in stem_transitions.transitions_from_item(item)
+            for item in self._items_named(stem)
+            for transition in _without_turkish_spellings(
+                item, stem_transitions.transitions_from_item(item)
+            )
         ]
         return stems or stem_transitions.transitions_from_stem(stem)
+
+    def _items_named(self, stem: str) -> list[DictionaryItem]:
+        """The items with the lemma `stem`, and the verbs with the lemma `stem` and
+        "-mak" or "-mek". `stem` can leave out the circumflexes of the lemma, as "hala"
+        does for "hâlâ". A compound such as "zeytinyağı" comes with the `Dummy` item
+        "zeytinyağ", which makes its plural."""
+        lexicon = self.morphotactics.lexicon
+        items = dict.fromkeys(lexicon.get_matching_items(stem))
+        for ending in ("mak", "mek"):
+            for item in lexicon.get_matching_items(stem + ending):
+                if item.primary_pos == PrimaryPos.Verb:
+                    items[item] = None
+        items.update(dict.fromkeys(self._items_without_circumflexes(stem)))
+        for item in list(items):
+            items.update(dict.fromkeys(lexicon.compound_roots(item)))
+        return list(items)
+
+    def _items_without_circumflexes(self, stem: str) -> list[DictionaryItem]:
+        """The items whose lemma without circumflexes is `stem`, with or without the
+        "-mak" or "-mek" of a verb. Stems are written without circumflexes."""
+        stem_transitions = self.morphotactics.stem_transitions
+        written = tr.lower(stem)
+        transitions = list(stem_transitions.transitions_from_stem(written))
+        if written.endswith(("mak", "mek")):
+            transitions += stem_transitions.transitions_from_stem(written[:-3])
+        return [
+            transition.dict_item
+            for transition in transitions
+            if stem
+            in (
+                tr.normalize_circumflex(transition.dict_item.lemma),
+                tr.normalize_circumflex(transition.dict_item.normalized_lemma),
+            )
+        ]
 
     def generate_from_item(
         self, item: DictionaryItem, morpheme_ids: Sequence[str]

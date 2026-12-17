@@ -331,6 +331,7 @@ class RootLexicon:
         self.item_set: dict[DictionaryItem, None] = {}
         self.id_dict: dict[str, DictionaryItem] = {}
         self.item_dict: dict[str, list[DictionaryItem]] = {}
+        self.compound_root_dict: dict[str, list[DictionaryItem]] = {}
 
     def add_lexicon(self, additional_lexicon: "RootLexicon"):
         for dict_item in additional_lexicon.items:
@@ -372,9 +373,16 @@ class RootLexicon:
             self.item_dict[item.lemma].append(item)
         else:
             self.item_dict[item.lemma] = [item]
+        if item.ref_item is not None and item.has_attribute(RootAttribute.Dummy):
+            self.compound_root_dict.setdefault(item.ref_item.id_, []).append(item)
 
     def get_matching_items(self, lemma: str) -> list[DictionaryItem]:
         return self.item_dict.get(lemma, [])
+
+    def compound_roots(self, item: DictionaryItem) -> list[DictionaryItem]:
+        """The `Dummy` items that refer to a compound, such as "zeytinyağ" for
+        "zeytinyağı"."""
+        return self.compound_root_dict.get(item.id_, [])
 
     def get_item_by_id(self, id_) -> "DictionaryItem | None":
         return self.id_dict.get(id_)

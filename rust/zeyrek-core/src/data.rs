@@ -63,6 +63,8 @@ pub struct Lexicon {
     pub secondary_pos_names: HashMap<String, String>,
     /// The bit of the `Dummy` root attribute.
     pub dummy: u64,
+    /// The bit of the `LocaleEn` root attribute.
+    pub locale_en: u64,
 }
 
 pub struct Morpheme {
@@ -368,9 +370,11 @@ impl Lexicon {
                 attributes: stem_attributes[row],
             });
         }
-        let Some(dummy) = header.root_attributes.iter().position(|a| a == "Dummy") else {
-            return error("The lexicon cache has no Dummy root attribute");
+        let bit = |name: &str| match header.root_attributes.iter().position(|a| a == name) {
+            Some(position) => Ok(1 << position),
+            None => error(format!("The lexicon cache has no {name} root attribute")),
         };
+        let (dummy, locale_en) = (bit("Dummy")?, bit("LocaleEn")?);
         let secondary_pos_names = header
             .secondary_pos
             .iter()
@@ -385,7 +389,8 @@ impl Lexicon {
             stems_by_surface,
             root_attributes: header.root_attributes,
             secondary_pos: header.secondary_pos,
-            dummy: 1 << dummy,
+            dummy,
+            locale_en,
         };
         Ok((lexicon, state_names))
     }
