@@ -1,8 +1,8 @@
 # Zeyrek and Zemberek
 
 Zeyrek is a port of [Zemberek](https://github.com/ahmetaa/zemberek-nlp) 0.21.0, the Java
-library for Turkish, with the dictionaries of Zemberek 0.22.0 and a later disambiguation
-model than that of 0.21.0. It gives the same analyses for almost every word. This page
+library for Turkish, with the dictionaries and suffix rules of Zemberek 0.22.0 and a later
+disambiguation model than that of 0.21.0. It gives the same analyses for almost every word. This page
 says where it doesn't, why, and which answer the annotated corpora support.
 
 ## How the two were compared
@@ -45,7 +45,8 @@ The analyses come from the same dictionaries and the same morphotactic graph, so
 word gets the same analyses in both, with the exceptions below.
 
 The counts on this page were measured with zeyrek 1.0.0, which had the dictionaries and
-the disambiguation model of Zemberek 0.21.0. Zeyrek now has the dictionaries of 0.22.0,
+the disambiguation model of Zemberek 0.21.0. Zeyrek now has the dictionaries
+and suffix rules of 0.22.0,
 with the differences listed [below](#dictionary-and-graph-changes), and a later model, which Zemberek retrained in
 [use input token casing for proper-noun features - zemberek-nlp#491](https://github.com/ahmetaa/zemberek-nlp/pull/491)
 to use the case of proper nouns, so it chooses differently from 0.21.0 more often.
@@ -243,6 +244,8 @@ them are rare or wrong in the corpora:
   they give *diğeri* and *başkası* the lemmas *diğer* and *başka*.
 - *I*, *In*, *It*, *Ilk*, *Iki*, *Italy* and a dozen more aren't read as English words.
   In 0.22.0, *iki* is also the abbreviation *Iki*, and *İtalya* the dative of *Italy*.
+- *adrenal* and *anal* take back vowels, as in *adrenalın*. With front vowels,
+  *adrenalin* would also be "of the adrenal", and chosen in "Bu spor **adrenalin** dolu".
 - *Seyahat* isn't a first name, which it would be at the start of every sentence about a
   journey.
 
@@ -276,7 +279,20 @@ the TrMor and UD Turkish corpora. Zemberek 0.22.0 analyzes them as zeyrek does.
 The graph of Zemberek 0.21.0 also has a rule for the demonstrative *o* in words like
 *onsuz*, but it looks the item up under an id that doesn't exist, so the rule never
 applies. Zeyrek and Zemberek 0.22.0 apply it, and the annotations agree: "Sen,
-**onsuz** tamamlanmamış olacaktın" has the demonstrative.
+**onsuz** tamamlanmamış olacaktın" has the demonstrative. Zemberek 0.22.0 also reads
+*onunla* as a demonstrative. Zeyrek doesn't, since the annotators almost always tag it as
+the personal pronoun, "with him", and the disambiguation model would choose the
+demonstrative more often.
+
+With informal analysis, Zemberek 0.22.0 reads *sıcak*, "hot", also as a spoken future of
+*sımak*. Zeyrek doesn't: without its last vowel, the stem *sı* has no vowel left.
+
+## Derived lemmas
+
+`derived_lemmas` follows Zemberek's `getLemmas`, except for words with *ğ*. Zemberek
+0.22.0 turns the *ğ* of a stem into *k* even when a suffix that starts with a vowel
+follows, so *çocuğumsu* gets *çocukumsu*, and *zeytinyağlı* gets *zeytinyaklı*. Zeyrek
+gives *çocuğumsu* and *zeytinyağlı*.
 
 ## Numbers
 

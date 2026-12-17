@@ -237,8 +237,8 @@
           <section id="zeyrek-and-zemberek">
 <h1>Zeyrek and Zemberek<a class="headerlink" href="#zeyrek-and-zemberek" title="Link to this heading">¶</a></h1>
 <p>Zeyrek is a port of <a class="reference external" href="https://github.com/ahmetaa/zemberek-nlp">Zemberek</a> 0.21.0, the Java
-library for Turkish, with the dictionaries of Zemberek 0.22.0 and a later disambiguation
-model than that of 0.21.0. It gives the same analyses for almost every word. This page
+library for Turkish, with the dictionaries and suffix rules of Zemberek 0.22.0 and a later
+disambiguation model than that of 0.21.0. It gives the same analyses for almost every word. This page
 says where it doesn’t, why, and which answer the annotated corpora support.</p>
 <section id="how-the-two-were-compared">
 <h2>How the two were compared<a class="headerlink" href="#how-the-two-were-compared" title="Link to this heading">¶</a></h2>
@@ -321,7 +321,8 @@ disagree.</p>
 <p>The analyses come from the same dictionaries and the same morphotactic graph, so a
 word gets the same analyses in both, with the exceptions below.</p>
 <p>The counts on this page were measured with zeyrek 1.0.0, which had the dictionaries and
-the disambiguation model of Zemberek 0.21.0. Zeyrek now has the dictionaries of 0.22.0,
+the disambiguation model of Zemberek 0.21.0. Zeyrek now has the dictionaries
+and suffix rules of 0.22.0,
 with the differences listed <a class="reference internal" href="#dictionary-and-graph-changes">below</a>, and a later model, which Zemberek retrained in
 <a class="reference external" href="https://github.com/ahmetaa/zemberek-nlp/pull/491">use input token casing for proper-noun features - zemberek-nlp#491</a>
 to use the case of proper nouns, so it chooses differently from 0.21.0 more often.</p>
@@ -514,6 +515,8 @@ all 24 of its sentences in TrMor2018, including “hepi <strong>topu</strong> bi
 they give <em>diğeri</em> and <em>başkası</em> the lemmas <em>diğer</em> and <em>başka</em>.</p></li>
 <li><p><em>I</em>, <em>In</em>, <em>It</em>, <em>Ilk</em>, <em>Iki</em>, <em>Italy</em> and a dozen more aren’t read as English words.
 In 0.22.0, <em>iki</em> is also the abbreviation <em>Iki</em>, and <em>İtalya</em> the dative of <em>Italy</em>.</p></li>
+<li><p><em>adrenal</em> and <em>anal</em> take back vowels, as in <em>adrenalın</em>. With front vowels,
+<em>adrenalin</em> would also be “of the adrenal”, and chosen in “Bu spor <strong>adrenalin</strong> dolu”.</p></li>
 <li><p><em>Seyahat</em> isn’t a first name, which it would be at the start of every sentence about a
 journey.</p></li>
 </ul>
@@ -546,7 +549,19 @@ read <em>camiine</em> as <em>camii</em> with -n and -e. The corpora have them in
 <p>The graph of Zemberek 0.21.0 also has a rule for the demonstrative <em>o</em> in words like
 <em>onsuz</em>, but it looks the item up under an id that doesn’t exist, so the rule never
 applies. Zeyrek and Zemberek 0.22.0 apply it, and the annotations agree: “Sen,
-<strong>onsuz</strong> tamamlanmamış olacaktın” has the demonstrative.</p>
+<strong>onsuz</strong> tamamlanmamış olacaktın” has the demonstrative. Zemberek 0.22.0 also reads
+<em>onunla</em> as a demonstrative. Zeyrek doesn’t, since the annotators almost always tag it as
+the personal pronoun, “with him”, and the disambiguation model would choose the
+demonstrative more often.</p>
+<p>With informal analysis, Zemberek 0.22.0 reads <em>sıcak</em>, “hot”, also as a spoken future of
+<em>sımak</em>. Zeyrek doesn’t: without its last vowel, the stem <em>sı</em> has no vowel left.</p>
+</section>
+<section id="derived-lemmas">
+<h2>Derived lemmas<a class="headerlink" href="#derived-lemmas" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">derived_lemmas</span></code> follows Zemberek’s <code class="docutils literal notranslate"><span class="pre">getLemmas</span></code>, except for words with <em>ğ</em>. Zemberek
+0.22.0 turns the <em>ğ</em> of a stem into <em>k</em> even when a suffix that starts with a vowel
+follows, so <em>çocuğumsu</em> gets <em>çocukumsu</em>, and <em>zeytinyağlı</em> gets <em>zeytinyaklı</em>. Zeyrek
+gives <em>çocuğumsu</em> and <em>zeytinyağlı</em>.</p>
 </section>
 <section id="numbers">
 <h2>Numbers<a class="headerlink" href="#numbers" title="Link to this heading">¶</a></h2>
@@ -714,6 +729,7 @@ names in “ebû tâlib” and “fâtıma”, and capitalizes them.</p></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#dictionary-and-graph-changes">Dictionary and graph changes</a></li>
+<li><a class="reference internal" href="#derived-lemmas">Derived lemmas</a></li>
 <li><a class="reference internal" href="#numbers">Numbers</a></li>
 <li><a class="reference internal" href="#apostrophes-inside-words">Apostrophes inside words</a></li>
 <li><a class="reference internal" href="#formats">Formats</a></li>
