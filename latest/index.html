@@ -857,10 +857,12 @@ out. Each result is a <code class="docutils literal notranslate"><span class="pr
 <span class="go">['çocukçuğum', 'çocukcağızım']</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">generate</span></code> starts from a stem instead, and tries every stem the string starts with, so <code class="docutils literal notranslate"><span class="pre">elma</span></code>
-also gives the words of <code class="docutils literal notranslate"><span class="pre">el</span></code>:</p>
-<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"elma"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"A3pl"</span><span class="p">,</span> <span class="s2">"P1pl"</span><span class="p">])]</span>
-<span class="go">['ellerimiz', 'elmalarımız']</span>
+<p><code class="docutils literal notranslate"><span class="pre">generate</span></code> starts from a word of the dictionaries instead, or from a verb without its “-mak” or
+“-mek”, and makes the words of every item written like it:</p>
+<div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"kitap"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"P1sg"</span><span class="p">])]</span>
+<span class="go">['kitabım']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">parse</span><span class="o">.</span><span class="n">word</span> <span class="k">for</span> <span class="n">parse</span> <span class="ow">in</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"git"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Prog1"</span><span class="p">,</span> <span class="s2">"A1sg"</span><span class="p">])]</span>
+<span class="go">['gidiyorum']</span>
 </pre></div>
 </div>
 <p>A suffix with letters is only added when the list names its morpheme, so <code class="docutils literal notranslate"><span class="pre">ev</span></code> with <code class="docutils literal notranslate"><span class="pre">[&quot;Rel&quot;]</span></code>
