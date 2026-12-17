@@ -43,6 +43,12 @@ def test_a_stem_gives_its_words_with_the_morphemes(analyzer, morphemes):
         # "Ankara" is in the dictionaries with a capital letter.
         ("Ankara", ["Loc"], ["ankarada"]),
         ("ankara", ["Loc"], ["ankarada"]),
+        # The plural of a compound drops the possessive suffix of its lemma.
+        ("zeytinyağı", ["A3pl"], ["zeytinyağları"]),
+        # "hala" is a noun, and the adverb "hâlâ" without its circumflexes.
+        ("hala", ["Adv"], ["hala"]),
+        # The analyzer reads "bıtcoın" too, but it isn't a word to generate.
+        ("bitcoin", ["Loc"], ["bitcoinde"]),
         ("elmaz", ["Dat"], []),
         ("", ["Dat"], []),
     ],

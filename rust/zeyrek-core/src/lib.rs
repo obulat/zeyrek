@@ -42,7 +42,7 @@ mod tokenizer;
 mod turkish;
 mod words;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
 pub use data::Error;
@@ -72,6 +72,9 @@ pub struct Analyzer {
     stems_by_item: OnceLock<HashMap<ItemRow, Vec<u32>>>,
     /// The rows of the items with each lemma, made when generation first needs them.
     items_by_lemma: OnceLock<HashMap<String, Vec<ItemRow>>>,
+    /// The rows of the `Dummy` items that refer to each compound, such as "zeytinyağ"
+    /// for "zeytinyağı", made when generation first needs them.
+    compound_roots: OnceLock<HashMap<ItemRow, Vec<ItemRow>>>,
 }
 
 /// One way a word goes through the graph.
@@ -100,6 +103,7 @@ impl Analyzer {
             ascii_index: OnceLock::new(),
             stems_by_item: OnceLock::new(),
             items_by_lemma: OnceLock::new(),
+            compound_roots: OnceLock::new(),
         })
     }
 
@@ -243,6 +247,12 @@ impl Analyzer {
                 let row = lexicon.items.len() as ItemRow;
                 index.entry(item.lemma.clone()).or_default().push(row);
             }
+            if let (Some(index), Some(compound)) = (self.compound_roots.get_mut(), item.ref_item) {
+                if item.attributes & lexicon.dummy != 0 {
+                    let row = lexicon.items.len() as ItemRow;
+                    index.entry(compound).or_default().push(row);
+                }
+            }
             lexicon
                 .rows_by_id
                 .insert(item.id.clone(), lexicon.items.len() as ItemRow);
@@ -378,10 +388,26 @@ impl Analyzer {
         self.generate_from_stems(&self.stems_named(stem), &morphemes)
     }
 
-    /// The rows of all the stems of the items with the lemma `stem`, and of the verbs
-    /// with the lemma `stem` and "-mak" or "-mek". If there are none, the stems written
-    /// as `stem`, such as "kitab". Python: `WordGenerator._stems_named`.
+    /// The rows of the stems of the items that `stem` names. If there are none, the
+    /// stems written as `stem`, such as "kitab". Python: `WordGenerator._stems_named`.
     fn stems_named(&self, stem: &str) -> Vec<u32> {
+        let stems: Vec<u32> = self
+            .items_named(stem)
+            .into_iter()
+            .flat_map(|item| self.stems_without_turkish_spellings(item))
+            .collect();
+        if stems.is_empty() {
+            return self.stems_written(stem).to_vec();
+        }
+        stems
+    }
+
+    /// The rows of the items with the lemma `stem`, and of the verbs with the lemma
+    /// `stem` and "-mak" or "-mek". `stem` can leave out the circumflexes of the lemma,
+    /// as "hala" does for "hâlâ". A compound such as "zeytinyağı" comes with the
+    /// `Dummy` item "zeytinyağ", which makes its plural.
+    /// Python: `WordGenerator._items_named`.
+    fn items_named(&self, stem: &str) -> Vec<ItemRow> {
         let by_lemma = self.items_by_lemma.get_or_init(|| {
             let mut index: HashMap<String, Vec<ItemRow>> = HashMap::new();
             for (row, item) in self.lexicon.items.iter().enumerate() {
@@ -392,19 +418,76 @@ impl Analyzer {
             }
             index
         });
-        let items = |lemma: &str| by_lemma.get(lemma).map_or(&[][..], Vec::as_slice);
-        let is_verb = |row: &&ItemRow| self.lexicon.items[**row as usize].primary_pos == "Verb";
-        let (mak, mek) = (format!("{stem}mak"), format!("{stem}mek"));
-        let verbs = items(&mak).iter().chain(items(&mek)).filter(is_verb);
-        let stems: Vec<u32> = items(stem)
+        let with_lemma = |lemma: &str| by_lemma.get(lemma).cloned().unwrap_or_default();
+        let is_verb = |row: &ItemRow| self.lexicon.items[*row as usize].primary_pos == "Verb";
+        let mut named = with_lemma(stem);
+        for ending in ["mak", "mek"] {
+            let verbs = with_lemma(&format!("{stem}{ending}"));
+            named.extend(verbs.into_iter().filter(is_verb));
+        }
+        named.extend(self.items_without_circumflexes(stem));
+        let compound_roots = self.compound_roots.get_or_init(|| {
+            let mut index: HashMap<ItemRow, Vec<ItemRow>> = HashMap::new();
+            for (row, item) in self.lexicon.items.iter().enumerate() {
+                if let Some(compound) = item.ref_item {
+                    if item.attributes & self.lexicon.dummy != 0 {
+                        index.entry(compound).or_default().push(row as ItemRow);
+                    }
+                }
+            }
+            index
+        });
+        let roots: Vec<ItemRow> = named
             .iter()
-            .chain(verbs)
-            .flat_map(|&item| self.stems_of(item))
+            .filter_map(|row| compound_roots.get(row))
+            .flatten()
             .copied()
             .collect();
-        if stems.is_empty() {
-            let written = self.lexicon.stems_by_surface.get(stem);
-            return written.cloned().unwrap_or_default();
+        named.extend(roots);
+        let mut seen = HashSet::new();
+        named.retain(|&row| seen.insert(row));
+        named
+    }
+
+    /// The rows of the items whose lemma without circumflexes is `stem`, with or
+    /// without the "-mak" or "-mek" of a verb. Stems are written without circumflexes.
+    /// Python: `WordGenerator._items_without_circumflexes`.
+    fn items_without_circumflexes(&self, stem: &str) -> Vec<ItemRow> {
+        let written = turkish::lower(stem);
+        let root = written
+            .strip_suffix("mak")
+            .or_else(|| written.strip_suffix("mek"));
+        self.stems_written(&written)
+            .iter()
+            .chain(root.map_or(&[][..], |root| self.stems_written(root)))
+            .map(|&row| self.lexicon.stems[row as usize].item)
+            .filter(|&row| {
+                let item = &self.lexicon.items[row as usize];
+                turkish::normalize_circumflex(&item.lemma) == stem
+                    || turkish::normalize_circumflex(item.normalized_lemma()) == stem
+            })
+            .collect()
+    }
+
+    /// The rows of the stems written as `surface`.
+    fn stems_written(&self, surface: &str) -> &[u32] {
+        self.lexicon
+            .stems_by_surface
+            .get(surface)
+            .map_or(&[], Vec::as_slice)
+    }
+
+    /// The rows of an item's stems without those made to read an English word written
+    /// with "ı", such as "bıtcoın" for "bitcoin". Python: `_without_turkish_spellings`.
+    fn stems_without_turkish_spellings(&self, item: ItemRow) -> Vec<u32> {
+        let mut stems = self.stems_of(item).to_vec();
+        if self.lexicon.items[item as usize].attributes & self.lexicon.locale_en != 0 {
+            let surface = |stem: u32| &*self.lexicon.stems[stem as usize].surface;
+            let surfaces: HashSet<&str> = stems.iter().map(|&stem| surface(stem)).collect();
+            stems.retain(|&stem| {
+                let written = surface(stem);
+                !written.contains('ı') || !surfaces.contains(written.replace('ı', "i").as_str())
+            });
         }
         stems
     }

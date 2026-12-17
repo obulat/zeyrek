@@ -1244,6 +1244,7 @@ mod tests {
             secondary_pos: cache.secondary_pos.clone(),
             secondary_pos_names: cache.secondary_pos_names.clone(),
             dummy: cache.dummy,
+            locale_en: cache.locale_en,
         };
         let additions = additions(&default_text(), &empty, &analyzer.graph).unwrap();
         assert_eq!(additions.items.len(), cache.items.len());

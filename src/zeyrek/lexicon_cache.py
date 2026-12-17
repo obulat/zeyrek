@@ -204,6 +204,16 @@ class LexiconCache:
             result.setdefault(item_row, []).append(stem_row)
         return result
 
+    @functools.cached_property
+    def compound_root_rows(self) -> dict[int, list[int]]:
+        """The rows of the `Dummy` items that refer to each compound."""
+        dummy = _mask({RootAttribute.Dummy}, _ROOT_ATTRIBUTES)
+        result: dict[int, list[int]] = {}
+        for row, ref in enumerate(self.columns["item_ref"]):
+            if ref >= 0 and self.columns["item_attributes"][row] & dummy:
+                result.setdefault(ref, []).append(row)
+        return result
+
     def item(self, row: int) -> DictionaryItem:
         """A new `DictionaryItem` for a row, without its `ref_item`."""
         c = self.columns
@@ -264,6 +274,13 @@ class CachedLexicon(RootLexicon):
         rows = self.cache.rows_by_lemma.get(lemma, [])
         cached = [self.cached_item(row) for row in rows]
         return cached + super().get_matching_items(lemma)
+
+    def compound_roots(self, item: DictionaryItem) -> list[DictionaryItem]:
+        rows = self.cache.compound_root_rows.get(
+            self.cache.rows_by_id.get(item.id_, -1), []
+        )
+        cached = [self.cached_item(row) for row in rows]
+        return cached + super().compound_roots(item)
 
     def remove(self, item: DictionaryItem):
         if item.id_ in self.cache.rows_by_id:
