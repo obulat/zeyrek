@@ -201,6 +201,19 @@ def _normalize_quotes(text: str) -> str:
     return unknown_tokens.normalize_apostrophes(text)
 
 
+def _network_word(
+    form: str, lemma: str, upos: str, xpos: str, feats: str
+) -> tuple[str, str, str, str, str]:
+    """A UD word with the XPOS the network was trained on."""
+    # Zemberek 0.22.0 gives the network its new tags ("Stop", "Det", "Conj"...), but
+    # the model was trained before them, and reads them as unknown, or "?" as "mi".
+    if upos == "PUNCT":
+        xpos = "Punc"
+    elif xpos in ("Det", "Indef", "Conj"):
+        xpos = "_"
+    return form, lemma, upos, xpos, feats
+
+
 @functools.cache
 def _load_model(path: Path, rust: bool) -> "BiaffineModel | zeyrek_rs.DependencyModel":
     return zeyrek_rs.DependencyModel(path) if rust else BiaffineModel(path)
@@ -343,9 +356,7 @@ class DependencyParser:
         # it normalized isn't found, and neither it nor the word before it gets
         # SpaceAfter=No.
         words, tokens = ud.project_sentence(sentence, forms, self._analyses(forms))
-        heads = self._model.parse(
-            [(w.form, w.lemma, w.upos, w.xpos, w.feats) for w in words]
-        )
+        heads = self._model.parse([_network_word(*word[:5]) for word in words])
         nodes = [
             DependencyNode(i, *word[:5], head, deprel, word.misc)
             for i, (word, (head, deprel)) in enumerate(
@@ -374,7 +385,7 @@ class DependencyParser:
         """
         trees = read_conllu(text)
         for tree in trees:
-            heads = self._model.parse([node[1:6] for node in tree.nodes])
+            heads = self._model.parse([_network_word(*node[1:6]) for node in tree])
             tree.nodes = [
                 node._replace(head=head, deprel=deprel)
                 for node, (head, deprel) in zip(tree.nodes, heads, strict=True)

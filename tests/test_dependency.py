@@ -90,6 +90,20 @@ def test_parse_conllu_gives_zemberek_heads_from_its_words(parser):
     ]
 
 
+def test_tags_newer_than_the_model_dont_change_the_tree(parser):
+    """With Zemberek's tags for "hiçbir" and ".", "şey" would be the subject."""
+    sentence = "Bakın Deniz Feneri ile ilgili olarak hiçbir şey konuşmuyo."
+    tree = parser.parse(sentence)
+    assert [(node.form, node.xpos, node.deprel) for node in tree][6:] == [
+        ("hiçbir", "Det", "det"),
+        ("şey", "_", "obj"),
+        ("konuşmuyo", "_", "root"),
+        (".", "Stop", "punct"),
+    ]
+    (parsed,) = parser.parse_conllu(tree.to_conllu())
+    assert parsed.to_conllu() == tree.to_conllu()
+
+
 @needs_rust
 def test_rust_and_python_networks_agree_on_any_words():
     """Words the treebank never had: unknown lemmas and tags, long and empty forms,

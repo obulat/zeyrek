@@ -326,6 +326,14 @@ analysis at a time, as its other formatters do.
 Zemberek's `SegmentedSurfaceFormatter` also writes Leipzig glosses. Zeyrek's `"leipzig"`
 formatter writes its own, with a gloss for every morpheme.
 
+## Dependency parsing
+
+Zemberek 0.22.0 writes more detailed XPOS tags, such as `Stop`, `Det` and `Conj`, and gives them to
+its dependency parser too. The parser's model was trained before them and doesn't know them, so
+zeyrek writes the new tags but gives the model the ones it learned, `Punc` and `_`. A few words get
+another head or relation than in Zemberek: in "Bakın Deniz Feneri ile ilgili olarak hiçbir şey
+konuşmuyo.", *şey* is the object, where with the new tags it is the subject.
+
 ## Ottoman compounds
 
 Ottoman Turkish joins nouns with the Persian izafet, as in "bakiye-i ömür", and with
