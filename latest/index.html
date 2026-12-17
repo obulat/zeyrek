@@ -911,9 +911,12 @@ an abbreviation or in a time doesn’t end a sentence:</p>
 <p><code class="docutils literal notranslate"><span class="pre">SpellChecker</span></code> checks whether a word is spelled right, and suggests words one edit away from a
 misspelling: one letter deleted, added or replaced, or two letters next to each other swapped.
 A word is spelled right when one of its analyses, written in the word’s case, is the word itself,
-so a proper noun needs its capital letter and its apostrophe:</p>
+so a proper noun or an abbreviation needs its capital letters and its apostrophe, and a number
+needs its apostrophe:</p>
 <div class="highlight-pycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span> <span class="o">=</span> <span class="n">zeyrek</span><span class="o">.</span><span class="n">SpellChecker</span><span class="p">(</span><span class="n">analyzer</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"çocuklarımızın"</span><span class="p">),</span> <span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"Ankara'dan"</span><span class="p">),</span> <span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"ankaradan"</span><span class="p">)</span>
+<span class="go">(True, True, False)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"ABD'nin"</span><span class="p">),</span> <span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"80'i"</span><span class="p">),</span> <span class="n">checker</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">"80i"</span><span class="p">)</span>
 <span class="go">(True, True, False)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">checker</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="s2">"öğretmenlerimizdn"</span><span class="p">)</span>
 <span class="go">['öğretmenlerimizin', 'öğretmenlerimizden', 'öğretmenlerimizde', 'öğretmenlerimizdi']</span>

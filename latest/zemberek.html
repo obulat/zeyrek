@@ -632,7 +632,8 @@ Zemberek’s text too.</p>
 ranks them the same way: <code class="docutils literal notranslate"><span class="pre">suggest</span></code> as Zemberek’s <code class="docutils literal notranslate"><span class="pre">suggestForWord(word)</span></code>, with its
 unigram model, and <code class="docutils literal notranslate"><span class="pre">suggest_in_context</span></code> as <code class="docutils literal notranslate"><span class="pre">suggestForWord(word,</span> <span class="pre">left,</span> <span class="pre">right,</span> <span class="pre">lm)</span></code>
 with its bigram model, <code class="docutils literal notranslate"><span class="pre">lm.2gram.slm.gz</span></code>. Words with exactly the same score can come
-in another order, since each implementation finds them in its own order.</p>
+in another order, since each implementation finds them in its own order. As zeyrek doesn’t
+read <em>I</em> or <em>Iki</em> as English words, it doesn’t suggest them either.</p>
 <p>Zemberek’s bigram model keeps a 16-bit fingerprint of each word pair instead of the
 pair, so about one pair in 65,000 that the model doesn’t have matches the fingerprint
 of one it has, and gets its probability. Zeyrek’s copy of the model has those pairs

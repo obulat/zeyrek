@@ -700,11 +700,14 @@ an abbreviation or in a time doesn't end a sentence:
 `SpellChecker` checks whether a word is spelled right, and suggests words one edit away from a
 misspelling: one letter deleted, added or replaced, or two letters next to each other swapped.
 A word is spelled right when one of its analyses, written in the word's case, is the word itself,
-so a proper noun needs its capital letter and its apostrophe:
+so a proper noun or an abbreviation needs its capital letters and its apostrophe, and a number
+needs its apostrophe:
 
 ```pycon
 >>> checker = zeyrek.SpellChecker(analyzer)
 >>> checker.check("çocuklarımızın"), checker.check("Ankara'dan"), checker.check("ankaradan")
+(True, True, False)
+>>> checker.check("ABD'nin"), checker.check("80'i"), checker.check("80i")
 (True, True, False)
 >>> checker.suggest("öğretmenlerimizdn")
 ['öğretmenlerimizin', 'öğretmenlerimizden', 'öğretmenlerimizde', 'öğretmenlerimizdi']
