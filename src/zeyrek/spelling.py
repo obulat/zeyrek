@@ -283,31 +283,44 @@ def _is_vulgar(analysis: SingleAnalysis) -> bool:
     )
 
 
+_WITH_APOSTROPHE = {
+    SecondaryPos.ProperNoun,
+    SecondaryPos.Abbreviation,
+    SecondaryPos.Date,
+    SecondaryPos.Clock,
+    SecondaryPos.Email,
+    SecondaryPos.Url,
+    SecondaryPos.Mention,
+    SecondaryPos.HashTag,
+}
+
+
 def _apostrophe_required(analysis: SingleAnalysis) -> bool:
     item = analysis.dict_item
-    return (
-        (
-            item.secondary_pos == SecondaryPos.ProperNoun
-            and not item.has_attribute(RootAttribute.NoQuote)
-        )
-        or (
-            item.primary_pos == PrimaryPos.Numeral
-            and item.has_attribute(RootAttribute.Runtime)
-        )
-        or item.secondary_pos == SecondaryPos.Date
+    if item.has_attribute(RootAttribute.NoQuote):
+        return False
+    return item.secondary_pos in _WITH_APOSTROPHE or (
+        item.primary_pos == PrimaryPos.Numeral
+        and item.has_attribute(RootAttribute.Runtime)
     )
 
 
-def _surface(analysis: SingleAnalysis, apostrophe: "str | None") -> str:
-    """The word of an analysis, with an apostrophe after a proper noun: "Ankara'ya"."""
+def _base(analysis: SingleAnalysis) -> str:
+    """The word without its suffixes: the lemma of a name or an abbreviation, which has
+    its capital letters, and the stem of another word, such as "kitab" of "kitabı"."""
     item = analysis.dict_item
-    if apostrophe is not None or _apostrophe_required(analysis):
-        if not analysis.suffix:
-            return item.normalized_lemma
-        return item.normalized_lemma + (apostrophe or "'") + analysis.suffix
-    if item.has_attribute(RootAttribute.NoQuote):
-        return item.normalized_lemma + analysis.suffix
-    return analysis.stem + analysis.suffix
+    if _apostrophe_required(analysis) or item.has_attribute(RootAttribute.NoQuote):
+        return item.normalized_lemma
+    return analysis.stem
+
+
+def _join(
+    analysis: SingleAnalysis, base: str, suffix: str, apostrophe: "str | None"
+) -> str:
+    """A name or an abbreviation has an apostrophe before its suffixes: "Ankara'ya"."""
+    if suffix and _apostrophe_required(analysis):
+        return base + (apostrophe or "'") + suffix
+    return base + suffix
 
 
 def _lower(word: str) -> str:
@@ -332,24 +345,26 @@ def _capitalize(word: str) -> str:
 def _surface_in_case(
     analysis: SingleAnalysis, case: _Case, apostrophe: "str | None"
 ) -> str:
+    """The word of an analysis written in `case`, or an empty string when it can't be:
+    only a word with an apostrophe has an uppercase root and a lowercase ending."""
+    # Suffixes are Turkish after an English word too: "Twitter'ın" is "TWITTER'IN".
     english = analysis.dict_item.has_attribute(RootAttribute.LocaleEn)
     to_lower = str.lower if english else _lower
     to_upper = str.upper if english else _upper
+    base, suffix = _base(analysis), analysis.suffix
     if case == _Case.DEFAULT:
-        return _surface(analysis, apostrophe)
+        return _join(analysis, base, suffix, apostrophe)
     if case == _Case.LOWER:
-        return to_lower(_surface(analysis, apostrophe))
+        return _join(analysis, to_lower(base), _lower(suffix), apostrophe)
     if case == _Case.UPPER:
-        return to_upper(_surface(analysis, apostrophe))
+        return _join(analysis, to_upper(base), _upper(suffix), apostrophe)
     if case == _Case.TITLE:
-        return _capitalize(_surface(analysis, apostrophe))
+        return _capitalize(_join(analysis, base, suffix, apostrophe))
     if case == _Case.UPPER_ROOT_LOWER_ENDING:
+        if suffix and not _apostrophe_required(analysis):
+            return ""
         root = to_upper(analysis.dict_item.normalized_lemma)
-        if not analysis.suffix:
-            return root
-        if apostrophe is not None or _apostrophe_required(analysis):
-            return root + (apostrophe or "'") + analysis.suffix
-        return root + analysis.suffix
+        return _join(analysis, root, suffix, apostrophe)
     return ""
 
 
@@ -715,6 +730,8 @@ class SpellChecker:
                 if _is_vulgar(analysis):
                     continue
                 surface = _surface_in_case(analysis, case, apostrophe)
+                if not surface:
+                    continue
                 differences = _diacritic_differences(stripped, surface)
                 penalty = (
                     EDIT_DISTANCE_WEIGHT * max(0.0, edits - differences)

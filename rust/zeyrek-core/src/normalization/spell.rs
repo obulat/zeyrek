@@ -326,6 +326,9 @@ impl StemEndingSpellChecker {
                     continue;
                 }
                 let formatted = self.formatter.surface_in_case(analysis, case, apostrophe);
+                if formatted.is_empty() {
+                    continue;
+                }
                 if rc_score < best_valid_score {
                     best_valid_score = rc_score;
                 }

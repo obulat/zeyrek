@@ -366,7 +366,8 @@ The spell checker suggests the same words as Zemberek's `TurkishSpellChecker`, a
 ranks them the same way: `suggest` as Zemberek's `suggestForWord(word)`, with its
 unigram model, and `suggest_in_context` as `suggestForWord(word, left, right, lm)`
 with its bigram model, `lm.2gram.slm.gz`. Words with exactly the same score can come
-in another order, since each implementation finds them in its own order.
+in another order, since each implementation finds them in its own order. As zeyrek doesn't
+read *I* or *Iki* as English words, it doesn't suggest them either.
 
 Zemberek's bigram model keeps a 16-bit fingerprint of each word pair instead of the
 pair, so about one pair in 65,000 that the model doesn't have matches the fingerprint

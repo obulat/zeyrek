@@ -285,6 +285,8 @@ class StemEndingSpellChecker:
                 if morph.is_vulgar_analysis(analysis):
                     continue
                 formatted = _surface_in_case(analysis, case, apostrophe)
+                if not formatted:
+                    continue
                 best_valid_score = min(best_valid_score, rc_score)
                 candidate = ScoredCandidate(formatted, rc.edit_cost, rc.diacritic_diffs)
                 i = places.get(candidate.surface)
