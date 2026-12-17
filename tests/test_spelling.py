@@ -157,7 +157,8 @@ def zemberek_context_suggestions():
     the words of sentences from its spell checker tests, each with a random edit as
     those tests make. A missing neighbour is the start or end of a sentence. Words
     with the same score are joined by commas, as their order depends on how each
-    implementation finds them."""
+    implementation finds them. The suggestions are those of Zemberek 0.21.0, with the
+    words that the dictionaries of 0.22.0 add and remove."""
     path = Path(__file__).parent / "data" / "spelling-context-zemberek.tsv"
     with path.open(encoding="utf-8") as f:
         for line in f:

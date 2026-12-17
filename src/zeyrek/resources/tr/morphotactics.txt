@@ -528,10 +528,11 @@ from a3pl_S
   -> p1sg_S if ImplicitP1sg
   # for words like "annenler"
   -> p2sg_S if ImplicitP2sg
-  -> p3sg_S "I" if p3PossessionCond
+  # kitapları, uleması
+  -> p3sg_S "+sI" if p3PossessionCond
   -> p1pl_S "ImIz" if possessionCond
   -> p2pl_S "InIz" if possessionCond
-  -> p3pl_S "I" if p3PossessionCond
+  -> p3pl_S "+sI" if p3PossessionCond
 
 # --- handle su - akarsu roots. ----
 from nounSuRoot_S
@@ -559,34 +560,43 @@ condition equCond1 = (
 # allow `yapabildiğince`
 condition equCond = PreviousMorphemeIs(A3pl) or equCond1
 
-# Not allow "zetinyağı-ya" etc.
+# "zeytinyağı" and "Boğaziçi" take the cases as after a possessive suffix: "zeytinyağı-na",
+# "Boğaziçi-ne". Only without other suffixes: "Kocaeliler-de", "Kocaelili-ye".
+condition compoundP3sg = CompoundP3sg and not HasAnySuffixSurface
+condition consInsertN = (
+    (CompoundP3sg or NounConsInsert_n)
+    and not HasAnySuffixSurface
+)
+
+# Not allow "zeytinyağı-ya" etc. Zemberek doesn't allow "Kocaeli-ye" and "İnönü-ye" either,
+# but both are written.
 from pnon_S
   # ev-e
-  -> dat_ST "+yA" if not CompoundP3sg
+  -> dat_ST "+yA" if not compoundP3sg
   # ev-den
-  -> abl_ST ">dAn" if not CompoundP3sg
+  -> abl_ST ">dAn" if not compoundP3sg
   # evde
-  -> loc_ST ">dA" if not CompoundP3sg
+  -> loc_ST ">dA" if not compoundP3sg
   # evi
-  -> acc_ST "+yI" if not CompoundP3sg
+  -> acc_ST "+yI" if not compoundP3sg
   # evin, zeytinyağının
   -> gen_ST "+nIn" if PreviousStateIsNot(a3sgSu_S)
   # suyun
   -> gen_ST "yIn" if PreviousStateIs(a3sgSu_S)
   # evce
-  -> equ_ST ">cA" if not CompoundP3sg and equCond
+  -> equ_ST ">cA" if not compoundP3sg and equCond
   # evle, zeytinyağıyla
   -> ins_ST "+ylA"
   # zeytinyağı-na
-  -> dat_ST "+nA" if CompoundP3sg
+  -> dat_ST "+nA" if consInsertN
   # zeytinyağı-ndan
-  -> abl_ST "+ndAn" if CompoundP3sg
+  -> abl_ST "+ndAn" if consInsertN
   # zeytinyağı-nda
-  -> loc_ST "+ndA" if CompoundP3sg
+  -> loc_ST "+ndA" if consInsertN
   # zeytinyağı-nca
-  -> equ_ST "+ncA" if CompoundP3sg and equCond
+  -> equ_ST "+ncA" if consInsertN and equCond
   # zeytinyağı-nı
-  -> acc_ST "+nI" if CompoundP3sg
+  -> acc_ST "+nI" if consInsertN
   # This transition is for words like "içeri" or "dışarı".
   # Those words implicitly contains Dative suffix.
   # But It is also possible to add dative suffix +yA to those words such as "içeri-ye".
@@ -1334,13 +1344,14 @@ from pronDemons_S
 from pronQuant_S
   -> pQuantA3sg_S if not DictionaryItemIsAny(
       herkes_Pron_Quant, umum_Pron_Quant, hepsi_Pron_Quant, cümlesi_Pron_Quant,
-      hep_Pron_Quant, tümü_Pron_Quant, birkaçı_Pron_Quant
+      kâffesi_Pron, hep_Pron_Quant, tümü_Pron_Quant, birkaçı_Pron_Quant
   )
 
   -> pQuantA3pl_S "lAr" if not DictionaryItemIsAny(
       hep_Pron_Quant, hepsi_Pron_Quant, birkaçı_Pron_Quant, umum_Pron_Quant,
       cümlesi_Pron_Quant, çoğu_Pron_Quant, birçoğu_Pron_Quant, herbiri_Pron_Quant,
-      tümü_Pron_Quant, hiçbiri_Pron_Quant, öbürü_Pron_Quant
+      tümü_Pron_Quant, hiçbiri_Pron_Quant, kâffesi_Pron,
+      yekdiğeri_Pron
   )
 
   # bazılarınız -> A1pl+P1pl
@@ -1350,7 +1361,8 @@ from pronQuant_S
   # Herkes is implicitly plural.
   -> pQuantA3pl_S if DictionaryItemIsAny(
       herkes_Pron_Quant, umum_Pron_Quant, birkaçı_Pron_Quant, hepsi_Pron_Quant,
-      cümlesi_Pron_Quant, çoğu_Pron_Quant, birçoğu_Pron_Quant, tümü_Pron_Quant
+      cümlesi_Pron_Quant, çoğu_Pron_Quant, birçoğu_Pron_Quant, tümü_Pron_Quant,
+      kâffesi_Pron
   )
 
   # connect "kimse" to Noun-A3sg and Noun-A3pl. It behaves like a noun.
@@ -1384,15 +1396,18 @@ from pQuantA3sg_S
   -> pP3sg_S if (
       DictionaryItemIsAny(
           biri_Pron_Quant, birbiri_Pron_Quant, kimi_Pron_Quant, herbiri_Pron_Quant,
-          hiçbiri_Pron_Quant, öbürü_Pron_Quant, öbürkü_Pron_Quant, beriki_Pron_Quant
+          hiçbiri_Pron_Quant, öbürkü_Pron_Quant, beriki_Pron_Quant, öteki_Pron,
+          yekdiğeri_Pron
       )
       and not ModifiedPronoun
   )
 
-  -> pP3sg_S "sI" if (
+  # öbür-ü, öteki-si
+  -> pP3sg_S "+sI" if (
       DictionaryItemIsAny(
           biri_Pron_Quant, bazı_Pron_Quant, kimi_Pron_Quant, birbiri_Pron_Quant,
-          herbiri_Pron_Quant, hiçbiri_Pron_Quant, öbürkü_Pron_Quant
+          herbiri_Pron_Quant, hiçbiri_Pron_Quant, öbür_Pron_Quant, öbürkü_Pron_Quant,
+          öteki_Pron
       )
       and not ModifiedPronoun
   )
@@ -1401,14 +1416,15 @@ from pQuantA3sg_S
 from pQuantA3pl_S
   -> pP3pl_S "I" if DictionaryItemIsAny(
       biri_Pron_Quant, bazı_Pron_Quant, birbiri_Pron_Quant, kimi_Pron_Quant,
-      öbürkü_Pron_Quant, beriki_Pron_Quant
+      öbür_Pron_Quant, öbürkü_Pron_Quant, beriki_Pron_Quant, öteki_Pron
   )
   -> pP3pl_S if DictionaryItemIsAny(
       hepsi_Pron_Quant, birkaçı_Pron_Quant, cümlesi_Pron_Quant, çoğu_Pron_Quant,
-      tümü_Pron_Quant, birçoğu_Pron_Quant
+      tümü_Pron_Quant, birçoğu_Pron_Quant, kâffesi_Pron
   )
   -> pPnon_S if DictionaryItemIsAny(
-      herkes_Pron_Quant, umum_Pron_Quant, öbürkü_Pron_Quant, beriki_Pron_Quant
+      herkes_Pron_Quant, umum_Pron_Quant, öbürkü_Pron_Quant, beriki_Pron_Quant,
+      öteki_Pron
   )
 
 from pQuantA1pl_S
@@ -1554,7 +1570,8 @@ from pP2sg_S
 condition p3sgCond = DictionaryItemIsAny(
     kendi_Pron_Reflex, kim_Pron_Ques, ne_Pron_Ques, nere_Pron_Ques, o_Pron_Pers,
     bazı_Pron_Quant, biri_Pron_Quant, birbiri_Pron_Quant, herbiri_Pron_Quant,
-    hep_Pron_Quant, kimi_Pron_Quant, hiçbiri_Pron_Quant
+    hep_Pron_Quant, kimi_Pron_Quant, hiçbiri_Pron_Quant, öbür_Pron_Quant,
+    öbürkü_Pron_Quant, beriki_Pron_Quant, öteki_Pron, yekdiğeri_Pron
 )
 
 from pP3sg_S
@@ -1605,7 +1622,9 @@ condition hepsi_cnd = DictionaryItemIsAny(
     kendi_Pron_Reflex, kim_Pron_Ques, ne_Pron_Ques, nere_Pron_Ques, o_Pron_Pers,
     bazı_Pron_Quant, biri_Pron_Quant, herkes_Pron_Quant, umum_Pron_Quant,
     birkaçı_Pron_Quant, hepsi_Pron_Quant, cümlesi_Pron_Quant, çoğu_Pron_Quant,
-    birçoğu_Pron_Quant, birbiri_Pron_Quant, tümü_Pron_Quant, kimi_Pron_Quant
+    birçoğu_Pron_Quant, birbiri_Pron_Quant, tümü_Pron_Quant, kimi_Pron_Quant,
+    kâffesi_Pron, öbür_Pron_Quant, öbürkü_Pron_Quant,
+    beriki_Pron_Quant, öteki_Pron
 )
 
 from pP3pl_S

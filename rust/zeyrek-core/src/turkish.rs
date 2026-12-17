@@ -469,8 +469,11 @@ pub fn replace_english_letters(word: &str) -> String {
 
 /// How an abbreviation is read. It is read as a word when it has at least three
 /// characters, a lowercase vowel in its first two, and syllables by the `strict` rules.
-/// Otherwise it is read letter by letter.
+/// Otherwise, or with a digit in it, as "CO2", it is read letter by letter.
 pub fn guess_for_abbreviation(word: &str) -> Result<String, NumberTooLarge> {
+    if word.chars().any(is_digit) {
+        return letter_pronunciation(word);
+    }
     let length = word.chars().count();
     let first_two: String = word.chars().take(2).collect();
     let first_two_consonants = length > 2 && !contains_vowel(&first_two);

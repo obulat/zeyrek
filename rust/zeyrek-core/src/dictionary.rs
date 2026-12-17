@@ -22,24 +22,10 @@ const LAST_LETTER_DROPPED: u64 = 1 << 18;
 const MODIFIED_PRONOUN: u64 = 1 << 16;
 const UNMODIFIED_PRONOUN: u64 = 1 << 17;
 
-/// The name and the value of each primary part of speech. Items have the value, such
-/// as "Adj". The ids that `Processor::generated_id` makes have the name, such as
-/// "Adjective". Python: `PrimaryPos`.
-const PRIMARY_POS: [(&str, &str); 14] = [
-    ("Noun", "Noun"),
-    ("Adjective", "Adj"),
-    ("Adverb", "Adv"),
-    ("Conjunction", "Conj"),
-    ("Interjection", "Interj"),
-    ("Verb", "Verb"),
-    ("Pronoun", "Pron"),
-    ("Numeral", "Num"),
-    ("Determiner", "Det"),
-    ("PostPositive", "Postp"),
-    ("Question", "Ques"),
-    ("Duplicator", "Dup"),
-    ("Punctuation", "Punc"),
-    ("Unknown", "Unk"),
+/// The value of each primary part of speech, such as "Adj". Python: `PrimaryPos`.
+const PRIMARY_POS: [&str; 14] = [
+    "Noun", "Adj", "Adv", "Conj", "Interj", "Verb", "Pron", "Num", "Det", "Postp", "Ques", "Dup",
+    "Punc", "Unk",
 ];
 
 /// The secondary parts of speech that a `P:` chunk can name. "None" is one of them,
@@ -80,7 +66,7 @@ const SECONDARY_POS: [&str; 32] = [
 ];
 
 /// The ids of the items whose stems `Stems::special` makes.
-const SPECIAL_ROOTS: [&str; 18] = [
+const SPECIAL_ROOTS: [&str; 17] = [
     "içeri_Noun",
     "içeri_Adj",
     "şura_Noun",
@@ -97,7 +83,6 @@ const SPECIAL_ROOTS: [&str; 18] = [
     "imek_Verb",
     "birbiri_Pron_Quant",
     "çoğu_Pron_Quant",
-    "öbürü_Pron_Quant",
     "birçoğu_Pron_Quant",
 ];
 
@@ -326,6 +311,16 @@ fn is_verb(word: &str) -> bool {
             .is_some_and(|c| turkish::LOWER_LETTERS.contains(c))
 }
 
+/// A verb without -mek or -mak, or the word itself if it isn't one.
+/// Python: `without_infinitive`.
+fn without_infinitive(word: &str) -> &str {
+    if is_verb(word) {
+        &word[..word.len() - 3]
+    } else {
+        word
+    }
+}
+
 fn infer_secondary_pos(word: &str) -> &'static str {
     match word.chars().next() {
         Some(c) if turkish::UPPER_LETTERS.contains(c) => "Prop",
@@ -341,7 +336,7 @@ fn pos_data(pos: Option<&str>, word: &str) -> Result<(&'static str, &'static str
     let Some(pos) = pos else {
         return Ok((infer_primary(), infer_secondary_pos(word)));
     };
-    let primary_value = |token: &str| PRIMARY_POS.iter().find(|p| p.1 == token).map(|p| p.1);
+    let primary_value = |token: &str| PRIMARY_POS.iter().find(|&&p| p == token).copied();
     let secondary_value = |token: &str| SECONDARY_POS.iter().find(|&&s| s == token).copied();
     let tokens: Vec<&str> = pos.split(',').map(strip).collect();
     if tokens.len() > 2 {
@@ -392,11 +387,11 @@ fn generate_root(word: &str, primary: &str, english: bool) -> String {
     if primary == "Punc" {
         return word.to_owned();
     }
-    let mut word = word;
-    if primary == "Verb" && is_verb(word) {
-        let end = word.char_indices().rev().nth(2).map_or(0, |(i, _)| i);
-        word = &word[..end];
-    }
+    let word = if primary == "Verb" {
+        without_infinitive(word)
+    } else {
+        word
+    };
     let lowered = if english {
         word.to_lowercase()
     } else {
@@ -414,6 +409,35 @@ fn voice(c: char) -> char {
         other => other,
     }
 }
+
+/// Whether a verb stem is a compound with a verb of one syllable, such as "başvur". Its
+/// causative is the one of that verb, "başvurdur", not "başvurt".
+/// Python: `is_compound_verb`.
+fn is_compound_verb(stem: &str) -> bool {
+    ["ol", "gel", "kal", "gör", "bul"]
+        .iter()
+        .any(|verb| stem.ends_with(verb))
+        || COMPOUND_VERBS.contains(&stem)
+}
+
+const COMPOUND_VERBS: [&str; 16] = [
+    "başvur",
+    "dışavur",
+    "usavur",
+    "elver",
+    "sözver",
+    "yerver",
+    "boşver",
+    "koyver",
+    "koyuver",
+    "salıver",
+    "deyiver",
+    "devral",
+    "feyzal",
+    "satınal",
+    "yeral",
+    "yapadur",
+];
 
 impl RootAttributes {
     /// Returns `attributes` with the attributes that a word's pronunciation and parts
@@ -444,10 +468,11 @@ impl RootAttributes {
             if last == 'l' {
                 attributes |= self.passive_in;
             }
-            if last_is_vowel || (matches!(last, 'l' | 'r') && vowels > 1) {
+            if last_is_vowel || (matches!(last, 'l' | 'r') && vowels > 1 && !is_compound_verb(word))
+            {
                 attributes |= self.causative_t;
             }
-        } else if matches!(primary, "Noun" | "Adj" | "Dup") {
+        } else if matches!(primary, "Noun" | "Adj" | "Dup" | "Num") {
             let proper = matches!(secondary, "Prop" | "Abbrv");
             let voiceless_stop = matches!(
                 turkish::lower(&last.to_string()).as_str(),
@@ -461,12 +486,12 @@ impl RootAttributes {
             {
                 attributes |= self.voicing;
             }
-            if word.chars().count() > 1 && (word.ends_with("nk") || word.ends_with("og")) {
+            if word.ends_with("nk") || (word.ends_with("og") && vowels > 1) {
                 if !has(attributes, self.no_voicing) && !proper {
                     attributes |= self.voicing;
-                } else if vowels < 2 && !has(attributes, self.voicing) {
-                    attributes |= self.no_voicing;
                 }
+            } else if vowels < 2 && !has(attributes, self.voicing) {
+                attributes |= self.no_voicing;
             }
         }
         Ok(attributes)
@@ -491,8 +516,6 @@ fn item_id(lemma: &str, primary: &str, secondary: &str, index: i32) -> String {
 
 struct Processor<'a> {
     attributes: &'a RootAttributes,
-    /// The name of each secondary part of speech by its value.
-    secondary_names: &'a HashMap<String, String>,
     parsed: Vec<Parsed>,
     items: Vec<usize>,
     ids: HashMap<String, usize>,
@@ -513,21 +536,6 @@ impl Processor<'_> {
             self.lemmas.entry(lemma).or_default().push(index);
         }
         index
-    }
-
-    /// An id with the names of the parts of speech instead of their values, such as
-    /// `x_Adjective` instead of `x_Adj`. It's the id of an item only when the names and
-    /// values are the same. Python: `generate_dict_id`.
-    fn generated_id(&self, word: &str, primary: &str, secondary: &str, index: i32) -> String {
-        let primary = PRIMARY_POS
-            .iter()
-            .find(|p| p.1 == primary)
-            .map_or(primary, |p| p.0);
-        let secondary = self
-            .secondary_names
-            .get(secondary)
-            .map_or("", String::as_str);
-        item_id(word, primary, secondary, index)
     }
 
     /// Reads the item of a word and its metadata. Python: `_parse_dict_item`.
@@ -557,6 +565,9 @@ impl Processor<'_> {
                     turkish::guess_for_abbreviation(source)
                 } else if turkish::contains_vowel(source) {
                     Ok(turkish::replace_english_letters(source))
+                } else if secondary == "Prop" && source.contains('y') {
+                    // "Lynn" is read "linn", not letter by letter.
+                    Ok(turkish::replace_english_letters(source).replace('y', "i"))
                 } else {
                     turkish::letter_pronunciation(source)
                 };
@@ -568,7 +579,17 @@ impl Processor<'_> {
                 } else {
                     turkish::lower(pronunciation)
                 };
-                let mut parts = lowered.split(',').map(strip).filter(|p| !p.is_empty());
+                let mut parts = lowered
+                    .split(',')
+                    .map(strip)
+                    .filter(|p| !p.is_empty())
+                    .map(|p| {
+                        if primary == "Verb" {
+                            without_infinitive(p)
+                        } else {
+                            p
+                        }
+                    });
                 let Some(first) = parts.next() else {
                     return error(format!("{word} has an empty pronunciation"));
                 };
@@ -587,9 +608,13 @@ impl Processor<'_> {
             attributes |= self.attributes.pronunciation_guessed;
         }
         loop {
-            let id = self.generated_id(word, primary, secondary, index);
+            let id = item_id(word, primary, secondary, index);
             match self.ids.get(&id) {
-                Some(&existing) if self.parsed[existing].item.attributes != attributes => {
+                Some(&existing)
+                    if (self.parsed[existing].item.attributes ^ attributes)
+                        & !self.attributes.pronunciation_guessed
+                        != 0 =>
+                {
                     index += 1;
                 }
                 _ => break,
@@ -639,6 +664,23 @@ impl Processor<'_> {
         })
     }
 
+    /// The key that puts the items a compound can end in, best first: nouns before other
+    /// words, and verbs last. Python: `reference_order`.
+    fn reference_order(&self, index: usize) -> (bool, u8, i32) {
+        let item = &self.parsed[index].item;
+        let part_of_speech = match (item.primary_pos.as_str(), item.secondary_pos.as_str()) {
+            ("Noun", "") => 0,
+            ("Noun", _) => 1,
+            ("Verb", _) => 3,
+            _ => 2,
+        };
+        (
+            item.attributes & self.attributes.dummy != 0,
+            part_of_speech,
+            item.index,
+        )
+    }
+
     /// Reads a line with a `Ref:` or `Roots:` chunk.
     /// Python: `_process_late_entries`, for one entry.
     fn late_entry(&mut self, word: &str, metadata: &Metadata) -> Result<(), Error> {
@@ -658,20 +700,20 @@ impl Processor<'_> {
         let Some(roots) = metadata.roots else {
             return Ok(());
         };
-        let (primary, _) = pos_data(metadata.pos, word)?;
-        let item = match self.ids.get(&format!("{word}_{primary}")) {
+        let (primary, secondary) = pos_data(metadata.pos, word)?;
+        let item = match self.ids.get(&item_id(word, primary, secondary, 0)) {
             Some(&item) => item,
             None => {
                 let parsed = self.parse_item(word, metadata)?;
                 self.add(parsed)
             }
         };
-        let root = roots.replace('-', "");
+        let root = turkish::normalize_circumflex(&roots.replace('-', ""));
         let last = roots.split_once('-').map_or(roots, |(_, last)| last);
         let referenced = self
             .lemmas
             .get(last)
-            .and_then(|items| items.iter().min_by_key(|&&i| self.parsed[i].item.index));
+            .and_then(|items| items.iter().min_by_key(|&&i| self.reference_order(i)));
         let (primary, secondary) = {
             let item = &self.parsed[item].item;
             (item.primary_pos.clone(), item.secondary_pos.clone())
@@ -689,7 +731,13 @@ impl Processor<'_> {
         attributes |= self.parsed[item].item.attributes & (a.ext | a.vulgar);
         attributes |= a.dummy;
         attributes &= !a.voicing;
-        let index = i32::from(self.ids.contains_key(&format!("{root}_{primary}")));
+        let mut index = 0;
+        while self
+            .ids
+            .contains_key(&item_id(&root, &primary, &secondary, index))
+        {
+            index += 1;
+        }
         self.add(Parsed {
             item: Item {
                 id: item_id(&root, &primary, &secondary, index),
@@ -710,14 +758,9 @@ impl Processor<'_> {
 }
 
 /// Reads the items of a dictionary's text. A malformed line is an error.
-pub(crate) fn read(
-    text: &str,
-    attributes: &RootAttributes,
-    secondary_names: &HashMap<String, String>,
-) -> Result<Dictionary, Error> {
+pub(crate) fn read(text: &str, attributes: &RootAttributes) -> Result<Dictionary, Error> {
     Processor {
         attributes,
-        secondary_names,
         parsed: Vec::new(),
         items: Vec::new(),
         ids: HashMap::new(),
@@ -774,12 +817,13 @@ impl<'a> Stems<'a> {
             "vImplicitRecipRoot_S"
         } else if has(a.reflexive) {
             "vImplicitReflexRoot_S"
+        } else if has(a.compound_p3sg_root) {
+            "nounCompoundRoot_S"
         } else {
             match (item.primary_pos.as_str(), item.secondary_pos.as_str()) {
                 ("Noun", "Prop" | "Email" | "Url" | "HashTag" | "Mention") => "nounProper_S",
                 ("Noun", "Abbrv") => "nounAbbrv_S",
                 ("Noun", "Emoticon" | "RomanNumeral") => "nounNoSuffix_S",
-                ("Noun", _) if has(a.compound_p3sg_root) => "nounCompoundRoot_S",
                 ("Noun", _) => "noun_S",
                 ("Adj", _) => "adjectiveRoot_ST",
                 ("Pron", "Pers") => "pronPers_S",
@@ -944,7 +988,10 @@ impl<'a> Stems<'a> {
                 };
                 *letter = voiced;
                 modified &= !LAST_LETTER_VOICELESS_STOP;
-                original |= EXPECTS_CONSONANT;
+                // A name keeps its last letter before an apostrophe: "Kürdü", "Kürt'ü".
+                if item.secondary_pos != "Prop" {
+                    original |= EXPECTS_CONSONANT;
+                }
                 modified |= EXPECTS_VOWEL | CANNOT_TERMINATE;
             } else if bit == a.doubling {
                 let Some(&last) = letters.last() else {
@@ -1068,7 +1115,6 @@ impl<'a> Stems<'a> {
                 let modified = match id {
                     "birbiri_Pron_Quant" => "birbir",
                     "çoğu_Pron_Quant" => "çok",
-                    "öbürü_Pron_Quant" => "öbürü",
                     _ => "birçok",
                 };
                 vec![
@@ -1101,7 +1147,7 @@ pub(crate) struct Additions {
 /// they're read. Python: `MorphAnalyzer.add_dictionary`.
 pub(crate) fn additions(text: &str, lexicon: &Lexicon, graph: &Graph) -> Result<Additions, Error> {
     let attributes = RootAttributes::new(&lexicon.root_attributes)?;
-    let dictionary = read(text, &attributes, &lexicon.secondary_pos_names)?;
+    let dictionary = read(text, &attributes)?;
     let generator = Stems::new(graph, &attributes);
     let new: Vec<usize> = dictionary
         .items

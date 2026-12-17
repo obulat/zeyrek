@@ -73,10 +73,10 @@ abidevî
 abis
 abiye
 abla
-ablak [P:Adj; A:NoVoicing]
+ablak [P:Adj]
 ablatif
 ablatya
-ablavut [P:Adj]
+ablavut [P:Adj; A:NoVoicing]
 abli
 abluka
 abo [P:Interj]
@@ -99,7 +99,7 @@ abstre [P:Adj]
 absürt [P:Adj; A:NoVoicing]
 abu [P:Interj]
 abuhava
-abuk [P:Adj]
+abuk [P:Adj; A:NoVoicing]
 abuk [P:Dup;A:NoVoicing, NoSuffix]
 abuli
 abullabut [P:Adj; A:NoVoicing]
@@ -133,9 +133,9 @@ acımak
 acımasız [P:Adj]
 acımasız [P:Adv]
 acımık
-acımtırak [P:Adj; A:NoVoicing]
+acımtırak [P:Adj]
 acınmak
-acırak [P:Adj;A:NoVoicing]
+acırak [P:Adj]
 acırga
 acibe
 acil [P:Adj]
@@ -146,7 +146,7 @@ aciz [A:LastVowelDrop]
 âciz [P:Adv]
 âcizane [P:Adv]
 acube
-acul [P:Adj]
+acul [P:Adj; A:InverseHarmony]
 acun
 acur
 acuze
@@ -162,7 +162,7 @@ açı
 açık
 açık [P:Adj]
 açık [P:Adv]
-açıkağız
+açıkağız [A:LastVowelDrop]
 açıkçası [P:Adv]
 açıkgöz [P:Adj]
 açıklama
@@ -185,7 +185,6 @@ açma
 açmak
 açmaz
 ad
-ad [A:Doubling, InverseHarmony; Index:1]
 ada
 adabımuaşeret [A:NoVoicing]
 adacyo
@@ -247,7 +246,7 @@ aerobik
 aerodinamik
 aerodinamik [P:Adj]
 aeroloji
-aerolojik [P:Adj; A:NoVoicing]
+aerolojik [P:Adj]
 af [A:Doubling]
 afacan [P:Adj]
 afak [A:NoVoicing]
@@ -359,6 +358,7 @@ ağırlamak
 ağırlık
 ağırsamak
 ağırşak
+## Voiced, unlike in Zemberek 0.22.0: ağıdı.
 ağıt
 ağıtlama
 ağız [A:LastVowelDrop]
@@ -516,7 +516,7 @@ akıntı
 akıntıölçer
 akışkan [P:Adj]
 akide
-akik
+akik [A:NoVoicing]
 akil [P:Adj]
 akilane [P:Adv]
 akim [P:Adj]
@@ -640,7 +640,7 @@ aktüalite
 aktüalizm
 aktüel [P:Adj]
 aktüer
-aktüeryal [P:Adj]
+aktüeryal [P:Adj; A:InverseHarmony]
 akupunktur
 akur [P:Adj]
 akustik
@@ -651,7 +651,7 @@ akümülatör
 akva
 akvam
 akvarel
-akvarist
+akvarist [A:NoVoicing]
 akvaryum
 akyuvar
 akzambak
@@ -692,7 +692,7 @@ alamana
 alamerikan [P:Adj]
 alamet [A:NoVoicing]
 alametifarika
-alaminüt [P:Adj]
+alaminüt [P:Adj; A:NoVoicing]
 alan
 alarga
 alarga [P:Adv]
@@ -747,7 +747,6 @@ alelumum [P:Adv]
 alelusul [P:Adv]
 alem
 âlem
-âlem [P:Pron]
 alemdar
 âlemşümul [P:Adj; A:InverseHarmony]
 alenen [P:Adv]
@@ -768,7 +767,7 @@ alfa
 alfabe
 alfabetik [P:Adj]
 alfaterapi
-alfenit
+alfenit [A:NoVoicing]
 alg [A:InverseHarmony]
 algarina
 algı
@@ -997,7 +996,7 @@ ampütasyon
 amudi [P:Adj]
 amudufıkari
 amut
-amyant
+amyant [A:NoVoicing]
 an [P:Noun, Time]
 ana
 ana [P:Adj]
@@ -1020,6 +1019,7 @@ anahtarlamak
 anakonda
 anakronik [P:Adj]
 anakronizm
+## Without InverseHarmony, unlike in Zemberek 0.22.0, where "analiz" is read as a form of this too.
 anal [P:Adj]
 anal [P:Adv]
 analist [A:NoVoicing]
@@ -1059,13 +1059,13 @@ anbean [P:Adv]
 anca [P:Adv]
 ancak [P:Adv]
 ancak [P:Conj]
-anchorman
+anchorman [Pr:enkırmen]
 ançüez
 andaç
 andante [P:Adv]
 andantino [P:Adv]
 andaval [P:Adj]
-andezit
+andezit [A:NoVoicing]
 andıç
 andık
 andırış
@@ -1073,7 +1073,7 @@ andırışmak
 andırmak
 andız
 andropoz
-androsefal [P:Adj]
+androsefal [P:Adj; A:InverseHarmony]
 anekdot [A:NoVoicing]
 anele
 anemi
@@ -1097,7 +1097,7 @@ angora [P:Adj]
 angström
 angudi
 angudi [P:Adj]
-angut [P:Adj]
+angut [P:Adj; A:NoVoicing]
 anha [P:Dup]
 anhidrit [A:NoVoicing]
 anı
@@ -1223,15 +1223,15 @@ antisiklon
 antitez
 antitoksik
 antitoksin
-antitonal [P:Adj]
-antiviral [P:Adj]
+antitonal [P:Adj; A:InverseHarmony]
+antiviral [P:Adj; A:InverseHarmony]
 antlaşma
 antlaşmak
 antoloji
 antolojik [P:Adj]
 antosiyanin
 antrakt [A:NoVoicing]
-antrasit
+antrasit [A:NoVoicing]
 antre
 antrenman
 antrenör
@@ -1245,7 +1245,7 @@ antropolojik [P:Adj]
 antropomorfizm
 antroponim
 antroposantrizm
-antropozoik [P:Adj]
+antropozoik [P:Adj; A:NoVoicing]
 antrparantez [P:Adv]
 anut [P:Adj]
 anüri
@@ -1339,7 +1339,7 @@ arap [P:Adj]
 arapsaçı [A:CompoundP3sg; Roots:arap-saç]
 ararot [A:NoVoicing]
 arasta
-araşit
+araşit [A:NoVoicing]
 araştırı
 araştırma
 araştırmak
@@ -1412,7 +1412,7 @@ arka [P:Adj]
 arkabahçe
 arkaç
 arkadaş
-arkaik [P:Adj]
+arkaik [P:Adj; A:NoVoicing]
 arkaizm
 arkalamak
 arkalıç
@@ -1655,8 +1655,7 @@ aşhane
 aşı
 aşı [P:Adj]
 âşık
-âşık [A:NoVoicing; Index:1]
-aşık [A:NoVoicing]
+aşık
 âşıkane [P:Adj]
 âşıkane [P:Adv]
 âşıktaş
@@ -1676,7 +1675,7 @@ aşırmak
 aşırmasyon
 aşırtı
 aşırtma
-aşıt
+aşıt [A:NoVoicing]
 aşikâr [P:Adj]
 aşikâre [P:Adv]
 aşina [P:Adj]
@@ -1933,7 +1932,7 @@ ayrıt [A:NoVoicing]
 ayrıyeten [P:Adv]
 aysar [P:Adj]
 aysberg
-aysfilt
+aysfilt [A:NoVoicing]
 ayşekadın
 aytışmak
 ayva
@@ -1987,10 +1986,10 @@ azman [P:Adj]
 azmetmek [A:Voicing, Aorist_A]
 aznavur
 aznif
-azoik
-azoik [P:Adj]
-azol
-azonal
+azoik [A:NoVoicing]
+azoik [P:Adj; A:NoVoicing]
+azol [A:InverseHarmony]
+azonal [A:InverseHarmony]
 azot [A:NoVoicing]
 azotlamak
 azotometre
@@ -2328,7 +2327,7 @@ bari [P:Interj]
 barikat [A:NoVoicing]
 barikatlamak
 barisfer
-barit
+barit [A:NoVoicing]
 baritin
 bariton
 bariyer
@@ -2459,11 +2458,11 @@ başkaldırı
 başkaldırmak
 başkan
 başkarakter
-başkası [P:Pron]
+## No pronoun "başkası", unlike in Zemberek 0.22.0: the treebanks have the noun of "başka".
 başkâtip
 başkemancı
 başkent [A:NoVoicing]
-başkesit
+başkesit [A:NoVoicing]
 başkilise
 başkişi
 başkomutan
@@ -2596,7 +2595,6 @@ bayılmak
 bayındır [P:Adj]
 bayır
 bayırlaş
-## P3sgWithoutS, unlike in Zemberek, which has "bayii" as a word of its own.
 bayi [A:P3sgWithoutS]
 baykuş
 baylan [P:Adj]
@@ -2617,13 +2615,12 @@ baytar
 baz
 baz [P:Adj]
 baza
-bazal [P:Adj]
+bazal [P:Adj; A:InverseHarmony]
 bazalt [A:NoVoicing]
 bazen [P:Adv]
 bazı [P:Adj]
 bazı [P:Det]
 bazı [P:Pron,Quant]
-bazısı [P:Pron]
 bazidiyospor
 bazik [P:Adj]
 bazilika
@@ -2949,7 +2946,7 @@ beyin [A:LastVowelDrop]
 beyincik
 beyinorağı
 beyinsiz [P:Adj]
-beyit [A:LastVowelDrop]
+beyit [A:LastVowelDrop, NoVoicing]
 beyiye
 beylerbeyi [A:CompoundP3sg; Roots:beyler-bey]
 beylik
@@ -2978,7 +2975,7 @@ bezgi
 bezgin [P:Adj]
 bezik
 bezilmek
-bezir [A:LastVowelDrop]
+bezir
 bezirgân
 bezirgânbaşı
 bezirlemek
@@ -3009,7 +3006,7 @@ bıngıl [P:Dup]
 bıngıldak
 bıngıldamak
 bırakım
-bırakıt
+bırakıt [A:NoVoicing]
 bırakmak
 bıyık
 bızbız
@@ -3193,11 +3190,10 @@ birikim
 birikinti
 birikmek
 biriktirim
-birileri [P:Pron]
 birim
 birincasıf
 birincil [P:Adj]
-birkaç [P:Adj]
+birkaç [P:Adj; A:NoVoicing]
 birkaç [P:Det]
 birkaçı [P:Pron, Quant]
 birlemek
@@ -3390,7 +3386,7 @@ borak [P:Adj; A:NoVoicing]
 boraks
 boran
 borani
-borasit
+borasit [A:NoVoicing]
 borat [A:NoVoicing]
 borazan
 borazancıbaşı [A:CompoundP3sg; Roots:borazancı-baş]
@@ -3787,7 +3783,7 @@ büyükbaba
 büyükbaş
 büyükelçi
 büyüksemek
-büyükşehir
+büyükşehir [A:LastVowelDrop]
 büyülemek
 büyülteç
 büyültmek
@@ -3835,7 +3831,6 @@ camgöbeği [P:Adj; A:CompoundP3sg; Roots:cam-göbek]
 camgöz
 camgüzeli
 camız
-## P3sgWithoutS, unlike in Zemberek, which has "camii" as a word of its own.
 cami [A:P3sgWithoutS]
 cami [P:Adj]
 camia
@@ -3921,7 +3916,7 @@ cebire
 cebren [P:Adv]
 cebretmek [A:Voicing, Aorist_A]
 cebrî [P:Adj]
-cebrinefis
+cebrinefis [A:LastVowelDrop]
 cebrinefs
 cebriye
 cedelleşmek
@@ -3939,7 +3934,7 @@ cehil [A:LastVowelDrop]
 cehit [A:Voicing, LastVowelDrop]
 cehre
 cehri
-ceht
+ceht [A:Voicing]
 ceket [A:NoVoicing]
 celâdet [A:NoVoicing]
 celâl [A:InverseHarmony]
@@ -4046,9 +4041,9 @@ cezire
 cezp [A:Voicing]
 cezrî [P:Adj]
 cezve
-change
+change [Pr:çeync]
 charter [Pr:çartır]
-chat
+chat [Pr:çet]
 cıbıl [P:Adj]
 cıbıldak [P:Adj]
 cıcık
@@ -4158,7 +4153,7 @@ cilasun
 cilban
 cilbent
 cildiye
-cillop [P:Adj]
+cillop [P:Adj; A:NoVoicing]
 cilt [A:Voicing]
 ciltlemek
 cilve
@@ -4262,7 +4257,6 @@ cümbür [P:Dup]
 cümbüş
 cümle
 cümle [P:Adj]
-cümle [P:Pron, Quant]
 cümlesi [P:Pron, Quant]
 cümleten [P:Adv]
 cümudiye
@@ -4481,7 +4475,7 @@ cüzzam
 çarşamba
 çarşı
 çasar
-çaşıt
+çaşıt [A:NoVoicing]
 çaşıtlamak
 çat
 çatak
@@ -4541,7 +4535,7 @@ cüzzam
 çehre
 çek
 çekberi
-çekçek
+çekçek [A:NoVoicing]
 çekecek
 çekek
 çekel
@@ -4958,7 +4952,6 @@ cüzzam
 çokbilmiş [P:Adj]
 çokbilmiş [P:Adv]
 çokgen
-çokları [P:Pron, Quant]
 çokluk [P:Adv]
 çoklukla [P:Adv]
 çokrağan
@@ -5004,7 +4997,7 @@ cüzzam
 çöküm
 çöküntü
 çöl
-çölyak
+çölyak [A:NoVoicing]
 çömçe
 çömelmek
 çömez
@@ -5114,7 +5107,7 @@ daimî [P:Adj]
 dair [P:Postp,PCDat]
 daire
 dairevi [P:Adj]
-dakik [P:Adj]
+dakik [P:Adj; A:NoVoicing]
 dakika [P:Adv]
 dakika [P:Noun]
 dakikasında [P:Adv]
@@ -5211,7 +5204,7 @@ danışman
 daniska [P:Adj]
 danişment
 danişment [P:Adj]
-dank [A:NoSuffix]
+dank [A:NoSuffix, NoVoicing]
 dans
 dansimetre
 danslı [P:Adj]
@@ -5634,7 +5627,7 @@ dermatoloji
 dermatolojik [P:Adj]
 dermek
 dermeyan [P:Adj]
-dermit
+dermit [A:NoVoicing]
 dernek
 derneşik [P:Adj]
 derogasyon
@@ -5662,7 +5655,7 @@ desibel
 desigram
 desikatör
 desilitre
-desimal
+desimal [A:InverseHarmony]
 desimetre
 desinatör
 desise
@@ -5670,7 +5663,7 @@ desister
 deskriptif [P:Adj]
 despot [A:NoVoicing]
 despot [P:Adj; A:NoVoicing]
-despotik [P:Adj;A:NoVoicing]
+despotik [P:Adj]
 despotizm
 dessas [P:Adj]
 destan
@@ -5829,7 +5822,7 @@ difteri
 diftong
 difüzyon
 diğer [P:Adj]
-diğeri [P:Pron]
+## No pronoun "diğeri", unlike in Zemberek 0.22.0: the treebanks have the noun of "diğer".
 diğerkâm [P:Adj]
 dijital [A:InverseHarmony]
 dijital [P:Adj; A:InverseHarmony]
@@ -5891,7 +5884,7 @@ dilmek
 dilsever [P:Adj]
 dilüviyum
 dimağ
-dimdik [P:Adj]
+dimdik [P:Adj; A:NoVoicing]
 dimdik [P:Adv]
 dimi
 diminuendo
@@ -5927,7 +5920,7 @@ dingildemek
 dingin [P:Adj]
 dinî [P:Adj]
 diniş
-dink
+dink [A:NoVoicing]
 dinlemek
 dinlence
 dinlenmek
@@ -5993,7 +5986,7 @@ disko
 diskotek
 diskur
 dispanser
-dispeç
+dispeç [A:NoVoicing]
 displazi
 disponibilite
 disprosyum
@@ -6059,7 +6052,7 @@ diyapozitif
 diyar
 diyarıgurbet [A:NoVoicing]
 diyastaz
-diyastol
+diyastol [A:InverseHarmony]
 diyatome
 diye [P:Postp,PCNom]
 diyet [A:NoVoicing]
@@ -6361,7 +6354,7 @@ dren
 drenaj
 dretnot [A:NoVoicing]
 drezin
-drog
+drog [A:NoVoicing]
 drosera
 dua
 duahan
@@ -6494,7 +6487,7 @@ dürülü [P:Adj]
 dürüm
 dürümlemek
 dürüst [P:Adj; A:NoVoicing]
-dürüşt [P:Adj]
+dürüşt [P:Adj; A:NoVoicing]
 düse
 düstur
 düş
@@ -6521,7 +6514,7 @@ düşüntülü [P:Adj]
 düşünüm
 düşünür
 düşürüm
-düşüt
+düşüt [A:NoVoicing]
 düttürü
 düttürü [P:Adj]
 düve
@@ -6530,7 +6523,7 @@ düven
 düver
 düvesime
 düvesimek
-düyek
+düyek [A:NoVoicing]
 düyun
 düz
 düz [P:Adj]
@@ -6727,17 +6720,17 @@ ehem [P:Adj; A:Doubling]
 ehemmiyet [A:NoVoicing]
 ehil [A:LastVowelDrop]
 ehlî [P:Adj]
-ehlibeyit [A:LastVowelDrop]
+ehlibeyit [A:LastVowelDrop, NoVoicing]
 ehlidil
 ehlihibre
 ehlikeyif [A:LastVowelDrop]
 ehlikitap [P:Adj]
 ehlisalip
-ehlisünnet [P:Adj]
+ehlisünnet [P:Adj; A:NoVoicing]
 ehlivukuf
 ehliyet [A:NoVoicing]
 ehliyetname
-ehlizevk [P:Adj]
+ehlizevk [P:Adj; A:NoVoicing]
 ehram
 ehven [P:Adj]
 ehvenişer
@@ -6823,7 +6816,7 @@ ekstra [P:Adv]
 ekstrafor
 ekstraksiyon
 ekstrakt [A:NoVoicing]
-ekstrasistol
+ekstrasistol [A:InverseHarmony]
 ekstre
 ekstrem [P:Adj]
 ekstremite
@@ -6838,7 +6831,7 @@ ektoderm
 ekü
 eküri
 ekvator
-ekvatoral
+ekvatoral [A:InverseHarmony]
 ekzotermik [P:Adj]
 el
 ela
@@ -7058,14 +7051,14 @@ ender [P:Adj]
 ender [P:Adv]
 enderun
 endikasyon
-endirekt [P:Adj]
+endirekt [P:Adj; A:NoVoicing]
 endişe
 endoderm
 endogami
 endokrin
 endokrinoloji
 endometriozis
-endoskop [A:NoVoicing]
+endoskop
 endoskopi
 endoskopik [P:Adj]
 endotel
@@ -7245,7 +7238,7 @@ eriyik
 erk
 erkân
 erkânıharbiyeiumumiye
-erkânıharp
+erkânıharp [A:Voicing, InverseHarmony]
 erke
 erkeç
 erkeçsakalı [A:CompoundP3sg; Roots:erkeç-sakal]
@@ -7284,7 +7277,7 @@ esasi [P:Adj]
 esatir
 esatirî [P:Adj]
 esbabımucibe
-esbak [P:Adj]
+esbak [P:Adj; A:NoVoicing]
 esbap
 esef
 eseme
@@ -7420,8 +7413,8 @@ etmek [A:Voicing, Aorist_A]
 etmen
 etnik [P:Adj]
 etnograf
-etnografik [A:NoVoicing]
-etnografik [P:Adj; A:NoVoicing]
+etnografik
+etnografik [P:Adj]
 etnografya
 etnolog
 etnoloji
@@ -7469,7 +7462,7 @@ eviye
 evkaf
 evlâ
 evlâdiyelik
-evlâdüıyal
+evlâdüıyal [A:InverseHarmony]
 evlât
 evlek
 evleklemek
@@ -7558,9 +7551,9 @@ fahrî
 fahriye
 fahte
 fahur [P:Adj]
-faik [P:Adj]
+faik [P:Adj; A:NoVoicing]
 faikıyet [A:NoVoicing]
-faikiyet
+faikiyet [A:NoVoicing]
 fail [P:Adj]
 failimuhtar [P:Adj]
 faiz
@@ -7657,14 +7650,14 @@ farzımuhal [A:InverseHarmony]
 farzımuhal [P:Adv]
 fasa [P:Dup]
 fasarya [P:Adj]
-faset
+faset [A:NoVoicing]
 fasıl [A:LastVowelDrop]
 fasıla
 fasih [P:Adj]
 fasih [P:Adv]
 fasikül
 fasile
-fasit [P:Adj; A:NoVoicing]
+fasit [P:Adj]
 faska
 fasletmek [A:Voicing, Aorist_A]
 fason
@@ -7691,7 +7684,7 @@ favori [P:Adj]
 fay
 fayans
 fayda
-fayrap
+fayrap [A:NoVoicing]
 fayton
 faz
 fazıl [P:Adj]
@@ -7730,7 +7723,7 @@ felâh
 felâket [A:NoVoicing]
 felâketzede
 felç [A:Voicing]
-feldmareşal
+feldmareşal [A:InverseHarmony]
 feldspat [A:NoVoicing]
 felek
 felekiyat [A:NoVoicing]
@@ -7754,7 +7747,7 @@ fennî [P:Adj]
 fenol [A:InverseHarmony]
 fenoloji
 fenomen
-fenomenal [P:Adj]
+fenomenal [P:Adj; A:InverseHarmony]
 fenomenizm
 fenomenoloji
 fent [A:Voicing]
@@ -7961,7 +7954,7 @@ filarizlemek
 filârizlemek
 filârmoni
 filârmonik
-filatelist
+filatelist [A:NoVoicing]
 filbahar
 filbahri
 fildekoz
@@ -8015,7 +8008,7 @@ fingirdek [P:Adj]
 fingirdemek
 fingirdeşmek
 finiş
-fink
+fink [A:NoVoicing]
 fino
 firak [A:NoVoicing]
 firar
@@ -8033,7 +8026,7 @@ firketelemek
 firma
 firuze
 fisebilillâh
-fiskal [P:Adj]
+fiskal [P:Adj; A:InverseHarmony]
 fiske
 fiske [P:Adj]
 fiskelemek
@@ -8130,7 +8123,7 @@ fodla
 fodra
 fodul [P:Adj]
 fok
-fokstrot
+fokstrot [A:NoVoicing]
 fokur [P:Dup]
 fokurdak [P:Adj]
 fokurdamak
@@ -8141,7 +8134,7 @@ folat [A:NoVoicing]
 folk
 folklor
 folklorik [P:Adj]
-folklorist
+folklorist [A:NoVoicing]
 folyo
 fon
 fonda
@@ -8257,6 +8250,7 @@ frak
 fraksiyon
 frambuaz
 francala
+## Voiced, unlike in Zemberek 0.22.0: frangı.
 frank
 fransiyum
 frapan [P:Adj]
@@ -8288,7 +8282,7 @@ früktoz
 ftalat [A:NoVoicing]
 fuar
 fuaye
-fuel-oil
+fuel-oil [Pr:fyuloyil]
 fuhuş [A:LastVowelDrop]
 fujer
 fukara [P:Adj]
@@ -8325,7 +8319,7 @@ fütürist [P:Adj;A:NoVoicing]
 fütürizm
 fütürolog
 fütüroloji
-fütüvvet
+fütüvvet [A:NoVoicing]
 füze
 füzeatar
 füzelemek
@@ -8359,7 +8353,7 @@ gaflet [A:NoVoicing]
 gafur [P:Adj]
 gag
 gaga
-gagaburun
+gagaburun [A:LastVowelDrop]
 gagalamak
 gâh [P:Adv]
 gâhi [P:Adv]
@@ -8406,7 +8400,7 @@ gama
 gamaglobülin
 gamba
 gambot [A:NoVoicing]
-gamet
+gamet [A:NoVoicing]
 gammaz [P:Adj]
 gammazlamak
 gamsele
@@ -8476,7 +8470,7 @@ gato
 gauss
 gavot [A:NoVoicing]
 gâvur [P:Adj]
-gayakol
+gayakol [A:InverseHarmony]
 gaybubet [A:NoVoicing]
 gayda
 gaye
@@ -8674,7 +8668,7 @@ genleşmeölçer
 genlik
 genom
 genosit
-genotip
+genotip [A:NoVoicing]
 gensoru
 genzek [P:Adj]
 genzel [P:Adj]
@@ -8733,7 +8727,7 @@ germen
 gerontoloji
 gerundium
 gerzek [P:Adj]
-gestalt
+gestalt [A:NoVoicing]
 gestapo
 getiri
 getirim
@@ -8862,7 +8856,7 @@ gizlemek
 gizli [P:Adj]
 glâdyatör
 glâse
-glasnost
+glasnost [A:NoVoicing]
 glâsyolog
 glâsyoloji
 glâyöl
@@ -9411,7 +9405,6 @@ haiz [P:Adj]
 haje
 hak [A:Doubling]
 hak [P:Adj; A:Doubling]
-hak [P:Noun; A:Doubling, InverseHarmony ; Index:1]
 hakan
 hakaret [A:NoVoicing]
 hakaretamiz [P:Adj]
@@ -9472,7 +9465,7 @@ hâletinez
 haletiruhiye
 haletmek [A:Voicing, Aorist_A]
 halfa
-half-time
+half-time [Pr:halftaym]
 halhal
 halı
 haliç
@@ -9558,7 +9551,7 @@ hançere
 hançerlemek
 handan [P:Adj]
 hande
-handikap
+handikap [A:NoVoicing]
 handiyse [P:Adv]
 hane
 hanedan
@@ -9580,7 +9573,7 @@ hani [P:Adv]
 hanidir
 hantal [P:Adj]
 hanuman
-hanut
+hanut [A:NoVoicing]
 hanüman
 hap
 hapaz
@@ -9672,7 +9665,7 @@ hars
 hart [P:Adv]
 harta
 hartadak [P:Adv]
-harttadak
+harttadak [A:NoVoicing]
 hartuç
 has [P:Adj]
 hasa
@@ -9682,7 +9675,7 @@ hasbelkader [P:Adv]
 hasbetenlillâh
 hasbıhâl [A:InverseHarmony]
 hasbî
-hasbihâl
+hasbihâl [A:InverseHarmony]
 hasebiyle [P:Adv]
 haseki
 hasekiküpesi [A:CompoundP3sg; Roots:haseki-küpe]
@@ -9724,7 +9717,7 @@ hasut [P:Adj]
 hâşâ [P:Interj]
 haşarat [A:NoVoicing, ImplicitPlural]
 haşarı [P:Adj]
-haşat [P:Adj]
+haşat [P:Adj; A:NoVoicing]
 haşefe
 haşerat [A:NoVoicing]
 haşere
@@ -9793,7 +9786,7 @@ havlu
 havra
 havsala
 havuç
-havut
+havut [A:NoVoicing]
 havuz
 havuzlamak
 havvaanaeli [A:CompoundP3sg; Roots:havvaana-el]
@@ -9839,7 +9832,7 @@ hayırdua
 hayırhah [P:Adj]
 hayırperver [P:Adj]
 hayırsever [P:Adj]
-hayıt
+hayıt [A:NoVoicing]
 hayız [A:LastVowelDrop]
 haykırı
 haykırmak
@@ -9930,7 +9923,7 @@ helik
 helikoit
 helikon
 helikopter
-heliport
+heliport [A:NoVoicing]
 helis
 helke
 hellim
@@ -10001,7 +9994,7 @@ herifçioğlu [A:CompoundP3sg; Roots:herifçi-oğul]
 herik
 herk
 herkes [P:Pron, Quant]
-hermafrodit
+hermafrodit [A:NoVoicing]
 hermetik [P:Adj]
 hertz
 herze
@@ -10040,7 +10033,7 @@ hıçkırık
 hıçkırmak
 hıdiv
 hıdrellez
-hıfız
+hıfız [A:LastVowelDrop]
 hıfz
 hıfzıssıhha
 hık
@@ -10113,7 +10106,7 @@ hiçbiri [P:Pron,Quant]
 hiçlemek
 hiçten [P:Adj]
 hiçten [P:Adv]
-hidatit
+hidatit [A:NoVoicing]
 hidayet [A:NoVoicing]
 hiddet [A:NoVoicing]
 hidiv
@@ -10158,7 +10151,7 @@ hidroskopi
 hidrostatik
 hidrostatik [P:Adj]
 hidroterapi
-hidrotermal
+hidrotermal [A:InverseHarmony]
 hidrozol [A:InverseHarmony]
 hidrür
 higrofil [P:Adj]
@@ -10179,7 +10172,7 @@ hikmet [A:NoVoicing]
 hikmetihuda
 hilâf
 hilâfet [A:NoVoicing]
-hilafıhakikat [P:Adj]
+hilafıhakikat [P:Adj; A:NoVoicing, InverseHarmony]
 hilâl [A:InverseHarmony]
 hilalî [P:Adj]
 hilat [A:InverseHarmony]
@@ -10228,7 +10221,7 @@ hipotenüs
 hipotetik [P:Adj]
 hipotez
 hippi
-hirfet
+hirfet [A:NoVoicing]
 his [A:Doubling]
 hisar
 hisarbuselik
@@ -10385,7 +10378,7 @@ humus
 hun
 hunhar [P:Adj]
 huni
-hunnak
+hunnak [A:NoVoicing]
 hunriz [P:Adj]
 hupur [P:Dup]
 hurafe
@@ -10413,7 +10406,7 @@ huş
 huşu
 huşunet [A:NoVoicing]
 hutbe
-hutut
+hutut [A:NoVoicing]
 huy
 huylanmak
 huzur
@@ -10473,7 +10466,7 @@ hüsnüyusuf
 hüsnüzan [A:Doubling]
 hüsran
 hüsün [A:LastVowelDrop]
-hüthüt
+hüthüt [A:NoVoicing]
 hüvelbaki
 hüveyda [P:Adj]
 hüviyet [A:NoVoicing]
@@ -10497,7 +10490,7 @@ hüzme
 ılgım
 ılgın [P:Adj]
 ılgıncar
-ılgıt [P:Dup]
+ılgıt [P:Dup; A:NoVoicing]
 ılıca
 ılıcak [P:Adj]
 ılık [P:Adj]
@@ -10605,7 +10598,7 @@ hüzme
 ışkırlak
 ıştır
 ıtır
-ıtlak
+ıtlak [A:NoVoicing]
 ıtrah
 ıtrî
 ıtriyat [A:NoVoicing, ImplicitPlural]
@@ -10621,7 +10614,7 @@ hüzme
 ıztırar
 iade
 iadeiitibar
-iadeiziyaret
+iadeiziyaret [A:NoVoicing]
 iane
 iare
 iaşe
@@ -10854,7 +10847,7 @@ ikindiyin [P:Adv]
 ikircik
 ikircil [P:Adj]
 ikircim
-ikitek
+ikitek [A:NoVoicing]
 ikiyüzlü [P:Adj]
 ikiz [P:Adj]
 ikizkenar [P:Adj]
@@ -10972,7 +10965,7 @@ ilmek
 ilmek [P:Noun]
 ilmeklemek
 ilmî [P:Adj]
-ilmiahlak
+ilmiahlak [A:NoVoicing]
 ilmihâl [A:InverseHarmony]
 ilmik
 ilmiklemek
@@ -11131,7 +11124,7 @@ inildemek
 inilemek
 inilti
 inisiyatif
-inisyal
+inisyal [A:InverseHarmony]
 inkâr
 inkıbaz
 inkılâp
@@ -11204,7 +11197,7 @@ intişar
 intizam
 intizar
 intörn
-intranet
+intranet [A:NoVoicing]
 inzal [A:InverseHarmony]
 inzibat [A:NoVoicing]
 inzibatî
@@ -11322,7 +11315,7 @@ ismen [P:Adv]
 ismet [A:NoVoicing]
 isnaden [P:Adv]
 isnat
-isot
+isot [A:NoVoicing]
 ispalya
 ispanya
 ispanyolet [A:NoVoicing]
@@ -11395,7 +11388,7 @@ istihkak [A:NoVoicing]
 istihkâm
 istihkar
 istihlâk [A:InverseHarmony]
-istihraç [A:InverseHarmony]
+istihraç
 istihsal [A:InverseHarmony]
 istihza
 istihzar
@@ -11430,7 +11423,7 @@ istinga
 istinkâf
 istinsah
 istintaç
-istintak
+istintak [A:NoVoicing]
 istirahat [A:InverseHarmony]
 istirdat
 istirham
@@ -11467,7 +11460,7 @@ işgüder
 işgüzar [P:Adj]
 işitim
 işitmek
-işkâl
+işkâl [A:InverseHarmony]
 işkembe
 işkence
 işkil
@@ -11718,7 +11711,7 @@ jüt
 jüt [P:Adj]
 kaba
 kaba [P:Adj]
-kababurun
+kababurun [A:LastVowelDrop]
 kabadayı [P:Adj]
 kabahat [A:InverseHarmony]
 kabak
@@ -11890,7 +11883,6 @@ kaim [P:Adj]
 kaime
 kâin [P:Adj]
 kâinat [A:NoVoicing]
-kâinat [P:Pron]
 kaju
 kak
 kak [P:Adj]
@@ -12020,9 +12012,8 @@ kalori
 kalorifer
 kalorimetre
 kalorimetri
-kalotip
+kalotip [A:NoVoicing]
 kalp [A:Voicing, InverseHarmony]
-kalp [A:Voicing; Index:1]
 kalp [P:Adj; A:NoVoicing]
 kalpak
 kalpazan
@@ -12159,7 +12150,7 @@ kantite
 kantiyane
 kanto
 kanton
-kantonit
+kantonit [A:NoVoicing]
 kânun
 kânunen [P:Adv]
 kanunî
@@ -12263,7 +12254,7 @@ karabina
 karabinyer
 karaborsa
 karabuğday
-karabulut
+karabulut [A:NoVoicing]
 karaburçak
 karaca
 karacaot [A:NoVoicing]
@@ -12535,7 +12526,7 @@ kasınç
 kasıntı
 kasır [A:LastVowelDrop]
 kasırga
-kasıt [A:LastVowelDrop]
+kasıt [A:LastVowelDrop, NoVoicing]
 kaside
 kasidehan
 kasis
@@ -12590,7 +12581,6 @@ kaşmir
 kaşmir [P:Adj]
 kaşpusiye
 kat
-kat [A:InverseHarmony; Index:1]
 katabolizma
 katafalk [A:NoVoicing]
 katafot [A:NoVoicing]
@@ -12615,8 +12605,8 @@ katavaşya
 katbekat [P:Adv]
 katedral [A:InverseHarmony]
 kategori
-kategorik [A:NoVoicing]
-kategorik [P:Adj; A:NoVoicing]
+kategorik
+kategorik [P:Adj]
 kategorik [P:Adv]
 kategorize [P:Adj]
 kateter
@@ -12712,7 +12702,7 @@ kavurmak [A:LastVowelDrop]
 kavuşmak
 kavuştak
 kavuşum
-kavut
+kavut [A:NoVoicing]
 kavuz
 kavzamak
 kay [A:Doubling]
@@ -12920,7 +12910,7 @@ keloğlan
 kem [P:Adj]
 kemakân [P:Adv]
 kemal [A:InverseHarmony]
-kemaliafiyet
+kemaliafiyet [A:NoVoicing]
 keman
 kemane
 kemanî
@@ -12959,7 +12949,7 @@ kendisince [P:Adv]
 kene
 kenef
 kenef [P:Adj]
-kenet
+kenet [A:NoVoicing]
 kenetlemek
 kenevir
 kenevir [P:Adj]
@@ -12974,7 +12964,7 @@ kepaze [P:Adj]
 kepbastı
 kepçe
 kepçe [P:Adj]
-kepçeburun
+kepçeburun [A:LastVowelDrop]
 kepçelemek
 kepek
 kepenek
@@ -13069,7 +13059,7 @@ kestane
 kestere
 kestirim
 kestirmeden [P:Adv]
-kesyap
+kesyap [A:NoVoicing]
 keş [P:Adj]
 keşen
 keşfetmek [A:Voicing, Aorist_A]
@@ -13155,7 +13145,7 @@ kılkapan
 kılkıran
 kılkuyruk
 kılmak
-kılükal
+kılükal [A:InverseHarmony]
 kımıl
 kımıldamak
 kımıltı
@@ -13389,8 +13379,8 @@ kızılkök
 kızılkurt
 kızılkuyruk
 kızılötesi
-kızılşap
-kızılşap [P:Adj]
+kızılşap [A:NoVoicing]
+kızılşap [P:Adj; A:NoVoicing]
 kızıltı
 kızıltı [P:Adj]
 kızılyaprak
@@ -13450,7 +13440,6 @@ kim [P:Pron,Ques]
 kimi [P:Det]
 kimi [P:Pron, Quant]
 kimileyin [P:Adv]
-kimisi [P:Pron]
 kimlik
 kimono
 kimse
@@ -13495,7 +13484,7 @@ kiriş
 kirişhane
 kirişlemek
 kirizmalamak
-kirkit
+kirkit [A:NoVoicing]
 kirletmek
 kirlihanım
 kirloş [P:Adj]
@@ -13549,6 +13538,7 @@ klâvye
 kleptoman
 kleptomani
 klerikalizm
+## Voiced, unlike in Zemberek 0.22.0: kliği.
 klik [A:Voicing]
 klima
 klimatolog
@@ -13673,7 +13663,7 @@ kolbastı
 kolbaşı
 kolçak
 koldaş
-koledok
+koledok [A:NoVoicing]
 kolej
 koleksiyon
 kolektif [P:Adj]
@@ -13703,7 +13693,7 @@ kolombiyum
 kolon
 koloni
 kolonya
-kolonyal [P:Adj]
+kolonyal [P:Adj; A:InverseHarmony]
 kolonyalamak
 kolonyalist [A:NoVoicing]
 kolonyalizm
@@ -13758,11 +13748,11 @@ komplike [P:Adj]
 kompliman
 komplo
 komponent [A:NoVoicing]
-kompost
+kompost [A:NoVoicing]
 komposto
 kompoze [P:Adj]
 kompozisyon
-kompozit [P:Adj]
+kompozit [P:Adj; A:NoVoicing]
 kompozitör
 komprador
 kompres
@@ -13814,7 +13804,7 @@ koni [P:Adj]
 konik
 konik [P:Adj]
 konje
-konjonktivit
+konjonktivit [A:NoVoicing]
 konjonktür
 konkasör
 konkav [P:Adj]
@@ -13844,7 +13834,7 @@ konsil
 konsol
 konsolidasyon
 konsolide [P:Adj]
-konsolit
+konsolit [A:NoVoicing]
 konsolos
 konsoloshane
 konsomasyon
@@ -13921,7 +13911,7 @@ kopanaki
 koparan
 kopça
 kopçalamak
-kopek
+kopek [A:NoVoicing]
 kopil
 kopkoyu [P:Adj]
 kopmak
@@ -14162,7 +14152,7 @@ kramp [A:NoVoicing]
 krampon
 kraniyoloji
 kraniyolojik [P:Adj]
-krank
+krank [A:NoVoicing]
 krater
 kravat [A:NoVoicing]
 kravl
@@ -14416,7 +14406,7 @@ kurumak
 kuruntu
 kurusıkı
 kuruş
-kurut
+kurut [A:NoVoicing]
 kurutaç
 kurutmaç
 kurya
@@ -14681,19 +14671,19 @@ lahmacun
 lahos
 lahuraki [P:Adj]
 lahurî
-lahut
-lahut [P:Adj]
+lahut [A:NoVoicing]
+lahut [P:Adj; A:NoVoicing]
 lahutî
 lahza
 lahzada [P:Adv]
-laik [P:Adj]
+laik [P:Adj; A:NoVoicing]
 lain [P:Adj]
 laisizm
 lak
 laka
 lakap
 lakaydi
-lakayıt [P:Adj]
+lakayıt [P:Adj; A:NoVoicing]
 lakayt [A:NoVoicing]
 lakayt [P:Adj; A:NoVoicing]
 lake [P:Adj]
@@ -14701,7 +14691,7 @@ lakerda
 lakırdı
 lakırtı
 lakin [P:Conj]
-laklak
+laklak [A:NoVoicing]
 laklaka
 laklakıyat [A:NoVoicing, ImplicitPlural]
 lakonik [P:Adj]
@@ -14731,7 +14721,7 @@ lame [P:Adj]
 lamekan
 lamel
 lamelif [P:Adj]
-laminant
+laminant [A:NoVoicing]
 laminarya
 lamise
 lan [P:Interj]
@@ -14755,7 +14745,7 @@ lapa
 lapçın
 lapina
 lappadak [P:Adv]
-laptop
+laptop [A:NoVoicing]
 larenjit [A:NoVoicing]
 larghetto
 larghetto [P:Adv]
@@ -14863,7 +14853,7 @@ lenfatizm
 lenfoma
 lenfosit [A:NoVoicing]
 lenger
-lengüist
+lengüist [A:NoVoicing]
 lengüistik
 lens
 lento
@@ -14931,7 +14921,7 @@ liflemek
 lift
 lig
 liga
-light [P:Adj]
+light [P:Adj; Pr:layt]
 lignin
 lika
 liken
@@ -14970,7 +14960,7 @@ lipaz
 lipit
 lipom
 lipoprotein
-liposuction
+liposuction [Pr:liposakşın]
 lipsos
 lir
 lira
@@ -14979,7 +14969,7 @@ lirik
 lirik [P:Adj]
 lirizm
 lisan
-lisanıhâl
+lisanıhâl [A:InverseHarmony]
 lisanımünasip
 lisani [P:Adj]
 lisaniyat [A:NoVoicing]
@@ -15004,7 +14994,7 @@ liva
 livar
 livata
 liyakat [A:InverseHarmony]
-lizol
+lizol [A:InverseHarmony]
 lizöz
 lob
 lobelya
@@ -15085,8 +15075,8 @@ lûtr [P:Adj; Ref:lutr_Adj]
 lüfer
 lügat [A:InverseHarmony]
 lügatçe
-lügol
-lüknet
+lügol [A:InverseHarmony]
+lüknet [A:NoVoicing]
 lüks
 lüks [P:Adj]
 lüksmetre
@@ -15095,7 +15085,7 @@ lümen
 lümensaat [A:InverseHarmony,InverseHarmony]
 lümpen
 lümpen [P:Adj]
-lünet
+lünet [A:NoVoicing]
 lüp
 lüpletmek
 lüpten [P:Adv]
@@ -15166,7 +15156,7 @@ maganda
 magazin
 magma
 magmatik [P:Adj]
-magnezit
+magnezit [A:NoVoicing]
 magnezyum
 magri
 mağara
@@ -15237,7 +15227,7 @@ mahpushane
 mahra
 mahrama
 mahreç
-mahrek
+mahrek [A:NoVoicing]
 mahrem [P:Adj]
 mahremiyet [A:NoVoicing]
 mahrukat [A:NoVoicing]
@@ -15283,7 +15273,7 @@ maka [P:Dup]
 makabil [A:LastVowelDrop]
 makadam
 makadamlamak
-makak
+makak [A:NoVoicing]
 makale
 makam
 makara
@@ -15384,7 +15374,7 @@ mamut [A:NoVoicing]
 mana
 manas
 manastır
-manat
+manat [A:NoVoicing]
 manca
 mancana
 mancınık
@@ -15430,7 +15420,7 @@ manita
 manivelâ
 mankafa [P:Adj]
 manken
-mankurt [P:Adj]
+mankurt [P:Adj; A:NoVoicing]
 manolya
 manometre
 mansap
@@ -15513,6 +15503,7 @@ markizet [A:NoVoicing]
 markka
 markör
 marley
+## Voiced, unlike in Zemberek 0.22.0: marmeladı.
 marmelât
 marn
 marnlamak
@@ -15564,8 +15555,8 @@ maskulen [P:Adj]
 maslahat [A:NoVoicing]
 maslahatgüzar
 maslak
-maslup [A:NoVoicing]
-maslup [P:Adj; A:NoVoicing]
+maslup
+maslup [P:Adj]
 masmavi [P:Adj]
 masnu [P:Adj]
 masnuat [A:NoVoicing, ImplicitPlural]
@@ -15599,7 +15590,7 @@ maşerî [P:Adj]
 maşlah
 maşrapa
 maşrık
-maşuk [P:Adj]
+maşuk [P:Adj; A:NoVoicing]
 maşuka
 mat [P:Adj]
 matador
@@ -15684,7 +15675,7 @@ mazi [P:Adj]
 mazlum [P:Adj]
 mazmun
 maznun
-mazohist
+mazohist [A:NoVoicing]
 mazoşist [A:NoVoicing]
 mazoşizm
 mazot [A:NoVoicing]
@@ -15720,8 +15711,8 @@ mecidit [A:NoVoicing]
 mecidiye
 meclis
 meclisara [P:Adj]
-meclup [A:NoVoicing]
-meclup [P:Adj; A:NoVoicing]
+meclup
+meclup [P:Adj]
 mecmu [P:Adj]
 mecmua
 mecnun [P:Adj]
@@ -15750,7 +15741,7 @@ medih
 medikal [P:Adj; A:InverseHarmony]
 meditasyon
 mediyastin
-medlul
+medlul [A:InverseHarmony]
 medlûl [A:InverseHarmony]
 medrese
 medüz
@@ -15763,8 +15754,8 @@ mefahir
 mefharet [A:NoVoicing]
 mefhum
 mefkûre
-mefluç [P:Adj; A:NoVoicing]
-mefret [P:Adj]
+mefluç [P:Adj]
+mefret [P:Adj; A:NoVoicing]
 mefruş [P:Adj]
 mefruşat [A:NoVoicing]
 mefsuh [P:Adj]
@@ -15788,7 +15779,7 @@ mehabet [A:NoVoicing]
 mehaz
 mehdî
 mehel
-mehil
+mehil [A:LastVowelDrop]
 mehle
 mehtap
 mehter
@@ -15815,18 +15806,18 @@ mektupüstü [A:CompoundP3sg; Roots:mektup-üst]
 mel [P:Dup]
 melaike
 melal [A:InverseHarmony]
-melamet
+melamet [A:NoVoicing]
 melamin
 melamin [P:Adj]
 melanet [A:NoVoicing]
-melanit
+melanit [A:NoVoicing]
 melankoli
 melankolik [P:Adj]
 melanurya
 melâs
 melek
 meleke
-melekût
+melekût [A:NoVoicing]
 melemek
 melengiç
 meles
@@ -15838,7 +15829,7 @@ melfufen [P:Adv]
 melhuz [P:Adj]
 melik
 melike
-melinit
+melinit [A:NoVoicing]
 melisa
 melodi
 melodik [P:Adj]
@@ -15846,7 +15837,7 @@ melodram
 melodram [P:Adj]
 melon [P:Adj]
 meltem
-melul [P:Adj]
+melul [P:Adj; A:InverseHarmony]
 melun [P:Adj]
 melül
 memalik
@@ -15947,7 +15938,7 @@ merdiven
 merdümgiriz [P:Adj]
 merek
 meres
-meret [P:Adj]
+meret [P:Adj; A:NoVoicing]
 mergup [P:Adj]
 merhaba
 merhale
@@ -15975,8 +15966,8 @@ merkezkaç [A:NoVoicing]
 merkezkaç [P:Adj; A:NoVoicing]
 merkezlemek
 merkum [P:Adj]
-merkûp [A:NoVoicing]
-merkûp [P:Adj; A:NoVoicing]
+merkûp
+merkûp [P:Adj]
 merlânos
 mermer
 mermer [P:Adj]
@@ -15987,7 +15978,7 @@ merserize [P:Adj]
 mersin
 mersiye
 mersiyehan
-mert [P:Adj]
+mert [P:Adj; A:Voicing]
 mertebe
 mertek
 meryemanaeldiveni
@@ -16048,11 +16039,11 @@ meşher
 meşhet
 meşhur [P:Adj]
 meşhut [P:Adj]
-meşihat [A:InverseHarmony, Doubling]
+meşihat [A:InverseHarmony]
 meşin
 meşin [P:Adj]
 meşk
-meşkûk [P:Adj]
+meşkûk [P:Adj; A:NoVoicing]
 meşkûr [P:Adj]
 meşrep
 meşru [P:Adj]
@@ -16129,8 +16120,8 @@ metropol [A:InverseHarmony]
 metropolit [A:NoVoicing]
 metropoliten [P:Adj]
 metroseksüel [P:Adj]
-metrûk [A:InverseHarmony]
-metruk [P:Adj]
+metrûk [A:NoVoicing]
+metruk [P:Adj; A:NoVoicing]
 metrûkât [A:NoVoicing]
 metruke [P:Adj]
 metrukiyet [A:NoVoicing]
@@ -16143,7 +16134,6 @@ mevhibe
 mevhibeiilâhiye
 mevhum [P:Adj]
 mevize
-## P3sgWithoutS, unlike in Zemberek, which has "mevkii" as a word of its own.
 mevki [A:P3sgWithoutS]
 mevkidaş
 mevkuf [P:Adj]
@@ -16163,13 +16153,13 @@ mevsuk [A:NoVoicing]
 mevsuk [P:Adj; A:NoVoicing]
 mevt
 mevta
-mevut [A:NoVoicing]
-mevut [P:Adj; A:NoVoicing]
+mevut
+mevut [P:Adj]
 mevzi
 mevziî [P:Adj]
 mevzu
 mevzuat [A:NoVoicing]
-mevzubahis [P:Adj]
+mevzubahis [P:Adj; A:LastVowelDrop]
 mevzun [P:Adj]
 mevzuubahis [A:LastVowelDrop]
 mevzuubahsetmek [A:Voicing, Aorist_A]
@@ -16210,7 +16200,7 @@ mezkûr [P:Adj]
 mezoderm
 mezon
 mezosfer
-mezozoik
+mezozoik [A:NoVoicing]
 mezozom
 mezra
 mezraa
@@ -16248,9 +16238,9 @@ mırmır
 mırmırık [P:Adj]
 mırnav
 mırra
-mısdak
+mısdak [A:NoVoicing]
 mısır
-mıskal
+mıskal [A:InverseHarmony]
 mıskala
 mısmıl [P:Adj]
 mısra
@@ -16374,7 +16364,7 @@ mimarî [P:Adj]
 mimik
 mimlemek
 mimoza
-minakop
+minakop [A:NoVoicing]
 minare
 minaregölgesi
 minber
@@ -16386,7 +16376,6 @@ mineral [A:InverseHarmony]
 mineral [P:Adj; A:InverseHarmony]
 mineralog
 mineraloji
-minerolog
 mineroloji
 mini [P:Adj]
 minibüs
@@ -16397,7 +16386,7 @@ minimal [P:Adj; A:InverseHarmony]
 minimetre
 minimini [P:Adj]
 minimum [P:Adj]
-mink
+mink [A:NoVoicing]
 minkale
 minnacık [P:Adj]
 minnet [A:NoVoicing]
@@ -16419,7 +16408,7 @@ miraç
 miralay
 miras
 mirasyedi
-mirat
+mirat [A:NoVoicing]
 mirî [P:Adj]
 mirim
 mirliva
@@ -16446,7 +16435,7 @@ miso
 mister
 mistik [P:Adj]
 mistisizm
-misvak
+misvak [A:NoVoicing]
 misyon
 misyoner
 mit
@@ -16538,7 +16527,7 @@ monist [A:NoVoicing]
 monist [P:Adj; A:NoVoicing]
 monitör
 monizm
-monoblok
+monoblok [A:NoVoicing]
 monogam [P:Adj]
 monogami
 monografi
@@ -16551,7 +16540,7 @@ monoray
 monoteist [A:NoVoicing]
 monoteist [P:Adj; A:NoVoicing]
 monoteizm
-monotip
+monotip [A:NoVoicing]
 monoton [P:Adj]
 monsenyör
 monşer [P:Adj]
@@ -16594,7 +16583,7 @@ morulâ
 morumtırak [P:Adj]
 mosmor [P:Adj]
 mostra
-motamot [P:Adj]
+motamot [P:Adj; A:NoVoicing]
 motamot [P:Adv]
 motel
 motif
@@ -16612,7 +16601,7 @@ motosiklet [A:NoVoicing]
 mototren
 motris
 motto
-mouse
+mouse [Pr:maus]
 mozaik
 mozaik [P:Adj]
 mozak
@@ -16636,7 +16625,7 @@ muahhar [P:Adj]
 muahharen [P:Adv]
 muakkip [P:Adj]
 mualla [P:Adj]
-muallâk [P:Adj]
+muallâk [P:Adj; A:NoVoicing]
 muallel [P:Adj]
 muallim
 muamelât [A:NoVoicing]
@@ -16791,6 +16780,7 @@ muhtıra
 muhzır
 muin
 muit
+## Voiced, unlike in Zemberek 0.22.0: mujiği.
 mujik
 mukaar [P:Adj]
 mukabele
@@ -16874,7 +16864,7 @@ murç [A:Voicing]
 murdar [P:Adj]
 muris [P:Adj]
 murt
-musaddak [P:Adj]
+musaddak [P:Adj; A:NoVoicing]
 musaffa [P:Adj]
 musahabe
 musahhih
@@ -16927,7 +16917,7 @@ mutasyon
 mutasyonist [A:NoVoicing]
 mutasyonist [P:Adj; A:NoVoicing]
 mutasyonizm
-mutat [P:Adj; A:NoVoicing]
+mutat [P:Adj]
 mutatabbip
 mutavaat [A:NoVoicing]
 mutavaat [P:Adj; A:NoVoicing]
@@ -16951,8 +16941,8 @@ mutlu [P:Adj]
 mutmain [P:Adj]
 mutsuz [P:Adj]
 muttali [P:Adj]
-muttarit [A:NoVoicing]
-muttarit [P:Adj; A:NoVoicing]
+muttarit
+muttarit [P:Adj]
 muttasıf [P:Adj]
 muttasıl [P:Adj]
 muttasıl [P:Adv]
@@ -16984,7 +16974,7 @@ muzafferane [P:Adv]
 muzafferiyet [A:NoVoicing]
 muzaheret [A:NoVoicing]
 muzahir
-muzdarip [P:Adj; A:NoVoicing]
+muzdarip [P:Adj]
 muzır [P:Adj]
 muzip [P:Adj]
 muzlim [P:Adj]
@@ -17300,8 +17290,8 @@ müstacelen [P:Adv]
 müstaceliyet [A:NoVoicing]
 müstafi [P:Adj]
 müstağni [P:Adj]
-müstahak [A:NoVoicing]
-müstahak [P:Adj; A:NoVoicing]
+müstahak [A:NoVoicing, Doubling]
+müstahak [P:Adj; A:NoVoicing, Doubling]
 müstahdem
 müstahkem [P:Adj]
 müstahsil [P:Adj]
@@ -17319,11 +17309,11 @@ müstamel [P:Adj]
 müstantik [A:NoVoicing]
 müstear
 müstear [P:Adj]
-müstebat [P:Adj ; A:NoVoicing]
+müstebat [P:Adj]
 müstebit [P:Adj]
 müstecir
-müstefit [A:NoVoicing]
-müstefit [P:Adj; A:NoVoicing]
+müstefit
+müstefit [P:Adj]
 müstehase
 müstehcen [P:Adj]
 müstehzi [P:Adj]
@@ -17339,7 +17329,7 @@ müstensih
 müsterih [P:Adj]
 müstesna [P:Adj]
 müsteşar
-müsteşrik
+müsteşrik [A:NoVoicing]
 müstevi [P:Adj]
 müstevli [P:Adj]
 müstezat
@@ -17375,7 +17365,6 @@ müştemilât [A:NoVoicing]
 müşterek [P:Adj]
 müştereken [P:Adv]
 müşteri
-müşteşrik [A:NoVoicing]
 müta
 mütalâa
 mütareke
@@ -17560,6 +17549,7 @@ nakdî [P:Adj]
 nakıs [P:Adj]
 nakıs [P:Adv]
 nakış [A:LastVowelDrop]
+nakış [Index:1; Ref:nakış_Noun]
 nakışlamak
 nakız [A:LastVowelDrop]
 nakibüleşraf
@@ -17607,7 +17597,7 @@ namlu
 namus
 namuskâr [P:Adj]
 namünasip [P:Adj]
-namüsait [P:Adj]
+namüsait [P:Adj; A:NoVoicing]
 namütenahi [P:Adj]
 namütenahi [P:Adv]
 namzet
@@ -17624,7 +17614,7 @@ nanoparçacık
 nanopartikül
 nanoteknoloji
 nanoteknolojik [P:Adj]
-nansuk
+nansuk [A:NoVoicing]
 napalm
 nar
 nâr
@@ -17669,7 +17659,7 @@ natır
 nativizm
 nato [P:Adj]
 natron
-natuk [P:Adj]
+natuk [P:Adj; A:NoVoicing]
 natura
 natür
 natüralist [A:NoVoicing]
@@ -17679,7 +17669,7 @@ natürel [P:Adj]
 natürist [A:NoVoicing]
 natürist [P:Adj; A:NoVoicing]
 natürizm
-natürmort
+natürmort [A:NoVoicing]
 navçağan
 navigasyon
 navigatör
@@ -17687,7 +17677,7 @@ navlun
 naylon
 naylon [P:Adj]
 naz
-nazal [P:Adj]
+nazal [P:Adj; A:InverseHarmony]
 nazar
 nazaran [P:Adv]
 nazaran [P:Postp,PCDat]
@@ -17791,8 +17781,8 @@ neolojizm
 neon
 neoplatonizm
 neoplâzma
-neozoik [P:Adj]
-nepotist
+neozoik [P:Adj; A:NoVoicing]
+nepotist [A:NoVoicing]
 nepotizm
 neptünyum
 nere [P:Pron,Ques]
@@ -17920,7 +17910,7 @@ nispetle [P:Adv]
 nispî [P:Adj]
 nisyan
 niş
-nişaburek
+nişaburek [A:NoVoicing]
 nişadır
 nişan
 nişane
@@ -18033,7 +18023,7 @@ nüks
 nüksetmek [A:Voicing, Aorist_A]
 nükte
 nüktedan [P:Adj]
-nükûl
+nükûl [A:InverseHarmony]
 nükul [A:InverseHarmony]
 nümayiş
 nümayişkâr [P:Adj]
@@ -18125,7 +18115,7 @@ oksalat [A:NoVoicing]
 oksidasyon
 oksijen
 oksijenlemek
-oksilit
+oksilit [A:NoVoicing]
 oksit
 oksitlemek
 oksiyür
@@ -18164,7 +18154,7 @@ oldukça [P:Adv]
 oldurgan [P:Adj]
 ole [P:Interj]
 olefin
-oleik
+oleik [A:NoVoicing]
 olein
 oleometre
 oley [P:Interj]
@@ -18173,10 +18163,10 @@ olgun [P:Adj]
 oligark [A:NoVoicing]
 oligarşi
 oligoklâz
-oligopol
+oligopol [A:InverseHarmony]
 oligosen
 olijist [A:NoVoicing]
-olimpik [P:Adj; A:NoVoicing]
+olimpik [P:Adj]
 olimpiyat [A:NoVoicing]
 olivin
 olmadık [P:Adj]
@@ -18224,7 +18214,7 @@ onculayın [P:Adv]
 ondalık
 ondalık [P:Adj]
 ondüle [P:Adj]
-onejit
+onejit [A:NoVoicing]
 ongen
 ongun [P:Adj]
 onikiparmak [P:Noun]
@@ -18234,7 +18224,7 @@ onkolojik [P:Adj]
 onmak
 onomastik
 onomatope
-onomatopeik [P:Adj]
+onomatopeik [P:Adj; A:NoVoicing]
 ons
 ontogenez
 ontojenez
@@ -18244,8 +18234,8 @@ ontolojizm
 onum
 onur
 oosfer
-oosit
-opak [P:Adj]
+oosit [A:NoVoicing]
+opak [P:Adj; A:NoVoicing]
 opal [A:InverseHarmony]
 opalin
 oparlör
@@ -18263,7 +18253,7 @@ opsiyon
 opsiyonel [P:Adj]
 optik
 optik [P:Adj]
-optimal [P:Adj]
+optimal [P:Adj; A:InverseHarmony]
 optimetri
 optimist [A:NoVoicing]
 optimist [P:Adj;A:NoVoicing]
@@ -18275,7 +18265,7 @@ opus
 ora
 oracıkta [P:Adv]
 orak
-oral [P:Adj]
+oral [P:Adj; A:InverseHarmony]
 oral [P:Adv]
 oramiral [A:InverseHarmony]
 oran
@@ -18318,7 +18308,7 @@ orijinalite
 orkestra
 orkide
 orkinos
-orkit
+orkit [A:NoVoicing]
 orlon
 orlon [P:Adj]
 orman
@@ -18389,7 +18379,7 @@ otarşi
 otçul [P:Adj]
 otel
 otelgarni
-otist
+otist [A:NoVoicing]
 otistik [P:Adj]
 otizm
 otlak
@@ -18420,7 +18410,7 @@ otokrat [P:Adj; A:NoVoicing]
 otokratik [P:Adj]
 otokritik
 otokton [P:Adj]
-otolit
+otolit [A:NoVoicing]
 otoman
 otomasyon
 otomat [A:NoVoicing]
@@ -18460,7 +18450,7 @@ overlok
 ovmaç
 ovmak
 ovogon
-ovolit
+ovolit [A:NoVoicing]
 oy
 oya
 oyalamak
@@ -18497,7 +18487,7 @@ ozalit [A:NoVoicing]
 ozan
 ozmonoloji
 ozmos
-ozokerit
+ozokerit [A:NoVoicing]
 ozon
 ozonlamak
 ozonoliz
@@ -18511,7 +18501,6 @@ ozuga
 öbür [P:Adj]
 öbür [P:Pron,Quant]
 öbürkü [P:Pron,Quant]
-öbürü [P:Pron,Quant]
 öcü
 öç [A:Voicing]
 öd
@@ -18626,7 +18615,6 @@ ozuga
 önoloji
 önsezi
 önünden [P:Adv]
-## Not reciprocal, unlike in Zemberek, where every form read as öpüşmek: öptü, öpmüş.
 öpmek
 öpücük
 örcin
@@ -18709,7 +18697,6 @@ ozuga
 öylesi [P:Adv]
 öylesine [P:Adv]
 öz [P:Adj]
-öz [P:Pron]
 özbeöz [P:Adj]
 özcesi [P:Adv]
 özdek
@@ -18766,7 +18753,7 @@ paçoz
 padalya
 padişah
 padişahi [P:Adj]
-padok
+padok [A:NoVoicing]
 pafta
 pagan [P:Adj]
 paganizm
@@ -18807,8 +18794,8 @@ paleograf
 paleografi
 paleontoloji
 paleontolojik [P:Adj]
-paleozoik
-paleozoik [P:Adj]
+paleozoik [A:NoVoicing]
+paleozoik [P:Adj; A:NoVoicing]
 palet [A:NoVoicing]
 palikarya
 palmitat [A:NoVoicing]
@@ -18978,12 +18965,12 @@ parter
 parti
 partikül
 partilerüstü [P:Adj]
-partisip
+partisip [A:NoVoicing]
 partisyon
 partizan
 partner
 partöner
-part-time [P:Adj]
+part-time [P:Adj; Pr:parttaym]
 parya
 pas
 pasaj
@@ -19061,7 +19048,7 @@ patoloji
 patolojik [P:Adj]
 patoz
 patpat [A:NoVoicing]
-patriarkal [P:Adj]
+patriarkal [P:Adj; A:InverseHarmony]
 patrik
 patrikhane
 patron
@@ -19107,7 +19094,7 @@ peç
 peçe
 peçelemek
 peçete
-peçiç
+peçiç [A:NoVoicing]
 ped
 pedagog
 pedagoji
@@ -19128,7 +19115,7 @@ pedoloji
 pedometre
 peeling [Pr:piling]
 peganit
-pegmatit
+pegmatit [A:NoVoicing]
 pehlivan
 pehlivanane [P:Adv]
 pehpeh [P:Interj]
@@ -19139,7 +19126,7 @@ pek [P:Adj]
 pek [P:Adv]
 pekâlâ [P:Adj]
 pekâlâ [P:Adv]
-pekent
+pekent [A:NoVoicing]
 peki [P:Adv]
 pekişmek
 pekitmek
@@ -19150,7 +19137,7 @@ pekmezkefi
 pekmezkefi [P:Adj]
 pekmezköpüğü
 pekmezköpüğü [P:Adj]
-peksimet
+peksimet [A:NoVoicing]
 pektin
 pektoral [A:InverseHarmony]
 pektoral [P:Adj; A:InverseHarmony]
@@ -19180,7 +19167,7 @@ pencere
 pencik
 pencüdü
 pencüse
-pencüyek
+pencüyek [A:NoVoicing]
 pençe
 pençelemek
 pençgâh
@@ -19236,20 +19223,20 @@ peri
 peribacası
 perido
 peridot [A:NoVoicing]
-peridotit
+peridotit [A:NoVoicing]
 periferi
 perikart
 peripatetizm
 periskop
 perişan [P:Adj]
 periton
-peritonit
+peritonit [A:NoVoicing]
 periyodik
 periyodik [P:Adj]
 periyot
 perki
 perküsyon
-perlit
+perlit [A:NoVoicing]
 perlon
 perma
 permafrost [A:NoVoicing]
@@ -19325,7 +19312,7 @@ peyrev
 peyzaj
 pezevenk [A:Vulgar]
 pezo [A:Vulgar]
-pH
+pH [Pr:pehaş]
 pıhtı
 pılı [P:Dup]
 pınar
@@ -19339,7 +19326,7 @@ pırlak
 pırlamak
 pırlangıç
 pırlanta
-pırnal [A:InverseHarmony]
+pırnal
 pırpı
 pırpırı
 pırpırı [P:Adj]
@@ -19396,7 +19383,7 @@ pingpong
 pinhan [P:Adj]
 pinpon
 pinti [P:Adj]
-pipe-line
+pipe-line [Pr:payplayn]
 pipet [A:NoVoicing]
 pipi
 pipo
@@ -19481,7 +19468,7 @@ piyazlamak
 piyes
 piyon
 piyore
-pizolit
+pizolit [A:NoVoicing]
 pizza
 pizzicato
 plaçka
@@ -19492,7 +19479,7 @@ plaka
 plaket [A:NoVoicing]
 plan
 plançete
-planerit
+planerit [A:NoVoicing]
 planet [A:NoVoicing]
 planetaryum
 plankton
@@ -19518,11 +19505,11 @@ platonik [P:Adj]
 playback [A:NoVoicing; Pr:pleybek]
 plaza
 plazma
-plebisit
+plebisit [A:NoVoicing]
 pleistosen
 plent [A:NoVoicing]
 plevra
-pleybek
+pleybek [A:NoVoicing]
 pli
 plise
 pliyosen
@@ -19540,7 +19527,7 @@ poetik [P:Adj]
 pof
 pofur [P:Dup]
 pofurdamak
-pog [P:Adj]
+pog [P:Adj; A:NoVoicing]
 pogrom
 poğaça
 pohpoh
@@ -19616,7 +19603,7 @@ popüler [P:Adj]
 popülist [A:NoVoicing]
 popülizm
 porfir
-porfirit
+porfirit [A:NoVoicing]
 porno
 porno [P:Adj]
 pornografi
@@ -19667,7 +19654,7 @@ potas
 potasyum
 potin
 potkal
-potlaç
+potlaç [A:NoVoicing]
 potpuri
 potuk
 potuk [P:Adj]
@@ -19728,7 +19715,7 @@ prenses
 prensip
 preparat [A:NoVoicing]
 pres
-presbit [P:Adj]
+presbit [P:Adj; A:NoVoicing]
 presbiteryen [P:Adj]
 prese [P:Adj]
 presesyon
@@ -19908,7 +19895,7 @@ püstül
 püsür [P:Adj]
 pütür
 rabbanî [P:Adj]
-rabıt [A:Voicing, LastVowelDrop]
+rabıt [A:LastVowelDrop, NoVoicing]
 rabıta
 raca
 raci [P:Adj]
@@ -20129,7 +20116,7 @@ rehabilitasyon
 rehabilite
 rehavet [A:NoVoicing]
 rehber
-rehin
+rehin [A:LastVowelDrop]
 rehine
 reis
 reisicumhur
@@ -20216,7 +20203,7 @@ retorik
 retrospektif [P:Adv]
 reva [P:Adj]
 revaç [P:Adj]
-revak
+revak [A:NoVoicing]
 revakiye
 revalüasyon
 revan [P:Adj]
@@ -20228,7 +20215,7 @@ revize [P:Adj]
 revizyon
 revizyonist [A:NoVoicing]
 revizyonizm
-revnak
+revnak [A:NoVoicing]
 revolver
 revü
 rey
@@ -20256,7 +20243,7 @@ rıh
 rıhdan
 rıhtım
 rıza
-rızık
+rızık [A:LastVowelDrop, NoVoicing]
 rızk
 riayet [A:NoVoicing]
 riayetkâr [P:Adj]
@@ -20298,7 +20285,7 @@ riyazet [A:NoVoicing]
 riyazî [P:Adj]
 riyaziyat [A:NoVoicing]
 riyaziye
-riyolit
+riyolit [A:NoVoicing]
 riziko
 roaming
 roba
@@ -20730,7 +20717,6 @@ sanatkâr [P:Adj]
 sanatkârane [P:Adv]
 sanatoryum
 sanatsever [P:Adj]
-## P3sgWithoutS, unlike in Zemberek, which has "sanayii" as a word of its own.
 sanayi [A:P3sgWithoutS]
 sanayiinefise
 sancak
@@ -20775,7 +20761,7 @@ santimantalite
 santimantalizm
 santimetre
 santimetrekare
-santimetreküp
+santimetreküp [A:NoVoicing]
 santra
 santral [A:InverseHarmony]
 santrfor
@@ -20803,7 +20789,7 @@ sapkın [P:Adj]
 saplamak
 saplantı
 sapmak
-saprofit [P:Adj]
+saprofit [P:Adj; A:NoVoicing]
 sapsağlam [P:Adj]
 sapsarı [P:Adj]
 saptamak
@@ -20839,7 +20825,7 @@ sarhoş [P:Adv]
 sarı [P:Adj]
 sarıağaç
 sarıağı
-sarıağız
+sarıağız [A:LastVowelDrop]
 sarıasma
 sarıbalık
 sarıçalı
@@ -20868,7 +20854,7 @@ sarımsaklamak
 sarımtırak [P:Adj]
 sarınmak
 sarıpapatya
-sarısabır
+sarısabır [A:LastVowelDrop]
 sarısalkım
 sarışın [P:Adj]
 sarızambak
@@ -20931,7 +20917,7 @@ satlıcan
 satmak
 satranç
 satrançlı [P:Adj]
-satrap
+satrap [A:NoVoicing]
 satsuma
 satvet [A:NoVoicing]
 sauna
@@ -21076,7 +21062,7 @@ sehven [P:Adv]
 sek [P:Adj]
 sek [P:Adv]
 sekans
-sekant
+sekant [A:NoVoicing]
 sekban
 sekbanbaşı
 sekel
@@ -21087,7 +21073,7 @@ sekilemek
 sekizgen
 sekizgen [P:Adj]
 sekiziz [P:Adj]
-sekiztek
+sekiztek [A:NoVoicing]
 seklem
 sekmek
 sekmen
@@ -21107,12 +21093,12 @@ seksolojik [P:Adj]
 sekstant [A:NoVoicing]
 seksüel [P:Adj]
 sekte
-sekteikalp
+sekteikalp [A:Voicing, InverseHarmony]
 sekter [P:Adj]
 sektör
 sektörel [P:Adj]
 sekunder [P:Adj]
-sekülarist
+sekülarist [A:NoVoicing]
 sekülarizm
 seküler [P:Adj]
 sel
@@ -21207,7 +21193,7 @@ senatör
 sendelemek
 sendik
 sendika
-sendikal [P:Adj]
+sendikal [P:Adj; A:InverseHarmony]
 sendikalist [A:NoVoicing]
 sendikalizm
 sendrom
@@ -21226,7 +21212,7 @@ senkron [P:Adj]
 senkroni
 senkronik [P:Adj]
 senkronizasyon
-senozoik
+senozoik [A:NoVoicing]
 sensen
 sensör
 sent
@@ -21261,7 +21247,7 @@ seramik [P:Adj]
 serap
 serapa [P:Adv]
 serasker
-serazat [P:Adj; A:NoVoicing]
+serazat [P:Adj]
 serbaz [P:Adj]
 serbest [P:Adj;A:NoVoicing]
 serbest [A:NoVoicing]
@@ -21287,7 +21273,7 @@ sergi
 sergilemek
 sergin [P:Adj]
 sergüzeşt [A:NoVoicing]
-serhat [P:Noun; A:Voicing, Doubling]
+serhat [P:Noun; A:Voicing, Doubling, InverseHarmony]
 seri
 seri [P:Adj]
 serian [P:Adv]
@@ -21345,6 +21331,7 @@ sesteş [P:Adj]
 sesyayar
 sesyazar
 set
+set [A:Voicing, Doubling; Index:1]
 seter
 setik
 setir [A:LastVowelDrop]
@@ -21395,7 +21382,7 @@ seyretmek [A:Voicing, Aorist_A]
 seyreylemek
 seyrüsefer
 seyyah
-seyyal [P:Adj]
+seyyal [P:Adj; A:InverseHarmony]
 seyyanen [P:Adv]
 seyyar [P:Adj]
 seyyare
@@ -21572,14 +21559,14 @@ sızlamak
 sızlayış
 sızmak
 si
-sibak
-sibakusiyak
+sibak [A:NoVoicing]
+sibakusiyak [A:NoVoicing]
 sibernasyon
 sibernetik
 siborgiyum
 sicil
 sicim
-siderit
+siderit [A:NoVoicing]
 sideroz
 sidik
 siesta
@@ -21675,7 +21662,7 @@ sin [A:Doubling ;Index:2]
 sinagog [A:NoVoicing]
 sinameki
 sinara
-sinarit
+sinarit [A:NoVoicing]
 sincabî [P:Adj]
 sincap
 sindirim
@@ -21790,9 +21777,9 @@ siya
 siyah [P:Adj]
 siyahımtırak [P:Adj]
 siyahî [P:Adj]
-siyak
+siyak [A:NoVoicing]
 siyakat [A:InverseHarmony]
-siyakusibak
+siyakusibak [A:NoVoicing]
 siyanobakteri
 siyanojen
 siyanür
@@ -21807,7 +21794,7 @@ siyasî [P:Adj]
 siyasiyat [A:NoVoicing]
 siyatik
 siyek
-siyenit
+siyenit [A:NoVoicing]
 siyer
 siyez
 siymek
@@ -21818,11 +21805,11 @@ skala
 skaler [P:Adj]
 skandal
 skandiyum
-skavut
+skavut [A:NoVoicing]
 skeç [A:Voicing]
 ski
 skif
-skink
+skink [A:NoVoicing]
 skleroz
 skolâstik
 skor
@@ -21956,7 +21943,7 @@ sopsoğuk [P:Adj]
 sorgu
 sorguç
 sorgulamak
-sorit
+sorit [A:NoVoicing]
 sorkun
 sormak
 sormuk
@@ -22025,7 +22012,7 @@ sölom
 sölpük [P:Adj]
 sölpümek
 sömestr
-sömikok
+sömikok [A:NoVoicing]
 sömürge
 sömürgen [P:Adj]
 sömürmek
@@ -22105,16 +22092,16 @@ stabilizatör
 stabilize [P:Adj]
 stadya
 stadyum
-stafilokok
+stafilokok [A:NoVoicing]
 stagflâsyon
 staj
 stajyer
-stalâgmit
-stalâktit
+stalâgmit [A:NoVoicing]
+stalâktit [A:NoVoicing]
 standardizasyon
 standart
 standart [P:Adj]
-stand-by
+stand-by [Pr:stendbay]
 stant [A:Voicing]
 star
 start
@@ -22122,7 +22109,7 @@ stat [A:Voicing]
 statik
 statik [P:Adj]
 statin
-statolit
+statolit [A:NoVoicing]
 stator
 statosist [A:NoVoicing]
 statü
@@ -22134,7 +22121,7 @@ sten
 steno
 stenograf
 stenografi
-stenotip
+stenotip [A:NoVoicing]
 stent
 step
 stepne
@@ -22147,8 +22134,8 @@ stereografi
 stereografik [P:Adj]
 stereoskop
 stereoskopik [P:Adj]
-stereotip
-stereotip [P:Adj]
+stereotip [A:NoVoicing]
+stereotip [P:Adj; A:NoVoicing]
 stereotipi
 steril [P:Adj]
 sterilizasyon
@@ -22181,7 +22168,7 @@ stratosfer
 stratus
 streç
 streç [P:Adj]
-streptokok
+streptokok [A:NoVoicing]
 streptomisin
 stres
 striknin
@@ -22224,14 +22211,14 @@ sufle
 suflör
 sugeçirmez
 suhulet [A:NoVoicing]
-suhunet
+suhunet [A:NoVoicing]
 suibriği [A:CompoundP3sg; Roots:su-ibrik]
 suikast [A:NoVoicing]
 suiniyet [A:NoVoicing]
 suistimal [A:InverseHarmony]
 suizan [A:Doubling]
 sukulent [A:NoVoicing]
-sukut
+sukut [A:NoVoicing]
 sukutuhayal [A:InverseHarmony]
 sulak
 sulak [P:Adj]
@@ -22315,7 +22302,7 @@ suyolu [A:CompoundP3sg; Roots:su-yol]
 suyuk
 suzidil
 suzidilâra
-suzinak
+suzinak [A:NoVoicing]
 sübek
 sübjektif [P:Adj]
 sübjektivist [A:NoVoicing]
@@ -22347,7 +22334,7 @@ sülf
 sülfamit
 sülfat [A:NoVoicing]
 sülfatlamak
-sülfit
+sülfit [A:NoVoicing]
 sülfür
 sülfürik [P:Adj]
 sülfürimetre
@@ -22537,10 +22524,10 @@ süzüntü
 şakketmek [A:Voicing, Aorist_A]
 şaklaban
 şaklamak
-şakrak [P:Adj;A:NoVoicing]
+şakrak [P:Adj]
 şakrak [P:Adv]
 şakramak
-şakşak
+şakşak [A:NoVoicing]
 şakul [A:InverseHarmony]
 şakulî
 şakullemek
@@ -22716,7 +22703,7 @@ süzüntü
 şekerrenk [P:Adj]
 şekil [A:LastVowelDrop]
 şekildaş
-şekilperest [P:Adj]
+şekilperest [P:Adj; A:NoVoicing]
 şeklen [P:Adv]
 şeklî [P:Adj]
 şekva
@@ -22739,7 +22726,7 @@ süzüntü
 şeni [P:Adj]
 şeniyet [A:NoVoicing]
 şenlik
-şepit
+şepit [A:NoVoicing]
 şer [A:Doubling]
 şer [P:Adj; A:Doubling]
 şerait [A:NoVoicing, ImplicitPlural]
@@ -22771,7 +22758,7 @@ süzüntü
 şeşper
 şeşüdü
 şeşüse
-şeşyek
+şeşyek [A:NoVoicing]
 şet [P:Noun; A:Voicing, Doubling]
 şetaret [A:NoVoicing]
 şetim [A:LastVowelDrop]
@@ -22823,7 +22810,7 @@ süzüntü
 şıpka
 şıppadak [P:Adv]
 şıpsevdi
-şıpşıp
+şıpşıp [A:NoVoicing]
 şıra
 şırak
 şırakkadak [P:Adv]
@@ -22852,7 +22839,7 @@ süzüntü
 şifre
 şifrelemek
 şiir
-şiiriyet
+şiiriyet [A:NoVoicing]
 şikâr
 şikâyet [A:NoVoicing]
 şikâyetname
@@ -22886,7 +22873,7 @@ süzüntü
 şiniklemek
 şip
 şipşak [P:Adv]
-şipşak [P:Adj]
+şipşak [P:Adj; A:NoVoicing]
 şipşakçı
 şipşirin [P:Adj]
 şiraze
@@ -22933,7 +22920,7 @@ süzüntü
 şopar [P:Adj]
 şorlamak
 şorolo
-şorolop
+şorolop [A:NoVoicing]
 şorolop [P:Adv]
 şort
 şose
@@ -23002,7 +22989,7 @@ taammüt
 taannüt
 taarruz
 taassup
-taaşşuk
+taaşşuk [A:NoVoicing]
 taayyün
 taayyüş
 tab
@@ -23231,7 +23218,7 @@ takviye
 takyit
 tal
 talâk [A:NoVoicing]
-talâkat [A:NoVoicing]
+talâkat [A:NoVoicing, InverseHarmony]
 talakıselase
 talan
 talanlamak
@@ -23272,11 +23259,11 @@ tamamen [P:Adv]
 tamamıyla [P:Adv]
 tamamiyet [A:NoVoicing]
 tamamlamak
-tamanit
+tamanit [A:NoVoicing]
 tambur
 tambura
 tamburî [P:Adj]
-tamik
+tamik [A:NoVoicing]
 tamim
 tamir
 tamirat [A:NoVoicing]
@@ -23395,7 +23382,7 @@ tarihçe
 tarihen [P:Adv]
 tarihî [P:Adj]
 tarihlemek
-tarik
+tarik [A:NoVoicing]
 tarikat [A:NoVoicing]
 tariz
 tarla
@@ -23592,7 +23579,7 @@ tebellüğ
 tebellür
 teber
 teberru
-teberrük
+teberrük [A:NoVoicing]
 teberrüken [P:Adv]
 teberrüz
 tebessüm
@@ -23670,7 +23657,7 @@ teeyyüt
 tef
 tefahhus
 tefahür
-tefarik
+tefarik [A:NoVoicing]
 tefavüt
 tefcir
 tefe
@@ -23683,7 +23670,7 @@ teferrüç
 teferrüt
 tefessüh
 tefeül
-tefevvuk
+tefevvuk [A:NoVoicing]
 tefeyyüz
 tefhim
 teflon
@@ -23821,7 +23808,7 @@ telefon
 telefonometre
 telefotografi
 telek
-telekart
+telekart [A:NoVoicing]
 teleke
 telekız
 telekinezi
@@ -23959,7 +23946,7 @@ tenkit
 tenkiye
 tennure
 tenor
-tensik
+tensik [A:NoVoicing]
 tensikat [A:NoVoicing]
 tensil
 tensip
@@ -24057,7 +24044,7 @@ tereyağı [A:CompoundP3sg; Roots:tere-yağ]
 terfi
 terfian
 terfih
-terfik
+terfik [A:NoVoicing]
 tergal [A:InverseHarmony]
 tergal [P:Adj; A:InverseHarmony]
 terhin
@@ -24182,7 +24169,7 @@ teşrifat [A:NoVoicing]
 teşrih
 teşrihhane
 teşriî
-teşrik
+teşrik [A:NoVoicing]
 teşrikimesai
 teşrin
 teşrinievvel
@@ -24192,7 +24179,7 @@ teşvik [A:NoVoicing]
 teşvikkâr
 teşviş
 teşyi
-tetabuk
+tetabuk [A:NoVoicing]
 tetanos
 tetebbu
 tetik
@@ -24202,7 +24189,7 @@ tetir
 tetkik [A:NoVoicing]
 tetkikat [A:NoVoicing]
 tevabi
-tevafuk
+tevafuk [A:NoVoicing]
 tevahhuş
 tevakki
 tevakkuf
@@ -24226,7 +24213,7 @@ teverrüm
 tevessü
 tevessül
 tevettür
-tevfik
+tevfik [A:NoVoicing]
 tevfikan [P:Adv]
 tevhit
 tevil
@@ -24324,7 +24311,7 @@ tıngırtı
 tını
 tınlamak
 tınmak
-tınnet
+tınnet [A:NoVoicing]
 tıntın [P:Adj]
 tıp [A:Voicing, Doubling]
 tıpa
@@ -24347,7 +24334,7 @@ tıraşlamak
 tırık
 tırıl [P:Adj]
 tırıllamak
-tırınk
+tırınk [A:NoVoicing]
 tırıs
 tırışka [P:Adj]
 tırıvırı
@@ -24376,7 +24363,7 @@ ticaret [A:NoVoicing]
 ticaretgâh
 ticarethane
 ticarî [P:Adj]
-tifdruk
+tifdruk [A:NoVoicing]
 tifo
 tiftik
 tiftik [P:Adj]
@@ -24437,10 +24424,10 @@ tiroit
 tirokalsitonin
 tiroksin
 tirpidin
-tirpit
+tirpit [A:NoVoicing]
 tirsi
 tirşe [P:Adj]
-tiryak
+tiryak [A:NoVoicing]
 tiryaki [P:Adj]
 tişört [A:NoVoicing]
 titan
@@ -24469,7 +24456,7 @@ tokatlamak
 tokmak [P:Noun]
 tokmakbaş
 tokmaklamak
-toksik [A:NoVoicing]
+toksik
 toksikolog
 toksikoloji
 toksikolojik [P:Adj]
@@ -24489,7 +24476,7 @@ tolere
 tolga
 tolkşov
 tolüen
-tomahavk
+tomahavk [A:NoVoicing]
 tomak [P:Noun]
 tomar
 tombak
@@ -24562,12 +24549,12 @@ toprakçıl
 topraklamak
 toptan [P:Adj]
 toptan [P:Adv]
-topu [P:Pron]
+## No pronoun "topu", unlike in Zemberek 0.22.0: it would be chosen in "Çocuk topu attı" too.
 topuk
 topukdöven
 topuklamak
 topur
-toput
+toput [A:NoVoicing]
 topuz
 topyekûn [P:Adv]
 tor
@@ -24587,14 +24574,14 @@ torna
 tornado
 tornalamak
 tornavida
-tornet
+tornet [A:NoVoicing]
 tornistan
 torpido
 torpidobot [A:NoVoicing]
 torpil
 torpillemek
 tortilla
-tortop [P:Adj]
+tortop [P:Adj; A:NoVoicing]
 tortu
 tortul [P:Adj]
 torum
@@ -24658,8 +24645,8 @@ trajik [P:Adj]
 trajikomedi
 trajikomik [P:Adj]
 trake
-trakeit
-trakit
+trakeit [A:NoVoicing]
+trakit [A:NoVoicing]
 traksiyon
 traktör
 trakunya
@@ -24705,7 +24692,7 @@ travmatik [P:Adj]
 travmatoloji
 travmatolojik [P:Adj]
 trekking
-tremolit
+tremolit [A:NoVoicing]
 tren
 trençkot [A:NoVoicing]
 trend
@@ -25035,7 +25022,7 @@ uhuvvet [A:NoVoicing]
 ukalâ [P:Adj]
 ukde
 uknum
-ukubet [P:Adj]
+ukubet [P:Adj; A:NoVoicing]
 ulaç
 ulak
 ulam
@@ -25071,7 +25058,7 @@ umman
 umre
 umu
 umum [P:Adj]
-umum [P:Pron,Quant]
+umum [P:Pron, Quant]
 umumhane
 umumî [P:Adj]
 umumiyet [A:NoVoicing]
@@ -25132,7 +25119,7 @@ usulen [P:Adv]
 uşak
 uşakkapan
 uşkun
-uşşak
+uşşak [A:NoVoicing]
 ut [A:Voicing]
 utanç
 utangaç [P:Adj]
@@ -25393,8 +25380,8 @@ vahdet [A:NoVoicing]
 vahdetivücut
 vahi [P:Adj]
 vahim [P:Adj]
-vahit [A:Voicing, LastVowelDrop]
-vahit [P:Adj; A:Voicing, LastVowelDrop]
+vahit [A:Voicing]
+vahit [P:Adj; A:Voicing]
 vahiy [A:LastVowelDrop]
 vahşet [A:NoVoicing]
 vahşî [P:Adj]
@@ -25403,7 +25390,7 @@ vahvahlanmak
 vahyolmak
 vaiz
 vajina
-vajinal
+vajinal [A:InverseHarmony]
 vaka
 vakanüvis
 vakar
@@ -25414,8 +25401,8 @@ vakfetmek [A:Voicing, Aorist_A]
 vakfiye
 vakıa
 vakıf [A:LastVowelDrop]
-vâkıf [A:LastVowelDrop]
-vâkıf [P:Adj; A:LastVowelDrop]
+vâkıf
+vâkıf [P:Adj]
 vakıfname
 vaki [P:Adj]
 vakit [A:LastVowelDrop, NoVoicing]
@@ -25454,7 +25441,7 @@ vapurdumanı [A:CompoundP3sg; Roots:vapur-duman]
 vapurdumanı [P:Adj; A:CompoundP3sg; Roots:vapur-duman]
 var [P:Adj]
 varagele
-varak
+varak [A:NoVoicing]
 varaka
 varaklamak
 varakpare
@@ -25473,8 +25460,8 @@ varide
 varil
 varis
 vâris
-varit [A:Voicing, LastVowelDrop]
-varit [P:Adj; A:Voicing, LastVowelDrop]
+varit [A:Voicing]
+varit [P:Adj; A:Voicing]
 variyet [A:NoVoicing]
 varlık
 varmak [A:Aorist_I]
@@ -25571,7 +25558,7 @@ velâyetname
 veledizina
 veledrom
 velense
-velespit
+velespit [A:NoVoicing]
 velet
 velev [P:Conj]
 velfecri
@@ -25610,7 +25597,7 @@ verimkâr [P:Adj]
 verit
 verkaç [A:NoVoicing]
 vermek [A:Aorist_I]
-vermut
+vermut [A:NoVoicing]
 vernik
 verniklemek
 verniye
@@ -25692,7 +25679,7 @@ vinyet [A:NoVoicing]
 vira [P:Adv]
 vira [P:Interj]
 viraj
-viral [P:Adj]
+viral [P:Adj; A:InverseHarmony]
 viran [P:Adj]
 virane
 virdizeban
@@ -25728,7 +25715,7 @@ viya
 viyadük
 viyak
 viyaklamak
-viyol
+viyol [A:InverseHarmony]
 viyola
 viyolonist [A:NoVoicing]
 viyolonsel
@@ -25779,7 +25766,7 @@ vurgulamak
 vurgun
 vurgun [P:Adj]
 vurmak [A:Aorist_I]
-vurtut
+vurtut [A:NoVoicing]
 vurtut [P:Adv]
 vuru
 vuruk [P:Adj]
@@ -25883,7 +25870,7 @@ yalan [P:Adj]
 yalancıktan [P:Adv]
 yalandan [P:Adv]
 yalanlamak
-yalap [P:Dup]
+yalap [P:Dup; A:NoVoicing]
 yalapşap [P:Adv]
 yalavaç
 yalaz
@@ -25966,7 +25953,6 @@ yanılsama
 yanıltı
 yanıltmaç
 yanında [P:Adv]
-yanısıra [P:Postp,PCGen]
 yanışölçer
 yanıt [A:NoVoicing]
 yanıtlamak
@@ -26645,7 +26631,7 @@ yüzüstü [P:Adv]
 yüzyıl [P:Adv, Time]
 yüzyıl [P:Noun, Time]
 zaaf
-zabıt [A:LastVowelDrop]
+zabıt [A:LastVowelDrop, NoVoicing]
 zabıta
 zabıtname
 zabit [A:NoVoicing]
@@ -26700,7 +26686,7 @@ zanaatkâr
 zangır [P:Dup]
 zangırdamak
 zangırtı
-zangoç
+zangoç [A:NoVoicing]
 zanka
 zanlı [P:Adj]
 zannetmek [A:Voicing, Aorist_A]
@@ -26843,7 +26829,7 @@ zıngıltı
 zıngır [P:Dup]
 zıngırdamak
 zıngırtı
-zınk
+zınk [A:NoVoicing]
 zıp
 zıpçıktı [P:Adj]
 zıpır [P:Adj]
@@ -26852,7 +26838,7 @@ zıpkın
 zıpkınlamak
 zıplamak
 zıppadak [P:Adv]
-zıpzıp
+zıpzıp [A:NoVoicing]
 zırcahil [P:Adj]
 zırdeli [P:Adj]
 zırh
@@ -26923,7 +26909,7 @@ ziraat [A:NoVoicing]
 ziraî
 zirkon
 zirve
-zirzop [P:Adj]
+zirzop [P:Adj; A:NoVoicing]
 zivircik
 ziya
 ziyadar [P:Adj]
@@ -26942,7 +26928,7 @@ zoka
 zom [P:Adj]
 zombi
 zona
-zonk [P:Dup]
+zonk [P:Dup; A:NoVoicing]
 zonklamak
 zoolog
 zooloji
@@ -26984,7 +26970,7 @@ zül [A:Doubling]
 zülâl [A:InverseHarmony]
 zülfaris
 zülfaruz
-zülfüyâr
+zülfüyâr [A:InverseHarmony]
 zülüf [A:LastVowelDrop]
 zümre
 zümrüdî
@@ -27307,7 +27293,7 @@ altmış [P:Num, Card]
 beş [P:Num, Card]
 bin [P:Num, Card]
 bir [P:Num, Card]
-buçuk [P:Num, Card]
+buçuk [P:Num, Card; A:Voicing]
 doksan [P:Num, Card]
 dokuz [P:Num, Card]
 dört [P:Num, Card; A:Voicing]
@@ -27338,8 +27324,6 @@ biner [P:Num,Dist]
 bininci [P:Num,Ord]
 birer [P:Num,Dist]
 birinci [P:Num,Ord]
-buçukar [P:Num,Dist]
-buçukuncu [P:Num,Ord]
 doksanar [P:Num,Dist]
 doksanıncı [P:Num,Ord]
 dokuzar [P:Num,Dist]
@@ -27451,7 +27435,7 @@ yenge
 
 âciz
 âlim
-angut
+angut [A:NoVoicing]
 aracı
 arap
 babayiğit
@@ -27692,7 +27676,7 @@ madrup
 mahrem
 malum
 maron
-maşuk
+maşuk [A:NoVoicing]
 masum
 mat
 matah
@@ -27703,7 +27687,7 @@ meçhul [A:InverseHarmony]
 mecmu
 melun
 memeli
-meret
+meret [A:NoVoicing]
 metîn
 mevcut
 mevsuf
@@ -27829,7 +27813,7 @@ tutam
 tuturuk
 uçkun
 uğrak
-ukubet
+ukubet [A:NoVoicing]
 umumî
 üstün
 uydurma
@@ -28714,7 +28698,6 @@ atkuyruğugiller [A:ImplicitPlural]
 ayıgiller [A:ImplicitPlural]
 baklagiller [A:ImplicitPlural]
 bakterigiller [A:ImplicitPlural]
-balığıgiller [A:ImplicitPlural]
 balıkçılgiller [A:ImplicitPlural]
 ballıbabagiller [A:ImplicitPlural]
 barbunyagiller [A:ImplicitPlural]
@@ -28731,7 +28714,6 @@ cevizgiller [A:ImplicitPlural]
 çarkıfelekgiller [A:ImplicitPlural]
 çaygiller [A:ImplicitPlural]
 çınargiller [A:ImplicitPlural]
-çiçeğigiller [A:ImplicitPlural]
 çinçilyagiller [A:ImplicitPlural]
 çobanaldatangiller [A:ImplicitPlural]
 çobanpüskülügiller [A:ImplicitPlural]
@@ -28826,7 +28808,6 @@ muzgiller [A:ImplicitPlural]
 nargiller [A:ImplicitPlural]
 nergisgiller [A:ImplicitPlural]
 nilüfergiller [A:ImplicitPlural]
-otugiller [A:ImplicitPlural]
 öglenagiller [A:ImplicitPlural]
 ördekgiller [A:ImplicitPlural]
 ötleğengiller [A:ImplicitPlural]
@@ -28843,7 +28824,6 @@ sansargiller [A:ImplicitPlural]
 sapotgiller [A:ImplicitPlural]
 sardunyagiller [A:ImplicitPlural]
 sarıasmagiller [A:ImplicitPlural]
-sarmaşığıgiller [A:ImplicitPlural]
 sarmaşıkgiller [A:ImplicitPlural]
 sazangiller [A:ImplicitPlural]
 semendergiller [A:ImplicitPlural]
@@ -29088,7 +29068,7 @@ halet [A:NoVoicing]
 harbi
 harbi [P:Adj]
 haşa [P:Interj]
-hulul
+hulul [A:InverseHarmony]
 hulus
 huluskâr
 huluskâr [P:Adj]
@@ -29102,11 +29082,11 @@ lunapark [A:NoVoicing]
 luti
 lutr
 lutr [P:Adj]
-mahlukat
-mahlul
-mahlul [P:Adj]
-mahlut
-mahlut [P:Adj]
+mahlukat [A:NoVoicing]
+mahlul [A:InverseHarmony]
+mahlul [P:Adj; A:InverseHarmony]
+mahlut [A:NoVoicing]
+mahlut [P:Adj; A:NoVoicing]
 mecburi [P:Adj]
 samimi [P:Adj]
 samimi [P:Adv]
@@ -29115,7 +29095,7 @@ sevkıtabii
 sevkitabii
 suni [P:Adj]
 şahsi [P:Adj]
-taallukat
+taallukat [A:NoVoicing]
 tahmini [P:Adj]
 telkâri
 telkâri [P:Adj]
@@ -29171,6 +29151,7 @@ yıldıramak
 
 asıl [A:LastVowelDrop]
 affetmişsin [P:Interj]
+## Voiced, unlike in Zemberek 0.22.0: ayırdında.
 ayırt
 cc [Pr:cece]
 eprime

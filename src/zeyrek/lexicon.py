@@ -12,13 +12,13 @@ from zeyrek.attributes import (
     parse_attr_data,
 )
 from zeyrek.lexicon_helpers import (
-    generate_dict_id,
     generate_root,
     get_pos_data,
     guess_for_abbreviation,
     parse_line_data,
     replace_english_specific_chars,
     to_turkish_letter_pronunciation,
+    without_infinitive,
 )
 
 logger = logging.getLogger(__name__)
@@ -32,6 +32,34 @@ class MetaDataId(Enum):
     PRONUNCIATION = "Pr"
     SUFFIX = "S"
     INDEX = "Index"
+
+
+def item_id(
+    lemma: str,
+    primary_pos: PrimaryPos,
+    secondary_pos: SecondaryPos | None,
+    index: int = 0,
+) -> str:
+    """The id of a dictionary item, such as `kitap_Noun` or `kimi_Pron_Quant_1`."""
+    result = [lemma, primary_pos.value]
+    if secondary_pos is not None and secondary_pos != SecondaryPos.NONE:
+        result.append(secondary_pos.value)
+    if index > 0:
+        result.append(str(index))
+    return "_".join(result)
+
+
+def reference_order(item: "DictionaryItem") -> tuple[bool, int, int]:
+    """
+    The key that sorts the items a compound can end in, best first: nouns before other
+    words, and verbs last, so the root of "kuşekmeği" is like "ekmek", not like "ekmek"
+    the verb.
+    """
+    if item.primary_pos == PrimaryPos.Noun:
+        part_of_speech = 0 if item.secondary_pos == SecondaryPos.NONE else 1
+    else:
+        part_of_speech = 3 if item.primary_pos == PrimaryPos.Verb else 2
+    return (item.has_attribute(RootAttribute.Dummy), part_of_speech, item.index)
 
 
 class TextLexiconProcessor:
@@ -87,6 +115,9 @@ class TextLexiconProcessor:
                 pronunciation = guess_for_abbreviation(source)
             elif tr.contains_vowel(source):
                 pronunciation = replace_english_specific_chars(source)
+            elif secondary_pos == SecondaryPos.ProperNoun and "y" in source:
+                # "Lynn" is read "linn", not letter by letter.
+                pronunciation = replace_english_specific_chars(source).replace("y", "i")
             else:
                 pronunciation = to_turkish_letter_pronunciation(source)
         else:
@@ -94,6 +125,11 @@ class TextLexiconProcessor:
             pronunciation, *alternative_pronunciations = [
                 part.strip() for part in lower(pronunciation).split(",") if part.strip()
             ]
+            if pos_info.primary_pos == PrimaryPos.Verb:
+                pronunciation = without_infinitive(pronunciation)
+                alternative_pronunciations = [
+                    without_infinitive(part) for part in alternative_pronunciations
+                ]
 
         parsed_attributes = (
             parse_attr_data(attr_data) if attr_data is not None else None
@@ -108,11 +144,13 @@ class TextLexiconProcessor:
             # here if there is an item with same lemma and pos values but attributes are different,
             # we increment the index.
         while True:
-            id_ = generate_dict_id(word, pos_info.primary_pos, secondary_pos, index)
+            id_ = item_id(word, pos_info.primary_pos, secondary_pos, index)
             existing_item = self.lexicon.id_dict.get(id_)
 
             if existing_item is not None and id_ == existing_item.id_:
-                if attributes == existing_item.attributes:
+                if attributes ^ existing_item.attributes <= {
+                    RootAttribute.PronunciationGuessed
+                }:
                     logger.warning("Item already defined: %s", existing_item)
                     break
                 else:
@@ -150,20 +188,21 @@ class TextLexiconProcessor:
             if MetaDataId.ROOTS in entry["metadata"]:
                 pos_data_str = entry["metadata"].get(MetaDataId.POS)
                 pos_info = get_pos_data(pos_data_str, entry["word"])
-                generated_id = f"{entry['word']}_{pos_info.primary_pos.value}"
-                item = self.lexicon.id_dict.get(generated_id)
+                item = self.lexicon.id_dict.get(
+                    item_id(entry["word"], pos_info.primary_pos, pos_info.secondary_pos)
+                )
                 if item is None:
                     item = self._parse_dict_item(entry)
                     self.lexicon.add(item)
                 r = entry["metadata"].get(MetaDataId.ROOTS)  # at-kuyruk
-                root = r.replace("-", "")  # atkuyruk
+                root = tr.normalize_circumflex(r.replace("-", ""))  # atkuyruk
                 if "-" in r:
                     r = r[r.index("-") + 1 :]
                 ref_items = self.lexicon.get_matching_items(
                     r
                 )  # check lexicon for [kuyruk]
                 if len(ref_items) > 0:
-                    ref_item = min(ref_items, key=lambda ref: ref.index)
+                    ref_item = min(ref_items, key=reference_order)
                     attr_set = ref_item.attributes.copy()
                 else:
                     attr_set = infer_morphemic_attributes(root, pos_info, set())
@@ -173,11 +212,13 @@ class TextLexiconProcessor:
                 if RootAttribute.Vulgar in item.attributes:
                     attr_set.add(RootAttribute.Vulgar)
                 index = 0
-                dict_item_id = f"{root}_{item.primary_pos.value}"
-                if self.lexicon.id_dict.get(dict_item_id) is not None:
-                    index = 1
-                    # generate a fake lemma for atkuyruk, use kuyruk's attributes.
-                    # But do not allow voicing.
+                while (
+                    item_id(root, item.primary_pos, item.secondary_pos, index)
+                    in self.lexicon.id_dict
+                ):
+                    index += 1
+                # generate a fake lemma for atkuyruk, use kuyruk's attributes.
+                # But do not allow voicing.
                 fake_root = DictionaryItem(
                     root,
                     root,
@@ -262,12 +303,7 @@ class DictionaryItem:
         return attr in self.attributes
 
     def generate_id(self) -> str:
-        result = [self.lemma, self.primary_pos.value]  # shortForm is value
-        if self.secondary_pos is not None and self.secondary_pos != SecondaryPos.NONE:
-            result.append(self.secondary_pos.value)
-        if self.index > 0:
-            result.append(str(self.index))
-        return "_".join(result)
+        return item_id(self.lemma, self.primary_pos, self.secondary_pos, self.index)
 
     def __hash__(self):
         return hash((self.id_, self.lemma, self.index))

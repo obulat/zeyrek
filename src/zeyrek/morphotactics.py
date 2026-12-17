@@ -395,7 +395,6 @@ class StemTransitionsMapBased:
         "imek_Verb",
         "birbiri_Pron_Quant",
         "çoğu_Pron_Quant",
-        "öbürü_Pron_Quant",
         "birçoğu_Pron_Quant",
     }
 
@@ -514,7 +513,9 @@ class StemTransitionsMapBased:
                 result[-1] = voiced
                 if PhoneticAttribute.LastLetterVoicelessStop in modified_attrs:
                     modified_attrs.discard(PhoneticAttribute.LastLetterVoicelessStop)
-                original_attrs.add(PhoneticAttribute.ExpectsConsonant)
+                # A name keeps its last letter before an apostrophe: "Kürdü", "Kürt'ü".
+                if dict_item.secondary_pos != SecondaryPos.ProperNoun:
+                    original_attrs.add(PhoneticAttribute.ExpectsConsonant)
                 modified_attrs.add(PhoneticAttribute.ExpectsVowel)
                 modified_attrs.add(PhoneticAttribute.CannotTerminate)
             elif attr == RootAttribute.Doubling:
@@ -583,7 +584,6 @@ class StemTransitionsMapBased:
         special_item_dict = {
             "birbiri_Pron_Quant": "birbir",
             "çoğu_Pron_Quant": "çok",
-            "öbürü_Pron_Quant": "öbürü",
             "birçoğu_Pron_Quant": "birçok",
         }
         item_id = dict_item.id_
@@ -939,6 +939,8 @@ class TurkishMorphotactics:
             return self.vImplicitRecipRoot_S
         if dict_item.has_attribute(RootAttribute.Reflexive):
             return self.vImplicitReflexRoot_S
+        if dict_item.has_attribute(RootAttribute.CompoundP3sgRoot):
+            return self.nounCompoundRoot_S
         if dict_item.primary_pos == PrimaryPos.Noun:
             if dict_item.secondary_pos == SecondaryPos.ProperNoun:
                 return self.nounProper_S
@@ -956,10 +958,7 @@ class TurkishMorphotactics:
                 SecondaryPos.RomanNumeral,
             ]:
                 return self.nounNoSuffix_S
-            if dict_item.has_attribute(RootAttribute.CompoundP3sgRoot):
-                return self.nounCompoundRoot_S
-            else:
-                return self.noun_S
+            return self.noun_S
         elif dict_item.primary_pos == PrimaryPos.Adjective:
             return self.adjectiveRoot_ST
         elif dict_item.primary_pos == PrimaryPos.Pronoun:

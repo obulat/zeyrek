@@ -723,13 +723,80 @@ def item_analyses(analyzer, word):
         # no pronoun analyses. It's now like "herkes" and "tümü".
         ("umum", "umum_Pron_Quant", "Pron+A3pl"),
         ("umumu", "umum_Pron_Quant", "Pron+A3pl+Acc"),
-        # The graph and the stems have rules for "öbürü", which no dictionary had.
-        ("öbürü", "öbürü_Pron_Quant", "Pron+A3sg+P3sg"),
-        ("öbürüne", "öbürü_Pron_Quant", "Pron+A3sg+P3sg+Dat"),
+        ("öbürü", "öbür_Pron_Quant", "Pron+A3sg+P3sg"),
+        ("öbürüne", "öbür_Pron_Quant", "Pron+A3sg+P3sg+Dat"),
+        ("kimisi", "kimi_Pron_Quant", "Pron+A3sg+P3sg"),
+        ("öteki", "öteki_Pron", "Pron+A3sg+P3sg"),
+        ("ötekiler", "öteki_Pron", "Pron+A3pl"),
     ],
 )
 def test_pronouns_that_the_graph_names(analyzer, word, item, analysis):
     assert (item, analysis) in item_analyses(analyzer, word)
+
+
+@pytest.mark.parametrize(
+    ("word", "item", "analysis"),
+    [
+        ("Boğaziçi'ne", "Boğaziçi_Noun_Prop", "Noun+A3sg+Dat"),
+        ("Kocaeli'nde", "Kocaeli_Noun_Prop", "Noun+A3sg+Loc"),
+        ("Beyoğlu'ndan", "Beyoğlu_Noun_Prop", "Noun+A3sg+Abl"),
+        # Zemberek 0.22.0 has no analysis for this form, though it is written too.
+        ("Kocaeli'de", "Kocaeli_Noun_Prop", "Noun+A3sg+Loc"),
+        ("zeytinyağına", "zeytinyağı_Noun", "Noun+A3sg+Dat"),
+    ],
+)
+def test_names_that_end_like_a_possessive(analyzer, word, item, analysis):
+    assert (item, analysis) in item_analyses(analyzer, word)
+
+
+def test_a_compound_takes_no_case_without_n(analyzer):
+    assert item_analyses(analyzer, "zeytinyağıya") == []
+
+
+@pytest.mark.parametrize(
+    ("word", "item", "analysis"),
+    [
+        ("Kürdü", "Kürt_Noun_Prop", "Noun+A3sg+Acc"),
+        # Zemberek 0.22.0 has no analysis for a name that keeps its last letter.
+        ("Kürt'ü", "Kürt_Noun_Prop", "Noun+A3sg+Acc"),
+        ("uleması", "ulema_Noun", "Noun+A3pl+P3sg"),
+        ("tamsayıya", "tamsayı_Noun", "Noun+A3sg+Dat"),
+        ("buçuğu", "buçuk_Num_Card", "Num+Zero+Noun+A3sg+Acc"),
+        ("frangı", "frank_Noun", "Noun+A3sg+Acc"),
+        ("ayırdında", "ayırt_Noun", "Noun+A3sg+P3sg+Loc"),
+        ("büyükşehrin", "büyükşehir_Noun", "Noun+A3sg+Gen"),
+        ("büyükşehirin", "büyükşehir_Noun_1", "Noun+A3sg+Gen"),
+    ],
+)
+def test_inflected_forms_of_dictionary_words(analyzer, word, item, analysis):
+    assert (item, analysis) in item_analyses(analyzer, word)
+
+
+@pytest.mark.parametrize("word", ["iki", "ilk", "in", "it"])
+def test_common_words_are_not_abbreviations(analyzer, word):
+    items = [item for item, _ in item_analyses(analyzer, word)]
+    assert items and not any(item.endswith("_Abbrv") for item in items)
+
+
+@pytest.mark.parametrize(
+    ("sentence", "word", "reading"),
+    [
+        # With the entries of Zemberek 0.22.0, each word would get another reading.
+        ("Çocuk topu attı.", "topu", "[top:Noun] top:Noun+A3sg+u:Acc"),
+        ("Diğeri gitti.", "Diğeri", "[diğer:Adj] diğer:Adj|Zero→Noun+A3sg+i:P3sg"),
+        (
+            "Bu spor adrenalin dolu.",
+            "adrenalin",
+            "[adrenalin:Noun] adrenalin:Noun+A3sg",
+        ),
+        ("İtalya güzel.", "İtalya", "[İtalya:Noun,Prop] italya:Noun+A3sg"),
+        ("Seyahat uzun sürdü.", "Seyahat", "[seyahat:Noun] seyahat:Noun+A3sg"),
+        ("Onunla bu yüzden", "Onunla", "[o:Pron,Pers] o:Pron+A3sg+nunla:Ins"),
+    ],
+)
+def test_common_readings_are_chosen(analyzer, sentence, word, reading):
+    chosen = {parse.word: parse.formatted for parse in analyzer.disambiguate(sentence)}
+    assert chosen[word] == reading
 
 
 @pytest.mark.parametrize("word", ["içeri", "dışarı"])

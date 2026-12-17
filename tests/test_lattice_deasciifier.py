@@ -1,7 +1,7 @@
 """Tests for `zeyrek.lattice_deasciifier` in Python, with the text Zemberek's
 `LatticeDeasciifier` gives.
 
-Each line of `lattice-deasciifier-zemberek.tsv` is a text and what Zemberek 0.21.0
+Each line of `lattice-deasciifier-zemberek.tsv` is a text and what Zemberek 0.22.0
 makes of it: with `deasciify`, with `deasciifyKnownWords`, and with `deasciify` without
 new circumflexes and with all of them. Line breaks and tabs in the texts are written
 as "␤", "␍" and "␉".
