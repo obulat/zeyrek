@@ -527,13 +527,13 @@ impl SurfaceFormatter {
     }
 
     /// Whether a suffix after the item's lemma needs an apostrophe. Proper nouns and
-    /// abbreviations without `NoQuote`, runtime numbers, dates and clock times need
-    /// one. Python: `_apostrophe_required`.
+    /// abbreviations without `NoQuote`, runtime numbers, dates, clock times, e-mail and
+    /// web addresses, mentions and hashtags need one. Python: `_apostrophe_required`.
     pub(crate) fn apostrophe_required(&self, item: &Item) -> bool {
         !has(item, self.no_quote)
             && (matches!(
                 item.secondary_pos.as_str(),
-                "Prop" | "Abbrv" | "Date" | "Clock"
+                "Prop" | "Abbrv" | "Date" | "Clock" | "Email" | "Url" | "Mention" | "HashTag"
             ) || (item.primary_pos == "Num" && has(item, self.runtime)))
     }
 
@@ -559,8 +559,9 @@ impl SurfaceFormatter {
         }
     }
 
-    /// The word of an analysis written in `case`, or an empty string for
-    /// `Case::Mixed`. English items use the Unicode case rules, and the others use the
+    /// The word of an analysis written in `case`, or an empty string when it
+    /// can't be: for `Case::Mixed`, and for `Case::UpperRootLowerEnding` when the
+    /// suffix takes no apostrophe. English items use the Unicode case rules, and the others use the
     /// Turkish rules for "i". Python: `_surface_in_case`.
     pub(crate) fn surface_in_case(
         &self,
@@ -591,6 +592,9 @@ impl SurfaceFormatter {
             Case::Upper => self.join(item, &to_upper(base), &upper(suffix), apostrophe),
             Case::Title => capitalize(&self.join(item, base, suffix, apostrophe)),
             Case::UpperRootLowerEnding => {
+                if !suffix.is_empty() && !self.apostrophe_required(item) {
+                    return String::new();
+                }
                 let root = to_upper(item.normalized_lemma());
                 self.join(item, &root, suffix, apostrophe)
             }
@@ -895,6 +899,9 @@ impl SpellChecker {
                     continue;
                 }
                 let surface = self.formatter.surface_in_case(analysis, case, apostrophe);
+                if surface.is_empty() {
+                    continue;
+                }
                 let differences = diacritic_differences(&stripped, &surface) as f64;
                 let penalty = EDIT_DISTANCE_WEIGHT * (f64::from(edits) - differences).max(0.0)
                     + DIACRITIC_DIFF_WEIGHT * differences;

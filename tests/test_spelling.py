@@ -90,6 +90,19 @@ def test_suggest_writes_no_apostrophe_in_a_common_word(checker):
     assert "kitap'lı" not in checker.suggest("kitap'ıı")
 
 
+@pytest.mark.parametrize("pure_python", [True, False])
+def test_suggest_keeps_an_uppercase_root_only_before_an_apostrophe(pure_python):
+    checker = SpellChecker(MorphAnalyzer(pure_python=pure_python))
+    assert checker.suggest("KİTAP'tta") == ["KİTAP'ta"]
+
+
+@pytest.mark.parametrize("pure_python", [True, False])
+def test_check_accepts_suffixes_after_addresses_and_tags(pure_python):
+    checker = SpellChecker(MorphAnalyzer(pure_python=pure_python))
+    words = ["google.com'da", "ali@x.com'a", "@ali'ye", "#deprem'de"]
+    assert [word for word in words if not checker.check(word)] == []
+
+
 @pytest.mark.parametrize(
     ("with_apostrophe", "without"),
     [("80'i", "80i"), ("14.30'da", "14.30da"), ("%5'i", "%5i"), ("ABD'nin", "ABDnin")],

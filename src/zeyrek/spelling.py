@@ -288,6 +288,10 @@ _WITH_APOSTROPHE = {
     SecondaryPos.Abbreviation,
     SecondaryPos.Date,
     SecondaryPos.Clock,
+    SecondaryPos.Email,
+    SecondaryPos.Url,
+    SecondaryPos.Mention,
+    SecondaryPos.HashTag,
 }
 
 
@@ -341,6 +345,8 @@ def _capitalize(word: str) -> str:
 def _surface_in_case(
     analysis: SingleAnalysis, case: _Case, apostrophe: "str | None"
 ) -> str:
+    """The word of an analysis written in `case`, or an empty string when it can't be:
+    only a word with an apostrophe has an uppercase root and a lowercase ending."""
     # Suffixes are Turkish after an English word too: "Twitter'ın" is "TWITTER'IN".
     english = analysis.dict_item.has_attribute(RootAttribute.LocaleEn)
     to_lower = str.lower if english else _lower
@@ -355,6 +361,8 @@ def _surface_in_case(
     if case == _Case.TITLE:
         return _capitalize(_join(analysis, base, suffix, apostrophe))
     if case == _Case.UPPER_ROOT_LOWER_ENDING:
+        if suffix and not _apostrophe_required(analysis):
+            return ""
         root = to_upper(analysis.dict_item.normalized_lemma)
         return _join(analysis, root, suffix, apostrophe)
     return ""
@@ -722,6 +730,8 @@ class SpellChecker:
                 if _is_vulgar(analysis):
                     continue
                 surface = _surface_in_case(analysis, case, apostrophe)
+                if not surface:
+                    continue
                 differences = _diacritic_differences(stripped, surface)
                 penalty = (
                     EDIT_DISTANCE_WEIGHT * max(0.0, edits - differences)
