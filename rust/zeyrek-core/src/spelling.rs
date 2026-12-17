@@ -526,30 +526,37 @@ impl SurfaceFormatter {
         }
     }
 
-    /// Whether a suffix after the item's lemma needs an apostrophe. Proper nouns
-    /// without `NoQuote`, runtime numbers and dates need one.
-    /// Python: `_apostrophe_required`.
+    /// Whether a suffix after the item's lemma needs an apostrophe. Proper nouns and
+    /// abbreviations without `NoQuote`, runtime numbers, dates and clock times need
+    /// one. Python: `_apostrophe_required`.
     pub(crate) fn apostrophe_required(&self, item: &Item) -> bool {
-        (item.secondary_pos == "Prop" && !has(item, self.no_quote))
-            || (item.primary_pos == "Num" && has(item, self.runtime))
-            || item.secondary_pos == "Date"
+        !has(item, self.no_quote)
+            && (matches!(
+                item.secondary_pos.as_str(),
+                "Prop" | "Abbrv" | "Date" | "Clock"
+            ) || (item.primary_pos == "Num" && has(item, self.runtime)))
     }
 
-    /// The word of an analysis. It has an apostrophe between the lemma and the suffix
-    /// if the input word had one or the item needs one. Python: `_surface`.
-    pub(crate) fn surface(&self, analysis: &WordAnalysis, apostrophe: Option<char>) -> String {
+    /// The word without its suffixes: the lemma of a name or an abbreviation, which has
+    /// its capital letters, and the stem of another word, such as "kitab" of "kitabı".
+    /// Python: `_base`.
+    fn base<'a>(&self, analysis: &'a WordAnalysis) -> &'a str {
         let item = &analysis.item;
-        let lemma = item.normalized_lemma();
-        if apostrophe.is_some() || self.apostrophe_required(item) {
-            if analysis.suffix.is_empty() {
-                return lemma.to_owned();
-            }
-            return format!("{lemma}{}{}", apostrophe.unwrap_or('\''), analysis.suffix);
+        if self.apostrophe_required(item) || has(item, self.no_quote) {
+            item.normalized_lemma()
+        } else {
+            &analysis.stem
         }
-        if has(item, self.no_quote) {
-            return format!("{lemma}{}", analysis.suffix);
+    }
+
+    /// A name or an abbreviation has an apostrophe before its suffixes: "Ankara'ya".
+    /// Python: `_join`.
+    fn join(&self, item: &Item, base: &str, suffix: &str, apostrophe: Option<char>) -> String {
+        if !suffix.is_empty() && self.apostrophe_required(item) {
+            format!("{base}{}{suffix}", apostrophe.unwrap_or('\''))
+        } else {
+            format!("{base}{suffix}")
         }
-        format!("{}{}", analysis.stem, analysis.suffix)
     }
 
     /// The word of an analysis written in `case`, or an empty string for
@@ -576,20 +583,16 @@ impl SurfaceFormatter {
                 upper(word)
             }
         };
+        // Suffixes are Turkish after an English word too: "Twitter'ın" is "TWITTER'IN".
+        let (item, base, suffix) = (&analysis.item, self.base(analysis), &analysis.suffix);
         match case {
-            Case::Default => self.surface(analysis, apostrophe),
-            Case::Lower => to_lower(&self.surface(analysis, apostrophe)),
-            Case::Upper => to_upper(&self.surface(analysis, apostrophe)),
-            Case::Title => capitalize(&self.surface(analysis, apostrophe)),
+            Case::Default => self.join(item, base, suffix, apostrophe),
+            Case::Lower => self.join(item, &to_lower(base), &lower(suffix), apostrophe),
+            Case::Upper => self.join(item, &to_upper(base), &upper(suffix), apostrophe),
+            Case::Title => capitalize(&self.join(item, base, suffix, apostrophe)),
             Case::UpperRootLowerEnding => {
-                let root = to_upper(analysis.item.normalized_lemma());
-                if analysis.suffix.is_empty() {
-                    root
-                } else if apostrophe.is_some() || self.apostrophe_required(&analysis.item) {
-                    format!("{root}{}{}", apostrophe.unwrap_or('\''), analysis.suffix)
-                } else {
-                    root + &analysis.suffix
-                }
+                let root = to_upper(item.normalized_lemma());
+                self.join(item, &root, suffix, apostrophe)
             }
             Case::Mixed => String::new(),
         }

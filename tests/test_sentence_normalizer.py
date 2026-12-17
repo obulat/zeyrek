@@ -2,8 +2,7 @@
 `TurkishSentenceNormalizer` gives.
 
 Each line of `sentence-normalizer-zemberek.tsv` is a sentence and what Zemberek
-0.21.0 makes of it, or 0.22.0 where its dictionaries change that. The sentences are those of Zemberek's normalizer tests and
-examples, and sentences of Zemberek's sentence boundary test text, as they are and
+0.22.0 makes of it. The sentences are those of Zemberek's normalizer tests and examples, and sentences of Zemberek's sentence boundary test text, as they are and
 typed without Turkish letters, informally, with typos, with words split and joined,
 in other casings and as on social media.
 """

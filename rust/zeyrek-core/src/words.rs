@@ -346,6 +346,7 @@ pub struct WordAnalyzer {
     thousands: Regex,
     roman: Regex,
     compound_p3sg: u64,
+    runtime: u64,
 }
 
 impl WordAnalyzer {
@@ -388,6 +389,7 @@ impl WordAnalyzer {
             .collect();
         Ok(WordAnalyzer {
             compound_p3sg: analyzer.root_attribute("CompoundP3sg"),
+            runtime: analyzer.root_attribute("Runtime"),
             analyzer,
             tokenizer,
             ordinals,
@@ -729,13 +731,19 @@ impl WordAnalyzer {
 
     /// The analyses of `word` whose stem is `stem`: those of the lexicon's items, and
     /// those of `item` when the lexicon doesn't have it.
-    fn with_item(&self, item: Item, stem: &str, word: &str) -> Result<Vec<WordAnalysis>, Error> {
+    fn with_item(
+        &self,
+        mut item: Item,
+        stem: &str,
+        word: &str,
+    ) -> Result<Vec<WordAnalysis>, Error> {
         let mut analyses: Vec<WordAnalysis> = self
             .analyze_normalized(word)?
             .into_iter()
             .filter(|a| a.stem == stem)
             .collect();
         if !self.analyzer.has_item(&item.id) {
+            item.attributes = self.runtime;
             let state = root_state(&item.secondary_pos);
             let temporary = Arc::new(self.analyzer.temporary_stem(item, stem, state)?);
             analyses.extend(
@@ -799,7 +807,8 @@ impl WordAnalyzer {
                 // "10.00" is read "on", not "sıfır".
                 reading = numeral_ending(&stem[..stem.len() - 3]);
             }
-            let item = item(stem, stem, "Num", kind, &format!("{text}{reading}"));
+            let mut item = item(stem, stem, "Num", kind, &format!("{text}{reading}"));
+            item.attributes = self.runtime;
             for analysis in self.numeral_lemma(reading, &ending)? {
                 results.push(analysis.copy_for(&item, stem));
             }
@@ -844,7 +853,8 @@ impl WordAnalyzer {
         if lemma.is_empty() {
             return Ok(Vec::new());
         }
-        let item = item(stem, stem, "Num", "RomanNumeral", &format!("{text}{lemma}"));
+        let mut item = item(stem, stem, "Num", "RomanNumeral", &format!("{text}{lemma}"));
+        item.attributes = self.runtime;
         Ok(self
             .numeral_lemma(&lemma, &normalize(ending))?
             .into_iter()

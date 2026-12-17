@@ -245,6 +245,7 @@ class UnknownTokenAnalyzer:
         """The analyses of a word with this stem, as if the item were in the lexicon."""
         analyses = [a for a in self.analyzer.analyze(word) if a.stem == stem]
         if self.lexicon.get_item_by_id(item.id_) is None:
+            item.attributes.add(RootAttribute.Runtime)
             root = self.morphotactics.get_root_state(item)
             transition = StemTransition(item, root, surface=stem)
             analyses += self.analyzer.analyze_with_stem(transition, word[len(stem) :])
@@ -292,7 +293,13 @@ class UnknownTokenAnalyzer:
                 # "10.00" is read "on", not "sıfır".
                 reading = numeral_ending(stem[:-3])
             item = DictionaryItem(
-                stem, stem, PrimaryPos.Numeral, kind, set(), text + reading, 0
+                stem,
+                stem,
+                PrimaryPos.Numeral,
+                kind,
+                {RootAttribute.Runtime},
+                text + reading,
+                0,
             )
             results += [
                 self._copy_for(a, item, stem)
@@ -315,7 +322,7 @@ class UnknownTokenAnalyzer:
             stem,
             PrimaryPos.Numeral,
             SecondaryPos.RomanNumeral,
-            set(),
+            {RootAttribute.Runtime},
             text + lemma,
             0,
         )

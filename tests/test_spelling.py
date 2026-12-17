@@ -71,6 +71,36 @@ def test_suggest_writes_proper_nouns_with_a_capital_and_an_apostrophe(checker):
     assert checker.suggest("istanbulda")[0] == "İstanbul'da"
 
 
+@pytest.mark.parametrize(
+    ("misspelling", "correction"),
+    [
+        ("yde", "Y'de"),
+        ("ABDD'nin", "ABD'nin"),
+        ("kitap'ıı", "Kitap'ın"),
+        ("TWİTTER'N", "TWİTTER'IN"),
+    ],
+)
+def test_suggest_writes_abbreviations_and_english_names(
+    checker, misspelling, correction
+):
+    assert correction in checker.suggest(misspelling)
+
+
+def test_suggest_writes_no_apostrophe_in_a_common_word(checker):
+    assert "kitap'lı" not in checker.suggest("kitap'ıı")
+
+
+@pytest.mark.parametrize(
+    ("with_apostrophe", "without"),
+    [("80'i", "80i"), ("14.30'da", "14.30da"), ("%5'i", "%5i"), ("ABD'nin", "ABDnin")],
+)
+def test_numbers_and_abbreviations_need_an_apostrophe(
+    checker, with_apostrophe, without
+):
+    assert checker.check(with_apostrophe)
+    assert not checker.check(without)
+
+
 def test_suggest_ranks_frequent_words_first(checker):
     assert checker.suggest("öğretmenlerimizdn") == [
         "öğretmenlerimizin",
@@ -157,8 +187,7 @@ def zemberek_context_suggestions():
     the words of sentences from its spell checker tests, each with a random edit as
     those tests make. A missing neighbour is the start or end of a sentence. Words
     with the same score are joined by commas, as their order depends on how each
-    implementation finds them. The suggestions are those of Zemberek 0.21.0, with the
-    words that the dictionaries of 0.22.0 add and remove."""
+    implementation finds them. The suggestions are those of Zemberek 0.22.0."""
     path = Path(__file__).parent / "data" / "spelling-context-zemberek.tsv"
     with path.open(encoding="utf-8") as f:
         for line in f:
@@ -167,7 +196,7 @@ def zemberek_context_suggestions():
             yield word, left or None, right or None, groups
 
 
-# Names of person-names.dict that Zemberek 0.21.0 doesn't have.
+# Names of person-names.dict that Zemberek doesn't have.
 ADDED_NAMES = {
     "Akça",
     "Ata",
@@ -181,7 +210,9 @@ ADDED_NAMES = {
     "Efe",
     "Eğin",
     "Ela",
+    "Esen",
     "Eser",
+    "Gökçe",
     "Gökçen",
     "Kani",
     "Kaya",
@@ -195,21 +226,28 @@ ADDED_NAMES = {
     "Şah",
     "Şen",
 }
+# English words of Zemberek that zeyrek leaves out, since Turkish words would be read
+# as them.
+ENGLISH_WORDS = {"I", "Iki", "Il", "Ilk", "In", "Ip", "Ir", "It"}
 
 
 def test_suggest_in_context_ranks_as_zemberek(checker):
     for word, left, right, groups in zemberek_context_suggestions():
+        groups = [
+            [word for word in group if word.split("'")[0] not in ENGLISH_WORDS]
+            for group in groups
+        ]
+        expected = [sorted(group) for group in groups if group]
         suggestions = [
             suggestion
             for suggestion in checker.suggest_in_context(word, left, right)
-            if suggestion.split("'")[0] not in ADDED_NAMES
+            if suggestion.split("'")[0] not in ADDED_NAMES | ENGLISH_WORDS
         ]
         ranked = []
         start = 0
-        for group in groups:
+        for group in expected:
             ranked.append(sorted(suggestions[start : start + len(group)]))
             start += len(group)
-        expected = [sorted(group) for group in groups]
         assert (ranked, suggestions[start:]) == (expected, []), (left, word, right)
 
 
