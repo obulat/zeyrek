@@ -6,9 +6,10 @@ Rust: `zeyrek-core/src/dependency.rs`.
 
 Each UD word is its lemma, the letters of its form, its UPOS, XPOS and features.
 A bidirectional GRU, two layers in the bundled model, reads the words of the
-sentence, a biaffine scorer scores every head each word can have, and the best tree
-with a single root is chosen with the Chu-Liu/Edmonds algorithm. Another biaffine scorer then labels each
-word's relation to its head (Dozat and Manning, 2017).
+sentence, and a biaffine scorer scores every head each word can have. Another scores
+the relations a word can have to a head (Dozat and Manning, 2017). For the four best
+heads of each word, half the score of their best relation is added to the head's score.
+The best tree with a single root is then chosen with the Chu-Liu/Edmonds algorithm.
 
 The model file is gzipped, big-endian, with its weight matrices quantized to int8
 with a scale for each row. The weights are rounded to 32-bit floats as Java has them,
@@ -45,6 +46,8 @@ CHAR_UNK_ID = 3
 MAX_WORD_CHARS = 32
 LEAKY_RELU_SLOPE = 0.1
 LAYER_NORM_EPS = 1e-5
+JOINT_HEADS = 4
+JOINT_RELATION_WEIGHT = 0.5
 MAGIC = 0x5A444550  # "ZDEP"
 FP32 = 0
 INT8 = 1
@@ -116,6 +119,71 @@ def leaky_relu(values: list[float]) -> list[float]:
 def to_float32(values: list[float]) -> list[float]:
     """The values rounded to 32-bit floats, as the Java model has them."""
     return array("f", values).tolist()
+
+
+class Attachment(NamedTuple):
+    """
+    The head of a word in the tree, with the scores it was chosen by.
+
+    Attributes:
+        head: The id of the head, 0 for the root.
+        label: The index of the relation to it.
+        head_scores: The score of each head the word can have, by id.
+        joint_scores: The same scores, with the best relation's score added to those
+            of the likeliest heads. The tree is chosen by these.
+        label_scores: The score of each relation to the head.
+        other_head: The head with the highest joint score but this one, or `None` if
+            the sentence has a single word.
+        other_label: The index of the best relation to that head.
+    """
+
+    head: int
+    label: int
+    head_scores: list[float]
+    joint_scores: list[float]
+    label_scores: list[float]
+    other_head: int | None
+    other_label: int | None
+
+
+class Confidence(NamedTuple):
+    """
+    How sure the network is of a word's head and relation, and the next best ones.
+
+    Attributes:
+        head: The id of the word's head, 0 for the root.
+        deprel: The relation to it.
+        head_probability: The probability of the head.
+        deprel_probability: The probability of the relation, given the head.
+        head_margin: How much higher the head's score, with its relation's, is than
+            the other best head's, or less than 0 if it is lower and the head was
+            chosen to make a tree.
+        deprel_margin: How much higher the relation's score is than the next best's.
+        other_head: The best head but this one, or `None` if the sentence has a
+            single word.
+        other_head_deprel: The relation the word would have to that head.
+        other_deprel: The next best relation to the word's head, or `None` if the
+            head is the root.
+    """
+
+    head: int
+    deprel: str
+    head_probability: float
+    deprel_probability: float
+    head_margin: float
+    deprel_margin: float
+    other_head: int | None
+    other_head_deprel: str | None
+    other_deprel: str | None
+
+    @property
+    def probability(self) -> float:
+        """The geometric mean of the probabilities of the head and the relation."""
+        return math.sqrt(self.head_probability * self.deprel_probability)
+
+    def is_uncertain(self, margin: float) -> bool:
+        """Whether the head or the relation won by less than `margin`."""
+        return self.head_margin < margin or self.deprel_margin < margin
 
 
 class Reader(binary.Reader):
@@ -231,7 +299,9 @@ class BiaffineModel:
         self.arc_biaffine = transpose(r.matrix(arc_dim + 1, arc_dim + 1))
         self.rel_dep = r.linear(rel_dim, enc_dim)
         self.rel_head = r.linear(rel_dim, enc_dim)
-        self.rel_biaffine = [r.matrix(rel_dim + 1, rel_dim + 1) for _ in self.labels]
+        self.rel_biaffine = [
+            transpose(r.matrix(rel_dim + 1, rel_dim + 1)) for _ in self.labels
+        ]
 
     def char_features(self, form: str) -> list[float]:
         """The character CNN's features of a word: the maximum of each filter over
@@ -310,6 +380,13 @@ class BiaffineModel:
         Returns:
             The id of each word's head, 0 for the root, and its relation.
         """
+        return [(a.head, self.labels[a.label]) for a in self.attach(words)]
+
+    def attach(
+        self, words: Sequence[tuple[str, str, str, str, str]]
+    ) -> list[Attachment]:
+        """The head of each word and the scores it was chosen by. The words are the
+        same as those of `parse`."""
         if not words:
             return []
         states = [self.project(self.root_input())]
@@ -327,26 +404,115 @@ class BiaffineModel:
             row = [dot(projected, head) for head in arc_heads]
             row[dep] = -1e9
             scores.append(row)
-        heads = decode_single_root(scores)
 
         rel_deps = [[*leaky_relu(self.rel_dep(s)), 1.0] for s in states]
         rel_heads = [[*leaky_relu(self.rel_head(s)), 1.0] for s in states]
-        result = []
+        joint = [list(row) for row in scores]
+        projections = []
+        candidates = []
         for dep in range(1, len(states)):
-            head = heads[dep]
-            if head == 0:
-                result.append((0, "root"))
-                continue
-            u, v = rel_deps[dep], rel_heads[head]
-            best, best_score = 0, -math.inf
-            for label, matrix in enumerate(self.rel_biaffine):
-                if label == self.root_label:
-                    continue
-                score = dot(u, [dot(row, v) for row in matrix])
-                if score > best_score:
-                    best, best_score = label, score
-            result.append((head, self.labels[best]))
+            row = scores[dep]
+            projected = [
+                [dot(rel_deps[dep], column) for column in matrix]
+                for matrix in self.rel_biaffine
+            ]
+            projections.append(projected)
+            others = [head for head in range(len(states)) if head != dep]
+            best = sorted(others, key=row.__getitem__, reverse=True)[:JOINT_HEADS]
+            logits = {
+                head: [dot(p, rel_heads[head]) for p in projected] for head in best
+            }
+            candidates.append(logits)
+            for head, label_scores in logits.items():
+                score = label_scores[self.best_label(label_scores, head)]
+                if math.isfinite(score):
+                    joint[dep][head] += JOINT_RELATION_WEIGHT * score
+
+        def relations(dep: int, head: int) -> list[float]:
+            return candidates[dep - 1].get(head) or [
+                dot(p, rel_heads[head]) for p in projections[dep - 1]
+            ]
+
+        result = []
+        for dep, head in enumerate(decode_single_root(joint)[1:], 1):
+            label_scores = relations(dep, head)
+            label = self.best_label(label_scores, head)
+            others = [h for h in range(len(states)) if h not in (dep, head)]
+            other = max(others, key=joint[dep].__getitem__, default=None)
+            other_label = None
+            if other is not None:
+                other_label = self.best_label(relations(dep, other), other)
+            result.append(
+                Attachment(
+                    head,
+                    label,
+                    scores[dep],
+                    joint[dep],
+                    label_scores,
+                    other,
+                    other_label,
+                )
+            )
         return result
+
+    def best_label(self, label_scores: list[float], head: int) -> int:
+        """The relation with the highest score. Only the root of the sentence has the
+        relation `root`."""
+        if head == 0:
+            return self.root_label
+        labels = (i for i in range(len(label_scores)) if i != self.root_label)
+        return max(labels, key=label_scores.__getitem__, default=0)
+
+    def confidences(
+        self, words: Sequence[tuple[str, str, str, str, str]]
+    ) -> list[Confidence]:
+        """The head and relation of each word, as `parse` gives them, with how sure
+        the network is of them. The words are the same as those of `parse`. Java:
+        `parseWithDiagnostics`."""
+        return [
+            self.confidence(dep, attachment)
+            for dep, attachment in enumerate(self.attach(words), 1)
+        ]
+
+    def confidence(self, dep: int, attachment: Attachment) -> Confidence:
+        head, label, head_scores, joint_scores, label_scores, *other_best = attachment
+        other_head, other_label = other_best
+        other_head_deprel = None
+        head_margin = math.inf
+        if other_head is not None:
+            other_head_deprel = self.labels[other_label]
+            # Unlike Zemberek, which compares the head scores alone: the joint scores
+            # choose the head, so only their margin shows how close the choice was.
+            head_margin = joint_scores[head] - joint_scores[other_head]
+        heads = [score for h, score in enumerate(head_scores) if h != dep]
+
+        deprel_probability, deprel_margin, other_deprel = 1.0, math.inf, None
+        if head != 0:
+            labels = [i for i in range(len(label_scores)) if i != self.root_label]
+            scores = [label_scores[i] for i in labels]
+            deprel_probability = probability(label_scores[label], scores)
+            others = [i for i in labels if i != label]
+            if others:
+                other = max(others, key=label_scores.__getitem__)
+                deprel_margin = label_scores[label] - label_scores[other]
+                other_deprel = self.labels[other]
+        return Confidence(
+            head,
+            self.labels[label],
+            probability(head_scores[head], heads),
+            deprel_probability,
+            head_margin,
+            deprel_margin,
+            other_head,
+            other_head_deprel,
+            other_deprel,
+        )
+
+
+def probability(score: float, scores: list[float]) -> float:
+    """The softmax probability of one of the scores."""
+    highest = max(scores)
+    return math.exp(score - highest) / sum(math.exp(s - highest) for s in scores)
 
 
 def vocabulary(words: list[str]) -> dict[str, int]:

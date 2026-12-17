@@ -28,7 +28,7 @@
 
 ```{eval-rst}
 .. autoclass:: zeyrek.DependencyParser
-   :members: parse, parse_conllu, uses_rust
+   :members: parse, parse_with_diagnostics, parse_conllu, uses_rust
 
 .. autoclass:: zeyrek.dependency.DependencyTree
    :members: root, children, to_conllu
@@ -37,6 +37,14 @@
 .. autoclass:: zeyrek.dependency.DependencyNode
    :members: to_conllu
    :exclude-members: id, form, lemma, upos, xpos, feats, head, deprel, misc
+
+.. autoclass:: zeyrek.dependency.ParseDiagnostics
+   :members: mean_probability, uncertain_words
+   :exclude-members: tree, confidences
+
+.. autoclass:: zeyrek.biaffine.Confidence
+   :members: probability, is_uncertain
+   :exclude-members: head, deprel, head_probability, deprel_probability, head_margin, deprel_margin, other_head, other_head_deprel, other_deprel
 
 .. autoclass:: zeyrek.dependency.MultiwordToken
    :members: to_conllu
