@@ -247,14 +247,30 @@ fn is_without_diacritics(written: &str, stem: &str) -> bool {
 }
 
 /// Whether the analysis has the letters of the part before the apostrophe, and doesn't
-/// only look like it without diacritics. Python: `_is_written_as`.
-fn is_written_as(analysis: &WordAnalysis, stem: &str) -> bool {
+/// only look like it without diacritics. With `either_i`, "ı" and "i" are the same
+/// letter. Python: `_is_written_as`.
+fn is_written_as(analysis: &WordAnalysis, stem: &str, either_i: bool) -> bool {
     let word: String = analysis
         .morphemes
         .iter()
         .map(|m| m.surface.as_str())
         .collect();
-    word.starts_with(stem)
+    if either_i {
+        word.replace('ı', "i").starts_with(&stem.replace('ı', "i"))
+    } else {
+        word.starts_with(stem)
+    }
+}
+
+/// Python: `_has_turkish_letters`.
+fn has_turkish_letters(typed: &str) -> bool {
+    typed.contains(['ç', 'ğ', 'ı', 'ö', 'ş', 'ü', 'Ç', 'Ğ', 'Ö', 'Ş', 'Ü'])
+}
+
+/// Whether the word has an "I" that can be an "i" too, as in "UNICEF". It can't in a
+/// word typed with Turkish letters, such as "DİYARBAKIR". Python: `_has_either_i`.
+fn has_either_i(typed: &str) -> bool {
+    typed.contains('I') && !typed.contains('İ') && !has_turkish_letters(typed)
 }
 
 /// Splits a token such as "10'da" or "10da" into the number and its suffixes.
@@ -516,7 +532,7 @@ impl WordAnalyzer {
         // The search keeps the circumflexes, to check them against the stems.
         let normalized = normalize_circumflex(&raw);
         let mut analyses = if raw.contains('\'') && raw.chars().count() > 1 {
-            self.analyze_with_apostrophe(&raw)?
+            self.analyze_with_apostrophe(&raw, word)?
         } else {
             self.analyze_normalized(&raw)?
         };
@@ -541,7 +557,7 @@ impl WordAnalyzer {
         }
         if normalized.find('\'').is_some_and(|i| i > 0)
             && word.chars().next().is_some_and(char::is_uppercase)
-            && self.should_add_proper_nouns(&normalized, &analyses)
+            && self.should_add_proper_nouns(&normalized, &analyses, word)
         {
             for proper in self.analyze_unknown(&token.0, token.1)? {
                 if PROPER.contains(&proper.item.secondary_pos.as_str()) {
@@ -588,7 +604,8 @@ impl WordAnalyzer {
 
     /// Analyzes a word such as "Hastanesi'ne" without its apostrophes. Keeps the noun
     /// analyses whose stem is the part before the last apostrophe, or that have P3sg.
-    fn analyze_with_apostrophe(&self, word: &str) -> Result<Vec<WordAnalysis>, Error> {
+    /// `typed` is the word before it was lowercased.
+    fn analyze_with_apostrophe(&self, word: &str, typed: &str) -> Result<Vec<WordAnalysis>, Error> {
         let Some(index) = word.rfind('\'') else {
             return Ok(Vec::new());
         };
@@ -610,10 +627,10 @@ impl WordAnalyzer {
         });
         // The word has its diacritics, so "Eğitim'in" is "eğitim", not "Egitim".
         if self.analyzer.ignore_diacritics
-            && word.contains(['ç', 'ğ', 'ı', 'ö', 'ş', 'ü'])
-            && analyses.iter().any(|a| is_written_as(a, &stem))
+            && has_turkish_letters(typed)
+            && analyses.iter().any(|a| is_written_as(a, &stem, false))
         {
-            analyses.retain(|a| is_written_as(a, &stem));
+            analyses.retain(|a| is_written_as(a, &stem, false));
         }
         Ok(analyses)
     }
@@ -622,8 +639,8 @@ impl WordAnalyzer {
     /// "ırak" with "-ta". It does when no analysis has a secondary part of speech other
     /// than `Time`, and the part before the apostrophe is the stem of an analysis whose
     /// item isn't `CompoundP3sg`, or when they are all abbreviations that only look like
-    /// the word without diacritics.
-    fn should_add_proper_nouns(&self, word: &str, analyses: &[WordAnalysis]) -> bool {
+    /// the word without diacritics. `typed` is the word before it was lowercased.
+    fn should_add_proper_nouns(&self, word: &str, analyses: &[WordAnalysis], typed: &str) -> bool {
         let Some(index) = word.rfind('\'') else {
             return false;
         };
@@ -632,10 +649,9 @@ impl WordAnalyzer {
         }
         let stem = apostrophe_stem(&word[..index]);
         // "Sa'dan" can be a name, not only "Şa" without its diacritics.
-        if analyses
-            .iter()
-            .all(|a| a.item.secondary_pos == "Abbrv" && !is_written_as(a, &stem))
-        {
+        if analyses.iter().all(|a| {
+            a.item.secondary_pos == "Abbrv" && !is_written_as(a, &stem, has_either_i(typed))
+        }) {
             return true;
         }
         let mut has_common_stem = false;
