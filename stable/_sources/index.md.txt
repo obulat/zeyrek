@@ -1,7 +1,7 @@
 # Zeyrek
 
 Zeyrek is a Python library for Turkish natural language processing. It is a port of
-[Zemberek](https://github.com/ahmetaa/zemberek-nlp) 0.21.0, the Java library, and uses its
+[Zemberek](https://github.com/ahmetaa/zemberek-nlp) 0.22.0, the Java library, and uses its
 dictionaries and models. It has:
 
 - [morphological analysis](#morphological-analysis), with disambiguation and lemmatization,
@@ -323,6 +323,35 @@ A word gets the analyses of every word it can be read as, so `isik` is both `ı�
 To get the text itself with its Turkish letters back, see
 [Restoring Turkish letters](#restoring-turkish-letters).
 
+### Inner roots
+
+Zemberek's dictionaries list many words that a shorter root and a suffix also make, such as
+`yürütmek`, "to run (a project)", which is `yürümek`, "to walk", with the causative `-t`, and
+`ilgili`, "related", which is `ilgi`, "interest", with `-li`. An analysis starts from the listed
+word. With `inner_roots=True`, it starts from the root that the analyzer derives the word from
+instead, a suffix at a time: each step goes to the root that adds the fewest letters, until no
+root derives the stem. So `beklenmedik`, "unexpected", is `beklemek` with the passive `-n`, not
+`bek` with `-len`, and `yapılandırılmış` goes through `yapılanmak` to `yapı`:
+
+```pycon
+>>> inner = zeyrek.MorphAnalyzer(inner_roots=True)
+>>> inner.lemmatize("Projeyi yürüttü, ilgili gözlüklerini çıkardı.")
+['proje', 'yürümek', ',', 'ilgi', 'göz', 'çıkarmak', '.']
+>>> inner.analyze_word("yürüttü")[0].formatted
+'[yürümek:Verb] yürü:Verb|t:Caus→Verb+tü:Past+A3sg'
+>>> inner.lemmatize("Beklenmedik bir yapılandırılmış soru")
+['beklemek', 'bir', 'yapı', 'soru']
+```
+
+The most likely analysis is chosen as without the option, then gets its inner root, so the
+reading stays the same: the same morphemes follow the listed word's stem. `analyze_word` leaves
+out the analyses from a listed word when a shorter root reads the word the same way.
+
+The analyzer derives only what its suffixes make: `çıkarmak` is `çıkmak` with an irregular
+causative, so it stays a word, and a derivation without letters, such as a noun made a verb,
+doesn't count. Proper nouns keep their analyses. The meaning of a listed word goes with it:
+`gözlük`, "glasses", is `göz`, "eye", with `-lük`.
+
 ## Formatters
 
 A formatter turns an analysis into the `formatted` string of a `Parse`. Zeyrek has Zemberek's
@@ -607,12 +636,14 @@ Parse(word='kitaplarımdan', lemma='kitap', pos='Noun', morphemes=['Noun', 'A3pl
 ['çocukçuğum', 'çocukcağızım']
 ```
 
-`generate` starts from a stem instead, and tries every stem the string starts with, so `elma`
-also gives the words of `el`:
+`generate` starts from a word of the dictionaries instead, or from a verb without its "-mak" or
+"-mek", and makes the words of every item written like it:
 
 ```pycon
->>> [parse.word for parse in analyzer.generate("elma", ["A3pl", "P1pl"])]
-['ellerimiz', 'elmalarımız']
+>>> [parse.word for parse in analyzer.generate("kitap", ["P1sg"])]
+['kitabım']
+>>> [parse.word for parse in analyzer.generate("git", ["Prog1", "A1sg"])]
+['gidiyorum']
 ```
 
 A suffix with letters is only added when the list names its morpheme, so `ev` with `["Rel"]`
@@ -669,11 +700,14 @@ an abbreviation or in a time doesn't end a sentence:
 `SpellChecker` checks whether a word is spelled right, and suggests words one edit away from a
 misspelling: one letter deleted, added or replaced, or two letters next to each other swapped.
 A word is spelled right when one of its analyses, written in the word's case, is the word itself,
-so a proper noun needs its capital letter and its apostrophe:
+so a proper noun or an abbreviation needs its capital letters and its apostrophe, and a number
+needs its apostrophe:
 
 ```pycon
 >>> checker = zeyrek.SpellChecker(analyzer)
 >>> checker.check("çocuklarımızın"), checker.check("Ankara'dan"), checker.check("ankaradan")
+(True, True, False)
+>>> checker.check("ABD'nin"), checker.check("80'i"), checker.check("80i")
 (True, True, False)
 >>> checker.suggest("öğretmenlerimizdn")
 ['öğretmenlerimizin', 'öğretmenlerimizden', 'öğretmenlerimizde', 'öğretmenlerimizdi']
@@ -868,8 +902,10 @@ so `unk` only comes back for a text too short to identify.
 `DependencyParser` finds the syntactic head of each word of a sentence, and the word's
 [Universal Dependencies relation](https://universaldependencies.org/u/dep/index.html) to it,
 with the model of Zemberek's dependency parser. It was trained on the
-[UD_Turkish-BOUN](https://github.com/UniversalDependencies/UD_Turkish-BOUN) treebank, and Zemberek
-reports 80.5% of heads and 73.3% of heads with relations right on its test set.
+[UD_Turkish-BOUN](https://github.com/UniversalDependencies/UD_Turkish-BOUN) treebank. On its test
+set, Zemberek [reports](https://github.com/ahmetaa/zemberek-nlp/blob/0.22.0/docs/boun-dependency-benchmark.md)
+80.5% of heads and 73.7% of heads with relations right when the words are already split, and 74.5%
+and 68.5% from plain text.
 
 The model, 4.2 MB, comes in a package of its own, which the `dependency` extra installs:
 
@@ -911,9 +947,29 @@ token. `to_conllu` writes the tree in CoNLL-U, the format of the treebanks:
 3	çocuklar	çocuk	NOUN	_	Case=Nom|Number=Plur|Person=3	4	nsubj	_	_
 4-5	İstanbul'daydı	_	_	_	_	_	_	_	SpaceAfter=No
 4	İstanbul'da	İstanbul	PROPN	_	Case=Loc|Number=Sing|Person=3	0	root	_	_
-5	ydı	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Polarity=Pos|Tense=Past	4	cop	_	_
-6	.	.	PUNCT	Punc	_	4	punct	_	_
+5	ydı	i	AUX	Zero	Aspect=Perf|Evident=Fh|Number=Sing|Person=3|Tense=Past	4	cop	_	_
+6	.	.	PUNCT	Stop	_	4	punct	_	_
 <BLANKLINE>
+```
+
+`parse_with_diagnostics` also says how sure the parser is of each word. A `Confidence` has the
+probabilities of the word's head and relation, how far ahead of the next best ones they were, and
+what those are. `uncertain_words` gives the words that won by less than a margin, to check by hand
+or leave out. Here the parser attaches *sarı* to *Küçük*, but the next best head is the right one,
+*kuş*:
+
+```pycon
+>>> diagnostics = parser.parse_with_diagnostics(
+...     "Küçük sarı kuş yavaşça penceremin kenarına kondu."
+... )
+>>> for node in diagnostics.uncertain_words(margin=1.0):
+...     confidence = diagnostics.confidences[node.id - 1]
+...     print(node.form, node.head, node.deprel, round(confidence.probability, 2))
+...     print(confidence.other_head, confidence.other_head_deprel)
+sarı 1 compound:redup 0.7
+3 amod
+>>> round(diagnostics.mean_probability, 2)
+0.95
 ```
 
 `parse_conllu` parses sentences that are already Universal Dependencies words in CoNLL-U, such
@@ -926,7 +982,7 @@ parses only a few sentences a second.
 
 ## Differences from Zemberek
 
-Zeyrek gives the same analyses as Zemberek 0.21.0 for almost every word. Its
+Zeyrek gives the same analyses as Zemberek for almost every word. Its
 disambiguator adds a few rules to Zemberek's model, its dictionaries add a few words,
 and it reads numbers such as `1.000` as cardinals. [Zeyrek and Zemberek](zemberek.md)
 lists every difference, with example sentences, and says which answer the annotated

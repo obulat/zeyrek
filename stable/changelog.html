@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="prev" title="Benchmark results" href="benchmarks.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Changelog - Zeyrek 1.0.0 documentation</title>
+        <title>Changelog - Zeyrek 1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">Zeyrek 1.0.0 documentation</div></a>
+      <a href="index.html"><div class="brand">Zeyrek 1.1.0 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">Zeyrek 1.0.0 documentation</span>
+  <span class="sidebar-brand-text">Zeyrek 1.1.0 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -237,7 +237,37 @@
           <section id="changelog">
 <h1>Changelog<a class="headerlink" href="#changelog" title="Link to this heading">¶</a></h1>
 <section id="id1">
-<span id="100"></span><h2>1.0.0<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<span id="110"></span><h2>1.1.0<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<p>Zeyrek 1.1.0 tells names from common words by their capital letter, has the dictionaries and suffix rules of Zemberek 0.22.0, generates words only from the stem it’s given, and says how sure the dependency parser is.</p>
+<ul class="simple">
+<li><p>Names that are also common words (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/149">#149</a>, <a class="reference external" href="https://github.com/obulat/zeyrek/pull/150">#150</a>). <code class="docutils literal notranslate"><span class="pre">Umut</span></code> in “Dün Umut geldi” is now the name, and <code class="docutils literal notranslate"><span class="pre">umut</span></code> in “Dün umut geldi” is still “hope”. The disambiguator uses the model that Zemberek retrained with the case of the words, and the dictionaries have 348 more first names and surnames, such as Deniz, Gül and Hakan. On the TrMor2016 test set the chosen analysis is now correct for 84.6% of the words, up from 83.7%.</p></li>
+<li><p>The dictionaries of Zemberek 0.22.0 (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/151">#151</a>). About 1,000 entries are corrected and 400 removed. <code class="docutils literal notranslate"><span class="pre">Boğaziçi'ne</span></code> is now the dative, not only “to your Boğaziç”, and <code class="docutils literal notranslate"><span class="pre">tamsayıya</span></code> and <code class="docutils literal notranslate"><span class="pre">uleması</span></code> are analyzed. Words such as <code class="docutils literal notranslate"><span class="pre">Fiyatı</span></code> and misspellings such as <code class="docutils literal notranslate"><span class="pre">Yanlız</span></code> are no longer names.</p></li>
+<li><p>The suffix rules of Zemberek 0.22.0 (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/152">#152</a>). <code class="docutils literal notranslate"><span class="pre">seninleyiz</span></code>, <code class="docutils literal notranslate"><span class="pre">yiyekaldı</span></code>, <code class="docutils literal notranslate"><span class="pre">tweetliyor</span></code> and <code class="docutils literal notranslate"><span class="pre">5G'ye</span></code> are analyzed, and impossible readings are gone, such as <code class="docutils literal notranslate"><span class="pre">oturdurdu</span></code> from <code class="docutils literal notranslate"><span class="pre">oturmak</span></code>. With <code class="docutils literal notranslate"><span class="pre">informal=True</span></code>, spoken futures such as <code class="docutils literal notranslate"><span class="pre">yapmaycam</span></code> and <code class="docutils literal notranslate"><span class="pre">diycem</span></code> are analyzed too. With <code class="docutils literal notranslate"><span class="pre">ignore_diacritics=True</span></code>, words with an apostrophe are found without their Turkish letters too: <code class="docutils literal notranslate"><span class="pre">Istanbul'da</span></code> is <code class="docutils literal notranslate"><span class="pre">İstanbul</span></code> (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/152">#152</a>, <a class="reference external" href="https://github.com/obulat/zeyrek/pull/159">#159</a>).</p></li>
+<li><p>Word generation (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/156">#156</a>, <a class="reference external" href="https://github.com/obulat/zeyrek/pull/157">#157</a>, <a class="reference external" href="https://github.com/obulat/zeyrek/pull/158">#158</a>). <code class="docutils literal notranslate"><span class="pre">generate</span></code> makes words only from the stem it’s given: <code class="docutils literal notranslate"><span class="pre">generate(&quot;elma&quot;,</span> <span class="pre">[&quot;A3pl&quot;,</span> <span class="pre">&quot;P1pl&quot;])</span></code> gives <code class="docutils literal notranslate"><span class="pre">elmalarımız</span></code>, and no longer <code class="docutils literal notranslate"><span class="pre">ellerimiz</span></code>. Stems that change before a suffix work, so <code class="docutils literal notranslate"><span class="pre">kitap</span></code> with <code class="docutils literal notranslate"><span class="pre">P1sg</span></code> gives <code class="docutils literal notranslate"><span class="pre">kitabım</span></code>, and a verb can be given with or without <code class="docutils literal notranslate"><span class="pre">-mak</span></code>: <code class="docutils literal notranslate"><span class="pre">git</span></code> with <code class="docutils literal notranslate"><span class="pre">Prog1</span></code> and <code class="docutils literal notranslate"><span class="pre">A1sg</span></code> gives <code class="docutils literal notranslate"><span class="pre">gidiyorum</span></code>.</p></li>
+<li><p>Dependency parsing (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/155">#155</a>). The parser finds slightly more of the right heads and relations in the BOUN and IMST test sets. The new <code class="docutils literal notranslate"><span class="pre">parse_with_diagnostics</span></code> gives the probability of each word’s head and relation and the next best ones, and <code class="docutils literal notranslate"><span class="pre">uncertain_words</span></code> lists the words to check by hand.</p></li>
+<li><p>CoNLL-U (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/154">#154</a>). Punctuation, determiners and conjunctions have the XPOS tags of the UD Turkish BOUN treebank, such as <code class="docutils literal notranslate"><span class="pre">Stop</span></code>, <code class="docutils literal notranslate"><span class="pre">Det</span></code> and <code class="docutils literal notranslate"><span class="pre">Conj</span></code>, and participles used as nouns have a case.</p></li>
+<li><p>Spelling suggestions (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/153">#153</a>). <code class="docutils literal notranslate"><span class="pre">SpellChecker</span></code> and <code class="docutils literal notranslate"><span class="pre">SentenceNormalizer</span></code> write abbreviations with capital letters and an apostrophe, as in <code class="docutils literal notranslate"><span class="pre">Y'de</span></code>, and common words without one.</p></li>
+<li><p>Analysis from inner roots (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/148">#148</a>). <code class="docutils literal notranslate"><span class="pre">MorphAnalyzer(inner_roots=True)</span></code> analyzes a word that the dictionaries list, but that a shorter root and a suffix also make, from that root: <code class="docutils literal notranslate"><span class="pre">yürüttü</span></code> is <code class="docutils literal notranslate"><span class="pre">yürümek</span></code> with the causative <code class="docutils literal notranslate"><span class="pre">-t</span></code>, instead of <code class="docutils literal notranslate"><span class="pre">yürütmek</span></code>. It’s off by default.</p></li>
+<li><p>Possessives after a genitive (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/144">#144</a>, <a class="reference external" href="https://github.com/obulat/zeyrek/pull/147">#147</a>). The rules on top of the model now find the word that a genitive belongs to across up to three modifiers, or when it’s a verb made a noun later in the clause. After a singular genitive, a word like <code class="docutils literal notranslate"><span class="pre">kitaplarını</span></code> in “Ali’nin evdeki kitaplarını okudum” is “his books”, not “their book”.</p></li>
+<li><p>Corrected words (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/143">#143</a>). <code class="docutils literal notranslate"><span class="pre">öpmek</span></code> is no longer read as “kiss each other”, <code class="docutils literal notranslate"><span class="pre">deyince</span></code> and <code class="docutils literal notranslate"><span class="pre">yiyince</span></code> are forms of <code class="docutils literal notranslate"><span class="pre">demek</span></code> and <code class="docutils literal notranslate"><span class="pre">yemek</span></code>, <code class="docutils literal notranslate"><span class="pre">değillerdi</span></code> is a form of <code class="docutils literal notranslate"><span class="pre">değil</span></code>, and <code class="docutils literal notranslate"><span class="pre">yoklardı</span></code> and <code class="docutils literal notranslate"><span class="pre">varlardı</span></code> can be forms of <code class="docutils literal notranslate"><span class="pre">yok</span></code> and <code class="docutils literal notranslate"><span class="pre">var</span></code>. The older spellings <code class="docutils literal notranslate"><span class="pre">sanayii</span></code>, <code class="docutils literal notranslate"><span class="pre">camii</span></code>, <code class="docutils literal notranslate"><span class="pre">bayii</span></code> and <code class="docutils literal notranslate"><span class="pre">mevkii</span></code> have the lemmas <code class="docutils literal notranslate"><span class="pre">sanayi</span></code>, <code class="docutils literal notranslate"><span class="pre">cami</span></code>, <code class="docutils literal notranslate"><span class="pre">bayi</span></code> and <code class="docutils literal notranslate"><span class="pre">mevki</span></code>.</p></li>
+<li><p>Fixed: some long inputs, such as thousands of exclamation marks or a very long word, took seconds to tokenize, split into sentences or deasciify. <code class="docutils literal notranslate"><span class="pre">DependencyParser</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a model with a kernel size outside 1 to 34, which could run out of memory (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/142">#142</a>). A very long number with a suffix, such as <code class="docutils literal notranslate"><span class="pre">1000000000000000000'a</span></code>, no longer raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/152">#152</a>).</p></li>
+<li><p>The <a class="reference external" href="https://colab.research.google.com/github/obulat/zeyrek/blob/main/examples/try_zeyrek.ipynb">notebook</a> computes Turkish readability formulas (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/145">#145</a>), and the <a class="reference external" href="https://obulat.github.io/zeyrek/latest/benchmarks.html">benchmarks</a> are measured on corpora kept in the repository, with corrections to their annotations (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/146">#146</a>).</p></li>
+</ul>
+<section id="upgrading-from-1-0-0">
+<span id="upgrading-from-100"></span><h3>Upgrading from 1.0.0<a class="headerlink" href="#upgrading-from-1-0-0" title="Link to this heading">¶</a></h3>
+<p>Code written for 1.0.0 runs without changes, but some results differ:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">lemmatize</span></code> and <code class="docutils literal notranslate"><span class="pre">disambiguate</span></code> choose another analysis for some words. In the TrMor2016, BOUN and IMST test sets, about 1.2% of the words get another lemma, and almost two thirds of those differ only in the capital letter. The lemma of a name starts with a capital letter, so <code class="docutils literal notranslate"><span class="pre">Deniz</span></code> in “Dün Deniz geldi” is <code class="docutils literal notranslate"><span class="pre">Deniz</span></code> instead of <code class="docutils literal notranslate"><span class="pre">deniz</span></code>.</p></li>
+<li><p>At the start of a sentence, where every word has a capital letter, a common word can be read as a name: <code class="docutils literal notranslate"><span class="pre">Denizin</span></code> in “Denizin üzerinde bir gemi vardı” is now a form of <code class="docutils literal notranslate"><span class="pre">Deniz</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">generate</span></code> gives fewer words, since it no longer uses shorter stems that the text starts with. <code class="docutils literal notranslate"><span class="pre">generate_from_item</span></code> doesn’t change.</p></li>
+<li><p>Some misspellings that the dictionaries listed, such as <code class="docutils literal notranslate"><span class="pre">yanlız</span></code>, no longer have an analysis.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SpellChecker</span></code> can suggest the new names. It no longer accepts a number with a suffix but no apostrophe: <code class="docutils literal notranslate"><span class="pre">80i</span></code> is misspelled, and <code class="docutils literal notranslate"><span class="pre">80'i</span></code> is correct.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ConlluFormatter</span></code> and the dependency parser write other XPOS tags, such as <code class="docutils literal notranslate"><span class="pre">Stop</span></code> instead of <code class="docutils literal notranslate"><span class="pre">Punc</span></code> for a full stop.</p></li>
+</ul>
+</section>
+</section>
+<section id="id2">
+<span id="100"></span><h2>1.0.0<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
 <p>Zeyrek 1.0.0 ports most of Zemberek’s Turkish natural language processing features to Python. The <a class="reference external" href="https://obulat.github.io/zeyrek/">documentation</a> describes each of them.</p>
 <ul class="simple">
 <li><p>Disambiguation (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/60">#60</a>, <a class="reference external" href="https://github.com/obulat/zeyrek/pull/63">#63</a>). <code class="docutils literal notranslate"><span class="pre">disambiguate</span></code> chooses the analysis of each word that fits its sentence, with Zemberek’s model and a few rules on top. <code class="docutils literal notranslate"><span class="pre">lemmatize</span></code> returns the lemma of that analysis, so <code class="docutils literal notranslate"><span class="pre">onun</span></code> in “Mektup onun tarafından yazıldı” is <code class="docutils literal notranslate"><span class="pre">o</span></code>, not <code class="docutils literal notranslate"><span class="pre">onmak</span></code> as in 0.2.0. On the TrMor2016 test set the chosen analysis is correct for 83.7% of the words, up from 62.4%. The <a class="reference external" href="https://obulat.github.io/zeyrek/latest/benchmarks.html">benchmarks</a> compare zeyrek with Zemberek on four corpora (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/88">#88</a>).</p></li>
@@ -265,8 +295,8 @@
 </ul>
 </section>
 </section>
-<section id="id2">
-<span id="020"></span><h2>0.2.0<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<section id="id3">
+<span id="020"></span><h2>0.2.0<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">lemmatize</span></code> returns a list of lemmas by default (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/28">#28</a>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">derived_lemmas</span></code> returns the lemmas at each derivation step of a word (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/54">#54</a>).</p></li>
@@ -276,8 +306,8 @@
 <li><p>The code has type hints (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/27">#27</a>).</p></li>
 </ul>
 </section>
-<section id="id3">
-<span id="013"></span><h2>0.1.3<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
+<section id="id4">
+<span id="013"></span><h2>0.1.3<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>The modules log with a logger of their own (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/13">#13</a>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">içişleri</span></code> is a compound noun (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/21">#21</a>).</p></li>
@@ -285,8 +315,8 @@
 <li><p>Python 3.8 or later is required (<a class="reference external" href="https://github.com/obulat/zeyrek/pull/20">#20</a>).</p></li>
 </ul>
 </section>
-<section id="id4">
-<span id="012"></span><h2>0.1.2<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h2>
+<section id="id5">
+<span id="012"></span><h2>0.1.2<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p>Fixed: words with compound roots weren’t added to the lexicon, so they got no analysis.</p></li>
 </ul>
@@ -342,13 +372,17 @@
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Changelog</a><ul>
-<li><a class="reference internal" href="#id1">1.0.0</a><ul>
+<li><a class="reference internal" href="#id1">1.1.0</a><ul>
+<li><a class="reference internal" href="#upgrading-from-1-0-0">Upgrading from 1.0.0</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#id2">1.0.0</a><ul>
 <li><a class="reference internal" href="#upgrading-from-0-2-0">Upgrading from 0.2.0</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#id2">0.2.0</a></li>
-<li><a class="reference internal" href="#id3">0.1.3</a></li>
-<li><a class="reference internal" href="#id4">0.1.2</a></li>
+<li><a class="reference internal" href="#id3">0.2.0</a></li>
+<li><a class="reference internal" href="#id4">0.1.3</a></li>
+<li><a class="reference internal" href="#id5">0.1.2</a></li>
 </ul>
 </li>
 </ul>
@@ -360,7 +394,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=8d563738"></script>
+</div><script src="_static/documentation_options.js?v=fc837d61"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

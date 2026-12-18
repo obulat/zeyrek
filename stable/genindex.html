@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="#"><link rel="search" title="Search" href="search.html">
 
-    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 --><title>Index - Zeyrek 1.0.0 documentation</title>
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 --><title>Index - Zeyrek 1.1.0 documentation</title>
 <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -159,7 +159,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">Zeyrek 1.0.0 documentation</div></a>
+      <a href="index.html"><div class="brand">Zeyrek 1.1.0 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -180,7 +180,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">Zeyrek 1.0.0 documentation</span>
+  <span class="sidebar-brand-text">Zeyrek 1.1.0 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -289,9 +289,13 @@
 </li>
         <li><a href="api.html#zeyrek.dependency.DependencyTree.children">children() (zeyrek.dependency.DependencyTree method)</a>
 </li>
+        <li><a href="api.html#zeyrek.CircumflexMode">CircumflexMode (class in zeyrek)</a>
+</li>
     </ul></td>
     <td style="width: 33%; vertical-align: top;"><ul>
-        <li><a href="api.html#zeyrek.CircumflexMode">CircumflexMode (class in zeyrek)</a>
+        <li><a href="api.html#zeyrek.biaffine.Confidence">Confidence (class in zeyrek.biaffine)</a>
+</li>
+        <li><a href="api.html#zeyrek.dependency.ParseDiagnostics.confidences">confidences (zeyrek.dependency.ParseDiagnostics attribute)</a>
 </li>
         <li><a href="api.html#zeyrek.formatters.ConlluFormatter">ConlluFormatter (class in zeyrek.formatters)</a>
 </li>
@@ -323,11 +327,19 @@
 </li>
         <li><a href="api.html#zeyrek.DependencyParser">DependencyParser (class in zeyrek)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#zeyrek.dependency.DependencyTree">DependencyTree (class in zeyrek.dependency)</a>
 </li>
-        <li><a href="api.html#zeyrek.dependency.DependencyNode.deprel">deprel (zeyrek.dependency.DependencyNode attribute)</a>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.deprel">deprel (zeyrek.biaffine.Confidence attribute)</a>
+
+        <ul>
+          <li><a href="api.html#zeyrek.dependency.DependencyNode.deprel">(zeyrek.dependency.DependencyNode attribute)</a>
+</li>
+        </ul></li>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.deprel_margin">deprel_margin (zeyrek.biaffine.Confidence attribute)</a>
+</li>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.deprel_probability">deprel_probability (zeyrek.biaffine.Confidence attribute)</a>
 </li>
         <li><a href="api.html#zeyrek.morphotactics.Morpheme.derivational">derivational (zeyrek.morphotactics.Morpheme attribute)</a>
 </li>
@@ -421,11 +433,19 @@
 </li>
         <li><a href="api.html#zeyrek.numbers.has_only_number">has_only_number() (in module zeyrek.numbers)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#zeyrek.tokenization.TokenType.HashTag">HashTag (zeyrek.tokenization.TokenType attribute)</a>
 </li>
-        <li><a href="api.html#zeyrek.dependency.DependencyNode.head">head (zeyrek.dependency.DependencyNode attribute)</a>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.head">head (zeyrek.biaffine.Confidence attribute)</a>
+
+        <ul>
+          <li><a href="api.html#zeyrek.dependency.DependencyNode.head">(zeyrek.dependency.DependencyNode attribute)</a>
+</li>
+        </ul></li>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.head_margin">head_margin (zeyrek.biaffine.Confidence attribute)</a>
+</li>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.head_probability">head_probability (zeyrek.biaffine.Confidence attribute)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -439,13 +459,15 @@
 </li>
         <li><a href="api.html#zeyrek.morphotactics.Morpheme.id_">id_ (zeyrek.morphotactics.Morpheme attribute)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#zeyrek.langid.LanguageIdentifier.identify">identify() (zeyrek.langid.LanguageIdentifier method)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#zeyrek.langid.LanguageIdentifier.identify_fast">identify_fast() (zeyrek.langid.LanguageIdentifier method)</a>
 </li>
         <li><a href="api.html#zeyrek.morphotactics.Morpheme.informal">informal (zeyrek.morphotactics.Morpheme attribute)</a>
+</li>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.is_uncertain">is_uncertain() (zeyrek.biaffine.Confidence method)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -479,6 +501,8 @@
   <h2>M</h2>
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="api.html#zeyrek.dependency.ParseDiagnostics.mean_probability">mean_probability (zeyrek.dependency.ParseDiagnostics property)</a>
+</li>
         <li><a href="api.html#zeyrek.tokenization.TokenType.Mention">Mention (zeyrek.tokenization.TokenType attribute)</a>
 </li>
         <li><a href="api.html#zeyrek.tokenization.TokenType.MetaTag">MetaTag (zeyrek.tokenization.TokenType attribute)</a>
@@ -550,11 +574,17 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#zeyrek.formatters.OflazerFormatter">OflazerFormatter (class in zeyrek.formatters)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#zeyrek.numbers.ordinal">ordinal() (in module zeyrek.numbers)</a>
 </li>
         <li><a href="api.html#zeyrek.numbers.ordinal_to_words">ordinal_to_words() (in module zeyrek.numbers)</a>
+</li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.other_deprel">other_deprel (zeyrek.biaffine.Confidence attribute)</a>
+</li>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.other_head">other_head (zeyrek.biaffine.Confidence attribute)</a>
+</li>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.other_head_deprel">other_head_deprel (zeyrek.biaffine.Confidence attribute)</a>
 </li>
     </ul></td>
   </tr></table>
@@ -570,6 +600,10 @@
 </li>
         <li><a href="api.html#zeyrek.DependencyParser.parse_conllu">parse_conllu() (zeyrek.DependencyParser method)</a>
 </li>
+        <li><a href="api.html#zeyrek.DependencyParser.parse_with_diagnostics">parse_with_diagnostics() (zeyrek.DependencyParser method)</a>
+</li>
+        <li><a href="api.html#zeyrek.dependency.ParseDiagnostics">ParseDiagnostics (class in zeyrek.dependency)</a>
+</li>
         <li><a href="api.html#zeyrek.tokenization.TokenType.PercentNumeral">PercentNumeral (zeyrek.tokenization.TokenType attribute)</a>
 </li>
     </ul></td>
@@ -583,6 +617,8 @@
 </li>
         </ul></li>
         <li><a href="api.html#zeyrek.langid.preprocess">preprocess() (in module zeyrek.langid)</a>
+</li>
+        <li><a href="api.html#zeyrek.biaffine.Confidence.probability">probability (zeyrek.biaffine.Confidence property)</a>
 </li>
         <li><a href="api.html#zeyrek.tokenization.TokenType.Punctuation">Punctuation (zeyrek.tokenization.TokenType attribute)</a>
 </li>
@@ -700,10 +736,10 @@
           <li><a href="api.html#zeyrek.dependency.MultiwordToken.to_conllu">(zeyrek.dependency.MultiwordToken method)</a>
 </li>
         </ul></li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#zeyrek.MorphAnalyzer.to_formal">to_formal() (zeyrek.MorphAnalyzer method)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#zeyrek.numbers.to_number">to_number() (in module zeyrek.numbers)</a>
 </li>
         <li><a href="api.html#zeyrek.numbers.to_words">to_words() (in module zeyrek.numbers)</a>
@@ -716,6 +752,8 @@
 </li>
         <li><a href="api.html#zeyrek.tokenization.TokenType">TokenType (class in zeyrek.tokenization)</a>
 </li>
+        <li><a href="api.html#zeyrek.dependency.ParseDiagnostics.tree">tree (zeyrek.dependency.ParseDiagnostics attribute)</a>
+</li>
         <li><a href="api.html#zeyrek.tokenization.Token.type">type (zeyrek.tokenization.Token attribute)</a>
 </li>
     </ul></td>
@@ -727,6 +765,8 @@
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api.html#zeyrek.formatters.UDFormatter">UDFormatter (class in zeyrek.formatters)</a>
+</li>
+        <li><a href="api.html#zeyrek.dependency.ParseDiagnostics.uncertain_words">uncertain_words() (zeyrek.dependency.ParseDiagnostics method)</a>
 </li>
         <li><a href="api.html#zeyrek.formatters.UniMorphFormatter">UniMorphFormatter (class in zeyrek.formatters)</a>
 </li>
@@ -849,7 +889,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=8d563738"></script>
+</div><script src="_static/documentation_options.js?v=fc837d61"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
